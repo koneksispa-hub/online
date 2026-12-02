@@ -226,6 +226,25 @@ footer a:hover{text-decoration:underline}
 
       <div class="fg-row cols-2">
         <div class="fg">
+          <label for="tipoDocumento">Tipo de documento <span class="req">*</span></label>
+          <select id="tipoDocumento" name="tipoDocumento" required>
+            <option value="" selected disabled>Selecciona una opción</option>
+            <option value="Cédula de ciudadanía">Cédula de ciudadanía</option>
+            <option value="Tarjeta de identidad">Tarjeta de identidad</option>
+            <option value="Cédula de extranjería">Cédula de extranjería</option>
+            <option value="Pasaporte">Pasaporte</option>
+            <option value="Registro civil">Registro civil</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label for="numDocumento">Número de documento <span class="req">*</span></label>
+          <input type="text" id="numDocumento" name="numDocumento" placeholder="Ej: 1144123456" required inputmode="numeric" autocomplete="off" maxlength="20">
+          <span class="fg-hint" id="numDocHint">Solo números, sin puntos ni espacios.</span>
+        </div>
+      </div>
+
+      <div class="fg-row cols-2">
+        <div class="fg">
           <label for="email">Correo electrónico <span class="req">*</span></label>
           <input type="email" id="email" name="email" placeholder="tu@correo.com" required autocomplete="email">
         </div>
@@ -422,6 +441,24 @@ document.querySelectorAll('input[name=tieneSede]').forEach(r => {
   });
 });
 
+/* ── TIPO DE DOCUMENTO ── */
+const tipoDocEl = document.getElementById('tipoDocumento');
+const numDocEl  = document.getElementById('numDocumento');
+tipoDocEl.addEventListener('change', () => {
+  const pasaporte = tipoDocEl.value === 'Pasaporte';
+  numDocEl.inputMode = pasaporte ? 'text' : 'numeric';
+  numDocEl.placeholder = pasaporte ? 'Ej: AB1234567' : 'Ej: 1144123456';
+  document.getElementById('numDocHint').textContent = pasaporte
+    ? 'Letras y números, sin espacios ni guiones.'
+    : 'Solo números, sin puntos ni espacios.';
+});
+numDocEl.addEventListener('input', () => {
+  const pasaporte = tipoDocEl.value === 'Pasaporte';
+  numDocEl.value = pasaporte
+    ? numDocEl.value.toUpperCase().replace(/[^A-Z0-9]/g, '')
+    : numDocEl.value.replace(/\D/g, '');
+});
+
 /* ── SOCIAL ROWS ── */
 const REDES = ['Instagram','Facebook','TikTok','YouTube','LinkedIn','Twitter / X','Otra'];
 let socialCount = 0;
@@ -583,8 +620,19 @@ document.getElementById('joinForm').addEventListener('submit', async function(e)
   const proced = document.getElementById('procedimientos').value.trim();
   const tieneSede = document.querySelector('input[name=tieneSede]:checked').value;
 
-  if (!nombre || !email || !tel || !ciudad || !proced) {
-    showMsg('Por favor completa todos los campos obligatorios (*).', 'err');
+  const tipoDoc = document.getElementById('tipoDocumento').value;
+  const numDoc  = document.getElementById('numDocumento').value.trim();
+
+  if (!nombre || !tipoDoc || !numDoc || !email || !tel || !ciudad || !proced) {
+    showMsg('Por favor completa todos los campos obligatorios (*), incluido el tipo y número de documento.', 'err');
+    return;
+  }
+  const docOk = tipoDoc === 'Pasaporte' ? /^[A-Z0-9]{5,20}$/.test(numDoc) : /^\d{5,15}$/.test(numDoc);
+  if (!docOk) {
+    showMsg(tipoDoc === 'Pasaporte'
+      ? 'El número de pasaporte no es válido (5 a 20 letras o números).'
+      : 'El número de documento no es válido (5 a 15 dígitos, sin puntos ni espacios).', 'err');
+    document.getElementById('numDocumento').focus();
     return;
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -636,6 +684,8 @@ document.getElementById('joinForm').addEventListener('submit', async function(e)
   const payload = {
     action: 'solicitudProfesional',
     nombre,
+    tipoDocumento:    tipoDoc,
+    numDocumento:     numDoc,
     email,
     telefono:         tel,
     ciudad,
