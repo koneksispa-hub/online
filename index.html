@@ -1375,6 +1375,31 @@ const _PHOTO_FALLBACK={
   'karol':'img/karol.jpg',
   'chris':'img/chris-foto.png'
 };
+function _driveId(u){
+  u=String(u||'');
+  if(!/drive\.google\.com|docs\.google\.com|googleusercontent\.com/.test(u))return '';
+  const m=u.match(/\/d\/([a-zA-Z0-9_-]{20,})/)||u.match(/[?&]id=([a-zA-Z0-9_-]{20,})/);
+  return m?m[1]:'';
+}
+function _fotoUrl(v){
+  let f=String(v||'').trim();
+  if(!f)return '';
+  if(f.includes('github.com')&&f.includes('/blob/'))
+    return f.replace('https://github.com/','https://raw.githubusercontent.com/').replace('/blob/','/');
+  const id=_driveId(f);
+  if(id)return 'https://lh3.googleusercontent.com/d/'+id+'=w800';
+  return f;
+}
+function _fotoFallback(img){
+  const id=_driveId(img.src);
+  const step=+(img.dataset.fb||0);
+  if(!id||step>=2){img.onerror=null;if(img.id!=='tmodPhoto'){const b=img.closest('.team-card-banner');if(b)b.style.display='none';}else img.hidden=true;return;}
+  img.dataset.fb=step+1;
+  if(step===0){img.src='https://drive.google.com/thumbnail?id='+id+'&sz=w800';return;}
+  fetch(GAS_CONTACT+'?action=getFile&id='+id).then(r=>r.json()).then(d=>{
+    if(d.ok&&d.dataUrl){img.onerror=null;img.src=d.dataUrl;}else{img.dataset.fb=2;_fotoFallback(img);}
+  }).catch(()=>{img.dataset.fb=2;_fotoFallback(img);});
+}
 let _selectedCity='';
 let _selectedPais='';
 let _allCiudades=[];
@@ -1402,7 +1427,7 @@ function renderTeamCards(){
     card.className='team-card reveal';
     const hasPod=!!_ytId(t.urlPodcast);
     const podChip=hasPod?'<span class="team-pod-chip'+(ph?'':' team-pod-chip--inline')+'"><b><svg width="8" height="8" viewBox="0 0 24 24" fill="#fff"><path d="M6 4l15 8-15 8z"/></svg></b>Mira su podcast</span>':'';
-    let banner=ph?'<div class="team-card-banner"><img src="'+ph+'" alt="'+t.name+'" loading="lazy">'+podChip+'</div>':'';
+    let banner=ph?'<div class="team-card-banner"><img src="'+ph+'" alt="'+t.name+'" loading="lazy" referrerpolicy="no-referrer" onerror="_fotoFallback(this)">'+podChip+'</div>':'';
     let sched='';
     if(t.sched)sched+='<div class="team-sched">&#x23F0; '+t.sched+'</div>';
     if(t.days)sched+='<div class="team-sched">&#x1F4C5; '+t.days+'</div>';
@@ -1514,7 +1539,7 @@ async function loadTeam(){
       link_servicios:(r.c[18]?.v||'').trim(),
       visible:(r.c[19]?.v||'').toString().trim(),
       version:(r.c[20]?.v||'').toString().trim().toUpperCase(),
-      fotoPerfil:(()=>{let f=(r.c[22]?.v||'').trim();if(f.includes('github.com')&&f.includes('/blob/'))f=f.replace('https://github.com/','https://raw.githubusercontent.com/').replace('/blob/','/');return f;})(),
+      fotoPerfil:_fotoUrl(r.c[22]?.v),
       urlPersonal:(r.c[23]?.v||'').trim(),
       urlPodcast:(r.c[25]?.v||'').toString().trim()   // col Z: URL PODCAST (YouTube)
     })).filter(t=>t.name&&t.name!=='COLABORADOR'&&t.svcs&&t.visible.toLowerCase()!=='no');
@@ -1603,8 +1628,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)close
 const teamModal=document.getElementById('teamModal');
 const teamModalClose=document.getElementById('teamModalClose');
 function openTeamModal(t,ph){
-  document.getElementById('tmodPhoto').src=ph||'';
-  document.getElementById('tmodPhoto').hidden=!ph;
+  const _tp=document.getElementById('tmodPhoto');
+  _tp.dataset.fb=0;
+  _tp.referrerPolicy='no-referrer';
+  _tp.onerror=function(){_fotoFallback(this);};
+  _tp.hidden=!ph;
+  _tp.src=ph||'';
   document.getElementById('tmodName').textContent=t.name;
   document.getElementById('tmodSvcs').textContent=t.svcs;
   let sched='';
