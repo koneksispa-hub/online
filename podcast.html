@@ -118,6 +118,42 @@ button{cursor:pointer;border:none;background:none;font-family:inherit;color:inhe
 .pill-line{border:1.5px solid var(--caramel);color:var(--caramel)}
 .pill-line:hover{background:var(--caramel);color:#fff}
 
+/* CARRUSEL DESTACADO */
+.pod-stage{position:relative}
+.pod-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:4;width:44px;height:44px;border-radius:50%;background:rgba(20,10,5,.6);color:#fff;font-size:1.6rem;line-height:1;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);opacity:0;transition:opacity .25s,background .2s}
+.pod-nav.prev{left:.75rem}.pod-nav.next{right:.75rem}
+.pod-stage:hover .pod-nav,.pod-nav:focus-visible{opacity:1}
+.pod-nav:hover{background:var(--caramel)}
+@media(hover:none){.pod-nav{opacity:.9;width:38px;height:38px}}
+.pod-bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.15);z-index:3;border-radius:0 0 14px 14px;overflow:hidden;pointer-events:none}
+.pod-bar i{display:block;height:100%;width:0;background:var(--caramel)}
+.pod-bar i.run{animation:podbar 8s linear forwards}
+@keyframes podbar{to{width:100%}}
+.pod-feature:hover .pod-bar i{animation-play-state:paused}
+.pod-feature.is-playing .pod-bar{display:none}
+.pod-swap{animation:podIn .45s ease}
+@keyframes podIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.pod-count{color:var(--text-muted);letter-spacing:.08em}
+
+/* LISTA DE REPRODUCCIÓN (todos los episodios arriba) */
+.pod-strip-wrap{grid-column:1/-1;border-top:1px solid var(--border);padding-top:1rem}
+.pod-strip-hdr{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:.7rem;font-size:.74rem;letter-spacing:.15em;text-transform:uppercase;color:var(--caramel)}
+.pod-strip-hdr a{letter-spacing:.03em;text-transform:none;font-size:.82rem;color:var(--text-muted);transition:color .2s}
+.pod-strip-hdr a:hover{color:var(--caramel)}
+.pod-strip{position:relative;display:flex;gap:.85rem;overflow-x:auto;scroll-snap-type:x proximity;padding:.25rem .1rem .6rem;scrollbar-width:thin;scrollbar-color:var(--caramel-lt) transparent}
+.pod-mini{flex:0 0 220px;scroll-snap-align:start;display:flex;flex-direction:column;gap:.45rem;text-align:left;border-radius:12px;padding:.45rem;border:1.5px solid transparent;transition:border-color .2s,background .2s,transform .15s}
+.pod-mini:hover{background:var(--surface-el);transform:translateY(-2px)}
+.pod-mini:focus-visible{outline:3px solid var(--caramel);outline-offset:2px}
+.pod-mini.active{border-color:var(--caramel);background:var(--surface-el)}
+.pod-mini-thumb{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000}
+.pod-mini-thumb img{width:100%;height:100%;object-fit:cover}
+.pod-mini-num{position:absolute;bottom:.35rem;left:.35rem;font-size:.66rem;font-weight:700;letter-spacing:.05em;padding:.12rem .45rem;border-radius:5px;background:rgba(20,10,5,.82);color:#fff}
+.pod-mini.active .pod-mini-num{background:var(--caramel)}
+.pod-feature.is-playing .pod-mini.active .pod-mini-num{background:var(--yt)}
+.pod-mini-title{font-family:var(--fd);font-size:1.02rem;font-weight:600;line-height:1.2;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pod-mini-sub{font-size:.74rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:600px){.pod-mini{flex-basis:165px}}
+
 /* LISTA DE EPISODIOS */
 .section{padding-block:4.5rem}
 .section-hdr{text-align:center;margin-bottom:2.25rem}
@@ -236,11 +272,23 @@ footer{background:var(--espresso);color:rgba(255,255,255,.65);padding-block:3.5r
 
   <!-- Reproductor destacado -->
   <div class="container feature-wrap" id="reproductor">
-    <div class="pod-feature">
-      <div class="pod-player" id="podPlayer">
-        <div class="pod-loading" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><div class="spinner"></div></div>
+    <div class="pod-feature" id="podFeature" aria-roledescription="carrusel" aria-label="Episodios destacados">
+      <div class="pod-stage" id="podStage">
+        <div class="pod-player" id="podPlayer">
+          <div class="pod-loading" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><div class="spinner"></div></div>
+        </div>
+        <button class="pod-nav prev" id="podPrev" type="button" aria-label="Episodio anterior" hidden>‹</button>
+        <button class="pod-nav next" id="podNext" type="button" aria-label="Episodio siguiente" hidden>›</button>
+        <div class="pod-bar" id="podBar" hidden><i id="podBarFill"></i></div>
       </div>
       <div class="pod-info" id="podInfo" aria-live="polite"></div>
+      <div class="pod-strip-wrap" id="podStripWrap" hidden>
+        <div class="pod-strip-hdr">
+          <span>Lista de reproducción · <b id="podTotal"></b></span>
+          <a href="#episodios">Ver todos ↓</a>
+        </div>
+        <div class="pod-strip" id="podStrip" role="list"></div>
+      </div>
     </div>
   </div>
 
@@ -381,6 +429,7 @@ function splitUrls(v){return String(v||'').split(/[\s,;]+/).map(s=>s.trim()).fil
    ============================================================ */
 let EPISODES=[];   // {id,url,title,desc,prof,foto,src:'prof'|'extra'}
 let current=null;
+let curIdx=0;
 let filter='all';
 
 async function loadEpisodes(){
@@ -418,7 +467,7 @@ async function loadEpisodes(){
     e.title='Episodio Koneksi';
     try{
       const d=await(await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+e.id))).json();
-      if(d&&d.title){e.title=d.title;renderGrid();if(current===e)renderInfo(e);}
+      if(d&&d.title){e.title=d.title;renderGrid();renderStrip();if(current===e)renderInfo(e);}
     }catch(_){}
   });
 }
@@ -426,8 +475,10 @@ async function loadEpisodes(){
 /* ============================================================
    REPRODUCTOR DESTACADO
    ============================================================ */
-function setFeatured(ep,autoplay){
+/** userAction=true → cambio hecho por la persona (actualiza la URL); false → rotación automática. */
+function setFeatured(ep,autoplay,userAction){
   current=ep;
+  curIdx=Math.max(0,EPISODES.indexOf(ep));
   const box=document.getElementById('podPlayer');
   if(autoplay){
     box.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+ep.id+'?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="'+esc(ep.title)+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>';
@@ -435,11 +486,61 @@ function setFeatured(ep,autoplay){
     box.innerHTML='<button class="pod-facade" type="button" aria-label="Reproducir: '+esc(ep.title)+'">'
       +'<img src="https://i.ytimg.com/vi/'+ep.id+'/maxresdefault.jpg" alt="" onerror="this.onerror=null;this.src=\'https://i.ytimg.com/vi/'+ep.id+'/hqdefault.jpg\'">'
       +'<span class="pod-bigplay"><svg width="28" height="28" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M6 4l15 8-15 8z"/></svg></span></button>';
-    box.querySelector('.pod-facade').addEventListener('click',()=>setFeatured(ep,true));
+    box.querySelector('.pod-facade').addEventListener('click',()=>setFeatured(ep,true,true));
   }
+  box.classList.remove('pod-swap');void box.offsetWidth;box.classList.add('pod-swap');
   renderInfo(ep);
-  document.querySelectorAll('.pod-card').forEach(c=>c.classList.toggle('playing',autoplay&&c.dataset.id===ep.id));
-  try{history.replaceState(null,'',location.pathname+'?v='+ep.id+location.hash);}catch(_){}
+  document.getElementById('podFeature').classList.toggle('is-playing',!!autoplay);
+  syncActive(!!autoplay);
+  restartBar(!!autoplay);
+  if(userAction){try{history.replaceState(null,'',location.pathname+'?v='+ep.id+location.hash);}catch(_){}}
+}
+function isPlaying(){return !!document.querySelector('#podPlayer iframe');}
+/** Avanza/retrocede en el carrusel. Si ya hay un video sonando y lo pide la persona, el siguiente también arranca. */
+function go(step,user){
+  if(EPISODES.length<2)return;
+  const n=(curIdx+step+EPISODES.length)%EPISODES.length;
+  setFeatured(EPISODES[n],!!user&&isPlaying(),!!user);
+}
+/** Marca el episodio activo en la grilla y en la lista de reproducción. */
+function syncActive(playing){
+  if(!current)return;
+  document.querySelectorAll('.pod-card').forEach(c=>c.classList.toggle('playing',playing&&c.dataset.id===current.id));
+  const strip=document.getElementById('podStrip');
+  strip.querySelectorAll('.pod-mini').forEach(m=>{
+    const on=m.dataset.id===current.id;
+    m.classList.toggle('active',on);
+    if(on){m.setAttribute('aria-current','true');strip.scrollTo({left:m.offsetLeft-(strip.clientWidth-m.offsetWidth)/2,behavior:'smooth'});}
+    else m.removeAttribute('aria-current');
+  });
+}
+/** Barra de progreso: al llenarse (8 s) pasa al siguiente episodio. Se pausa con el mouse encima y se oculta mientras suena un video. */
+function restartBar(playing){
+  const i=document.getElementById('podBarFill');
+  i.classList.remove('run');
+  if(playing||EPISODES.length<2)return;
+  void i.offsetWidth;i.classList.add('run');
+}
+function renderStrip(){
+  const wrap=document.getElementById('podStripWrap'),strip=document.getElementById('podStrip');
+  const many=EPISODES.length>1;
+  wrap.hidden=!many;
+  ['podPrev','podNext','podBar'].forEach(id=>document.getElementById(id).hidden=!many);
+  if(!many)return;
+  document.getElementById('podTotal').textContent=EPISODES.length+' episodios';
+  strip.innerHTML='';
+  EPISODES.forEach((ep,i)=>{
+    const b=document.createElement('button');
+    b.type='button';b.className='pod-mini';b.dataset.id=ep.id;b.setAttribute('role','listitem');
+    b.setAttribute('aria-label','Reproducir episodio '+(i+1)+': '+ep.title);
+    b.innerHTML='<div class="pod-mini-thumb"><img src="https://i.ytimg.com/vi/'+ep.id+'/mqdefault.jpg" alt="" loading="lazy">'
+      +'<span class="pod-mini-num">EP '+String(i+1).padStart(2,'0')+'</span></div>'
+      +'<div class="pod-mini-title">'+esc(ep.title)+'</div>'
+      +(ep.prof?'<div class="pod-mini-sub">'+esc(ep.prof)+'</div>':'');
+    b.addEventListener('click',()=>setFeatured(ep,true,true));
+    strip.appendChild(b);
+  });
+  syncActive(isPlaying());
 }
 function renderInfo(ep){
   const first=ep.prof?ep.prof.split(' ')[0]:'';
@@ -447,7 +548,8 @@ function renderInfo(ep){
     ?(ep.foto?'<img src="'+esc(ep.foto)+'" alt="'+esc(ep.prof)+'">':'<span class="pod-ini">'+esc(first[0]||'K')+'</span>')
     :'';
   document.getElementById('podInfo').innerHTML=
-    '<span class="eyebrow">'+(ep.src==='prof'?'🎙️ Profesional Koneksi':'🎙️ Episodio')+'</span>'
+    '<span class="eyebrow">'+(ep.src==='prof'?'🎙️ Profesional Koneksi':'🎙️ Episodio')
+      +(EPISODES.length>1?' <span class="pod-count">· '+(curIdx+1)+' / '+EPISODES.length+'</span>':'')+'</span>'
     +'<h2>'+esc(ep.title)+'</h2>'
     +(ep.prof?'<div class="pod-prof">'+avatar+'<div><div class="pod-prof-name">'+esc(ep.prof)+'</div>'+(ep.svcs?'<div class="pod-prof-role">'+esc(ep.svcs)+'</div>':'')+'</div></div>':'')
     +(ep.desc?'<p class="pod-desc">'+esc(ep.desc)+'</p>':'')
@@ -492,7 +594,7 @@ function renderGrid(){
         +'<span class="pod-cta">▶ Reproducir aquí</span>'
       +'</div>';
     b.addEventListener('click',()=>{
-      setFeatured(ep,true);
+      setFeatured(ep,true,true);
       const y=document.getElementById('reproductor').getBoundingClientRect().top+window.scrollY-90;
       window.scrollTo({top:y,behavior:'smooth'});
     });
@@ -516,8 +618,26 @@ function renderGrid(){
   }
   const wanted=new URLSearchParams(location.search).get('v');
   const first=EPISODES.find(e=>e.id===wanted)||EPISODES[0];
-  setFeatured(first,false);
+  renderStrip();
+  setFeatured(first,false,false);
   renderGrid();
+})();
+
+/* Controles del carrusel: flechas, rotación automática, teclado y deslizar en móvil */
+document.getElementById('podPrev').addEventListener('click',()=>go(-1,true));
+document.getElementById('podNext').addEventListener('click',()=>go(1,true));
+document.getElementById('podBarFill').addEventListener('animationend',()=>{if(!isPlaying())go(1,false);});
+document.getElementById('podFeature').addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'){e.preventDefault();go(-1,true);}
+  else if(e.key==='ArrowRight'){e.preventDefault();go(1,true);}
+});
+(function(){
+  const stage=document.getElementById('podStage');let tx=null;
+  stage.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;},{passive:true});
+  stage.addEventListener('touchend',e=>{
+    if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;
+    if(Math.abs(dx)>50)go(dx<0?1:-1,true);
+  },{passive:true});
 })();
 
 document.getElementById('podChips').addEventListener('click',e=>{
