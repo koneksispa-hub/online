@@ -416,10 +416,29 @@ async function gviz(gid){
     return rows.map(r=>(r.c||[]).map(c=>c&&c.v!=null?String(c.v).trim():''));
   }finally{clearTimeout(t);}
 }
+/** ID de un archivo de Google Drive desde cualquier formato de enlace (file/d/…, open?id=…, uc?id=…, thumbnail?id=…). */
+function driveId(f){
+  f=String(f||'');
+  if(!/drive\.google\.com|docs\.google\.com|drive\.usercontent\.google\.com|googleusercontent\.com\/d\//.test(f))return '';
+  const m=f.match(/\/(?:file\/)?d\/([\w-]{20,})/)||f.match(/[?&]id=([\w-]{20,})/);
+  return m?m[1]:'';
+}
+/** Convierte el enlace de la foto en una URL de imagen directa: GitHub (blob → raw) y Google Drive (→ miniatura). */
 function ghRaw(f){
-  if(f&&f.includes('github.com')&&f.includes('/blob/'))
+  f=String(f||'').trim();
+  if(!f)return '';
+  const did=driveId(f);
+  if(did)return 'https://drive.google.com/thumbnail?id='+did+'&sz=w400';
+  if(f.includes('github.com')&&f.includes('/blob/'))
     return f.replace('https://github.com/','https://raw.githubusercontent.com/').replace('/blob/','/');
-  return f||'';
+  return f;
+}
+/** Si la foto falla: con Drive prueba el servidor alterno lh3; si también falla, muestra la inicial. */
+function imgFail(img){
+  const did=img.dataset.drive;
+  if(did&&!img.dataset.retry){img.dataset.retry='1';img.src='https://lh3.googleusercontent.com/d/'+did+'=w400';return;}
+  const s=document.createElement('span');s.className='pod-ini';s.textContent=img.dataset.ini||'K';
+  img.replaceWith(s);
 }
 /** Una celda puede traer varias URLs separadas por salto de línea, coma o espacio. */
 function splitUrls(v){return String(v||'').split(/[\s,;]+/).map(s=>s.trim()).filter(Boolean);}
@@ -545,7 +564,7 @@ function renderStrip(){
 function renderInfo(ep){
   const first=ep.prof?ep.prof.split(' ')[0]:'';
   const avatar=ep.prof
-    ?(ep.foto?'<img src="'+esc(ep.foto)+'" alt="'+esc(ep.prof)+'">':'<span class="pod-ini">'+esc(first[0]||'K')+'</span>')
+    ?(ep.foto?'<img src="'+esc(ep.foto)+'" alt="'+esc(ep.prof)+'" referrerpolicy="no-referrer" data-ini="'+esc(first[0]||'K')+'" data-drive="'+esc(driveId(ep.foto))+'" onerror="imgFail(this)">':'<span class="pod-ini">'+esc(first[0]||'K')+'</span>')
     :'';
   document.getElementById('podInfo').innerHTML=
     '<span class="eyebrow">'+(ep.src==='prof'?'🎙️ Profesional Koneksi':'🎙️ Episodio')
