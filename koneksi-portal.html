@@ -425,6 +425,46 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
 }
 .svc-ant-badge{display:inline-block;padding:2px 7px;border-radius:20px;background:#FFF3E0;color:#B26A00;font-size:.72rem;font-weight:600;white-space:nowrap}
 .svc-ant-badge.full{background:#E3F2FD;color:#1565C0}
+/* ── COMISIONES POR REFERIDOS ── */
+.com-box{border:1.5px dashed var(--sage);border-radius:10px;padding:12px 14px;margin:4px 0 14px;background:var(--sage-lt)}
+.com-box .com-switch{display:flex;align-items:center;gap:8px;font-size:.88rem;cursor:pointer;color:#3a6855}
+.com-box .com-switch input{width:18px;height:18px;accent-color:#3a6855}
+.com-help{display:block;font-size:.74rem;color:var(--text2);margin:4px 0 0;line-height:1.45}
+.com-body{margin-top:10px}
+.com-body.hidden,.com-rango.hidden{display:none}
+.com-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.com-chip{padding:6px 12px;border-radius:20px;border:1.5px solid var(--border);background:var(--card);font:inherit;font-size:.8rem;font-weight:700;cursor:pointer;color:var(--text2)}
+.com-chip.active{background:#3a6855;border-color:#3a6855;color:#fff}
+.com-otro{display:inline-flex;align-items:center;gap:4px;font-size:.8rem;color:var(--text2)}
+.com-otro input{width:78px;padding:6px 8px;border:1.5px solid var(--border);border-radius:8px;font:inherit;font-size:.82rem;background:var(--bg);color:var(--text)}
+.com-vig{display:flex;gap:14px;flex-wrap:wrap;font-size:.82rem;margin-bottom:8px;color:var(--text)}
+.com-vig label{display:flex;align-items:center;gap:5px;cursor:pointer}
+.com-resumen{display:block;font-size:.76rem;color:#3a6855;line-height:1.45;margin-top:4px}
+.com-nota{display:block;font-size:.74rem;color:#8a5a0a;background:#fff3e0;border-radius:6px;padding:6px 8px;margin-top:6px}
+.svc-com-badge{display:inline-block;padding:2px 7px;border-radius:20px;background:var(--sage-lt);color:#3a6855;font-size:.72rem;font-weight:700;white-space:nowrap}
+.svc-com-badge.off{background:var(--bg2);color:var(--text3)}
+.promo-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;margin-bottom:10px;box-shadow:var(--shadow)}
+.promo-top{display:flex;gap:12px;align-items:center}
+.promo-pct{flex-shrink:0;width:54px;height:54px;border-radius:50%;background:#3a6855;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.95rem}
+.promo-title{font-weight:700;font-size:.92rem;color:var(--text)}
+.promo-sub{font-size:.76rem;color:var(--text2);margin-top:2px}
+.promo-meta{font-size:.78rem;color:var(--text2);margin:8px 0;line-height:1.55}
+.promo-meta b{color:var(--text)}
+.promo-link{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.promo-link input{flex:1;min-width:160px;padding:7px 9px;border:1.5px solid var(--border);border-radius:8px;font:inherit;font-size:.74rem;background:var(--bg);color:var(--text2)}
+.btn-wa{background:#25D366;color:#fff;border:none;text-decoration:none}
+.com-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.com-kpi{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center}
+.com-kpi b{display:block;font-size:1.05rem;color:#3a6855}
+.com-kpi span{font-size:.7rem;color:var(--text2)}
+.com-row{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-bottom:1px solid var(--border);font-size:.8rem;background:var(--card)}
+.com-row:first-child{border-radius:10px 10px 0 0}.com-row:last-child{border-radius:0 0 10px 10px;border-bottom:0}
+.com-row small{color:var(--text2)}
+.com-estado{font-size:.7rem;font-weight:700;padding:1px 7px;border-radius:10px}
+.com-estado.ok{background:var(--sage-lt);color:#3a6855}.com-estado.pend{background:#fff3e0;color:#8a5a0a}
+.com-empty{padding:16px;text-align:center;color:var(--text3);font-size:.82rem;background:var(--card);border-radius:10px;border:1px dashed var(--border)}
+@media(max-width:480px){.com-kpis{grid-template-columns:1fr}}
+
 .ant-toggle{display:flex;gap:8px}
 .ant-opt{flex:1;border:1.5px solid var(--border);border-radius:10px;padding:10px 8px;text-align:center;cursor:pointer;background:var(--surface);transition:border-color .15s,background .15s}
 .ant-opt input{display:none}
@@ -603,6 +643,7 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
     <button class="app-tab" onclick="showTab('perfil',this)">👤 Perfil</button>
     <button class="app-tab" onclick="showTab('fotos',this)">📷 Fotos</button>
     <button class="app-tab" onclick="showTab('ingresos',this)">💰 Ingresos</button>
+    <button class="app-tab" onclick="showTab('comisiones',this)">🤝 Comisiones</button>
   </nav>
 
   <main class="app-main">
@@ -799,6 +840,30 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
             <small id="tallerPagoResumen">El evento es gratuito: las personas se inscriben sin pagar.</small>
           </div>
 
+          <!-- Comisión por referidos -->
+          <div class="com-box" id="talComBox">
+            <label class="com-switch"><input type="checkbox" id="talComActiva" onchange="comToggle('talCom')"> <b>🤝 Comisión por referidos</b></label>
+            <small class="com-help">Otros profesionales de Koneksi promocionan este evento con su propio link y ganan este porcentaje sobre el valor total de cada reserva pagada. Se descuenta de lo que Koneksi te transfiere.</small>
+            <div class="com-body hidden" id="talComBody">
+              <div class="com-chips">
+                <button type="button" class="com-chip" data-v="5" onclick="comChip('talCom',5)">5 %</button>
+                <button type="button" class="com-chip" data-v="10" onclick="comChip('talCom',10)">10 %</button>
+                <button type="button" class="com-chip" data-v="15" onclick="comChip('talCom',15)">15 %</button>
+                <button type="button" class="com-chip" data-v="20" onclick="comChip('talCom',20)">20 %</button>
+                <span class="com-otro">Otro: <input type="number" id="talComPct" min="1" max="30" step="0.5" placeholder="%" oninput="comResumen('talCom')"> %</span>
+              </div>
+              <div class="com-vig">
+                <label><input type="radio" name="talComVig" value="indef" checked onchange="comVig('talCom')"> Hasta el día del evento</label>
+                <label><input type="radio" name="talComVig" value="rango" onchange="comVig('talCom')"> Rango de fechas</label>
+              </div>
+              <div class="time-row com-rango hidden" id="talComRango">
+                <div class="field"><label>Desde</label><input type="date" id="talComDesde" onchange="comResumen('talCom')"></div>
+                <div class="field"><label>Hasta</label><input type="date" id="talComHasta" onchange="comResumen('talCom')"></div>
+              </div>
+              <small class="com-resumen" id="talComResumen"></small>
+              <small class="com-nota" id="talComNota" style="display:none"></small>
+            </div>
+          </div>
           <button class="btn btn-primary" onclick="addTallerEvento()">🎓 Crear evento</button>
         </div><!-- /addTaller -->
 
@@ -864,6 +929,30 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
           <div class="field">
             <label>Observación (recomendaciones para el cliente)</label>
             <textarea id="svcObservacion" rows="3" placeholder="Ej: Recuerda llegar 15 min antes, traer ropa cómoda..." style="width:100%;resize:vertical;padding:8px;border:1.5px solid var(--border);border-radius:8px;font-size:.88rem;font-family:inherit;background:var(--surface);color:var(--text1)"></textarea>
+          </div>
+          <!-- Comisión por referidos -->
+          <div class="com-box" id="svcComBox">
+            <label class="com-switch"><input type="checkbox" id="svcComActiva" onchange="comToggle('svcCom')"> <b>🤝 Comisión por referidos</b></label>
+            <small class="com-help">Otros profesionales de Koneksi promocionan este servicio con su propio link y ganan este porcentaje sobre el valor total de cada reserva pagada. Se descuenta de lo que Koneksi te transfiere.</small>
+            <div class="com-body hidden" id="svcComBody">
+              <div class="com-chips">
+                <button type="button" class="com-chip" data-v="5" onclick="comChip('svcCom',5)">5 %</button>
+                <button type="button" class="com-chip" data-v="10" onclick="comChip('svcCom',10)">10 %</button>
+                <button type="button" class="com-chip" data-v="15" onclick="comChip('svcCom',15)">15 %</button>
+                <button type="button" class="com-chip" data-v="20" onclick="comChip('svcCom',20)">20 %</button>
+                <span class="com-otro">Otro: <input type="number" id="svcComPct" min="1" max="30" step="0.5" placeholder="%" oninput="comResumen('svcCom')"> %</span>
+              </div>
+              <div class="com-vig">
+                <label><input type="radio" name="svcComVig" value="indef" checked onchange="comVig('svcCom')"> Indefinida</label>
+                <label><input type="radio" name="svcComVig" value="rango" onchange="comVig('svcCom')"> Rango de fechas</label>
+              </div>
+              <div class="time-row com-rango hidden" id="svcComRango">
+                <div class="field"><label>Desde</label><input type="date" id="svcComDesde" onchange="comResumen('svcCom')"></div>
+                <div class="field"><label>Hasta</label><input type="date" id="svcComHasta" onchange="comResumen('svcCom')"></div>
+              </div>
+              <small class="com-resumen" id="svcComResumen"></small>
+              <small class="com-nota" id="svcComNota" style="display:none"></small>
+            </div>
           </div>
           <div style="display:flex;gap:8px">
             <button class="btn btn-primary" onclick="saveService()">💾 Guardar</button>
@@ -1072,6 +1161,31 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
 
     </div><!-- /tabIngresos -->
 
+    <!-- ── COMISIONES TAB ──────────────────────────────────── -->
+    <div class="tab-panel hidden" id="tabComisiones">
+      <p class="section-title">🤝 Promociona y gana</p>
+      <div class="perfil-section">
+        <p style="font-size:.82rem;color:var(--text2);line-height:1.55;margin:0">
+          Comparte en tus estados y redes los servicios y eventos de otros profesionales con <b>tu link personal</b>.
+          Cuando alguien reserve y pague con tu link dentro de la vigencia, ganas el porcentaje indicado sobre el valor total.
+          Koneksi te lo transfiere en la liquidación. Tu código: <b id="comMiCodigo">—</b>
+        </p>
+        <p style="font-size:.78rem;color:var(--text2);line-height:1.5;margin:8px 0 0">
+          ¿Quieres que otros promocionen lo tuyo? Activa <b>🤝 Comisión por referidos</b> al crear o editar un servicio (pestaña Servicios) o un evento (Agenda → Talleres).
+        </p>
+      </div>
+      <div id="comKpis"></div>
+      <p class="section-title">Promociones de otros profesionales</p>
+      <div id="comOtrasWrap"><div class="com-empty">Cargando…</div></div>
+      <p class="section-title">Mis promociones activas</p>
+      <div id="comMiasWrap"></div>
+      <p class="section-title">Comisiones ganadas con mi link</p>
+      <div id="comGanadasWrap"></div>
+      <p class="section-title">Comisiones que pago por referidos</p>
+      <div id="comPagadasWrap"></div>
+      <div style="text-align:center;margin:14px 0"><button class="btn btn-secondary btn-sm" onclick="loadComisiones()">🔄 Actualizar</button></div>
+    </div><!-- /tabComisiones -->
+
   </main>
 </div><!-- /dashboard -->
 
@@ -1244,6 +1358,7 @@ function showTab(tab, btn) {
   if (tab === 'fotos' && !MEDIA.length) loadMedia();
   if (tab === 'servicios' && !SERVICES.length) loadServices();
   if (tab === 'ingresos') initIngresoTab();
+  if (tab === 'comisiones') loadComisiones();
 }
 
 function showSubTab(id, btn) {
@@ -2010,6 +2125,7 @@ function renderServices() {
       + (sede ? '<span class="svc-price">' + sede + '</span>' : '')
       + (dom  ? '<span class="svc-price">' + dom  + '</span>' : '')
       + antBadge
+      + comBadge(s.comision)
       + dimBadge
       + '</div>'
       + obsTxt
@@ -2037,6 +2153,7 @@ function showServiceForm(row) {
       document.getElementById('svcObservacion').value  = s.observacion || '';
       document.getElementById('svcDimension').value    = s.dimension   || '';
       _setAnticipoRadio(s.anticipoPct === 100 ? 100 : 50);
+      comSet('svcCom', s.comision || null);
     }
     title.textContent = 'Editar servicio';
   } else {
@@ -2046,6 +2163,7 @@ function showServiceForm(row) {
     document.getElementById('svcObservacion').value  = '';
     document.getElementById('svcDimension').value    = '';
     _setAnticipoRadio(50);
+    comSet('svcCom', null);
     title.textContent = 'Nuevo servicio';
   }
   document.getElementById('serviceFormWrap').classList.remove('hidden');
@@ -2073,21 +2191,23 @@ function saveService() {
   const dimension   = document.getElementById('svcDimension').value.trim();
   const anticipoPct = _getAnticipoRadio();
   if (!nombre) { toast('Ingresa el nombre del servicio', 'err'); return; }
+  const comision = comGet('svcCom');
+  if (!comision) return;
 
   showLoading();
   if (_editingSvcRow) {
-    runGAS('updateService', [SESSION.correo, SESSION.clave, _editingSvcRow, nombre, precioSede, precioDom, observacion, dimension, anticipoPct], function(r) {
+    runGAS('updateService', [SESSION.correo, SESSION.clave, _editingSvcRow, nombre, precioSede, precioDom, observacion, dimension, anticipoPct, comision], function(r) {
       hideLoading();
       if (!r) return;
-      toast(r.msg || 'Servicio actualizado', 'ok');
+      toast(r.msg || 'Servicio actualizado', 'ok', r.avisados ? 7000 : 3500);
       hideServiceForm();
       loadServices();
     });
   } else {
-    runGAS('addService', [SESSION.correo, SESSION.clave, nombre, precioSede, precioDom, (SESSION.codigo||''), observacion, dimension, anticipoPct], function(r) {
+    runGAS('addService', [SESSION.correo, SESSION.clave, nombre, precioSede, precioDom, (SESSION.codigo||''), observacion, dimension, anticipoPct, comision], function(r) {
       hideLoading();
       if (!r) return;
-      toast(r.msg || 'Servicio agregado', 'ok');
+      toast(r.msg || 'Servicio agregado', 'ok', r.avisados ? 7000 : 3500);
       hideServiceForm();
       loadServices();
     });
@@ -2424,6 +2544,7 @@ function editarTaller(idx) {
   document.getElementById('tallerDireccion').value = t.direccion  || '';
   document.getElementById('tallerCupo').value      = t.cupoMax    || 10;
   setTallerPago(t.precio || 0, t.anticipoPct || 50);
+  comSet('talCom', t.comision || null);
 
   // Fecha: convertir dd/MM/yyyy → yyyy-MM-dd para el input date
   if (t.fecha) {
@@ -2478,6 +2599,7 @@ function cancelarEdicionTaller() {
   document.getElementById('tallerCupo').value      = '10';
   document.getElementById('tallerFecha').value     = new Date().toISOString().split('T')[0];
   setTallerPago(0, 50);
+  comSet('talCom', null);
 
   var btnCrear = document.querySelector('#addTaller .btn.btn-primary');
   if (btnCrear) {
@@ -2508,12 +2630,15 @@ function updateTallerEvento() {
   if (!cupoRaw || cupoRaw < 2) { toast('El cupo mínimo es 2 personas', 'err'); return; }
   const pago = _leerPagoTaller();
   if (!pago) return;
+  const comision = comGet('talCom', fecha);
+  if (!comision) return;
 
   const [y, m, d] = fecha.split('-');
   const fechaFmt  = d + '/' + m + '/' + y;
   const profCodigo = (SESSION && SESSION.codigo) ? SESSION.codigo : '';
 
   const tallerSlot = {
+    comision:    comision,
     fecha:       fechaFmt,
     hora:        hora,
     tipo:        _tallerTipoSeleccionado,
@@ -2530,7 +2655,7 @@ function updateTallerEvento() {
   runGAS('updateTaller', [SESSION.correo, SESSION.clave, _tallerEditandoRow, tallerSlot], function(r) {
     hideLoading();
     if (!r) return;
-    toast(r.msg || 'Evento actualizado correctamente', 'ok');
+    toast(r.msg || 'Evento actualizado correctamente', 'ok', r.avisados ? 7000 : 3500);
     cancelarEdicionTaller();
     loadTalleres();
   });
@@ -2551,12 +2676,15 @@ function addTallerEvento() {
   if (!cupoRaw || cupoRaw < 2) { toast('El cupo mínimo es 2 personas', 'err'); return; }
   const pago = _leerPagoTaller();
   if (!pago) return;
+  const comision = comGet('talCom', fecha);
+  if (!comision) return;
 
   const [y, m, d] = fecha.split('-');
   const fechaFmt  = d + '/' + m + '/' + y;
   const profCodigo = (SESSION && SESSION.codigo) ? SESSION.codigo : '';
 
   const tallerSlot = {
+    comision:  comision,
     fecha:     fechaFmt,
     hora:      hora,
     modalidad: 'Taller',
@@ -2575,7 +2703,7 @@ function addTallerEvento() {
   runGAS('addTallerSlot', [SESSION.correo, SESSION.clave, tallerSlot], function(r) {
     hideLoading();
     if (!r) return;
-    toast(r.msg || (_tallerTipoSeleccionado + ' creado correctamente'), 'ok');
+    toast(r.msg || (_tallerTipoSeleccionado + ' creado correctamente'), 'ok', r.avisados ? 7000 : 3500);
     // Limpiar formulario
     document.getElementById('tallerNombre').value    = '';
     document.getElementById('tallerDesc').value      = '';
@@ -2583,6 +2711,7 @@ function addTallerEvento() {
     document.getElementById('tallerDireccion').value = '';
     document.getElementById('tallerCupo').value      = '10';
     setTallerPago(0, 50);
+    comSet('talCom', null);
     // Ir a la vista de talleres
     var subTabs = document.querySelectorAll('.sub-tab');
     showSubTab('verTalleres', subTabs[2]);
@@ -2653,6 +2782,7 @@ function renderTalleres() {
       + '<span>💳 ' + (parseInt(t.precio || 0, 10) > 0
           ? '$' + parseInt(t.precio, 10).toLocaleString('es-CO') + ' · cobra ' + (parseInt(t.anticipoPct, 10) === 100 ? '100 %' : '50 % anticipo')
           : 'Gratuito') + '</span>'
+      + (t.comision ? comBadge(t.comision) : '')
       + '</div>'
       + (t.descripcion ? '<div class="taller-list-desc">' + esc(t.descripcion) + '</div>' : '')
       + '<div class="taller-list-dir">📍 ' + esc(t.direccion || '—') + '</div>'
@@ -2770,6 +2900,230 @@ function confirmarEliminarTaller(row, nombre) {
 // ════════════════════════════════════════════════════════════
 //  HTML ESCAPE
 // ════════════════════════════════════════════════════════════
+// ════════════════════════════════════════════════════════════
+//  COMISIONES POR REFERIDOS
+//  Prefijos de formulario: svcCom (servicio) · talCom (taller/evento)
+// ════════════════════════════════════════════════════════════
+const COM_MAX = 30;
+const _comCtx = {};   // estado previo de la comisión cargada en cada formulario
+
+function _comEl(P, id) { return document.getElementById(P + id); }
+function _hoyISO() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function _isoTxt(k) { return k ? k.split('-').reverse().join('/') : ''; }
+
+function comToggle(P) {
+  const on = _comEl(P, 'Activa').checked;
+  _comEl(P, 'Body').classList.toggle('hidden', !on);
+  if (on && !_comEl(P, 'Pct').value) comChip(P, 10);
+  comResumen(P);
+}
+function comChip(P, v) {
+  _comEl(P, 'Pct').value = v;
+  comResumen(P);
+}
+function comVig(P) {
+  const r = document.querySelector('input[name="' + P + 'Vig"]:checked');
+  _comEl(P, 'Rango').classList.toggle('hidden', !(r && r.value === 'rango'));
+  comResumen(P);
+}
+function _comPrecios(P) {
+  if (P === 'talCom') {
+    const p = typeof _tallerPrecioNum === 'function' ? _tallerPrecioNum() : 0;
+    return [{ l: 'por inscripción', v: p }];
+  }
+  const ps = parseInt(document.getElementById('svcPrecioSede').value, 10) || 0;
+  const pd = parseInt(document.getElementById('svcPrecioDom').value, 10) || 0;
+  const out = [];
+  if (ps) out.push({ l: 'en sede', v: ps });
+  if (pd) out.push({ l: 'a domicilio', v: pd });
+  return out;
+}
+function comResumen(P) {
+  const box = _comEl(P, 'Box'); if (!box) return;
+  const pct = parseFloat(_comEl(P, 'Pct').value) || 0;
+  document.querySelectorAll('#' + P + 'Box .com-chip').forEach(function(b) {
+    b.classList.toggle('active', parseFloat(b.dataset.v) === pct);
+  });
+  const res = _comEl(P, 'Resumen');
+  if (!_comEl(P, 'Activa').checked) { res.textContent = ''; return; }
+  const rango = (document.querySelector('input[name="' + P + 'Vig"]:checked') || {}).value === 'rango';
+  const desde = _comEl(P, 'Desde').value, hasta = _comEl(P, 'Hasta').value;
+  let vig;
+  if (!rango || (!desde && !hasta)) vig = P === 'talCom' ? 'hasta el día del evento' : 'indefinida';
+  else if (desde && hasta) vig = 'del ' + _isoTxt(desde) + ' al ' + _isoTxt(hasta);
+  else if (hasta) vig = 'hasta el ' + _isoTxt(hasta);
+  else vig = 'desde el ' + _isoTxt(desde);
+  const gana = _comPrecios(P).filter(function(x) { return x.v; })
+    .map(function(x) { return '$' + Math.round(x.v * pct / 100).toLocaleString('es-CO') + ' ' + x.l; }).join(' · ');
+  const prev = _comCtx[P];
+  const avisara = !prev || !prev.avisada || prev.estado === 'Finalizada';
+  res.textContent = pct
+    ? '💰 Quien te refiera gana ' + pct + ' %' + (gana ? ' (' + gana + ')' : '') + ' · vigencia ' + vig + '. '
+      + (avisara ? 'Al guardar se enviará un correo a los demás profesionales con su link personal.'
+                 : 'Los profesionales ya fueron avisados de esta promoción (no se reenvía el correo).')
+    : 'Elige o escribe el porcentaje.';
+}
+
+/** Carga en el formulario la comisión guardada (null = vacío) */
+function comSet(P, c) {
+  if (!_comEl(P, 'Box')) return;
+  _comCtx[P] = c || null;
+  const nota = _comEl(P, 'Nota');
+  nota.style.display = 'none'; nota.textContent = '';
+  _comEl(P, 'Activa').checked = !!(c && c.activa);
+  _comEl(P, 'Pct').value = c && c.pct ? c.pct : '';
+  const rango = !!(c && (c.desde || c.hasta));
+  document.querySelectorAll('input[name="' + P + 'Vig"]').forEach(function(r) {
+    r.checked = r.value === (rango ? 'rango' : 'indef');
+  });
+  _comEl(P, 'Desde').value = c && c.desde ? c.desde : '';
+  _comEl(P, 'Hasta').value = c && c.hasta && rango ? c.hasta : '';
+  if (c && c.estado === 'Finalizada') {
+    nota.textContent = '⏳ La promoción anterior (' + c.pct + ' %) finalizó. Si la activas con nuevas fechas se avisará otra vez a todos los profesionales.';
+    nota.style.display = 'block';
+    _comEl(P, 'Hasta').value = '';
+  } else if (c && c.estado === 'Inactiva') {
+    nota.textContent = 'La comisión está desactivada. Puedes volver a activarla cuando quieras.';
+    nota.style.display = 'block';
+  }
+  _comEl(P, 'Body').classList.toggle('hidden', !_comEl(P, 'Activa').checked && !(c && c.estado === 'Finalizada'));
+  _comEl(P, 'Rango').classList.toggle('hidden', !rango);
+  comResumen(P);
+}
+
+/** Lee y valida el bloque. Devuelve el objeto para el servidor o null si hay error. */
+function comGet(P, fechaEvento) {
+  if (!_comEl(P, 'Box')) return { activa: false };
+  if (!_comEl(P, 'Activa').checked) return { activa: false };
+  const pct = parseFloat(String(_comEl(P, 'Pct').value).replace(',', '.')) || 0;
+  if (pct <= 0) { toast('Indica el porcentaje de comisión por referido', 'err'); return null; }
+  if (pct > COM_MAX) { toast('La comisión por referido no puede superar el ' + COM_MAX + ' %', 'err'); return null; }
+  const rango = (document.querySelector('input[name="' + P + 'Vig"]:checked') || {}).value === 'rango';
+  let desde = rango ? _comEl(P, 'Desde').value : '';
+  let hasta = rango ? _comEl(P, 'Hasta').value : '';
+  if (rango && !desde && !hasta) { toast('Indica las fechas de la comisión o elige "' + (P === 'talCom' ? 'Hasta el día del evento' : 'Indefinida') + '"', 'err'); return null; }
+  if (hasta && hasta < _hoyISO()) { toast('La fecha final de la comisión ya pasó', 'err'); return null; }
+  if (desde && hasta && hasta < desde) { toast('La fecha final de la comisión debe ser posterior a la inicial', 'err'); return null; }
+  if (P === 'talCom') {
+    if (!(_tallerPrecioNum() > 0)) { toast('La comisión por referidos solo aplica a eventos con precio', 'err'); return null; }
+    if (fechaEvento && desde && desde > fechaEvento) { toast('La comisión no puede empezar después del evento', 'err'); return null; }
+  }
+  return { activa: true, pct: pct, desde: desde, hasta: hasta };
+}
+
+/** Insignia para las listas de servicios y talleres */
+function comBadge(c) {
+  if (!c) return '';
+  if (c.estado === 'Finalizada') return '<span class="svc-com-badge off">🤝 Comisión finalizada</span>';
+  if (c.estado === 'Inactiva') return '<span class="svc-com-badge off">🤝 Comisión desactivada</span>';
+  let t = '🤝 Comisión ' + c.pct + ' %';
+  if (c.estado === 'Programada' && c.desde) t += ' · desde ' + _isoTxt(c.desde);
+  if (c.hasta) t += ' · hasta ' + _isoTxt(c.hasta);
+  return '<span class="svc-com-badge" title="Otros profesionales ganan este % por reservas pagadas con su link">' + t + '</span>';
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  ['svcPrecioSede', 'svcPrecioDom'].forEach(function(id) {
+    const el = document.getElementById(id); if (el) el.addEventListener('input', function() { comResumen('svcCom'); });
+  });
+  const tp = document.getElementById('tallerPrecio');
+  if (tp) tp.addEventListener('input', function() { comResumen('talCom'); });
+});
+
+// ── Pestaña 🤝 Comisiones ────────────────────────────────────
+let PROMOS = [];
+
+function loadComisiones() {
+  document.getElementById('comOtrasWrap').innerHTML = '<div class="com-empty">Cargando promociones…</div>';
+  runGAS('getPromociones', [SESSION.correo, SESSION.clave], function(r) {
+    if (!r) { document.getElementById('comOtrasWrap').innerHTML = '<div class="com-empty">No se pudieron cargar las promociones.</div>'; return; }
+    document.getElementById('comMiCodigo').textContent = (r.miCodigo || '—').toUpperCase();
+    PROMOS = (r.otras || []).concat(r.mias || []);
+    const nOtras = (r.otras || []).length;
+    document.getElementById('comOtrasWrap').innerHTML = nOtras
+      ? r.otras.map(function(p, i) { return _promoCard(p, i, false); }).join('')
+      : '<div class="com-empty">Por ahora ningún otro profesional tiene promociones activas.<br>Te avisaremos por correo cuando alguien cree una.</div>';
+    document.getElementById('comMiasWrap').innerHTML = (r.mias || []).length
+      ? r.mias.map(function(p, i) { return _promoCard(p, nOtras + i, true); }).join('')
+      : '<div class="com-empty">No tienes promociones activas. Actívalas desde tus servicios o eventos.</div>';
+  });
+  runGAS('getMisComisiones', [SESSION.correo, SESSION.clave], function(r) {
+    if (!r) return;
+    const t = r.totales || {};
+    const k = function(v, l) { return '<div class="com-kpi"><b>' + v + '</b><span>' + l + '</span></div>'; };
+    document.getElementById('comKpis').innerHTML = '<div class="com-kpis">'
+      + k(_cop(t.ganadoPagado), 'Ganado (reservas pagadas)')
+      + k(_cop(t.ganadoPendiente), 'En espera de pago del cliente')
+      + k(_cop(t.pagoReferidos), 'Pago a otros por referidos') + '</div>';
+    document.getElementById('comGanadasWrap').innerHTML = _comLista(r.ganadas || [], true);
+    document.getElementById('comPagadasWrap').innerHTML = _comLista(r.pagadas || [], false);
+  });
+}
+
+function _promoCard(p, i, mia) {
+  const sub = p.tipo === 'taller'
+    ? esc(p.tipoEvento || 'Evento') + ' de ' + esc(p.dueno) + ' · 📅 ' + esc(p.fecha) + ' ' + esc(p.hora)
+    : 'Servicio de ' + esc(p.dueno) + (p.dimension ? ' · ' + esc(p.dimension) : '');
+  let valor, gana;
+  if (p.tipo === 'taller') {
+    valor = _cop(p.precio) + ' por persona' + (p.cuposLibres != null ? ' · ' + p.cuposLibres + ' cupos libres' : '');
+    gana = _cop(p.gana) + ' por inscripción';
+  } else {
+    valor = [p.precioSede ? 'Sede ' + _cop(p.precioSede) : '', p.precioDom ? 'Domicilio ' + _cop(p.precioDom) : ''].filter(Boolean).join(' · ') || '—';
+    gana = [p.precioSede ? _cop(p.ganaSede) + ' (sede)' : '', p.precioDom ? _cop(p.ganaDom) + ' (domicilio)' : ''].filter(Boolean).join(' · ') || '—';
+  }
+  const empieza = !p.vigenteHoy && p.desde ? ' <span class="com-estado pend">empieza el ' + _isoTxt(p.desde) + '</span>' : '';
+  return '<div class="promo-card">'
+    + '<div class="promo-top"><div class="promo-pct">' + p.pct + '%</div><div>'
+    + '<div class="promo-title">' + esc(p.nombre) + '</div><div class="promo-sub">' + sub + '</div></div></div>'
+    + '<div class="promo-meta">💳 Valor: <b>' + valor + '</b><br>'
+    + (mia ? '💰 Quien te refiera gana: <b>' + gana + '</b>' : '💰 Tú ganas: <b>' + gana + '</b>')
+    + '<br>⏳ Vigencia: ' + esc(p.vigencia) + empieza + '</div>'
+    + (mia ? '<div class="promo-meta" style="margin-top:0">Los demás profesionales ya recibieron su link personal por correo y lo ven en esta misma pestaña.</div>' : '')
+    + '<div class="promo-link"><input readonly value="' + esc(p.link) + '" onclick="this.select()">'
+    + '<button class="btn btn-secondary btn-sm" onclick="copiarPromo(' + i + ')">📋 Copiar' + (mia ? '' : ' mi link') + '</button>'
+    + '<a class="btn btn-sm btn-wa" target="_blank" rel="noopener" href="' + _waPromo(p) + '">WhatsApp</a></div>'
+    + '</div>';
+}
+
+function _waPromo(p) {
+  const txt = p.tipo === 'taller'
+    ? '🎓 ' + (p.tipoEvento || 'Evento') + ' *' + p.nombre + '* con ' + p.dueno + ' — ' + p.fecha + ' ' + p.hora + '. Inscríbete aquí 👉 ' + p.link
+    : '🌿 Te recomiendo *' + p.nombre + '* con ' + p.dueno + ' en Koneksi. Reserva aquí 👉 ' + p.link;
+  return 'https://wa.me/?text=' + encodeURIComponent(txt);
+}
+
+function copiarPromo(i) {
+  const p = PROMOS[i]; if (!p) return;
+  const ok = function() { toast('Link copiado. ¡Compártelo en tus estados!', 'ok'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(p.link).then(ok).catch(function() { _copiarFallback(p.link); ok(); });
+  } else { _copiarFallback(p.link); ok(); }
+}
+function _copiarFallback(txt) {
+  const ta = document.createElement('textarea');
+  ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  ta.remove();
+}
+
+function _comLista(lista, ganadas) {
+  if (!lista.length) return '<div class="com-empty">' + (ganadas
+    ? 'Aún no tienes reservas con tu link. Comparte una promoción para empezar a ganar.'
+    : 'Ninguna de tus reservas ha llegado por referidos todavía.') + '</div>';
+  return '<div>' + lista.map(function(x) {
+    const quien = ganadas ? 'de ' + esc(x.dueno) : 'referido por ' + esc(x.referido);
+    return '<div class="com-row"><div><b>' + esc(x.servicio) + '</b> <small>(' + x.tipo + ' ' + quien + ')</small><br>'
+      + '<small>📅 ' + esc(x.fecha) + ' ' + esc(x.hora) + ' · Cliente: ' + esc(x.cliente) + ' · ' + _cop(x.valor) + ' × ' + x.pct + ' %</small></div>'
+      + '<div style="text-align:right;white-space:nowrap"><b>' + (ganadas ? '' : '-') + _cop(x.comision) + '</b><br>'
+      + '<span class="com-estado ' + (x.pagada ? 'ok' : 'pend') + '">' + (x.pagada ? 'Cliente pagó' + (x.fechaPago ? ' ' + esc(x.fechaPago) : '') : 'Cliente aún no paga') + '</span></div></div>';
+  }).join('') + '</div>';
+}
+
 function esc(s) {
   if (s == null) return '';
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')

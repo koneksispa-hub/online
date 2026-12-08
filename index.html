@@ -1557,7 +1557,7 @@ async function loadTeam(){
     if(window._profToOpen){
       const pname=window._profToOpen.toLowerCase();
       window._profToOpen=null;
-      const found=teamData.find(t=>t.name.toLowerCase().includes(pname));
+      const found=_buscarProf(pname);
       if(found){
         setTimeout(()=>openTeamModal(found,found.fotoPerfil||_PHOTO_FALLBACK[found.name.split(' ')[0].toLowerCase()]||null),450);
       }
@@ -1565,11 +1565,11 @@ async function loadTeam(){
     if(window._bookToOpen){
       const bname=window._bookToOpen.toLowerCase();
       window._bookToOpen=null;
-      const found=teamData.find(t=>t.name.toLowerCase().includes(bname));
+      const found=_buscarProf(bname);
       if(found){
         const _bPresel={profesional:found.name,codigo:found.codigo||'',svcs:found.svcs||''};
         // Abrir wizard de inmediato (el usuario ve En sede/A domicilio mientras carga extras)
-        setTimeout(()=>openBookingWizard(_bPresel),450);
+        setTimeout(()=>{openBookingWizard(_bPresel);if(window._svcToPick){bwS._svcPrefer=window._svcToPick;window._svcToPick=null;}},450);
         // Cargar servicios propios del profesional (SERVICIOS COLA) en paralelo
         // Mismo patrón que _loadProfExtras: siempre fetch, codigo opcional
         fetch(GAS_CONTACT+'?profesional='+encodeURIComponent(found.name)+(found.codigo?'&codigo='+encodeURIComponent(found.codigo):'')+  '&action=getProfServices')
@@ -1821,6 +1821,12 @@ async function _loadProfExtras(profName,codigo){
           </div>`;
         });
         elt.innerHTML=th;
+        // Link de promoción (?ev=ID): abrir directamente la inscripción del evento
+        if(window._evToOpen){
+          const evId=window._evToOpen;window._evToOpen=null;
+          const evx=dt.talleres.find(x=>x.id===evId);
+          if(evx&&evx.cupoMax-evx.inscritos>0)setTimeout(()=>abrirInscripcionTaller(evx),500);
+        }
       }else{
         elt.innerHTML='';
       }
@@ -2024,7 +2030,8 @@ async function enviarInscripcion(e){
       codigo:_insEvento.codigo||'',
       tallerNombre:_insEvento.nombre||'',
       tallerFecha:_insEvento.fecha||'',
-      tallerHora:_insEvento.hora||''
+      tallerHora:_insEvento.hora||'',
+      ref:_getRef()
     });
     const r=await fetch(GAS_CONTACT+'?'+params.toString());
     const d=await r.json();
@@ -2394,6 +2401,14 @@ function bwStep1(c){
     });
     extraRows+='</div>';
   }
+  // Link de promoción (?svc=…): seleccionar automáticamente ese servicio propio
+  if(bwS._svcPrefer&&bwS._extraServices&&bwS._extraServices.length){
+    const pref=_ns(bwS._svcPrefer);
+    let ix=bwS._extraServices.findIndex(s=>_ns(s.servicio)===pref);
+    if(ix<0)ix=bwS._extraServices.findIndex(s=>_ns(s.servicio).includes(pref)||pref.includes(_ns(s.servicio)));
+    bwS._svcPrefer=null;
+    if(ix>=0){bwPickExtraSvc(ix);return;}
+  }
   c.innerHTML=`<button class="bw-back" onclick="bwBack()">← Atrás</button>
   <p class="bw-label">Elige el servicio</p>
   <div class="bw-svc-list">${rows||'<p class="bw-loading">Sin servicios de Koneksi para este profesional.</p>'}</div>
@@ -2588,7 +2603,8 @@ async function bwSubmit(e){
       duracion:bwS._svcDur||60,
       observacion:bwS.notas||'',
       direccion:bwS.direccion||'',
-      dirSede:_dirSedeToBook
+      dirSede:_dirSedeToBook,
+      ref:_getRef()
     });
     const r=await fetch(GAS_CONTACT+'?'+params.toString());
     const data=await r.json();
@@ -2697,6 +2713,42 @@ function bwStep5(c){
   </div>`;
 }
 
+/* ── Comisiones por referidos ──────────────────────────────────────────────
+   ?ref=k03  → se guarda 7 días en este navegador y viaja con la reserva.
+   ?ev=ID    → abre la inscripción de ese evento (junto con ?prof=)
+   ?svc=Nom  → preselecciona ese servicio propio (junto con ?book=)
+   El servidor valida que la comisión esté vigente; si no, la reserva es normal. */
+const _REF_KEY='ks_ref_v1',_REF_DIAS=7;
+function _getRef(){
+  try{
+    const o=JSON.parse(localStorage.getItem(_REF_KEY)||'null');
+    if(o&&o.c&&Date.now()-o.t<_REF_DIAS*86400000)return o.c;
+  }catch(e){}
+  return '';
+}
+(function(){
+  const sp=new URLSearchParams(window.location.search);
+  const ref=(sp.get('ref')||'').trim().toLowerCase().replace(/[^a-z0-9]/g,'');
+  if(ref&&ref.length<=12){try{localStorage.setItem(_REF_KEY,JSON.stringify({c:ref,t:Date.now()}));}catch(e){}}
+  const ev=(sp.get('ev')||'').trim();
+  if(ev)window._evToOpen=ev;
+  const svc=(sp.get('svc')||'').trim();
+  if(svc)window._svcToPick=svc;
+  if(ref||ev||svc){
+    // Quitar solo ref/ev/svc de la barra (prof/book los procesa el bloque siguiente)
+    ['ref','ev','svc'].forEach(k=>sp.delete(k));
+    const q=sp.toString();
+    history.replaceState(null,'',window.location.pathname+(q?'?'+q:'')+window.location.hash);
+  }
+})();
+/* Busca un profesional por código (k01), nombre exacto o parte del nombre */
+function _buscarProf(q){
+  const n=s=>(s||'').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+  const k=n(q);
+  if(!k||typeof teamData==='undefined')return null;
+  return teamData.find(t=>n(t.codigo)===k)||teamData.find(t=>n(t.name)===k)||teamData.find(t=>n(t.name).includes(k))||null;
+}
+
 /* Detectar regreso desde Wompi (?wompi=ok) y mostrar toast de confirmación */
 (function(){
   const sp=new URLSearchParams(window.location.search);
@@ -2719,8 +2771,8 @@ function bwStep5(c){
   const sp=new URLSearchParams(window.location.search);
   const prof=sp.get('prof');
   if(prof){
-    history.replaceState(null,'',window.location.pathname+window.location.hash);
-    window._profToOpen=decodeURIComponent(prof);
+    window._profToOpen=prof;
+    if(!sp.get('book'))history.replaceState(null,'',window.location.pathname+window.location.hash);
   }
 })();
 
@@ -2730,7 +2782,7 @@ function bwStep5(c){
   const book=sp.get('book');
   if(book){
     history.replaceState(null,'',window.location.pathname+window.location.hash);
-    window._bookToOpen=decodeURIComponent(book);
+    window._bookToOpen=book;
   }
 })();
 

@@ -633,16 +633,17 @@ function renderReport() {
   let h = '<div class="print-head"><h2 style="font-family:var(--fd);font-size:1.6rem">Koneksi · Informe de ingresos</h2><p>' + periodoTxt() + ' · ' + esc(profNombreFiltro()) + '</p></div>';
   h += '<p style="font-size:.8rem;color:var(--muted);margin-bottom:10px">Periodo <b>' + periodoTxt() + '</b> · Comisión general <b>' + pctTxt(c.comGen) + '</b> · Eventos grupales <b>' + pctTxt(c.comTal) + '</b> · IVA sobre comisión <b>' + pctTxt(c.iva) + '</b> · PLUS con pasarela propia: sin descuento.</p>';
   const kp = (l, v, ok) => '<div class="card kpi"><div class="l">' + l + '</div><div class="v' + (ok ? ' ok' : '') + '">' + v + '</div></div>';
-  h += '<div class="kpis">' + kp('Pagos recibidos', t.n) + kp('Ingresos recibidos', cop(t.anticipo)) + kp('Comisión', cop(t.comision)) + kp('IVA', cop(t.iva)) + kp('A transferir', cop(t.transferir), 1) + '</div>';
+  h += '<div class="kpis">' + kp('Pagos recibidos', t.n) + kp('Ingresos recibidos', cop(t.anticipo)) + kp('Comisión', cop(t.comision)) + kp('IVA', cop(t.iva)) + kp('A transferir', cop(t.transferir), 1)
+    + ((t.comRef || t.comRefDirecto) ? kp('🤝 Comisiones referidos', cop((t.comRef || 0) + (t.comRefDirecto || 0))) : '') + '</div>';
   if (!R.rows.length) { $('reportArea').innerHTML = h + '<div class="card empty">No se registraron ingresos en este periodo.</div>'; return; }
 
   R.profesionales.forEach(P => {
     const k = P.codigo || norm(P.nombre);
     const filas = R.rows.filter(r => (r.codigo || norm(r.profesional)) === k);
     h += '<div class="prof-block" style="margin-bottom:18px"><h3 style="font-family:var(--fd);font-size:1.35rem;margin:6px 0">' + esc(P.nombre) + ' ' + verBadge(P.version) + (P.exento ? ' <span class="badge b-on">Pasarela propia · sin descuento</span>' : '') + '</h3>'
-      + '<div class="card tbl-wrap"><table class="t"><thead><tr><th>Fecha pago</th><th>Fecha cita</th><th>Cliente</th><th>Servicio / evento</th><th>Tipo</th><th class="r">Valor servicio</th><th class="r">Anticipo recibido</th><th class="r">% Com.</th><th class="r">Comisión</th><th class="r">IVA</th><th class="r">A descontar</th><th class="r">A transferir</th></tr></thead><tbody>'
-      + filas.map(r => '<tr><td>' + r.fechaPago + '</td><td>' + r.fechaCita + ' ' + esc(r.hora) + '</td><td>' + esc(r.cliente) + '</td><td>' + esc(r.servicio) + '</td><td>' + r.tipo + '</td><td class="r">' + cop(r.valor) + '</td><td class="r">' + cop(r.anticipo) + '</td><td class="r">' + pctTxt(r.pct) + '</td><td class="r">' + cop(r.comision) + '</td><td class="r">' + cop(r.iva) + '</td><td class="r">' + cop(r.descontar) + '</td><td class="r"><b>' + cop(r.transferir) + '</b></td></tr>').join('')
-      + '<tr class="sub"><td colspan="5">Subtotal ' + esc(P.nombre) + '</td><td class="r">' + cop(P.total.valor) + '</td><td class="r">' + cop(P.total.anticipo) + '</td><td></td><td class="r">' + cop(P.total.comision) + '</td><td class="r">' + cop(P.total.iva) + '</td><td class="r">' + cop(P.total.descontar) + '</td><td class="r">' + cop(P.total.transferir) + '</td></tr>'
+      + '<div class="card tbl-wrap"><table class="t"><thead><tr><th>Fecha pago</th><th>Fecha cita</th><th>Cliente</th><th>Servicio / evento</th><th>Tipo</th><th class="r">Valor servicio</th><th class="r">Anticipo recibido</th><th class="r">% Com.</th><th class="r">Comisión</th><th class="r">IVA</th><th class="r">A descontar</th><th class="r">Com. referido</th><th class="r">A transferir</th></tr></thead><tbody>'
+      + filas.map(r => '<tr><td>' + r.fechaPago + '</td><td>' + r.fechaCita + ' ' + esc(r.hora) + '</td><td>' + esc(r.cliente) + '</td><td>' + esc(r.servicio) + '</td><td>' + r.tipo + '</td><td class="r">' + cop(r.valor) + '</td><td class="r">' + cop(r.anticipo) + '</td><td class="r">' + pctTxt(r.pct) + '</td><td class="r">' + cop(r.comision) + '</td><td class="r">' + cop(r.iva) + '</td><td class="r">' + cop(r.descontar) + '</td><td class="r">' + refCelda(r) + '</td><td class="r"><b>' + cop(r.transferir) + '</b></td></tr>').join('')
+      + '<tr class="sub"><td colspan="5">Subtotal ' + esc(P.nombre) + '</td><td class="r">' + cop(P.total.valor) + '</td><td class="r">' + cop(P.total.anticipo) + '</td><td></td><td class="r">' + cop(P.total.comision) + '</td><td class="r">' + cop(P.total.iva) + '</td><td class="r">' + cop(P.total.descontar) + '</td><td class="r">' + cop((P.total.comRef || 0) + (P.total.comRefDirecto || 0)) + '</td><td class="r">' + cop(P.total.transferir) + '</td></tr>'
       + '</tbody></table></div></div>';
   });
 
@@ -655,8 +656,30 @@ function renderReport() {
       + '<td class="r">' + cop(P.eventos.transferir) + '<br><small style="color:var(--muted)">' + P.eventos.n + ' inscripción(es)</small></td>'
       + '<td class="r"><b style="color:var(--ok);font-size:1rem">' + cop(P.total.transferir) + '</b></td></tr>').join('')
     + '<tr class="tot"><td colspan="5">GRAN TOTAL A TRANSFERIR</td><td class="r">' + cop(t.transferir) + '</td></tr></tbody></table></div>'
-    + '<p style="font-size:.76rem;color:var(--muted);margin-top:8px">Los eventos grupales se muestran aparte para decidir si se transfiere ahora una parte del anticipo o el total el día después del evento.</p></div>';
+    + '<p style="font-size:.76rem;color:var(--muted);margin-top:8px">Los eventos grupales se muestran aparte para decidir si se transfiere ahora una parte del anticipo o el total el día después del evento.'
+    + ((t.comRef || t.comRefDirecto) ? ' Los valores de cada profesional ya tienen descontadas las comisiones por referidos.' : '') + '</p></div>';
+  h += htmlReferidos(R);
   $('reportArea').innerHTML = h;
+}
+function refCelda(r) {
+  if (!r.refCodigo) return '—';
+  const v = r.refDirecto ? r.comRefDirecto : r.comRef;
+  return '-' + cop(v) + '<br><small style="color:var(--muted)">' + esc(r.refNombre) + ' (' + esc(r.refCodigo) + ') · ' + pctTxt(r.refPct) + '</small>'
+    + (r.refDirecto ? '<br><small style="color:var(--err)"><b>a pagar directamente por el dueño</b></small>' : '');
+}
+function htmlReferidos(R) {
+  const L = R.referidos || [], t = R.totales;
+  if (!L.length) return '';
+  return '<div class="prof-block"><h3 style="font-family:var(--fd);font-size:1.5rem;margin:24px 0 4px;border-top:2px solid var(--caramel);padding-top:14px">🤝 Comisiones por referidos a transferir</h3>'
+    + '<p style="font-size:.78rem;color:var(--muted);margin-bottom:8px">Profesionales que consiguieron reservas para otros con su link. Se calcula sobre el valor total y ya se descontó de lo que se transfiere al dueño (Koneksi no cobra comisión ni IVA sobre este valor).</p>'
+    + '<div class="card tbl-wrap"><table class="t"><thead><tr><th>Profesional que ganó</th><th>Datos para transferir</th><th>Detalle</th><th class="r">A transferir (Koneksi)</th><th class="r">A pagar directamente por el dueño</th></tr></thead><tbody>'
+    + L.map(P => '<tr><td><b>' + esc(P.nombreCompleto) + '</b> (' + esc(P.codigo) + ')<br><small style="color:var(--muted)">CC ' + esc(P.cedula || '—') + (P.telefono ? ' · Tel ' + esc(P.telefono) : '') + (P.correo ? '<br>' + esc(P.correo) : '') + '</small></td>'
+      + '<td>' + (P.contrato ? esc(P.banco) + ' · ' + esc(P.tipoCuenta) + '<br>N° <b>' + esc(P.numCuenta) + '</b>' : '<span style="color:var(--err);font-size:.8rem">Sin datos bancarios en CONTRATOS<br>(cédula ' + esc(P.cedula || 'no registrada') + ')</span>') + '</td>'
+      + '<td><small>' + P.detalle.map(x => esc(x.fechaPago) + ' · ' + esc(x.servicio) + ' de ' + esc(x.dueno) + ' · ' + cop(x.valor) + ' × ' + pctTxt(x.pct) + ' = <b>' + cop(x.comision) + '</b>' + (x.directo ? ' <span style="color:var(--err)">(paga ' + esc(x.dueno) + ')</span>' : '')).join('<br>') + '</small></td>'
+      + '<td class="r"><b style="color:var(--ok);font-size:1rem">' + cop(P.total) + '</b><br><small style="color:var(--muted)">' + P.n + ' reserva(s)</small></td>'
+      + '<td class="r">' + (P.directo ? cop(P.directo) + '<br><small style="color:var(--muted)">' + P.nDirecto + ' reserva(s)</small>' : '—') + '</td></tr>').join('')
+    + '<tr class="tot"><td colspan="3">TOTAL COMISIONES POR REFERIDOS</td><td class="r">' + cop(t.comRef) + '</td><td class="r">' + (t.comRefDirecto ? cop(t.comRefDirecto) : '—') + '</td></tr>'
+    + '<tr class="tot"><td colspan="3">GRAN TOTAL A TRANSFERIR (profesionales + referidos)</td><td class="r" colspan="2">' + cop(t.granTotal) + '</td></tr></tbody></table></div></div>';
 }
 
 function printReport() { if (REP) window.print(); }
@@ -675,14 +698,18 @@ function loadXLSX() {
 }
 async function downloadExcel() {
   if (!REP) return;
-  const detalle = [['Fecha pago', 'Fecha cita', 'Hora', 'Profesional', 'Código', 'Versión', 'Cliente', 'Servicio / evento', 'Tipo', 'Valor servicio', 'Anticipo recibido', '% Comisión', 'Comisión', 'IVA', 'A descontar', 'A transferir', 'Saldo por cobrar al cliente']];
+  const detalle = [['Fecha pago', 'Fecha cita', 'Hora', 'Profesional', 'Código', 'Versión', 'Cliente', 'Servicio / evento', 'Tipo', 'Valor servicio', 'Anticipo recibido', '% Comisión', 'Comisión', 'IVA', 'A descontar', 'A transferir', 'Saldo por cobrar al cliente', 'Referido por', '% Com. referido', 'Com. referido (Koneksi)', 'Com. referido (paga el dueño)']];
   const verDe = {}; REP.profesionales.forEach(P => verDe[P.codigo || norm(P.nombre)] = P.version);
-  REP.rows.forEach(r => detalle.push([r.fechaPago, r.fechaCita, r.hora, r.profesional, r.codigo, verDe[r.codigo || norm(r.profesional)] || '', r.cliente, r.servicio, r.tipo, r.valor, r.anticipo, r.pct, r.comision, r.iva, r.descontar, r.transferir, r.saldoCliente]));
+  REP.rows.forEach(r => detalle.push([r.fechaPago, r.fechaCita, r.hora, r.profesional, r.codigo, verDe[r.codigo || norm(r.profesional)] || '', r.cliente, r.servicio, r.tipo, r.valor, r.anticipo, r.pct, r.comision, r.iva, r.descontar, r.transferir, r.saldoCliente, r.refCodigo ? r.refNombre + ' (' + r.refCodigo + ')' : '', r.refCodigo ? r.refPct : '', r.comRef || 0, r.comRefDirecto || 0]));
   const t = REP.totales;
-  detalle.push(['TOTAL', '', '', '', '', '', '', '', '', t.valor, t.anticipo, '', t.comision, t.iva, t.descontar, t.transferir, '']);
+  detalle.push(['TOTAL', '', '', '', '', '', '', '', '', t.valor, t.anticipo, '', t.comision, t.iva, t.descontar, t.transferir, '', '', '', t.comRef || 0, t.comRefDirecto || 0]);
   const resumen = [['Nombre completo', 'Cédula', 'Versión', 'Pasarela propia', 'Banco', 'Tipo de cuenta', 'N° de cuenta', 'Teléfono', 'Correo', 'Pagos servicios', 'A transferir por servicios', 'Inscripciones eventos', 'A transferir por eventos grupales', 'Gran total a transferir']];
   REP.profesionales.forEach(P => resumen.push([P.nombreCompleto, P.cedula, P.version, P.pasarela ? 'Sí' : 'No', P.banco, P.tipoCuenta, P.numCuenta, P.telefono, P.correo, P.servicios.n, P.servicios.transferir, P.eventos.n, P.eventos.transferir, P.total.transferir]));
-  resumen.push(['GRAN TOTAL', '', '', '', '', '', '', '', '', '', '', '', '', t.transferir]);
+  resumen.push(['TOTAL PROFESIONALES', '', '', '', '', '', '', '', '', '', '', '', '', t.transferir]);
+  const refs = [['Profesional que ganó la comisión', 'Código', 'Cédula', 'Banco', 'Tipo de cuenta', 'N° de cuenta', 'Teléfono', 'Correo', 'Reservas', 'A transferir (Koneksi)', 'Reservas pago directo', 'A pagar directamente por el dueño']];
+  (REP.referidos || []).forEach(P => refs.push([P.nombreCompleto, P.codigo, P.cedula, P.banco, P.tipoCuenta, P.numCuenta, P.telefono, P.correo, P.n, P.total, P.nDirecto, P.directo]));
+  refs.push(['TOTAL REFERIDOS', '', '', '', '', '', '', '', '', t.comRef || 0, '', t.comRefDirecto || 0]);
+  refs.push([]); refs.push(['GRAN TOTAL A TRANSFERIR (profesionales + referidos)', '', '', '', '', '', '', '', '', (t.granTotal != null ? t.granTotal : t.transferir)]);
   const nombre = 'Koneksi_ingresos_' + REP.desde + (REP.hasta !== REP.desde ? '_a_' + REP.hasta : '') + ($('repProf').value ? '_' + $('repProf').value : '');
   try {
     await loadXLSX();
@@ -692,13 +719,17 @@ async function downloadExcel() {
     s2['!cols'] = resumen[0].map((h, i) => ({ wch: i === 0 ? 32 : 17 }));
     // formatos: dinero y porcentaje
     const fmt = (ws, cols, z) => { const rg = XLSX.utils.decode_range(ws['!ref']); for (let r = 1; r <= rg.e.r; r++) cols.forEach(c => { const a = XLSX.utils.encode_cell({ r, c }); if (ws[a] && typeof ws[a].v === 'number') ws[a].z = z; }); };
-    fmt(s1, [9, 10, 12, 13, 14, 15, 16], '"$"#,##0'); fmt(s1, [11], '0.0%'); fmt(s2, [10, 12, 13], '"$"#,##0');
+    fmt(s1, [9, 10, 12, 13, 14, 15, 16, 19, 20], '"$"#,##0'); fmt(s1, [11, 18], '0.0%'); fmt(s2, [10, 12, 13], '"$"#,##0');
+    const s3 = XLSX.utils.aoa_to_sheet(refs);
+    s3['!cols'] = refs[0].map((h, i) => ({ wch: i === 0 ? 34 : 17 }));
+    fmt(s3, [9, 11], '"$"#,##0');
     XLSX.utils.book_append_sheet(wb, s1, 'Detalle');
     XLSX.utils.book_append_sheet(wb, s2, 'Transferencias');
+    XLSX.utils.book_append_sheet(wb, s3, 'Comisiones referidos');
     XLSX.writeFile(wb, nombre + '.xlsx');
   } catch (err) {
     // Respaldo: CSV que abre Excel
-    const csv = '﻿' + detalle.concat([[]], resumen).map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+    const csv = '﻿' + detalle.concat([[]], resumen, [[]], refs).map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(';')).join('\r\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = nombre + '.csv'; a.click();
     toast('Se descargó en CSV (Excel no disponible)', '');
   }
