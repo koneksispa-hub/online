@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Videotutoriales | Portal de Profesionales Koneksi</title>
+<meta name="description" content="Videotutoriales del portal de profesionales de Koneksi: cómo ingresar, abrir tu agenda, configurar servicios y precios, crear talleres, revisar ingresos y ganar comisiones.">
+<link rel="canonical" href="https://koneksiapp.com/tutoriales">
+<meta property="og:title" content="Videotutoriales | Portal de Profesionales Koneksi">
+<meta property="og:description" content="Aprende a usar todas las funciones del portal de profesionales de Koneksi en videos cortos.">
+<meta property="og:url" content="https://koneksiapp.com/tutoriales">
+<meta property="og:image" content="https://koneksiapp.com/img/equipo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garant:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap">
+<style>
+:root{
+  --bg:#FAF4EC;--bg-alt:#EDE0CC;--surface:#FFFFFF;--surface-el:#FFF8F2;
+  --espresso:#2D1A10;--brown:#6B3D2E;--caramel:#BF9B6F;--caramel-dk:#A07845;--caramel-lt:#E8D5BB;
+  --text:#1A0F08;--text-mid:#5C3A2A;--text-muted:#9A7060;
+  --border:rgba(191,155,111,.25);--sh-sm:0 2px 8px rgba(45,26,16,.07);--sh-md:0 4px 20px rgba(45,26,16,.11);--sh-lg:0 8px 40px rgba(45,26,16,.16);
+  --fd:'Cormorant Garant',Georgia,serif;--fb:'DM Sans',system-ui,sans-serif;color-scheme:light;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#1A0F08;--bg-alt:#261710;--surface:#2D1A10;--surface-el:#3D2415;
+  --caramel-lt:#4D3020;--text:#F5EBE0;--text-mid:#C4A08A;--text-muted:#8A6355;--border:rgba(191,155,111,.16);color-scheme:dark}}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--fb);line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img{display:block;max-width:100%}
+
+/* Barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--espresso);color:#fff}
+.top-in{max-width:1180px;margin:0 auto;padding:.85rem 1.25rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.logo{font-family:var(--fd);font-size:1.6rem;font-weight:600;text-decoration:none;color:#fff;letter-spacing:.02em}
+.top-links{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.top-links a{font-size:.82rem;text-decoration:none;color:var(--caramel-lt);padding:.4rem .2rem}
+.top-links a:hover{color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:.55rem 1.2rem;border-radius:50px;background:var(--caramel);color:#fff!important;font-size:.84rem;font-weight:500;text-decoration:none;border:none;cursor:pointer;font-family:inherit;transition:background .2s,transform .15s}
+.btn:hover{background:var(--caramel-dk);transform:translateY(-1px)}
+@media(prefers-color-scheme:dark){.top-links a{color:#E8D5BB}}
+
+/* Encabezado */
+.hero{background:linear-gradient(160deg,var(--espresso) 0%,#4a2c1c 100%);color:#fff;padding:3.2rem 1.25rem 3.6rem;text-align:center}
+.eyebrow{display:inline-block;font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;color:var(--caramel);margin-bottom:.7rem}
+.hero h1{font-family:var(--fd);font-weight:500;font-size:clamp(2.1rem,5vw,3.3rem);line-height:1.1;margin-bottom:.9rem;text-wrap:balance}
+.hero p{max-width:640px;margin:0 auto;color:#e9dccb;font-size:1rem;font-weight:300}
+
+/* Buscador */
+.tools{max-width:1180px;margin:-1.6rem auto 0;padding:0 1.25rem;position:relative;z-index:2}
+.search{display:flex;align-items:center;gap:.6rem;background:var(--surface);border:1px solid var(--border);border-radius:50px;padding:.75rem 1.2rem;box-shadow:var(--sh-md);max-width:560px;margin:0 auto}
+.search svg{flex-shrink:0;color:var(--caramel-dk)}
+.search input{flex:1;border:none;outline:none;background:transparent;font:inherit;font-size:.95rem;color:var(--text)}
+.count{text-align:center;font-size:.8rem;color:var(--text-muted);margin-top:.7rem}
+
+/* Tarjetas */
+main{max-width:1180px;margin:0 auto;padding:1.8rem 1.25rem 3rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:1.4rem}
+@media(max-width:400px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:var(--sh-sm);display:flex;flex-direction:column;transition:box-shadow .2s,transform .2s;scroll-margin-top:90px}
+.card:hover{box-shadow:var(--sh-lg);transform:translateY(-2px)}
+.card.focus{outline:3px solid var(--caramel);outline-offset:2px}
+.video{position:relative;aspect-ratio:16/9;background:#000;cursor:pointer;overflow:hidden}
+.video img{width:100%;height:100%;object-fit:cover;transition:transform .35s,opacity .2s}
+.video:hover img{transform:scale(1.04);opacity:.88}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.play{position:absolute;inset:0;margin:auto;width:68px;height:68px;border-radius:50%;background:rgba(191,155,111,.94);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 24px rgba(0,0,0,.35);transition:transform .2s,background .2s;border:none;cursor:pointer}
+.video:hover .play{transform:scale(1.08);background:var(--caramel-dk)}
+.play svg{margin-left:4px}
+.num{position:absolute;top:.7rem;left:.7rem;background:rgba(45,26,16,.82);color:#fff;font-size:.72rem;font-weight:600;letter-spacing:.06em;padding:.25rem .65rem;border-radius:50px}
+.body{padding:1.1rem 1.2rem 1.25rem;display:flex;flex-direction:column;gap:.6rem;flex:1}
+.body h2{font-family:var(--fd);font-weight:600;font-size:1.45rem;line-height:1.2;color:var(--text)}
+.body p{font-size:.9rem;color:var(--text-mid);flex:1}
+.actions{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.3rem}
+.actions .btn-sec{padding:.45rem .85rem}
+.btn-sec{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem 1rem;border-radius:50px;border:1.5px solid var(--caramel);color:var(--caramel-dk);font-size:.8rem;font-weight:500;text-decoration:none;background:transparent;cursor:pointer;font-family:inherit;transition:background .2s,color .2s}
+.btn-sec:hover{background:var(--caramel);color:#fff}
+@media(prefers-color-scheme:dark){.btn-sec{color:#E8D5BB}}
+.btn-yt{border-color:#c4302b;color:#c4302b}
+.btn-yt:hover{background:#c4302b;color:#fff}
+.empty,.loading{grid-column:1/-1;text-align:center;padding:2.5rem 1rem;color:var(--text-muted)}
+.skel{background:var(--surface);border:1px solid var(--border);border-radius:16px;height:360px;animation:pulse 1.3s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.5}}
+
+/* Ayuda */
+.help{max-width:1180px;margin:0 auto 3rem;padding:0 1.25rem}
+.help-box{background:var(--bg-alt);border-radius:16px;padding:1.6rem 1.5rem;display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between}
+.help-box h3{font-family:var(--fd);font-size:1.5rem;font-weight:600}
+.help-box p{font-size:.88rem;color:var(--text-mid)}
+footer{text-align:center;font-size:.78rem;color:var(--text-muted);padding:0 1rem 2rem}
+.toast{position:fixed;left:50%;bottom:1.4rem;transform:translateX(-50%) translateY(20px);opacity:0;visibility:hidden;background:var(--espresso);color:#fff;padding:.6rem 1.2rem;border-radius:50px;font-size:.85rem;transition:transform .25s,opacity .25s,visibility .25s;z-index:50}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible}
+@media(max-width:640px){.top-links a.hide-sm{display:none}.hero{padding:2.4rem 1rem 3rem}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="https://koneksiapp.com/">Koneksi</a>
+    <nav class="top-links">
+      <a class="hide-sm" href="https://koneksiapp.com/">Inicio</a>
+      <a class="btn" href="https://koneksiapp.com/koneksi-portal">Ir al portal →</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <span class="eyebrow">Portal de profesionales</span>
+  <h1>Videotutoriales</h1>
+  <p>Aprende paso a paso a usar todas las funciones de tu portal en Koneksi. Mira cada video aquí mismo o ábrelo en YouTube.</p>
+</section>
+
+<div class="tools">
+  <label class="search" aria-label="Buscar tutorial">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Buscar: agenda, precios, comisiones…" autocomplete="off">
+  </label>
+  <div class="count" id="count"></div>
+</div>
+
+<main>
+  <div class="grid" id="grid">
+    <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+  </div>
+</main>
+
+<section class="help">
+  <div class="help-box">
+    <div>
+      <h3>¿Aún tienes dudas?</h3>
+      <p>Escríbenos por WhatsApp y te ayudamos a configurar tu portal.</p>
+    </div>
+    <a class="btn" id="waHelp" target="_blank" rel="noopener" href="https://wa.me/573202561705?text=Hola%20Koneksi%2C%20necesito%20ayuda%20con%20el%20portal%20de%20profesionales">💬 Pedir ayuda</a>
+  </div>
+</section>
+
+<footer>© Koneksi · <a href="https://koneksiapp.com/">koneksiapp.com</a></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* Los videos se leen de la hoja TUTORIALES (NOMBRE · Descripción · URL) a través del
+   script de reservas (acción getTutoriales). Si no responde, se usa esta copia. */
+const GAS_CONTACT = 'https://script.google.com/macros/s/AKfycbwHOZmVPMlUmY97GaU7CMoDC9hejIJcLsPGTisk-fAfGxXBfIXoHt1rWd1IX_eWhUSJ/exec';
+const RESPALDO = [
+  { titulo: 'Como ingresar al portal de profesionales', url: 'https://youtu.be/fRZeyzPf-A8',
+    descripcion: 'En este tutorial te mostramos cómo ingresar al portal de profesionales de Koneksi y desde dónde puedes hacerlo. Usa el correo electrónico con el que te vinculaste y la clave que te enviamos por correo. Por tu seguridad, te recomendamos cambiar esa clave lo antes posible.' },
+  { titulo: 'Como aperturar agenda', url: 'https://youtu.be/nEOZORW-8pA',
+    descripcion: 'Aprende a abrir tu agenda en el portal de profesionales de Koneksi para que tus clientes puedan ver tu disponibilidad y reservar tus servicios en los días y horarios que tú defines.' },
+  { titulo: 'Como configurar los precios y servicios', url: 'https://youtu.be/kCOWUXMzPJA',
+    descripcion: 'En este video verás cómo crear un nuevo servicio en Koneksi y asignarle precio. También verás cómo indicar si lo prestas en una sede o a domicilio. Además, puedes decidir si le asignas una comisión para que otros profesionales lo promocionen en sus estados.' },
+  { titulo: 'Como configurar mi perfil en koneksi', url: 'https://youtu.be/RqwVSpyKWjo',
+    descripcion: 'Personaliza tu perfil de profesional en Koneksi. Encuentra tu enlace propio para compartir en tus estados, cambia la contraseña de acceso al portal y agrega enlaces y fotografías de tus servicios para que tus clientes te conozcan mejor.' },
+  { titulo: 'Como crear talleres y eventos masivos', url: 'https://youtu.be/PdOBhGgnwTk',
+    descripcion: 'Aprende a crear talleres y eventos en Koneksi con fecha y hora específicas, abiertos a la inscripción de varios participantes. Ideal para clases grupales, charlas, jornadas y actividades de bienestar.' },
+  { titulo: 'Como revisar mis ingresos', url: 'https://youtu.be/zBMyKfh3i8A',
+    descripcion: 'Consulta tus ingresos en el portal de profesionales de Koneksi. Selecciona un rango de fechas y revisa el histórico de lo que has ganado en un informe detallado.' },
+  { titulo: 'Como generar comisiones y ganar comisiones', url: 'https://youtu.be/bF6NXRdJLII',
+    descripcion: 'Descubre el sistema de comisiones de Koneksi. Comparte tu enlace para que otros profesionales promocionen tus servicios y define el porcentaje de comisión que les ofreces. También puedes copiar el enlace de otro profesional para promocionarlo: si alguien se inscribe a su evento o reserva su servicio, tú ganas comisión.' }
+];
+
+let TUTS = [];
+
+/** ID de YouTube desde youtu.be/ID, watch?v=ID, shorts/ID, embed/ID o live/ID */
+function ytId(url) {
+  const m = String(url || '').match(/(?:youtu\.be\/|v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/);
+  return m ? m[1] : '';
+}
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+/** "Como ingresar…" → "Cómo ingresar…" y "koneksi" → "Koneksi" */
+function tituloBonito(t) {
+  return String(t || '').trim().replace(/^como\b/i, 'Cómo').replace(/\bkoneksi\b/gi, 'Koneksi');
+}
+function slug(t) {
+  return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+function sinTildes(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+
+function render() {
+  const q = sinTildes(document.getElementById('q').value.trim());
+  const grid = document.getElementById('grid');
+  const lista = TUTS.filter(t => !q || sinTildes(t.titulo + ' ' + t.descripcion).includes(q));
+  document.getElementById('count').textContent = q
+    ? lista.length + ' de ' + TUTS.length + ' videos'
+    : TUTS.length + ' videos';
+  if (!lista.length) {
+    grid.innerHTML = '<div class="empty">No encontramos tutoriales con «' + esc(document.getElementById('q').value) + '». Prueba con otra palabra.</div>';
+    return;
+  }
+  grid.innerHTML = lista.map(t => {
+    const id = ytId(t.url);
+    const n = TUTS.indexOf(t) + 1;
+    const titulo = tituloBonito(t.titulo);
+    const media = id
+      ? '<div class="video" role="button" tabindex="0" aria-label="Reproducir: ' + esc(titulo) + '" data-id="' + id + '" onclick="reproducir(this)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();reproducir(this)}">'
+        + '<img src="https://i.ytimg.com/vi/' + id + '/hqdefault.jpg" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'
+        + '<span class="num">Video ' + n + '</span>'
+        + '<span class="play" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></div>'
+      : '<div class="video" style="display:flex;align-items:center;justify-content:center;color:#ccc;cursor:default">Video no disponible</div>';
+    return '<article class="card" id="' + slug(t.titulo) + '">' + media
+      + '<div class="body"><h2>' + esc(titulo) + '</h2><p>' + esc(t.descripcion) + '</p>'
+      + '<div class="actions">'
+      + (id ? '<button class="btn-sec" onclick="reproducir(this.closest(\'.card\').querySelector(\'.video\'))">▶ Ver aquí</button>' : '')
+      + '<a class="btn-sec btn-yt" href="' + esc(t.url) + '" target="_blank" rel="noopener">Ver en YouTube ↗</a>'
+      + '<button class="btn-sec" onclick="copiarEnlace(\'' + slug(t.titulo) + '\')" title="Copiar enlace a este tutorial">🔗 Compartir</button>'
+      + '</div></div></article>';
+  }).join('');
+}
+
+/** Cambia la miniatura por el reproductor (solo uno sonando a la vez) */
+function reproducir(el) {
+  if (!el || !el.dataset.id) return;
+  document.querySelectorAll('.video iframe').forEach(f => {
+    const v = f.parentElement;
+    v.innerHTML = '<img src="https://i.ytimg.com/vi/' + v.dataset.id + '/hqdefault.jpg" alt="" loading="lazy">'
+      + '<span class="play" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span>';
+    v.style.cursor = 'pointer';
+  });
+  el.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + el.dataset.id + '?autoplay=1&rel=0&modestbranding=1" title="Video tutorial" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
+  el.style.cursor = 'default';
+}
+
+function copiarEnlace(s) {
+  const url = 'https://koneksiapp.com/tutoriales#' + s;
+  const ok = () => toast('Enlace copiado');
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok).catch(() => fallback(url, ok));
+  else fallback(url, ok);
+}
+function fallback(txt, cb) {
+  const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} ta.remove(); cb();
+}
+function toast(m) {
+  const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/** Si la URL trae #tutorial, lleva a esa tarjeta y la resalta */
+function irAlAncla() {
+  const h = decodeURIComponent(location.hash.replace('#', ''));
+  if (!h) return;
+  const c = document.getElementById(h);
+  if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'start' }); c.classList.add('focus'); setTimeout(() => c.classList.remove('focus'), 2500); }
+}
+
+function cargar() {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 9000);
+  fetch(GAS_CONTACT + '?action=getTutoriales', { signal: ctrl.signal })
+    .then(r => r.json())
+    .then(d => { TUTS = (d && d.ok && d.tutoriales && d.tutoriales.length) ? d.tutoriales : RESPALDO; })
+    .catch(() => { TUTS = RESPALDO; })
+    .finally(() => { clearTimeout(timer); render(); irAlAncla(); });
+}
+
+document.getElementById('q').addEventListener('input', render);
+window.addEventListener('hashchange', irAlAncla);
+cargar();
+</script>
+</body>
+</html>
