@@ -1308,6 +1308,14 @@ document.querySelectorAll('.svc-card[data-svc-idx]').forEach(card=>{
 const SHEET_ID='1nnVinOmdSQK2ZF8YKM1aKtJi5PwFz_NwT4d9Wl84sTA';
 let teamData=[];
 /* Nombre para mostrar: "Maria_Cristina" → "Maria Cristina" (el guion bajo solo se usa en la hoja) */
+function _profKeyJs(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[_\-]+/g,' ').replace(/\s+/g,' ').trim();}
+/* Nombre corto: primer nombre, o el nombre completo si otro profesional tiene el mismo primer nombre */
+function _nomCorto(n){
+  const v=_nomVer(n),f=v.split(' ')[0];
+  const k=_profKeyJs(f);
+  const dup=(typeof teamData!=='undefined'?teamData:[]).filter(t=>_profKeyJs(_nomVer(t.name).split(' ')[0])===k).length>1;
+  return dup?v:f;
+}
 function _nomVer(n){return String(n||'').replace(/_/g,' ').replace(/\s+/g,' ').trim();}
 const SVC_GID='376926335';
 function parsePrice(v){return parseInt(String(v).replace(/[^0-9]/g,''),10)||0;}
@@ -1650,14 +1658,14 @@ function openTeamModal(t,ph){
     if(t.rating>0){
       ratingRowEl.innerHTML=starsHtml(t.rating)
         +'<span class="tmod-rating-val">'+t.rating.toFixed(1)+'</span>'
-        +'<button class="tmod-reviews-btn" onclick="_openReviews(\''+encodeURIComponent(t.codigo||'')+'\',\''+encodeURIComponent(_nomVer(t.name).split(' ')[0])+'\')">Ver opiniones</button>';
+        +'<button class="tmod-reviews-btn" onclick="_openReviews(\''+encodeURIComponent(t.codigo||'')+'\',\''+encodeURIComponent(_nomCorto(t.name))+'\')">Ver opiniones</button>';
     }else{
-      ratingRowEl.innerHTML='<span class="tmod-no-rating">Sin calificaciones aún &nbsp;·&nbsp; <button class="tmod-link-btn" onclick="_openReviews(\''+encodeURIComponent(t.codigo||'')+'\',\''+encodeURIComponent(_nomVer(t.name).split(' ')[0])+'\',true)">Calificar primero</button></span>';
+      ratingRowEl.innerHTML='<span class="tmod-no-rating">Sin calificaciones aún &nbsp;·&nbsp; <button class="tmod-link-btn" onclick="_openReviews(\''+encodeURIComponent(t.codigo||'')+'\',\''+encodeURIComponent(_nomCorto(t.name))+'\',true)">Calificar primero</button></span>';
     }
   }
   // Reviews section (formulario de calificación + lista de opiniones)
   const revSecEl=document.getElementById('tmodReviewsSection');
-  if(revSecEl){revSecEl.innerHTML=_buildRatingFormHtml(t.codigo||'',t.name.split(' ')[0]);}
+  if(revSecEl){revSecEl.innerHTML=_buildRatingFormHtml(t.codigo||'',_nomCorto(t.name));}
   // Video / Podcast de YouTube (col Z "URL PODCAST") — solo aparece si hay URL válida
   const podEl=document.getElementById('tmodPodcast');
   if(podEl){
@@ -1715,7 +1723,7 @@ function openTeamModal(t,ph){
   // según si el profesional trabaja en la sede de Koneksi (col P de Colaborador)
   const tmodKsEl=document.getElementById('tmodKoneksiSede');
   if(tmodKsEl){tmodKsEl.style.display='none';tmodKsEl.innerHTML='';}
-  const firstName=t.name.split(' ')[0];
+  const firstName=_nomCorto(t.name);
   window._bwPresel={profesional:t.name,codigo:t.codigo||'',svcs:t.svcs||'',extraServices:null};
   if((t.version==='PRO'||t.version==='PLUS')&&t.urlPersonal){
     document.getElementById('tmodBooking').innerHTML='<a href="'+t.urlPersonal+'" target="_blank" rel="noopener noreferrer" class="btn-booking">Visita el perfil y reserva con '+firstName+' &#x2192;</a>';
@@ -2391,7 +2399,7 @@ function bwStep1(c){
   // Servicios adicionales del profesional (SERVICIOS COLA)
   let extraRows='';
   if(bwS._extraServices&&bwS._extraServices.length){
-    const extraTitle=bwS.profesional?`Otros servicios de ${_nomVer(bwS.profesional).split(' ')[0]}`:'Servicios adicionales';
+    const extraTitle=bwS.profesional?`Otros servicios de ${_nomCorto(bwS.profesional)}`:'Servicios adicionales';
     extraRows=`<p class="bw-label" style="margin-top:1.1rem">${extraTitle}</p><div class="bw-svc-list">`;
     bwS._extraServices.forEach((s,i)=>{
       const precio=bwS.modalidad==='Domicilio'&&s.precioDom?`$${Number(s.precioDom).toLocaleString('es-CO')}`:
@@ -2474,7 +2482,11 @@ function bwRenderSlots(c,slots){
       html+=`<p class="bw-label" style="margin-bottom:.5rem">Profesional (opcional)</p>
       <div class="bw-prof-row">
         <button class="bw-prof-chip${!bwS._profFilter?' active':''}" onclick="bwFilterProf(null)">Cualquiera</button>
-        ${profs.map(p=>`<button class="bw-prof-chip${bwS._profFilter===p?' active':''}" onclick="bwFilterProf('${p}')">${_nomVer(p).split(' ')[0]}</button>`).join('')}
+        ${profs.map(p=>{
+          const fn=_nomVer(p).split(' ')[0];
+          const repetido=profs.filter(q=>_nomVer(q).split(' ')[0].toLowerCase()===fn.toLowerCase()).length>1;
+          return `<button class="bw-prof-chip${bwS._profFilter===p?' active':''}" onclick="bwFilterProf('${p}')">${repetido?_nomVer(p):fn}</button>`;
+        }).join('')}
       </div>`;
     }
   }
@@ -2486,13 +2498,15 @@ function bwRenderSlots(c,slots){
   const dateGroups=[];
   fechasOrdenadas.forEach(fechaLabel=>{
     const horas=byDate[fechaLabel];
+    // Mismo profesional: por código (k08 ≠ k09) y, si falta, por nombre completo.
+    // Nunca por primer nombre: "Maria Nataly" y "Maria Cristina" son personas distintas.
+    const apCod=(bwS.profesional&&activeProfFilter===bwS.profesional)?String(bwS._profCodigo||'').toLowerCase().trim():'';
     const filtered=activeProfFilter
       ?horas.filter(h=>{
           if(!h.colaborador)return false;
-          const hc=h.colaborador.toLowerCase().trim();
-          const ap=activeProfFilter.toLowerCase().trim();
-          return hc===ap||hc.includes(ap)||ap.includes(hc)||
-                 hc.split(' ')[0]===ap.split(' ')[0];
+          const hCod=String(h.codigo||'').toLowerCase().trim();
+          if(apCod&&hCod)return hCod===apCod;
+          return _profKeyJs(h.colaborador)===_profKeyJs(activeProfFilter);
         })
       :horas;
     if(filtered.length)dateGroups.push({fechaLabel,filtered});
