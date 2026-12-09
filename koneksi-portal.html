@@ -1344,7 +1344,7 @@ function handleLogin(e) {
 function enterDashboard() {
   document.getElementById('loginScreen').style.display   = 'none';
   document.getElementById('dashboard').style.display = 'flex';
-  document.getElementById('headerName').textContent = SESSION.nombre;
+  document.getElementById('headerName').textContent = String(SESSION.nombre || '').replace(/_/g, ' ');
   fillProfile();
   loadAgenda();
 }
@@ -1857,11 +1857,13 @@ function fillProfile() {
   initLinks(SESSION.links || '');
 
   document.getElementById('perfilInfo').innerHTML =
-    '<strong>Nombre:</strong> ' + esc(SESSION.nombre) +
+    '<strong>Nombre:</strong> ' + esc(String(SESSION.nombre || '').replace(/_/g, ' ')) +
     ' &nbsp;·&nbsp; <strong>Correo:</strong> ' + esc(SESSION.correo) +
     (SESSION.telefono ? ' &nbsp;·&nbsp; <strong>Tel:</strong> ' + esc(SESSION.telefono) : '');
 
   // Mostrar link personalizado
+  // El link usa el CÓDIGO del profesional (k09): no se rompe con espacios ni se confunde con nombres parecidos
+  if (SESSION.codigo) SESSION.link = 'https://koneksiapp.com/?prof=' + encodeURIComponent(String(SESSION.codigo).trim().toLowerCase());
   if (SESSION.link) {
     document.getElementById('miLinkUrl').textContent = SESSION.link;
     document.getElementById('miLinkCard').style.display = '';

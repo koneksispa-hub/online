@@ -1307,6 +1307,8 @@ document.querySelectorAll('.svc-card[data-svc-idx]').forEach(card=>{
 // Google Sheets config
 const SHEET_ID='1nnVinOmdSQK2ZF8YKM1aKtJi5PwFz_NwT4d9Wl84sTA';
 let teamData=[];
+/* Nombre para mostrar: "Maria_Cristina" → "Maria Cristina" (el guion bajo solo se usa en la hoja) */
+function _nomVer(n){return String(n||'').replace(/_/g,' ').replace(/\s+/g,' ').trim();}
 const SVC_GID='376926335';
 function parsePrice(v){return parseInt(String(v).replace(/[^0-9]/g,''),10)||0;}
 function normStr(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();}
@@ -1427,13 +1429,13 @@ function renderTeamCards(){
     card.className='team-card reveal';
     const hasPod=!!_ytId(t.urlPodcast);
     const podChip=hasPod?'<span class="team-pod-chip'+(ph?'':' team-pod-chip--inline')+'"><b><svg width="8" height="8" viewBox="0 0 24 24" fill="#fff"><path d="M6 4l15 8-15 8z"/></svg></b>Mira su podcast</span>':'';
-    let banner=ph?'<div class="team-card-banner"><img src="'+ph+'" alt="'+t.name+'" loading="lazy" referrerpolicy="no-referrer" onerror="_fotoFallback(this)">'+podChip+'</div>':'';
+    let banner=ph?'<div class="team-card-banner"><img src="'+ph+'" alt="'+_nomVer(t.name)+'" loading="lazy" referrerpolicy="no-referrer" onerror="_fotoFallback(this)">'+podChip+'</div>':'';
     let sched='';
     if(t.sched)sched+='<div class="team-sched">&#x23F0; '+t.sched+'</div>';
     if(t.days)sched+='<div class="team-sched">&#x1F4C5; '+t.days+'</div>';
     const rHtml=t.rating>0?'<div class="team-rating">'+starsHtml(t.rating)+'<span class="team-rating-val">'+t.rating.toFixed(1)+'</span></div>':'';
     const vBadge=(t.version==='PRO'||t.version==='PLUS')?'<span class="version-badge version-badge--'+t.version.toLowerCase()+'">'+t.version+'</span>':'';
-    card.innerHTML=banner+'<div class="team-card-body">'+(ph?'':podChip)+vBadge+'<div class="team-name">'+t.name+'</div>'+rHtml+'<div class="team-svcs">'+t.svcs+'</div>'+sched+'<div class="team-cta">Ver perfil &#x2192;</div></div>';
+    card.innerHTML=banner+'<div class="team-card-body">'+(ph?'':podChip)+vBadge+'<div class="team-name">'+_nomVer(t.name)+'</div>'+rHtml+'<div class="team-svcs">'+t.svcs+'</div>'+sched+'<div class="team-cta">Ver perfil &#x2192;</div></div>';
     card.addEventListener('click',()=>openTeamModal(t,ph));
     teamGrid.appendChild(card);
   });
@@ -1634,7 +1636,7 @@ function openTeamModal(t,ph){
   _tp.onerror=function(){_fotoFallback(this);};
   _tp.hidden=!ph;
   _tp.src=ph||'';
-  document.getElementById('tmodName').textContent=t.name;
+  document.getElementById('tmodName').textContent=_nomVer(t.name);
   document.getElementById('tmodSvcs').textContent=t.svcs;
   let sched='';
   if(t.sched)sched+='<div>&#x23F0; '+t.sched+'</div>';
@@ -1648,9 +1650,9 @@ function openTeamModal(t,ph){
     if(t.rating>0){
       ratingRowEl.innerHTML=starsHtml(t.rating)
         +'<span class="tmod-rating-val">'+t.rating.toFixed(1)+'</span>'
-        +'<button class="tmod-reviews-btn" onclick="_openReviews(\''+encodeURIComponent(t.codigo||'')+'\',\''+encodeURIComponent(t.name.split(' ')[0])+'\')">Ver opiniones</button>';
+        +'<button class="tmod-reviews-btn" onclick="_openReviews(\''+encodeURIComponent(t.codigo||'')+'\',\''+encodeURIComponent(_nomVer(t.name).split(' ')[0])+'\')">Ver opiniones</button>';
     }else{
-      ratingRowEl.innerHTML='<span class="tmod-no-rating">Sin calificaciones aún &nbsp;·&nbsp; <button class="tmod-link-btn" onclick="_openReviews(\''+encodeURIComponent(t.codigo||'')+'\',\''+encodeURIComponent(t.name.split(' ')[0])+'\',true)">Calificar primero</button></span>';
+      ratingRowEl.innerHTML='<span class="tmod-no-rating">Sin calificaciones aún &nbsp;·&nbsp; <button class="tmod-link-btn" onclick="_openReviews(\''+encodeURIComponent(t.codigo||'')+'\',\''+encodeURIComponent(_nomVer(t.name).split(' ')[0])+'\',true)">Calificar primero</button></span>';
     }
   }
   // Reviews section (formulario de calificación + lista de opiniones)
@@ -1662,7 +1664,7 @@ function openTeamModal(t,ph){
     const ytId=_ytId(t.urlPodcast);
     if(ytId){
       const pfn=t.name.split(' ')[0];
-      podEl.innerHTML=`<button type="button" class="tmod-pod" aria-label="Ver el video de ${_esc(t.name)} en el podcast de Koneksi">
+      podEl.innerHTML=`<button type="button" class="tmod-pod" aria-label="Ver el video de ${_esc(_nomVer(t.name))} en el podcast de Koneksi">
         <span class="tmod-pod-thumb">
           <img src="https://i.ytimg.com/vi/${ytId}/hqdefault.jpg" alt="" loading="lazy">
           <span class="tmod-pod-badge"><i></i>Podcast</span>
@@ -2389,7 +2391,7 @@ function bwStep1(c){
   // Servicios adicionales del profesional (SERVICIOS COLA)
   let extraRows='';
   if(bwS._extraServices&&bwS._extraServices.length){
-    const extraTitle=bwS.profesional?`Otros servicios de ${bwS.profesional.split(' ')[0]}`:'Servicios adicionales';
+    const extraTitle=bwS.profesional?`Otros servicios de ${_nomVer(bwS.profesional).split(' ')[0]}`:'Servicios adicionales';
     extraRows=`<p class="bw-label" style="margin-top:1.1rem">${extraTitle}</p><div class="bw-svc-list">`;
     bwS._extraServices.forEach((s,i)=>{
       const precio=bwS.modalidad==='Domicilio'&&s.precioDom?`$${Number(s.precioDom).toLocaleString('es-CO')}`:
@@ -2472,7 +2474,7 @@ function bwRenderSlots(c,slots){
       html+=`<p class="bw-label" style="margin-bottom:.5rem">Profesional (opcional)</p>
       <div class="bw-prof-row">
         <button class="bw-prof-chip${!bwS._profFilter?' active':''}" onclick="bwFilterProf(null)">Cualquiera</button>
-        ${profs.map(p=>`<button class="bw-prof-chip${bwS._profFilter===p?' active':''}" onclick="bwFilterProf('${p}')">${p.split(' ')[0]}</button>`).join('')}
+        ${profs.map(p=>`<button class="bw-prof-chip${bwS._profFilter===p?' active':''}" onclick="bwFilterProf('${p}')">${_nomVer(p).split(' ')[0]}</button>`).join('')}
       </div>`;
     }
   }
@@ -2547,7 +2549,7 @@ function bwStep3(c){
     <div class="bw-summary-item"><b>Modalidad</b><span>${bwS.modalidad}</span></div>
     <div class="bw-summary-item"><b>Servicio</b><span>${bwS.servicio}</span></div>
     <div class="bw-summary-item"><b>Fecha</b><span>${bwFmtSlot()}</span></div>
-    ${bwS.slot&&bwS.slot.colaborador?`<div class="bw-summary-item"><b>Profesional</b><span>${bwS.slot.colaborador}</span></div>`:''}
+    ${bwS.slot&&bwS.slot.colaborador?`<div class="bw-summary-item"><b>Profesional</b><span>${_nomVer(bwS.slot.colaborador)}</span></div>`:''}
   </div>
   ${_bwSedeHtml}
   <form class="bw-form" onsubmit="bwSubmit(event)">
@@ -2743,10 +2745,16 @@ function _getRef(){
 })();
 /* Busca un profesional por código (k01), nombre exacto o parte del nombre */
 function _buscarProf(q){
-  const n=s=>(s||'').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+  const n=s=>(s||'').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[_+\-]+/g,' ').replace(/\s+/g,' ').trim();
   const k=n(q);
   if(!k||typeof teamData==='undefined')return null;
-  return teamData.find(t=>n(t.codigo)===k)||teamData.find(t=>n(t.name)===k)||teamData.find(t=>n(t.name).includes(k))||null;
+  // 1) código (k09)  2) nombre exacto  3) nombre que empieza por lo buscado, solo si hay UNO (no confunde "Maria")
+  const porCod=teamData.find(t=>n(t.codigo)===k);
+  if(porCod)return porCod;
+  const exacto=teamData.find(t=>n(t.name)===k);
+  if(exacto)return exacto;
+  const parcial=teamData.filter(t=>(n(t.name)+' ').startsWith(k+' '));
+  return parcial.length===1?parcial[0]:null;
 }
 
 /* Detectar regreso desde Wompi (?wompi=ok) y mostrar toast de confirmación */
