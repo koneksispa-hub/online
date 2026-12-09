@@ -1114,9 +1114,7 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
 
       <div class="perfil-section">
         <p style="font-size:.82rem;color:var(--text2);margin-bottom:14px;line-height:1.5">
-          Consulta el total facturado en un período. Se suma la columna <strong>Valor Cita</strong>
-          de tu agenda personal.
-        </p>
+          Consulta el total facturado en un período y el <strong>neto que realmente recibes</strong>: valor de la cita menos la comisión de Koneksi, su IVA y las comisiones por referidos.</p>
         <div class="time-row">
           <div class="field">
             <label>Fecha inicio</label>
@@ -1142,6 +1140,19 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
           <div class="report-card">
             <div class="report-card-label">Citas registradas</div>
             <div class="report-card-value" id="rptCitas">0</div>
+          </div>
+          <div class="report-card">
+            <div class="report-card-label">Comisión Koneksi + IVA</div>
+            <div class="report-card-value" id="rptComKon" style="color:var(--text2)">$0</div>
+          </div>
+          <div class="report-card" id="rptComRefCard" style="display:none">
+            <div class="report-card-label">🤝 Comisión referidos</div>
+            <div class="report-card-value" id="rptComRef" style="color:#3a6855">$0</div>
+          </div>
+          <div class="report-card" style="grid-column:1/-1;border-color:var(--ok)">
+            <div class="report-card-label">💵 Neto para ti (lo que realmente recibes)</div>
+            <div class="report-card-value" id="rptNeto" style="color:#2e7d32">$0</div>
+            <div id="rptNetoNota" style="font-size:.72rem;color:var(--text3);margin-top:4px"></div>
           </div>
         </div>
 
@@ -2392,6 +2403,18 @@ function renderIngresoReport(r) {
 
   document.getElementById('rptTotal').textContent = _fmt$$(r.total);
   document.getElementById('rptCitas').textContent = r.totalCitas || 0;
+  const hayRef = (r.totalComRef || 0) > 0;
+  const kon = (r.totalComKon || 0) + (r.totalIva || 0);
+  document.getElementById('rptComRefCard').style.display = hayRef ? '' : 'none';
+  document.getElementById('rptComRef').textContent = '-' + _fmt$$(r.totalComRef);
+  document.getElementById('rptComKon').textContent = kon ? '-' + _fmt$$(kon) : _fmt$$(0);
+  document.getElementById('rptNeto').textContent   = _fmt$$(r.totalNeto != null ? r.totalNeto : r.total);
+  const cfg = r.cfg || {};
+  const pctT = function(x) { return (Math.round((x || 0) * 1000) / 10).toLocaleString('es-CO') + ' %'; };
+  document.getElementById('rptNetoNota').textContent = r.exento
+    ? 'Plan PLUS con pasarela propia: sin comisión de Koneksi' + (hayRef ? '; las comisiones por referidos las pagas directamente.' : '.')
+    : 'Valor total − comisión Koneksi (' + pctT(cfg.comGen) + ' servicios · ' + pctT(cfg.comTal) + ' eventos) − IVA ' + pctT(cfg.iva)
+      + ' de esa comisión' + (hayRef ? ' − comisiones por referidos.' : '.');
 
   // ── Por modalidad ──
   const modWrap     = document.getElementById('rptByModalidad');
@@ -2433,20 +2456,34 @@ function renderIngresoReport(r) {
     detWrap.innerHTML =
       '<div class="rpt-wrap"><table class="rpt-table">'
       + '<thead><tr>'
-      + '<th>Fecha</th><th>Cliente</th><th>Procedimiento</th><th>Modalidad</th><th style="text-align:right">Valor</th>'
+      + '<th>Fecha</th><th>Cliente</th><th>Procedimiento</th><th style="text-align:right">Valor</th>'
+      + '<th style="text-align:right">Koneksi + IVA</th>'
+      + '<th style="text-align:right">Comisión referido</th><th style="text-align:right">Neto para ti</th>'
       + '</tr></thead><tbody>'
       + r.rows.map(function(row) {
+          const com = row.comRef
+            ? '<span style="color:#3a6855;white-space:nowrap">-' + _fmt$$(row.comRef) + '</span>'
+              + '<br><small style="color:var(--text3)">🤝 ' + esc(row.refNombre) + ' (' + esc(row.refCodigo) + ')<br>' + row.refPct + ' %'
+              + (row.pagada ? '' : ' · si el cliente paga') + '</small>'
+            : '<span style="color:var(--text3)">—</span>';
           return '<tr>'
             + '<td style="white-space:nowrap">' + esc(row.fecha)         + '</td>'
             + '<td>'                             + esc(row.cliente)       + '</td>'
-            + '<td>'                             + esc(row.procedimiento) + '</td>'
-            + '<td>'                             + esc(row.modalidad)     + '</td>'
+            + '<td>' + esc(row.procedimiento) + (row.modalidad ? '<br><small style="color:var(--text3)">' + esc(row.modalidad) + '</small>' : '') + '</td>'
             + '<td class="rpt-valor">'           + _fmt$$(row.valor)      + '</td>'
+            + '<td class="rpt-valor" style="color:var(--text2)">' + (row.comKoneksi ? '-' + _fmt$$(row.comKoneksi + row.iva)
+                + '<br><small style="color:var(--text3)">' + (Math.round((row.pctKoneksi || 0) * 1000) / 10).toLocaleString('es-CO')
+                + ' %: ' + _fmt$$(row.comKoneksi) + '<br>IVA: ' + _fmt$$(row.iva) + '</small>' : '—') + '</td>'
+            + '<td class="rpt-valor">'           + com                    + '</td>'
+            + '<td class="rpt-valor"><b>'        + _fmt$$(row.neto != null ? row.neto : row.valor) + '</b></td>'
             + '</tr>';
         }).join('')
       + '<tr class="rpt-total-row">'
-      + '<td colspan="4" style="text-align:right">TOTAL</td>'
+      + '<td colspan="3" style="text-align:right">TOTAL</td>'
       + '<td class="rpt-valor">' + _fmt$$(r.total) + '</td>'
+      + '<td class="rpt-valor">' + (r.totalComKon ? '-' + _fmt$$(r.totalComKon + r.totalIva) : '—') + '</td>'
+      + '<td class="rpt-valor">' + (r.totalComRef ? '-' + _fmt$$(r.totalComRef) : '—') + '</td>'
+      + '<td class="rpt-valor">' + _fmt$$(r.totalNeto != null ? r.totalNeto : r.total) + '</td>'
       + '</tr>'
       + '</tbody></table></div>';
   }
