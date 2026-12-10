@@ -245,6 +245,7 @@ footer a{color:inherit}
             <div class="f"><label for="rTel">Teléfono de contacto</label><input id="rTel" type="tel" autocomplete="tel" required maxlength="15"></div>
             <div class="f"><label for="rWa">WhatsApp</label><input id="rWa" type="tel" maxlength="15" placeholder="Igual al teléfono"></div>
           </div>
+          <div id="ubiReg"></div>
           <div class="f"><label for="rNac">Fecha de nacimiento</label><input id="rNac" type="date" required onchange="edadInfo()"><small id="rEdad"></small></div>
           <div class="f"><label for="rCorreo">Correo electrónico</label><input id="rCorreo" type="email" autocomplete="email" required></div>
           <div class="row2">
@@ -309,6 +310,10 @@ footer a{color:inherit}
         <button class="pill" data-f="servicio" onclick="filtro(this)">Servicios</button>
         <button class="pill" data-f="taller" onclick="filtro(this)">Eventos</button>
       </div>
+      <div class="toolbar" id="alcanceBar" hidden>
+        <button class="pill pill-c on" data-c="mia" onclick="alcance(this)" id="pillMia">📍 Mi ciudad + virtuales</button>
+        <button class="pill pill-c" data-c="todas" onclick="alcance(this)">🌎 Todas las ciudades</button>
+      </div>
       <div id="promos"><div class="load"><div class="spin"></div></div></div>
     </div>
 
@@ -331,6 +336,7 @@ footer a{color:inherit}
             <div class="f"><label for="dTel">Teléfono de contacto</label><input id="dTel" type="tel" maxlength="15"></div>
             <div class="f"><label for="dWa">WhatsApp</label><input id="dWa" type="tel" maxlength="15"></div>
           </div>
+          <div id="ubiDat"></div>
           <div class="sec-t">💳 Cuenta para recibir comisiones</div>
           <div id="bankDat"></div>
           <div class="sec-t">📧 Correos</div>
@@ -386,7 +392,7 @@ footer a{color:inherit}
 <script>
 const GAS_URL = 'https://script.google.com/macros/s/AKfycbzTn4ZG-xqdhCMLcT7VtSPxNHqaRLYBoPDYKcgIPMSPlDuYFoqCl3V903I4o_8J2l12/exec';
 const TOK_KEY = 'ks_usu_tok';
-let TOKEN = '', USU = null, PROMOS = [], FILTRO = 'todo', RESET = null;
+let TOKEN = '', USU = null, PROMOS = [], FILTRO = 'todo', RESET = null, ALCANCE = 'mia', PAISES = null;
 
 /* ── utilidades ─────────────────────────────────────────── */
 const $ = id => document.getElementById(id);
@@ -431,6 +437,47 @@ function camposBanco(p) {
     + '<div class="f"><label for="' + p + 'MailT">Correo del titular (opcional)</label><input id="' + p + 'MailT" type="email"></div>';
 }
 function leerBanco(p) { return { tipoCuenta: $(p + 'Tipo').value, cuenta: $(p + 'Cuenta').value.trim(), titular: $(p + 'Tit').value.trim(), docTitular: $(p + 'DocT').value.trim(), correoTitular: $(p + 'MailT').value.trim() }; }
+/* ── país y ciudad ─────────────────────────────────────── */
+const PAISES_BASE = { 'Colombia': ['Cali', 'Bogotá', 'Medellín', 'Barranquilla', 'Popayán', 'Armenia', 'Manizales', 'Pereira'],
+  'Ecuador': ['Quito', 'Guayaquil'], 'Perú': ['Lima', 'Arequipa', 'Cusco'], 'Venezuela': ['Caracas', 'Maracaibo'], 'Argentina': ['Buenos Aires'] };
+function camposUbicacion(p) {
+  return '<div class="row2"><div class="f"><label for="' + p + 'Pais">País</label><select id="' + p + 'Pais" onchange="ubiPais(\'' + p + '\')"></select>'
+    + '<input id="' + p + 'PaisO" maxlength="40" placeholder="Escribe tu país" hidden style="margin-top:.4rem"></div>'
+    + '<div class="f"><label for="' + p + 'Ciudad">Ciudad</label><select id="' + p + 'Ciudad" onchange="ubiCiudad(\'' + p + '\')"></select>'
+    + '<input id="' + p + 'CiudadO" maxlength="50" placeholder="Escribe tu ciudad" hidden style="margin-top:.4rem"></div></div>'
+    + '<small style="display:block;margin:-.3rem 0 .6rem;font-size:.74rem;color:var(--text-muted)">Te mostramos primero las promociones de tu ciudad y las virtuales.</small>';
+}
+function _lista() { return PAISES || PAISES_BASE; }
+function ubiPintar(p, pais, ciudad) {
+  const L = _lista(), sp = $(p + 'Pais');
+  const paises = Object.keys(L).sort((a, b) => a === 'Colombia' ? -1 : b === 'Colombia' ? 1 : a.localeCompare(b));
+  sp.innerHTML = paises.map(x => '<option>' + esc(x) + '</option>').join('') + '<option value="__otro">Otro país</option>';
+  if (pais && !L[pais]) { sp.value = '__otro'; $(p + 'PaisO').value = pais; } else sp.value = pais || 'Colombia';
+  ubiPais(p, ciudad);
+}
+function ubiPais(p, ciudad) {
+  const v = $(p + 'Pais').value, otro = v === '__otro', sc = $(p + 'Ciudad');
+  $(p + 'PaisO').hidden = !otro;
+  const cs = otro ? [] : (_lista()[v] || []);
+  sc.innerHTML = '<option value="">Elige…</option>' + cs.map(x => '<option>' + esc(x) + '</option>').join('') + '<option value="__otra">Otra ciudad</option>';
+  if (ciudad) { if (cs.some(x => sinT(x) === sinT(ciudad))) sc.value = cs.find(x => sinT(x) === sinT(ciudad)); else { sc.value = '__otra'; $(p + 'CiudadO').value = ciudad; } }
+  else sc.value = otro ? '__otra' : '';
+  sc.hidden = otro; ubiCiudad(p);
+}
+function ubiCiudad(p) { $(p + 'CiudadO').hidden = !($(p + 'Pais').value === '__otro' || $(p + 'Ciudad').value === '__otra'); }
+function leerUbicacion(p) {
+  const pais = $(p + 'Pais').value === '__otro' ? $(p + 'PaisO').value.trim() : $(p + 'Pais').value;
+  const ciudad = $(p + 'CiudadO').hidden ? $(p + 'Ciudad').value : $(p + 'CiudadO').value.trim();
+  return { pais: pais, ciudad: ciudad };
+}
+async function cargarCiudades() {
+  try { const r = await gas('listaCiudades', []); if (r.ok && r.paises && Object.keys(r.paises).length) PAISES = r.paises; } catch (e) {}
+  const pr = leerUbicacion('ru'); ubiPintar('ru', pr.pais, pr.ciudad);
+  if (USU) ubiPintar('du', USU.pais, USU.ciudad);
+}
+$('ubiReg').innerHTML = camposUbicacion('ru');
+$('ubiDat').innerHTML = '<div class="sec-t">📍 Dónde vives</div>' + camposUbicacion('du');
+ubiPintar('ru', 'Colombia', '');
 $('bankReg').innerHTML = camposBanco('rb');
 $('bankDat').innerHTML = camposBanco('db');
 
@@ -481,7 +528,10 @@ async function registrar(ev) {
   if (c1 !== c2) return msg('regMsg', 'Las contraseñas no coinciden.');
   if (!$('rTerm').checked || !$('rPriv').checked) return msg('regMsg', 'Debes aceptar los términos y la política de privacidad.');
   const b = leerBanco('rb');
-  const d = Object.assign({
+  const ub = leerUbicacion('ru');
+  if (!ub.pais || ub.pais.length < 3) return msg('regMsg', 'Elige o escribe tu país.');
+  if (!ub.ciudad || ub.ciudad.length < 3) return msg('regMsg', 'Elige o escribe tu ciudad.');
+  const d = Object.assign({ pais: ub.pais, ciudad: ub.ciudad,
     nombre: $('rNombre').value.trim(), apellidos: $('rApellidos').value.trim(), tipoDoc: $('rTipoDoc').value,
     documento: $('rDoc').value.trim(), telefono: $('rTel').value.trim(), whatsapp: $('rWa').value.trim() || $('rTel').value.trim(),
     fechaNac: $('rNac').value, correo: $('rCorreo').value.trim(), clave: c1,
@@ -520,10 +570,17 @@ function entrar(r) {
   $('hola').textContent = 'Hola, ' + USU.nombre;
   $('topWho').textContent = USU.nombre;
   $('miCodigo').textContent = USU.codigo.toUpperCase();
-  $('avisoBanco').innerHTML = USU.datosBancarios ? ''
-    : '<p class="note warn">💳 Aún no registras la cuenta donde te transferimos tus comisiones. <button class="link-btn" onclick="verTab(\'d\')">Complétala en Mis datos</button>.</p>';
+  pintarAvisos();
   mostrar('app'); verTab('p'); cargarPromos();
 }
+
+function pintarAvisos() {
+  $('avisoBanco').innerHTML = (USU.ciudad ? '' : '<p class="note warn">📍 Agrega tu país y ciudad en <button class="link-btn" onclick="verTab(\'d\')">Mis datos</button> para ver primero las promociones cerca de ti.</p>')
+    + (USU.datosBancarios ? '' : '<p class="note warn">💳 Aún no registras la cuenta donde te transferimos tus comisiones. <button class="link-btn" onclick="verTab(\'d\')">Complétala en Mis datos</button>.</p>');
+  $('alcanceBar').hidden = !USU.ciudad;
+  $('pillMia').textContent = '📍 ' + (USU.ciudad || 'Mi ciudad') + ' + virtuales';
+}
+function alcance(b) { ALCANCE = b.dataset.c; document.querySelectorAll('.pill-c').forEach(x => x.classList.toggle('on', x === b)); pintarPromos(); }
 
 /* ── promociones ────────────────────────────────────────── */
 async function cargarPromos() {
@@ -533,15 +590,18 @@ async function cargarPromos() {
   PROMOS = r.promociones || [];
   pintarPromos();
 }
-function filtro(b) { FILTRO = b.dataset.f; document.querySelectorAll('.pill').forEach(x => x.classList.toggle('on', x === b)); pintarPromos(); }
+function filtro(b) { FILTRO = b.dataset.f; document.querySelectorAll('.pill[data-f]').forEach(x => x.classList.toggle('on', x === b)); pintarPromos(); }
 function estrellas(v) { const n = Math.round(v || 0); return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n); }
 
 function pintarPromos() {
   const q = sinT($('q').value.trim());
   const lista = PROMOS.filter(p => (FILTRO === 'todo' || p.tipo === FILTRO)
+    && (ALCANCE === 'todas' || !USU || !USU.ciudad || p.enMiCiudad !== false)
     && (!q || sinT([p.nombre, p.dueno, p.perfil && p.perfil.servicios, p.tipoEvento].join(' ')).includes(q)));
   if (!PROMOS.length) { $('promos').innerHTML = '<div class="empty">Por ahora no hay promociones abiertas a usuarios. Vuelve pronto: los profesionales publican nuevas con frecuencia. 🌿</div>'; return; }
-  if (!lista.length) { $('promos').innerHTML = '<div class="empty">No hay promociones con ese filtro.</div>'; return; }
+  if (!lista.length) { $('promos').innerHTML = '<div class="empty">' + (ALCANCE === 'mia' && USU && USU.ciudad && PROMOS.some(p => p.enMiCiudad === false)
+      ? 'Por ahora no hay promociones en ' + esc(USU.ciudad) + ' ni virtuales con ese filtro. Mira <button class="link-btn" onclick="alcance(document.querySelector(\'.pill-c[data-c=todas]\'))">todas las ciudades</button>.'
+      : 'No hay promociones con ese filtro.') + '</div>'; return; }
   $('promos').innerHTML = lista.map(p => tarjeta(p, PROMOS.indexOf(p))).join('');
 }
 
@@ -582,6 +642,7 @@ function tarjeta(p, i) {
     + '<div class="p-body"><div>'
     + '<div class="p-tit"><div class="pct">' + p.pct + '%</div><div><span class="tag">' + (p.tipo === 'taller' ? esc(p.tipoEvento || 'Evento') : 'Servicio') + '</span><h3>' + esc(p.nombre) + '</h3></div></div>'
     + '<div class="meta">' + (p.tipo === 'taller' ? '📅 <b>' + esc(p.fecha) + ' · ' + esc(p.hora) + '</b>' + (p.direccion ? ' · 📍 ' + esc(p.direccion) : '') + '<br>' : '')
+    + (p.virtual ? '💻 <b>Virtual</b> · aplica en cualquier ciudad<br>' : (p.ciudades && p.ciudades.length ? '📍 ' + esc(p.ciudades.join(', ')) + (p.enMiCiudad === false ? ' <span style="color:#8a5a0a">(fuera de tu ciudad)</span>' : '') + '<br>' : ''))
     + '💳 ' + valor + '<br>⏳ Vigencia: ' + esc(p.vigencia) + empieza + '</div>'
     + '<div class="gana">💰 ' + gana + '</div>'
     + (p.mensaje ? '<div style="font-size:.78rem;font-weight:600;color:var(--text-mid);margin-top:.7rem">Mensaje para publicar</div><div class="promsg">' + esc(p.mensaje) + '</div>' : '')
@@ -634,13 +695,16 @@ function pintarDatos() {
   $('dbTipo').value = u.tipoCuenta || ''; $('dbCuenta').value = u.cuenta || ''; $('dbTit').value = u.titular || '';
   $('dbDocT').value = u.docTitular || ''; $('dbMailT').value = u.correoTitular || '';
   $('dAvisos').checked = u.avisos !== false;
+  ubiPintar('du', u.pais, u.ciudad);
 }
 async function guardarDatos() {
   msg('dMsg', ''); ocupado('dBtn', true, 'Guardando…');
-  const r = await gas('usuarioActualizar', [TOKEN, Object.assign({ telefono: $('dTel').value.trim(), whatsapp: $('dWa').value.trim(), avisos: $('dAvisos').checked }, leerBanco('db'))]);
+  const r = await gas('usuarioActualizar', [TOKEN, Object.assign({ telefono: $('dTel').value.trim(), whatsapp: $('dWa').value.trim(), avisos: $('dAvisos').checked }, leerUbicacion('du'), leerBanco('db'))]);
   ocupado('dBtn', false);
   if (!r.ok) return msg('dMsg', r.error);
+  const cambioCiudad = sinT(USU.ciudad) !== sinT(r.usuario.ciudad);
   USU = r.usuario; msg('dMsg', 'Datos guardados', true);
+  if (cambioCiudad) { pintarAvisos(); cargarPromos(); }
   $('avisoBanco').innerHTML = USU.datosBancarios ? '' : $('avisoBanco').innerHTML;
 }
 async function cambiarClave() {
@@ -666,6 +730,7 @@ async function retirarme() {
 }
 
 /* ── arranque ───────────────────────────────────────────── */
+cargarCiudades();
 (async function () {
   const sp = new URLSearchParams(location.search);
   if (sp.get('reset') && sp.get('u')) { RESET = { t: sp.get('reset'), u: sp.get('u') }; mostrar('reset'); return; }

@@ -883,6 +883,7 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
               <small class="com-nota" id="talComNota" style="display:none"></small>
               <div class="com-extra">
                 <label class="com-chk2"><input type="checkbox" id="talComUsu" onchange="comResumen('talCom')"><span>Abrirla también a <b>usuarios registrados</b> (personas que no son profesionales y se inscriben en <a href="https://koneksiapp.com/comisiones" target="_blank" rel="noopener">koneksiapp.com/comisiones</a>). Si la marcas, al guardar cada usuario registrado recibe un correo con la promoción, el mensaje, el comercial y su link (también cuando cambies el %, las fechas, el mensaje o el comercial). Si no la marcas, solo los profesionales de Koneksi pueden ganar esta comisión.</span></label>
+                <label class="com-chk2"><input type="checkbox" id="talComVir" onchange="comResumen('talCom')"><span>💻 Es <b>virtual</b> (en línea): los usuarios de <b>cualquier ciudad</b> la ven y la reciben por correo. Si no la marcas, solo la ven los usuarios de tu ciudad (<span class="mi-ciudad-txt">la de tu perfil</span>).</span></label>
                 <div class="com-lbl"><span>Mensaje promocional (lo copian quienes te promocionan)</span><span id="talComMsgN">0/600</span></div>
                 <textarea id="talComMsg" rows="3" maxlength="600" placeholder="Ej.: ✨ ¿Tu piel necesita un respiro? Agenda tu limpieza facial profunda con hidratación…" oninput="document.getElementById('talComMsgN').textContent=this.value.length+'/600'"></textarea>
                 <div class="com-lbl"><span>Comercial: video o imagen (opcional)</span></div>
@@ -982,6 +983,7 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
               <small class="com-nota" id="svcComNota" style="display:none"></small>
               <div class="com-extra">
                 <label class="com-chk2"><input type="checkbox" id="svcComUsu" onchange="comResumen('svcCom')"><span>Abrirla también a <b>usuarios registrados</b> (personas que no son profesionales y se inscriben en <a href="https://koneksiapp.com/comisiones" target="_blank" rel="noopener">koneksiapp.com/comisiones</a>). Si la marcas, al guardar cada usuario registrado recibe un correo con la promoción, el mensaje, el comercial y su link (también cuando cambies el %, las fechas, el mensaje o el comercial). Si no la marcas, solo los profesionales de Koneksi pueden ganar esta comisión.</span></label>
+                <label class="com-chk2"><input type="checkbox" id="svcComVir" onchange="comResumen('svcCom')"><span>💻 Es <b>virtual</b> (en línea): los usuarios de <b>cualquier ciudad</b> la ven y la reciben por correo. Si no la marcas, solo la ven los usuarios de tu ciudad (<span class="mi-ciudad-txt">la de tu perfil</span>).</span></label>
                 <div class="com-lbl"><span>Mensaje promocional (lo copian quienes te promocionan)</span><span id="svcComMsgN">0/600</span></div>
                 <textarea id="svcComMsg" rows="3" maxlength="600" placeholder="Ej.: ✨ ¿Tu piel necesita un respiro? Agenda tu limpieza facial profunda con hidratación…" oninput="document.getElementById('svcComMsgN').textContent=this.value.length+'/600'"></textarea>
                 <div class="com-lbl"><span>Comercial: video o imagen (opcional)</span></div>
@@ -3046,7 +3048,7 @@ function comResumen(P) {
   const avisara = !prev || !prev.avisada || prev.estado === 'Finalizada';
   res.textContent = pct
     ? '💰 Quien te refiera gana ' + pct + ' %' + (gana ? ' (' + gana + ')' : '') + ' · vigencia ' + vig
-      + (_comEl(P, 'Usu') && _comEl(P, 'Usu').checked ? ' · también usuarios registrados' : ' · solo profesionales') + '. '
+      + (_comEl(P, 'Usu') && _comEl(P, 'Usu').checked ? ' · también usuarios registrados' + (_comEl(P, 'Vir') && _comEl(P, 'Vir').checked ? ' de cualquier ciudad (virtual)' : ' de ' + ((SESSION && SESSION.ciudad) || 'tu ciudad')) : ' · solo profesionales') + '. '
       + (avisara ? 'Al guardar se enviará un correo a los demás profesionales con su link personal.'
                  : 'Los profesionales ya fueron avisados de esta promoción (no se reenvía el correo).')
     : 'Elige o escribe el porcentaje.';
@@ -3078,6 +3080,8 @@ function comSet(P, c) {
   _comEl(P, 'Rango').classList.toggle('hidden', !rango);
   // v5: usuarios, mensaje y video
   _comEl(P, 'Usu').checked = !!(c && c.usuarios);
+  if (_comEl(P, 'Vir')) _comEl(P, 'Vir').checked = !!(c && c.virtual);
+  document.querySelectorAll('.mi-ciudad-txt').forEach(function(e) { e.textContent = (SESSION && SESSION.ciudad) || 'la de tu perfil'; });
   _comEl(P, 'Msg').value = (c && c.mensaje) || '';
   _comEl(P, 'MsgN').textContent = _comEl(P, 'Msg').value.length + '/600';
   _comEl(P, 'VidProg').textContent = '';
@@ -3103,7 +3107,8 @@ function comGet(P, fechaEvento) {
     if (fechaEvento && desde && desde > fechaEvento) { toast('La comisión no puede empezar después del evento', 'err'); return null; }
   }
   return { activa: true, pct: pct, desde: desde, hasta: hasta,
-           usuarios: _comEl(P, 'Usu').checked, mensaje: _comEl(P, 'Msg').value.trim(), video: _comEl(P, 'Vid').value };
+           usuarios: _comEl(P, 'Usu').checked, mensaje: _comEl(P, 'Msg').value.trim(), video: _comEl(P, 'Vid').value,
+           virtual: !!(_comEl(P, 'Vir') && _comEl(P, 'Vir').checked) };
 }
 
 /** Insignia para las listas de servicios y talleres */
@@ -3115,7 +3120,8 @@ function comBadge(c) {
   if (c.estado === 'Programada' && c.desde) t += ' · desde ' + _isoTxt(c.desde);
   if (c.hasta) t += ' · hasta ' + _isoTxt(c.hasta);
   return '<span class="svc-com-badge" title="Otros profesionales ganan este % por reservas pagadas con su link">' + t + '</span>'
-    + (c.usuarios ? ' <span class="svc-usu-badge" title="También pueden ganarla los usuarios registrados">👥 + usuarios</span>' : '');
+    + (c.usuarios ? ' <span class="svc-usu-badge" title="También pueden ganarla los usuarios registrados">👥 + usuarios</span>' : '')
+    + (c.virtual ? ' <span class="svc-usu-badge" title="Aplica para usuarios de cualquier ciudad">💻 virtual</span>' : '');
 }
 
 document.addEventListener('DOMContentLoaded', function() {
