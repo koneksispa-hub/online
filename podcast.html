@@ -404,15 +404,16 @@ function ytId(url){
     return /^[\w-]{11}$/.test(id)?id:'';
   }catch(e){return '';}
 }
-/** Lee una pestaña pública de Google Sheets (gviz). Devuelve filas como arrays de valores. */
+/** Lee una pestaña a través del script de reservas (solo columnas públicas). Devuelve filas como arrays de valores.
+    El archivo HORARIOS ya no necesita estar compartido públicamente. */
+const HOJAS_API='https://script.google.com/macros/s/AKfycbwHOZmVPMlUmY97GaU7CMoDC9hejIJcLsPGTisk-fAfGxXBfIXoHt1rWd1IX_eWhUSJ/exec';
 async function gviz(gid){
-  const url='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?tqx=out:json&headers=1&gid='+gid;
-  const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),10000);
+  const id={[GID_COLAB]:'colab',[GID_PODCAST]:'podcast'}[gid];
+  if(!id)return [];
+  const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),15000);
   try{
-    const text=await(await fetch(url,{signal:ctrl.signal})).text();
-    const m=text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*?)\);?\s*$/);
-    if(!m)return [];
-    const rows=JSON.parse(m[1]).table?.rows||[];
+    const d=await(await fetch(HOJAS_API+'?action=hoja&id='+id,{signal:ctrl.signal})).json();
+    const rows=d&&d.ok&&d.rows?d.rows:[];
     return rows.map(r=>(r.c||[]).map(c=>c&&c.v!=null?String(c.v).trim():''));
   }finally{clearTimeout(t);}
 }
@@ -467,8 +468,8 @@ async function loadEpisodes(){
       const id=ytId(u);
       if(!id||seen.has(id))return;
       seen.add(id);
-      const first=nombre.split(' ')[0];
-      list.push({id,url:u,title:'Conoce a '+first,desc:r[8]||'',prof:nombre,svcs:r[5]||'',foto:ghRaw(r[22]),src:'prof'});
+      const first=nombre.replace(/_/g,' ').split(' ')[0];
+      list.push({id,url:u,title:'Conoce a '+first,desc:r[8]||'',prof:nombre.replace(/_/g,' '),svcs:r[5]||'',foto:ghRaw(r[22]),src:'prof'});
     });
   });
   // 2) Pestaña PODCAST: A NOMBRE · B DESCRIPCION · C URL
