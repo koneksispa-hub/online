@@ -414,7 +414,7 @@ async function gviz(gid){
   try{
     const d=await(await fetch(HOJAS_API+'?action=hoja&id='+id,{signal:ctrl.signal})).json();
     const rows=d&&d.ok&&d.rows?d.rows:[];
-    return rows.map(r=>(r.c||[]).map(c=>c&&c.v!=null?String(c.v).trim():''));
+    return rows.map(r=>{const a=(r.c||[]).map(c=>c&&c.v!=null?String(c.v).trim():'');if(r.orden!=null)a.orden=r.orden;return a;});
   }finally{clearTimeout(t);}
 }
 /** ID de un archivo de Google Drive desde cualquier formato de enlace (file/d/…, open?id=…, uc?id=…, thumbnail?id=…). */
@@ -469,7 +469,7 @@ async function loadEpisodes(){
       if(!id||seen.has(id))return;
       seen.add(id);
       const first=nombre.replace(/_/g,' ').split(' ')[0];
-      list.push({id,url:u,title:'Conoce a '+first,desc:r[8]||'',prof:nombre.replace(/_/g,' '),svcs:r[5]||'',foto:ghRaw(r[22]),src:'prof'});
+      list.push({id,url:u,title:'Conoce a '+first,desc:r[8]||'',prof:nombre.replace(/_/g,' '),svcs:r[5]||'',foto:ghRaw(r[22]),src:'prof',orden:r.orden});
     });
   });
   // 2) Pestaña PODCAST: A NOMBRE · B DESCRIPCION · C URL
@@ -479,7 +479,14 @@ async function loadEpisodes(){
     const id=ytId(u);
     if(!id||seen.has(id))return;
     seen.add(id);
-    list.push({id,url:u,title:r[0]||'',desc:r[1]||'',prof:'',foto:'',src:'extra'});
+    list.push({id,url:u,title:r[0]||'',desc:r[1]||'',prof:'',foto:'',src:'extra',orden:r.orden});
+  });
+  // Orden: primero los que tienen número en la columna ORDEN PODCAST (Colaborador) u ORDEN (PODCAST),
+  // de menor a mayor; los demás después, en el orden de la hoja. El 1 es el episodio principal.
+  list.forEach((e,i)=>e._pos=i);
+  list.sort((a,b)=>{
+    const oa=typeof a.orden==='number'?a.orden:Infinity, ob=typeof b.orden==='number'?b.orden:Infinity;
+    return oa!==ob?oa-ob:a._pos-b._pos;
   });
   EPISODES=list;
   // Completar títulos vacíos con el título real de YouTube (oEmbed)
