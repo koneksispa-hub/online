@@ -882,11 +882,11 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
               <small class="com-resumen" id="talComResumen"></small>
               <small class="com-nota" id="talComNota" style="display:none"></small>
               <div class="com-extra">
-                <label class="com-chk2"><input type="checkbox" id="talComUsu" onchange="comResumen('talCom')"><span>Abrirla también a <b>usuarios registrados</b> (personas que no son profesionales y se inscriben en <a href="https://koneksiapp.com/comisiones" target="_blank" rel="noopener">koneksiapp.com/comisiones</a>). Si no la marcas, solo los profesionales de Koneksi pueden ganar esta comisión.</span></label>
+                <label class="com-chk2"><input type="checkbox" id="talComUsu" onchange="comResumen('talCom')"><span>Abrirla también a <b>usuarios registrados</b> (personas que no son profesionales y se inscriben en <a href="https://koneksiapp.com/comisiones" target="_blank" rel="noopener">koneksiapp.com/comisiones</a>). Si la marcas, al guardar cada usuario registrado recibe un correo con la promoción, el mensaje, el comercial y su link (también cuando cambies el %, las fechas, el mensaje o el comercial). Si no la marcas, solo los profesionales de Koneksi pueden ganar esta comisión.</span></label>
                 <div class="com-lbl"><span>Mensaje promocional (lo copian quienes te promocionan)</span><span id="talComMsgN">0/600</span></div>
                 <textarea id="talComMsg" rows="3" maxlength="600" placeholder="Ej.: ✨ ¿Tu piel necesita un respiro? Agenda tu limpieza facial profunda con hidratación…" oninput="document.getElementById('talComMsgN').textContent=this.value.length+'/600'"></textarea>
-                <div class="com-lbl"><span>Video comercial (opcional)</span></div>
-                <div class="com-vid-row"><select id="talComVid"><option value="">Sin video</option></select>
+                <div class="com-lbl"><span>Comercial: video o imagen (opcional)</span></div>
+                <div class="com-vid-row"><select id="talComVid"><option value="">Sin comercial</option></select>
                   <button type="button" class="btn btn-secondary btn-sm" onclick="subirVideoDesde('talCom')">⬆ Subir</button></div>
                 <small class="com-help" id="talComVidProg"></small>
               </div>
@@ -981,11 +981,11 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
               <small class="com-resumen" id="svcComResumen"></small>
               <small class="com-nota" id="svcComNota" style="display:none"></small>
               <div class="com-extra">
-                <label class="com-chk2"><input type="checkbox" id="svcComUsu" onchange="comResumen('svcCom')"><span>Abrirla también a <b>usuarios registrados</b> (personas que no son profesionales y se inscriben en <a href="https://koneksiapp.com/comisiones" target="_blank" rel="noopener">koneksiapp.com/comisiones</a>). Si no la marcas, solo los profesionales de Koneksi pueden ganar esta comisión.</span></label>
+                <label class="com-chk2"><input type="checkbox" id="svcComUsu" onchange="comResumen('svcCom')"><span>Abrirla también a <b>usuarios registrados</b> (personas que no son profesionales y se inscriben en <a href="https://koneksiapp.com/comisiones" target="_blank" rel="noopener">koneksiapp.com/comisiones</a>). Si la marcas, al guardar cada usuario registrado recibe un correo con la promoción, el mensaje, el comercial y su link (también cuando cambies el %, las fechas, el mensaje o el comercial). Si no la marcas, solo los profesionales de Koneksi pueden ganar esta comisión.</span></label>
                 <div class="com-lbl"><span>Mensaje promocional (lo copian quienes te promocionan)</span><span id="svcComMsgN">0/600</span></div>
                 <textarea id="svcComMsg" rows="3" maxlength="600" placeholder="Ej.: ✨ ¿Tu piel necesita un respiro? Agenda tu limpieza facial profunda con hidratación…" oninput="document.getElementById('svcComMsgN').textContent=this.value.length+'/600'"></textarea>
-                <div class="com-lbl"><span>Video comercial (opcional)</span></div>
-                <div class="com-vid-row"><select id="svcComVid"><option value="">Sin video</option></select>
+                <div class="com-lbl"><span>Comercial: video o imagen (opcional)</span></div>
+                <div class="com-vid-row"><select id="svcComVid"><option value="">Sin comercial</option></select>
                   <button type="button" class="btn btn-secondary btn-sm" onclick="subirVideoDesde('svcCom')">⬆ Subir</button></div>
                 <small class="com-help" id="svcComVidProg"></small>
               </div>
@@ -1225,10 +1225,10 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
       <div id="comKpis"></div>
       <p class="section-title">Promociones de otros profesionales</p>
       <div id="comOtrasWrap"><div class="com-empty">Cargando…</div></div>
-      <p class="section-title">🎬 Mis videos comerciales</p>
+      <p class="section-title">🎬 Mis comerciales (videos e imágenes)</p>
       <div class="perfil-section">
-        <p style="font-size:.8rem;color:var(--text2);line-height:1.5;margin:0 0 8px">Sube aquí los videos de tus promociones (máx. 100 MB, mp4 o mov). Quedan guardados en tu carpeta de Koneksi y quienes te promocionen podrán verlos y descargarlos. Después elige el video en la comisión de cada servicio o evento.</p>
-        <button class="btn btn-primary btn-sm" onclick="subirVideoDesde('')">⬆ Subir video</button>
+        <p style="font-size:.8rem;color:var(--text2);line-height:1.5;margin:0 0 8px">Sube aquí los videos (mp4 o mov) o imágenes (jpg, png, webp) de tus promociones, máx. 100 MB. Quedan guardados en tu carpeta de Koneksi y quienes te promocionen podrán verlos y descargarlos. Después elige el comercial en la comisión de cada servicio o evento. Si la promoción está abierta a usuarios registrados, ellos lo reciben por correo.</p>
+        <button class="btn btn-primary btn-sm" onclick="subirVideoDesde('')">⬆ Subir video o imagen</button>
         <div id="vidProg" hidden><div class="vid-bar"><span id="vidBar"></span></div><small id="vidTxt" style="color:var(--text2)"></small></div>
         <div id="misVideosWrap"></div>
       </div>
@@ -1240,7 +1240,7 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
       <div id="comPagadasWrap"></div>
       <div style="text-align:center;margin:14px 0"><button class="btn btn-secondary btn-sm" onclick="loadComisiones()">🔄 Actualizar</button></div>
     </div><!-- /tabComisiones -->
-    <input type="file" id="vidFile" accept="video/mp4,video/quicktime,video/*" hidden>
+    <input type="file" id="vidFile" accept="video/mp4,video/quicktime,video/*,image/jpeg,image/png,image/webp" hidden>
 
   </main>
 </div><!-- /dashboard -->
@@ -3179,8 +3179,8 @@ function _promoCard(p, i, mia) {
     + (mia ? '<div class="promo-meta" style="margin-top:0">Los demás profesionales ya recibieron su link personal por correo y lo ven en esta misma pestaña.'
         + (p.usuarios ? ' <span class="svc-usu-badge">👥 También usuarios registrados</span>' : '') + '</div>' : '')
     + (p.mensaje ? '<div class="promo-msg">' + esc(p.mensaje) + '</div>' : '')
-    + (p.video ? '<div class="promo-vid"><a href="' + esc(p.video.ver) + '" target="_blank" rel="noopener"><img src="' + esc(p.video.thumb) + '" alt="Video" loading="lazy" onerror="this.style.visibility=\'hidden\'"></a>'
-        + '<div>🎬 Video comercial' + (p.video.mb ? ' · ' + p.video.mb + ' MB' : '') + '<br><a href="' + esc(p.video.ver) + '" target="_blank" rel="noopener">▶ Ver</a> · <a href="' + esc(p.video.descargar) + '" target="_blank" rel="noopener">⬇ Descargar</a></div></div>' : '')
+    + (p.video ? '<div class="promo-vid"><a href="' + esc(p.video.ver) + '" target="_blank" rel="noopener"><img src="' + esc(p.video.thumb) + '" alt="Comercial" loading="lazy" onerror="this.style.visibility=\'hidden\'"></a>'
+        + '<div>' + (p.video.tipo === 'imagen' ? '🖼️ Imagen comercial' : '🎬 Video comercial') + (p.video.mb ? ' · ' + p.video.mb + ' MB' : '') + '<br><a href="' + esc(p.video.ver) + '" target="_blank" rel="noopener">▶ Ver</a> · <a href="' + esc(p.video.descargar) + '" target="_blank" rel="noopener">⬇ Descargar</a></div></div>' : '')
     + '<div class="promo-link"><input readonly value="' + esc(p.link) + '" onclick="this.select()">'
     + '<button class="btn btn-secondary btn-sm" onclick="copiarPromo(' + i + ')">📋 Copiar' + (mia ? '' : ' mi link') + '</button>'
     + (p.mensaje ? '<button class="btn btn-secondary btn-sm" onclick="copiarPromo(' + i + ',true)">📋 Mensaje + link</button>' : '')
@@ -3252,9 +3252,9 @@ function _llenarSelVideos(P, sel) {
   const s = _comEl(P, 'Vid'); if (!s) return;
   const pintar = function() {
     const lista = MIS_VIDEOS || [];
-    s.innerHTML = '<option value="">Sin video</option>' + lista.map(function(v) {
-      return '<option value="' + esc(v.id) + '">' + esc(v.nombre) + ' (' + v.mb + ' MB)</option>';
-    }).join('') + (sel && !lista.some(function(v) { return v.id === sel; }) ? '<option value="' + esc(sel) + '">Video actual</option>' : '');
+    s.innerHTML = '<option value="">Sin comercial</option>' + lista.map(function(v) {
+      return '<option value="' + esc(v.id) + '">' + (v.tipo === 'imagen' ? '🖼️ ' : '🎬 ') + esc(v.nombre) + ' (' + v.mb + ' MB)</option>';
+    }).join('') + (sel && !lista.some(function(v) { return v.id === sel; }) ? '<option value="' + esc(sel) + '">Comercial actual</option>' : '');
     s.value = sel || '';
   };
   if (MIS_VIDEOS) pintar(); else { pintar(); cargarMisVideos(false, pintar); }
@@ -3266,18 +3266,18 @@ function _pintarMisVideos() {
   w.innerHTML = L.length ? L.map(function(v) {
     return '<div class="vid-item"><img src="' + esc(v.thumb) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'
       + '<div class="grow"><b title="' + esc(v.nombre) + '">' + esc(v.nombre) + '</b><span style="color:var(--text3)">' + v.mb + ' MB · ' + esc(v.fecha) + '</span></div>'
-      + '<a class="btn btn-secondary btn-sm" href="' + esc(v.ver) + '" target="_blank" rel="noopener">▶ Ver</a>'
+      + '<a class="btn btn-secondary btn-sm" href="' + esc(v.ver) + '" target="_blank" rel="noopener">' + (v.tipo === 'imagen' ? '🖼️' : '▶') + ' Ver</a>'
       + '<button class="btn btn-danger btn-sm" onclick="eliminarVideoUI(\'' + esc(v.id) + '\',\'' + esc(v.nombre).replace(/'/g, '') + '\')">🗑</button></div>';
-  }).join('') : '<div class="com-empty" style="margin-top:8px">Aún no has subido videos comerciales.</div>';
+  }).join('') : '<div class="com-empty" style="margin-top:8px">Aún no has subido comerciales.</div>';
 }
 
 function eliminarVideoUI(id, nombre) {
-  confirmAction('Eliminar video', '¿Eliminar "' + nombre + '"? Si alguna promoción lo usa, quedará sin video.', 'Eliminar', 'btn-danger', function() {
+  confirmAction('Eliminar comercial', '¿Eliminar "' + nombre + '"? Si alguna promoción lo usa, quedará sin comercial.', 'Eliminar', 'btn-danger', function() {
     showLoading();
     runGAS('eliminarVideo', [SESSION.correo, SESSION.clave, id], function(r) {
       hideLoading();
       if (!r) return;
-      toast('Video eliminado', 'ok');
+      toast('Comercial eliminado', 'ok');
       cargarMisVideos(true);
     });
   });
@@ -3300,9 +3300,9 @@ function _b64(buf) {
 
 async function _subirVideo(file) {
   const MAX = 100 * 1048576;
-  let mime = file.type || (/\.mov$/i.test(file.name) ? 'video/quicktime' : 'video/mp4');
-  if (mime.indexOf('video/') !== 0) { toast('Elige un archivo de video (mp4 o mov)', 'err'); return; }
-  if (file.size > MAX) { toast('El video pesa ' + Math.round(file.size / 1048576) + ' MB. El máximo es 100 MB.', 'err'); return; }
+  let mime = file.type || (/\.mov$/i.test(file.name) ? 'video/quicktime' : /\.jpe?g$/i.test(file.name) ? 'image/jpeg' : /\.png$/i.test(file.name) ? 'image/png' : /\.webp$/i.test(file.name) ? 'image/webp' : 'video/mp4');
+  if (mime.indexOf('video/') !== 0 && !/^image\/(jpeg|png|webp|gif)$/.test(mime)) { toast('Elige un video (mp4, mov) o una imagen (jpg, png, webp)', 'err'); return; }
+  if (file.size > MAX) { toast('El archivo pesa ' + Math.round(file.size / 1048576) + ' MB. El máximo es 100 MB.', 'err'); return; }
   const P = _vidDestino;
   const prog = document.getElementById('vidProg'), bar = document.getElementById('vidBar'), txt = document.getElementById('vidTxt');
   const progForm = P ? _comEl(P, 'VidProg') : null;
@@ -3330,12 +3330,12 @@ async function _subirVideo(file) {
   }
   if (!video) { mostrar(0, 'No se pudo completar la subida.'); return; }
   mostrar(100, '✅ "' + video.nombre + '" subido');
-  toast('Video subido', 'ok');
+  toast('Comercial subido', 'ok');
   setTimeout(function() { prog.hidden = true; }, 4000);
   MIS_VIDEOS = [video].concat((MIS_VIDEOS || []).filter(function(v) { return v.id !== video.id; }));
   _pintarMisVideos();
   ['svcCom', 'talCom'].forEach(function(F) { const s = _comEl(F, 'Vid'); if (s) _llenarSelVideos(F, F === P ? video.id : s.value); });
-  if (progForm) progForm.textContent = '✅ Video listo y seleccionado. Recuerda guardar.';
+  if (progForm) progForm.textContent = '✅ Comercial listo y seleccionado. Recuerda guardar.';
 }
 
 function esc(s) {

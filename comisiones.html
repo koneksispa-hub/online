@@ -198,8 +198,8 @@ footer a{color:inherit}
         <p class="lead">Comparte en tus estados y redes los servicios y eventos de los profesionales de Koneksi con tu link personal. Cuando alguien reserve y pague con tu link, ganas la comisión que ofrece el profesional.</p>
         <ol class="steps">
           <li><b>1</b><span>Regístrate gratis (solo mayores de 18 años).</span></li>
-          <li><b>2</b><span>Elige una promoción: verás el perfil y la valoración del profesional, el mensaje y su video comercial.</span></li>
-          <li><b>3</b><span>Copia tu link o comparte por WhatsApp con el video descargado.</span></li>
+          <li><b>2</b><span>Elige una promoción: verás el perfil y la valoración del profesional, el mensaje y su comercial (video o imagen).</span></li>
+          <li><b>3</b><span>Copia tu link o comparte por WhatsApp con el comercial descargado. Cada promoción nueva también te llega por correo.</span></li>
           <li><b>4</b><span>Por cada reserva pagada con tu link, Koneksi te transfiere tu comisión.</span></li>
         </ol>
       </div>
@@ -333,6 +333,8 @@ footer a{color:inherit}
           </div>
           <div class="sec-t">💳 Cuenta para recibir comisiones</div>
           <div id="bankDat"></div>
+          <div class="sec-t">📧 Correos</div>
+          <label class="chk"><input type="checkbox" id="dAvisos"><span>Quiero recibir un correo cada vez que un profesional publique o actualice una promoción (con el comercial, el mensaje, mi link y cómo van mis comisiones).</span></label>
           <div class="msg" id="dMsg"></div>
           <button class="btn" id="dBtn" onclick="guardarDatos()">Guardar cambios</button>
           <p style="font-size:.74rem;color:var(--text-muted);margin-top:.7rem">Para corregir tu nombre, documento o correo escribe a koneksispa@gmail.com.</p>
@@ -393,7 +395,7 @@ function cop(n) { return '$' + Math.round(n || 0).toLocaleString('es-CO'); }
 function sinT(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
 function guardarTok(t) { TOKEN = t || ''; try { t ? localStorage.setItem(TOK_KEY, t) : localStorage.removeItem(TOK_KEY); } catch (e) {} }
 function leerTok() { try { return localStorage.getItem(TOK_KEY) || ''; } catch (e) { return ''; } }
-function toast(m, err) { const t = $('toast'); t.textContent = m; t.className = 'toast show' + (err ? ' err' : ''); clearTimeout(toast._t); toast._t = setTimeout(() => t.className = 'toast', 3200); }
+function toast(m, err) { const t = $('toast'); t.textContent = m; t.className = 'toast show' + (err ? ' err' : ''); clearTimeout(toast._t); toast._t = setTimeout(() => t.className = 'toast', Math.max(3200, String(m).length * 60)); }
 function msg(id, t, ok) { const e = $(id); e.textContent = t || ''; e.className = 'msg' + (t ? (ok ? ' ok' : ' err') : ''); }
 function ocupado(id, on, txt) { const b = $(id); if (!b) return; if (on) { b.dataset.t = b.textContent; b.textContent = txt || 'Un momento…'; } else if (b.dataset.t) b.textContent = b.dataset.t; b.disabled = !!on; }
 
@@ -560,10 +562,13 @@ function tarjeta(p, i) {
     gana = 'Ganas ' + [p.precioSede ? cop(p.ganaSede) + ' (sede)' : '', p.precioDom ? cop(p.ganaDom) + ' (domicilio)' : ''].filter(Boolean).join(' · ') + ' por reserva pagada';
   }
   const v = p.video;
-  const video = v
+  const video = v && v.tipo === 'imagen'
+    ? '<a class="vid" style="display:block;background:#f6efe6" href="' + esc(v.ver) + '" target="_blank" rel="noopener" aria-label="Ver imagen comercial"><img src="' + esc(v.thumb) + '" alt="Imagen comercial" loading="lazy" style="opacity:1;object-fit:contain;background:#f6efe6" onerror="this.style.visibility=\'hidden\'"></a>'
+      + '<div class="vid-acts"><a class="btn btn-sm" href="' + esc(v.descargar) + '" target="_blank" rel="noopener">⬇ Descargar imagen</a><span style="font-size:.74rem;color:var(--text-muted);align-self:center">' + (v.mb ? v.mb + ' MB' : '') + '</span></div>'
+    : v
     ? '<div class="vid" data-src="' + esc(v.ver) + '" onclick="verVideo(this)" role="button" tabindex="0" aria-label="Ver video comercial"><img src="' + esc(v.thumb) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"><span class="play"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></div>'
       + '<div class="vid-acts"><a class="btn btn-sm" href="' + esc(v.descargar) + '" target="_blank" rel="noopener">⬇ Descargar video</a><span style="font-size:.74rem;color:var(--text-muted);align-self:center">' + (v.mb ? v.mb + ' MB' : '') + '</span></div>'
-    : '<div class="novid">Este profesional aún no ha subido un video para esta promoción.<br>Puedes compartir el mensaje y tu link.</div>';
+    : '<div class="novid">Este profesional aún no ha subido un comercial para esta promoción.<br>Puedes compartir el mensaje y tu link.</div>';
   const empieza = !p.vigenteHoy && p.desde ? ' · <b style="color:#8a5a0a">empieza el ' + p.desde.split('-').reverse().join('/') + '</b>' : '';
   return '<article class="promo">'
     + '<div class="p-head">' + foto + '<div class="grow"><div class="p-name">' + esc(nom) + '</div>' + val
@@ -628,10 +633,11 @@ function pintarDatos() {
   $('dTel').value = u.telefono; $('dWa').value = u.whatsapp; $('dDesde').textContent = u.suscripcion || '';
   $('dbTipo').value = u.tipoCuenta || ''; $('dbCuenta').value = u.cuenta || ''; $('dbTit').value = u.titular || '';
   $('dbDocT').value = u.docTitular || ''; $('dbMailT').value = u.correoTitular || '';
+  $('dAvisos').checked = u.avisos !== false;
 }
 async function guardarDatos() {
   msg('dMsg', ''); ocupado('dBtn', true, 'Guardando…');
-  const r = await gas('usuarioActualizar', [TOKEN, Object.assign({ telefono: $('dTel').value.trim(), whatsapp: $('dWa').value.trim() }, leerBanco('db'))]);
+  const r = await gas('usuarioActualizar', [TOKEN, Object.assign({ telefono: $('dTel').value.trim(), whatsapp: $('dWa').value.trim(), avisos: $('dAvisos').checked }, leerBanco('db'))]);
   ocupado('dBtn', false);
   if (!r.ok) return msg('dMsg', r.error);
   USU = r.usuario; msg('dMsg', 'Datos guardados', true);
@@ -664,6 +670,11 @@ async function retirarme() {
   const sp = new URLSearchParams(location.search);
   if (sp.get('reset') && sp.get('u')) { RESET = { t: sp.get('reset'), u: sp.get('u') }; mostrar('reset'); return; }
   if (sp.get('registro') !== null) { mostrar('auth'); verAuth('reg'); }
+  if (sp.get('baja')) {
+    const [c, f] = String(sp.get('baja')).split('.');
+    gas('usuarioBajaAvisos', [c, f]).then(r => { toast(r.ok ? r.msg : (r.error || 'No se pudo procesar'), !r.ok); if (r.ok && USU) { USU.avisos = false; pintarDatos(); } });
+    history.replaceState(null, '', location.pathname);
+  }
   const t = leerTok();
   if (!t) { mostrar('auth'); return; }
   TOKEN = t;
