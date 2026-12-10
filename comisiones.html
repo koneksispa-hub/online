@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gana comisiones | Koneksi</title>
+<meta name="description" content="Regístrate en el programa de comisiones de Koneksi: comparte los servicios y eventos de nuestros profesionales con tu link personal y gana una comisión por cada reserva pagada.">
+<link rel="canonical" href="https://koneksiapp.com/comisiones">
+<meta property="og:title" content="Gana comisiones recomendando bienestar | Koneksi">
+<meta property="og:description" content="Comparte los servicios de los profesionales de Koneksi con tu link y gana una comisión por cada reserva pagada.">
+<meta property="og:url" content="https://koneksiapp.com/comisiones">
+<meta property="og:image" content="https://koneksiapp.com/img/equipo.jpg">
+<meta name="robots" content="index,follow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garant:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap">
+<style>
+:root{
+  --bg:#FAF4EC;--bg-alt:#EDE0CC;--surface:#FFFFFF;--surface-el:#FFF8F2;
+  --espresso:#2D1A10;--brown:#6B3D2E;--caramel:#BF9B6F;--caramel-dk:#A07845;--caramel-lt:#E8D5BB;
+  --text:#1A0F08;--text-mid:#5C3A2A;--text-muted:#9A7060;--ok:#2e7d32;--err:#c62828;--sage:#3a6855;--sage-lt:#ddeee6;
+  --border:rgba(191,155,111,.28);--sh-sm:0 2px 8px rgba(45,26,16,.07);--sh-md:0 4px 20px rgba(45,26,16,.11);--sh-lg:0 8px 40px rgba(45,26,16,.16);
+  --fd:'Cormorant Garant',Georgia,serif;--fb:'DM Sans',system-ui,sans-serif;color-scheme:light;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#1A0F08;--bg-alt:#261710;--surface:#2D1A10;--surface-el:#3D2415;--caramel-lt:#4D3020;
+  --text:#F5EBE0;--text-mid:#C4A08A;--text-muted:#8A6355;--border:rgba(191,155,111,.18);--sage-lt:#1f3a2f;color-scheme:dark}}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--text);font-family:var(--fb);line-height:1.55;-webkit-font-smoothing:antialiased;min-height:100vh}
+a{color:var(--caramel-dk)}
+@media(prefers-color-scheme:dark){a{color:#d9b98f}}
+button{font-family:inherit;cursor:pointer}
+
+.top{position:sticky;top:0;z-index:30;background:var(--espresso);color:#fff}
+.top-in{max-width:1120px;margin:0 auto;padding:.8rem 1.2rem;display:flex;align-items:center;justify-content:space-between;gap:.8rem}
+.logo{font-family:var(--fd);font-size:1.55rem;font-weight:600;text-decoration:none;color:#fff}
+.top-r{display:flex;gap:.9rem;align-items:center;font-size:.82rem}
+.top-r a{color:#E8D5BB;text-decoration:none}
+.top-r a:hover{color:#fff}
+.who{color:#E8D5BB}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;padding:.7rem 1.4rem;border-radius:50px;background:var(--caramel);color:#fff!important;font-size:.9rem;font-weight:500;text-decoration:none;border:none;transition:background .2s,transform .15s}
+.btn:hover{background:var(--caramel-dk);transform:translateY(-1px)}
+.btn:disabled{opacity:.6;cursor:wait;transform:none}
+.btn-sm{padding:.45rem .9rem;font-size:.8rem}
+.btn-out{background:transparent;border:1.5px solid var(--caramel);color:var(--caramel-dk)!important}
+.btn-out:hover{background:var(--caramel);color:#fff!important}
+@media(prefers-color-scheme:dark){.btn-out{color:#E8D5BB!important}}
+.btn-wa{background:#25D366}.btn-wa:hover{background:#1da851}
+.btn-danger{background:var(--err)}.btn-danger:hover{background:#a51d1d}
+.btn-ghost{background:transparent;color:#E8D5BB!important;border:1px solid rgba(232,213,187,.4);padding:.35rem .8rem;font-size:.78rem}
+
+/* Hero + auth */
+.hero{background:linear-gradient(160deg,var(--espresso),#4a2c1c);color:#fff;padding:2.8rem 1.2rem 4.5rem}
+.hero-in{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:1.1fr 1fr;gap:2.5rem;align-items:start}
+@media(max-width:860px){.hero-in{grid-template-columns:1fr}}
+.eyebrow{display:inline-block;font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;color:var(--caramel);margin-bottom:.6rem}
+.hero h1{font-family:var(--fd);font-weight:500;font-size:clamp(2.1rem,4.6vw,3.2rem);line-height:1.08;margin-bottom:1rem;text-wrap:balance}
+.hero p.lead{color:#eadccb;font-weight:300;max-width:520px}
+.steps{list-style:none;margin:1.6rem 0 0;display:grid;gap:.8rem;max-width:520px}
+.steps li{display:flex;gap:.8rem;align-items:flex-start;font-size:.92rem;color:#f2e7da}
+.steps b{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:28px;height:28px;border-radius:50%;background:var(--caramel);color:#fff;font-size:.82rem}
+.panel{background:var(--surface);color:var(--text);border-radius:18px;box-shadow:var(--sh-lg);padding:1.4rem 1.4rem 1.6rem}
+.tabs{display:flex;background:var(--bg-alt);border-radius:50px;padding:4px;margin-bottom:1.2rem}
+.tabs button{flex:1;border:none;background:transparent;padding:.6rem .5rem;border-radius:50px;font-size:.88rem;color:var(--text-mid);font-weight:500}
+.tabs button.on{background:var(--surface);color:var(--text);box-shadow:var(--sh-sm)}
+.f{margin-bottom:.85rem}
+.f label{display:block;font-size:.78rem;font-weight:600;color:var(--text-mid);margin-bottom:.3rem}
+.f input,.f select,.f textarea{width:100%;padding:.68rem .85rem;border:1.5px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font:inherit;font-size:.92rem;outline:none;transition:border-color .15s}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--caramel)}
+.f input[readonly]{opacity:.75}
+.f small{display:block;font-size:.72rem;color:var(--text-muted);margin-top:.25rem}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+@media(max-width:480px){.row2{grid-template-columns:1fr}}
+.pw{position:relative}
+.pw input{padding-right:2.8rem}
+.eye{position:absolute;right:.45rem;top:50%;transform:translateY(-50%);background:none;border:none;padding:.35rem;color:var(--text-muted);display:flex}
+.eye:hover{color:var(--caramel-dk)}
+.sec-t{font-family:var(--fd);font-size:1.25rem;font-weight:600;margin:1.1rem 0 .5rem;color:var(--text)}
+.chk{display:flex;gap:.6rem;align-items:flex-start;font-size:.84rem;margin:.55rem 0;color:var(--text-mid)}
+.chk input{width:18px;height:18px;margin-top:2px;accent-color:var(--caramel-dk);flex-shrink:0}
+.note{font-size:.78rem;color:var(--text-mid);background:var(--bg-alt);border-radius:10px;padding:.7rem .85rem;margin:.6rem 0;line-height:1.5}
+.note.ok{background:var(--sage-lt);color:var(--sage)}
+.note.warn{background:#fff3e0;color:#8a5a0a}
+@media(prefers-color-scheme:dark){.note.warn{background:#3d2a10;color:#f0c890}}
+details.bank{border:1.5px dashed var(--border);border-radius:12px;padding:.7rem .9rem;margin:.6rem 0}
+details.bank summary{cursor:pointer;font-size:.86rem;font-weight:600;color:var(--text-mid)}
+.link-btn{background:none;border:none;color:var(--caramel-dk);font-size:.82rem;text-decoration:underline;padding:0}
+.msg{font-size:.84rem;margin:.5rem 0;min-height:1em}
+.msg.err{color:var(--err)}.msg.ok{color:var(--ok)}
+.full{width:100%}
+
+/* App */
+.app-bar{background:var(--espresso);color:#fff;padding:1.6rem 1.2rem 3.4rem}
+.app-bar-in{max-width:1120px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;align-items:flex-end}
+.app-bar h1{font-family:var(--fd);font-weight:500;font-size:clamp(1.8rem,4vw,2.5rem);line-height:1.1}
+.app-bar p{color:#eadccb;font-size:.9rem}
+.code-chip{background:rgba(255,255,255,.08);border:1px solid rgba(191,155,111,.45);border-radius:14px;padding:.6rem 1rem;font-size:.8rem;color:#E8D5BB}
+.code-chip b{display:block;font-size:1.3rem;color:#fff;letter-spacing:.08em}
+.app-tabs{max-width:1120px;margin:-1.9rem auto 0;padding:0 1.2rem;display:flex;gap:.5rem;flex-wrap:wrap;position:relative;z-index:2}
+.app-tabs button{border:none;background:var(--surface);color:var(--text-mid);padding:.7rem 1.2rem;border-radius:50px;font-size:.88rem;font-weight:500;box-shadow:var(--sh-sm)}
+.app-tabs button.on{background:var(--caramel);color:#fff}
+main{max-width:1120px;margin:0 auto;padding:1.4rem 1.2rem 3rem}
+.toolbar{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-bottom:1.1rem}
+.search{flex:1;min-width:220px;display:flex;align-items:center;gap:.5rem;background:var(--surface);border:1px solid var(--border);border-radius:50px;padding:.6rem 1rem}
+.search input{flex:1;border:none;outline:none;background:transparent;font:inherit;color:var(--text)}
+.pill{border:1.5px solid var(--border);background:var(--surface);color:var(--text-mid);padding:.45rem .9rem;border-radius:50px;font-size:.8rem}
+.pill.on{border-color:var(--caramel);background:var(--caramel);color:#fff}
+
+.promo{background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:var(--sh-sm);margin-bottom:1.3rem;overflow:hidden}
+.p-head{display:flex;gap:1rem;padding:1.1rem 1.2rem;align-items:center;border-bottom:1px solid var(--border);background:var(--surface-el)}
+.p-foto{width:68px;height:68px;border-radius:50%;object-fit:cover;background:var(--bg-alt);flex-shrink:0;border:2px solid var(--caramel-lt)}
+.p-ini{width:68px;height:68px;border-radius:50%;background:var(--caramel);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:1.8rem;flex-shrink:0}
+.p-name{font-family:var(--fd);font-size:1.45rem;font-weight:600;line-height:1.1}
+.stars{color:#d4a017;font-size:.88rem;letter-spacing:.05em}
+.stars small{color:var(--text-muted);letter-spacing:0;margin-left:.3rem}
+.p-sub{font-size:.8rem;color:var(--text-mid)}
+.p-head .grow{flex:1;min-width:0}
+.p-perfil{padding:.2rem 1.2rem .9rem;font-size:.84rem;color:var(--text-mid);background:var(--surface-el);border-bottom:1px solid var(--border)}
+.p-perfil p{margin:.4rem 0}
+.rev{border-left:3px solid var(--caramel-lt);padding-left:.6rem;margin:.4rem 0;font-style:italic}
+.p-body{display:grid;grid-template-columns:1.25fr 1fr;gap:1.2rem;padding:1.1rem 1.2rem 1.3rem}
+@media(max-width:820px){.p-body{grid-template-columns:1fr}}
+.p-tit{display:flex;gap:.7rem;align-items:flex-start}
+.pct{flex-shrink:0;width:60px;height:60px;border-radius:50%;background:var(--sage);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.02rem}
+.p-tit h3{font-family:var(--fd);font-size:1.35rem;font-weight:600;line-height:1.15}
+.p-tit .tag{display:inline-block;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--caramel-dk);font-weight:600}
+.meta{font-size:.84rem;color:var(--text-mid);margin:.7rem 0;line-height:1.7}
+.meta b{color:var(--text)}
+.gana{background:var(--sage-lt);color:var(--sage);border-radius:10px;padding:.55rem .8rem;font-size:.88rem;font-weight:600;margin:.4rem 0}
+.promsg{white-space:pre-wrap;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:.7rem .85rem;font-size:.86rem;color:var(--text);margin:.5rem 0}
+.lnk{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center;margin-top:.6rem}
+.lnk input{flex:1;min-width:180px;padding:.55rem .75rem;border:1.5px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text-mid);font:inherit;font-size:.76rem}
+.vid{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;cursor:pointer}
+.vid img{width:100%;height:100%;object-fit:cover;opacity:.9}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.play{position:absolute;inset:0;margin:auto;width:60px;height:60px;border-radius:50%;background:rgba(191,155,111,.94);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.novid{border:1.5px dashed var(--border);border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;padding:1.5rem;color:var(--text-muted);font-size:.84rem;aspect-ratio:16/9}
+.vid-acts{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.6rem}
+.empty{text-align:center;padding:2.5rem 1rem;color:var(--text-muted);background:var(--surface);border:1px dashed var(--border);border-radius:16px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin-bottom:1rem}
+@media(max-width:600px){.kpis{grid-template-columns:1fr}}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1rem;text-align:center}
+.kpi b{display:block;font-size:1.4rem;color:var(--sage)}
+.kpi span{font-size:.76rem;color:var(--text-muted)}
+.crow{display:flex;justify-content:space-between;gap:1rem;padding:.8rem 1rem;background:var(--surface);border-bottom:1px solid var(--border);font-size:.86rem}
+.crow:first-child{border-radius:14px 14px 0 0}.crow:last-child{border-radius:0 0 14px 14px;border-bottom:0}
+.crow small{color:var(--text-muted)}
+.st{font-size:.7rem;font-weight:700;padding:.1rem .55rem;border-radius:10px}
+.st.ok{background:var(--sage-lt);color:var(--sage)}.st.p{background:#fff3e0;color:#8a5a0a}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.2rem 1.3rem;margin-bottom:1rem;box-shadow:var(--sh-sm)}
+.card h2{font-family:var(--fd);font-size:1.45rem;font-weight:600;margin-bottom:.6rem}
+.card.danger{border-color:rgba(198,40,40,.35)}
+.card.danger h2{color:var(--err)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.modal{position:fixed;inset:0;background:rgba(26,15,8,.6);display:flex;align-items:center;justify-content:center;z-index:60;padding:1rem}
+.modal .panel{max-width:470px;width:100%;max-height:92vh;overflow:auto}
+.toast{position:fixed;left:50%;bottom:1.3rem;transform:translateX(-50%) translateY(20px);background:var(--espresso);color:#fff;padding:.65rem 1.2rem;border-radius:50px;font-size:.86rem;opacity:0;visibility:hidden;transition:all .25s;z-index:80;max-width:92vw;text-align:center}
+.toast.show{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
+.toast.err{background:var(--err)}
+.load{display:flex;justify-content:center;padding:2rem}
+.spin{width:34px;height:34px;border:3px solid var(--caramel-lt);border-top-color:var(--caramel);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+footer{text-align:center;font-size:.76rem;color:var(--text-muted);padding:1rem 1rem 2rem}
+@media(max-width:560px){
+  .top-r .hs,.who{display:none}
+  .p-head{flex-wrap:wrap}
+  .p-foto,.p-ini{width:54px;height:54px;font-size:1.4rem}
+  .p-head>.btn{width:100%}
+  .app-tabs button{padding:.6rem .9rem;font-size:.82rem}
+  .app-bar-in{align-items:flex-start}
+}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="https://koneksiapp.com/">Koneksi</a>
+    <div class="top-r">
+      <a class="hs" href="https://koneksiapp.com/">Inicio</a>
+      <a class="hs" href="https://koneksiapp.com/terminos-comisiones" target="_blank" rel="noopener">Términos</a>
+      <span class="who" id="topWho" hidden></span>
+      <button class="btn btn-ghost" id="btnSalir" hidden onclick="salir()">Salir</button>
+    </div>
+  </div>
+</header>
+
+<!-- ═════════════ INGRESO / REGISTRO ═════════════ -->
+<section id="vAuth" hidden>
+  <div class="hero">
+    <div class="hero-in">
+      <div>
+        <span class="eyebrow">Programa de comisiones</span>
+        <h1>Recomienda bienestar y gana por cada reserva</h1>
+        <p class="lead">Comparte en tus estados y redes los servicios y eventos de los profesionales de Koneksi con tu link personal. Cuando alguien reserve y pague con tu link, ganas la comisión que ofrece el profesional.</p>
+        <ol class="steps">
+          <li><b>1</b><span>Regístrate gratis (solo mayores de 18 años).</span></li>
+          <li><b>2</b><span>Elige una promoción: verás el perfil y la valoración del profesional, el mensaje y su video comercial.</span></li>
+          <li><b>3</b><span>Copia tu link o comparte por WhatsApp con el video descargado.</span></li>
+          <li><b>4</b><span>Por cada reserva pagada con tu link, Koneksi te transfiere tu comisión.</span></li>
+        </ol>
+      </div>
+
+      <div class="panel" id="authPanel">
+        <div class="tabs" role="tablist">
+          <button id="tabIn" class="on" onclick="verAuth('in')">Ingresar</button>
+          <button id="tabReg" onclick="verAuth('reg')">Registrarme</button>
+        </div>
+
+        <!-- Ingresar -->
+        <form id="fIn" onsubmit="ingresar(event)" autocomplete="on">
+          <div class="f"><label for="inCorreo">Correo electrónico</label><input id="inCorreo" type="email" autocomplete="email" required></div>
+          <div class="f"><label for="inClave">Contraseña</label>
+            <div class="pw"><input id="inClave" type="password" autocomplete="current-password" required><button type="button" class="eye" onclick="ojo(this)" aria-label="Mostrar contraseña"></button></div>
+          </div>
+          <div class="msg" id="inMsg"></div>
+          <button class="btn full" id="inBtn">Ingresar</button>
+          <p style="text-align:center;margin-top:.8rem"><button type="button" class="link-btn" onclick="verOlvide(true)">¿Olvidaste tu contraseña?</button></p>
+        </form>
+
+        <!-- Olvidé mi contraseña -->
+        <form id="fOlv" onsubmit="olvide(event)" hidden>
+          <p class="note">Escribe el correo con el que te registraste y te enviaremos un enlace para crear una contraseña nueva (vence en 60 minutos).</p>
+          <div class="f"><label for="olvCorreo">Correo electrónico</label><input id="olvCorreo" type="email" required></div>
+          <div class="msg" id="olvMsg"></div>
+          <button class="btn full" id="olvBtn">Enviar enlace</button>
+          <p style="text-align:center;margin-top:.8rem"><button type="button" class="link-btn" onclick="verOlvide(false)">← Volver a ingresar</button></p>
+        </form>
+
+        <!-- Registro -->
+        <form id="fReg" onsubmit="registrar(event)" hidden autocomplete="on">
+          <div class="row2">
+            <div class="f"><label for="rNombre">Nombre(s)</label><input id="rNombre" autocomplete="given-name" required maxlength="60"></div>
+            <div class="f"><label for="rApellidos">Apellidos</label><input id="rApellidos" autocomplete="family-name" required maxlength="80"></div>
+          </div>
+          <div class="row2">
+            <div class="f"><label for="rTipoDoc">Tipo de documento</label>
+              <select id="rTipoDoc" required><option value="">Elige…</option><option value="CC">Cédula de ciudadanía</option><option value="CE">Cédula de extranjería</option><option value="PPT">PPT</option><option value="PASAPORTE">Pasaporte</option><option value="NIT">NIT</option></select></div>
+            <div class="f"><label for="rDoc">No. de documento</label><input id="rDoc" inputmode="numeric" required maxlength="15"></div>
+          </div>
+          <div class="row2">
+            <div class="f"><label for="rTel">Teléfono de contacto</label><input id="rTel" type="tel" autocomplete="tel" required maxlength="15"></div>
+            <div class="f"><label for="rWa">WhatsApp</label><input id="rWa" type="tel" maxlength="15" placeholder="Igual al teléfono"></div>
+          </div>
+          <div class="f"><label for="rNac">Fecha de nacimiento</label><input id="rNac" type="date" required onchange="edadInfo()"><small id="rEdad"></small></div>
+          <div class="f"><label for="rCorreo">Correo electrónico</label><input id="rCorreo" type="email" autocomplete="email" required></div>
+          <div class="row2">
+            <div class="f"><label for="rClave">Crea una contraseña</label>
+              <div class="pw"><input id="rClave" type="password" autocomplete="new-password" required minlength="8"><button type="button" class="eye" onclick="ojo(this)" aria-label="Mostrar contraseña"></button></div>
+              <small>Mínimo 8 caracteres, con letras y números.</small></div>
+            <div class="f"><label for="rClave2">Repite la contraseña</label>
+              <div class="pw"><input id="rClave2" type="password" autocomplete="new-password" required><button type="button" class="eye" onclick="ojo(this)" aria-label="Mostrar contraseña"></button></div></div>
+          </div>
+
+          <details class="bank">
+            <summary>💳 Datos para recibir tus comisiones (puedes completarlos después)</summary>
+            <div id="bankReg"></div>
+          </details>
+
+          <label class="chk"><input type="checkbox" id="rTerm" required><span>He leído y acepto los <a href="https://koneksiapp.com/terminos-comisiones" target="_blank" rel="noopener">Términos y Condiciones del programa de comisiones</a>.</span></label>
+          <label class="chk"><input type="checkbox" id="rPriv" required><span>Autorizo el tratamiento de mis datos personales según la <a href="https://koneksiapp.com/politica-privacidad#comisiones" target="_blank" rel="noopener">Política de Privacidad</a> (Ley 1581 de 2012).</span></label>
+          <p class="note"><b>¿Y si después quiero salir?</b> Puedes desvincularte cuando quieras desde <b>Mis datos → Desvincularme</b> o escribiendo a <a href="mailto:koneksispa@gmail.com?subject=Desvinculaci%C3%B3n%20programa%20de%20comisiones">koneksispa@gmail.com</a>. Tu código deja de funcionar de inmediato, te pagamos las comisiones ya causadas y borramos tus datos en máximo 30 días.</p>
+          <div class="msg" id="regMsg"></div>
+          <button class="btn full" id="regBtn">Crear mi cuenta</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════ NUEVA CONTRASEÑA (enlace del correo) ═════════════ -->
+<section id="vReset" hidden>
+  <div class="hero"><div class="hero-in" style="grid-template-columns:1fr;max-width:480px">
+    <div class="panel">
+      <h2 style="font-family:var(--fd);font-size:1.7rem;margin-bottom:.6rem">Crea tu nueva contraseña</h2>
+      <form onsubmit="resetear(event)">
+        <div class="f"><label for="rsClave">Nueva contraseña</label>
+          <div class="pw"><input id="rsClave" type="password" autocomplete="new-password" required minlength="8"><button type="button" class="eye" onclick="ojo(this)" aria-label="Mostrar contraseña"></button></div>
+          <small>Mínimo 8 caracteres, con letras y números.</small></div>
+        <div class="f"><label for="rsClave2">Repítela</label>
+          <div class="pw"><input id="rsClave2" type="password" autocomplete="new-password" required><button type="button" class="eye" onclick="ojo(this)" aria-label="Mostrar contraseña"></button></div></div>
+        <div class="msg" id="rsMsg"></div>
+        <button class="btn full" id="rsBtn">Guardar contraseña</button>
+      </form>
+    </div>
+  </div></div>
+</section>
+
+<!-- ═════════════ PORTAL DEL USUARIO ═════════════ -->
+<section id="vApp" hidden>
+  <div class="app-bar"><div class="app-bar-in">
+    <div><h1 id="hola">Hola</h1><p>Elige una promoción, compártela con tu link y gana por cada reserva pagada.</p></div>
+    <div class="code-chip">Tu código<b id="miCodigo">—</b></div>
+  </div></div>
+  <nav class="app-tabs">
+    <button id="tbP" class="on" onclick="verTab('p')">🤝 Promociones</button>
+    <button id="tbC" onclick="verTab('c')">💰 Mis comisiones</button>
+    <button id="tbD" onclick="verTab('d')">👤 Mis datos</button>
+  </nav>
+  <main>
+    <div id="tabP">
+      <div id="avisoBanco"></div>
+      <div class="toolbar">
+        <label class="search"><span aria-hidden="true">🔎</span><input id="q" type="search" placeholder="Buscar profesional, servicio o evento…" oninput="pintarPromos()"></label>
+        <button class="pill on" data-f="todo" onclick="filtro(this)">Todo</button>
+        <button class="pill" data-f="servicio" onclick="filtro(this)">Servicios</button>
+        <button class="pill" data-f="taller" onclick="filtro(this)">Eventos</button>
+      </div>
+      <div id="promos"><div class="load"><div class="spin"></div></div></div>
+    </div>
+
+    <div id="tabC" hidden>
+      <div class="kpis" id="kpis"></div>
+      <div id="comLista"><div class="load"><div class="spin"></div></div></div>
+      <p class="note" style="margin-top:1rem">Una comisión cuenta cuando el cliente <b>paga</b> su reserva hecha con tu link mientras la promoción está vigente. Koneksi te la transfiere en la liquidación a la cuenta que registraste en "Mis datos".</p>
+    </div>
+
+    <div id="tabD" hidden>
+      <div class="grid2">
+        <div class="card">
+          <h2>Mis datos</h2>
+          <div class="row2">
+            <div class="f"><label>Nombre</label><input id="dNombre" readonly></div>
+            <div class="f"><label>Documento</label><input id="dDoc" readonly></div>
+          </div>
+          <div class="f"><label>Correo</label><input id="dCorreo" readonly></div>
+          <div class="row2">
+            <div class="f"><label for="dTel">Teléfono de contacto</label><input id="dTel" type="tel" maxlength="15"></div>
+            <div class="f"><label for="dWa">WhatsApp</label><input id="dWa" type="tel" maxlength="15"></div>
+          </div>
+          <div class="sec-t">💳 Cuenta para recibir comisiones</div>
+          <div id="bankDat"></div>
+          <div class="msg" id="dMsg"></div>
+          <button class="btn" id="dBtn" onclick="guardarDatos()">Guardar cambios</button>
+          <p style="font-size:.74rem;color:var(--text-muted);margin-top:.7rem">Para corregir tu nombre, documento o correo escribe a koneksispa@gmail.com.</p>
+        </div>
+        <div>
+          <div class="card">
+            <h2>Cambiar contraseña</h2>
+            <div class="f"><label for="cActual">Contraseña actual</label><div class="pw"><input id="cActual" type="password" autocomplete="current-password"><button type="button" class="eye" onclick="ojo(this)" aria-label="Mostrar contraseña"></button></div></div>
+            <div class="f"><label for="cNueva">Nueva contraseña</label><div class="pw"><input id="cNueva" type="password" autocomplete="new-password"><button type="button" class="eye" onclick="ojo(this)" aria-label="Mostrar contraseña"></button></div><small>Mínimo 8 caracteres, con letras y números.</small></div>
+            <div class="msg" id="cMsg"></div>
+            <button class="btn btn-out" id="cBtn" onclick="cambiarClave()">Actualizar contraseña</button>
+          </div>
+          <div class="card danger">
+            <h2>Desvincularme del programa</h2>
+            <p style="font-size:.86rem;color:var(--text-mid);margin-bottom:.6rem">Si ya no quieres participar:</p>
+            <ul style="font-size:.84rem;color:var(--text-mid);margin:0 0 .8rem 1.1rem;line-height:1.6">
+              <li>Tu código y tus links dejan de generar comisiones <b>de inmediato</b> y tu cuenta se cierra.</li>
+              <li>Te pagamos las comisiones ya causadas (reservas pagadas) en la próxima liquidación.</li>
+              <li>Borramos tu contraseña y datos de contacto ya; tus datos bancarios y de identificación se eliminan en máximo 30 días, cuando terminemos de pagarte.</li>
+              <li>También puedes pedirlo por correo a <a href="mailto:koneksispa@gmail.com?subject=Desvinculaci%C3%B3n%20programa%20de%20comisiones">koneksispa@gmail.com</a>.</li>
+            </ul>
+            <button class="btn btn-danger" onclick="abrirRetiro()">Desvincularme</button>
+          </div>
+        </div>
+      </div>
+      <p style="font-size:.78rem;color:var(--text-muted)">Miembro desde <span id="dDesde"></span> · <a href="https://koneksiapp.com/terminos-comisiones" target="_blank" rel="noopener">Términos del programa</a> · <a href="https://koneksiapp.com/politica-privacidad#comisiones" target="_blank" rel="noopener">Política de privacidad</a></p>
+    </div>
+  </main>
+</section>
+
+<div class="modal" id="mRetiro" hidden onclick="if(event.target===this)this.hidden=true">
+  <div class="panel">
+    <h2 style="font-family:var(--fd);font-size:1.6rem;color:var(--err);margin-bottom:.5rem">¿Seguro que quieres desvincularte?</h2>
+    <p style="font-size:.86rem;color:var(--text-mid)">Esta acción no se puede deshacer. Si más adelante quieres volver, tendrás que registrarte de nuevo y recibirás un código nuevo.</p>
+    <div class="f" style="margin-top:.8rem"><label for="rtMotivo">¿Por qué te vas? (opcional)</label><textarea id="rtMotivo" rows="2" maxlength="500"></textarea></div>
+    <div class="f"><label for="rtClave">Confirma con tu contraseña</label><div class="pw"><input id="rtClave" type="password" autocomplete="current-password"><button type="button" class="eye" onclick="ojo(this)" aria-label="Mostrar contraseña"></button></div></div>
+    <label class="chk"><input type="checkbox" id="rtOk"><span>Entiendo que mi código dejará de generar comisiones y que mis datos se eliminarán.</span></label>
+    <div class="msg" id="rtMsg"></div>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+      <button class="btn btn-danger" id="rtBtn" onclick="retirarme()">Sí, desvincularme</button>
+      <button class="btn btn-out" onclick="document.getElementById('mRetiro').hidden=true">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<footer>© Koneksi · <a href="https://koneksiapp.com/">koneksiapp.com</a> · <a href="https://koneksiapp.com/terminos-comisiones">Términos del programa</a> · <a href="https://koneksiapp.com/politica-privacidad#comisiones">Privacidad</a></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbzTn4ZG-xqdhCMLcT7VtSPxNHqaRLYBoPDYKcgIPMSPlDuYFoqCl3V903I4o_8J2l12/exec';
+const TOK_KEY = 'ks_usu_tok';
+let TOKEN = '', USU = null, PROMOS = [], FILTRO = 'todo', RESET = null;
+
+/* ── utilidades ─────────────────────────────────────────── */
+const $ = id => document.getElementById(id);
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function cop(n) { return '$' + Math.round(n || 0).toLocaleString('es-CO'); }
+function sinT(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+function guardarTok(t) { TOKEN = t || ''; try { t ? localStorage.setItem(TOK_KEY, t) : localStorage.removeItem(TOK_KEY); } catch (e) {} }
+function leerTok() { try { return localStorage.getItem(TOK_KEY) || ''; } catch (e) { return ''; } }
+function toast(m, err) { const t = $('toast'); t.textContent = m; t.className = 'toast show' + (err ? ' err' : ''); clearTimeout(toast._t); toast._t = setTimeout(() => t.className = 'toast', 3200); }
+function msg(id, t, ok) { const e = $(id); e.textContent = t || ''; e.className = 'msg' + (t ? (ok ? ' ok' : ' err') : ''); }
+function ocupado(id, on, txt) { const b = $(id); if (!b) return; if (on) { b.dataset.t = b.textContent; b.textContent = txt || 'Un momento…'; } else if (b.dataset.t) b.textContent = b.dataset.t; b.disabled = !!on; }
+
+async function gas(fn, args) {
+  try {
+    const r = await fetch(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: fn, args: args || [] }) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    if (d && d.sesion === false) { guardarTok(''); USU = null; mostrar('auth'); toast(d.error || 'Ingresa de nuevo', true); }
+    return d || { ok: false, error: 'Sin respuesta' };
+  } catch (e) { return { ok: false, error: 'No pudimos conectar con el servidor. Revisa tu internet e inténtalo de nuevo.' }; }
+}
+
+/* Ícono del ojo (mostrar/ocultar contraseña) */
+const OJO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const OJO_X = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 19c-7 0-11-7-11-7a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 7 11 7a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg>';
+function ojo(b) {
+  const i = b.parentElement.querySelector('input');
+  const ver = i.type === 'password';
+  i.type = ver ? 'text' : 'password';
+  b.innerHTML = ver ? OJO_X : OJO;
+  b.setAttribute('aria-label', ver ? 'Ocultar contraseña' : 'Mostrar contraseña');
+}
+document.querySelectorAll('.eye').forEach(b => b.innerHTML = OJO);
+
+/* Campos bancarios (se usan en registro y en Mis datos) */
+function camposBanco(p) {
+  return '<div class="f"><label for="' + p + 'Tipo">Tipo de cuenta</label><select id="' + p + 'Tipo"><option value="">Elige…</option>'
+    + ['Llave Bre-B', 'Nequi', 'Daviplata', 'Ahorros', 'Corriente'].map(t => '<option>' + t + '</option>').join('') + '</select></div>'
+    + '<div class="f"><label for="' + p + 'Cuenta">Llave o número de cuenta (incluye el banco si es ahorros/corriente)</label><input id="' + p + 'Cuenta" maxlength="60" placeholder="Ej.: @mi.llave · 3001234567 · Bancolombia 123-456789-00"></div>'
+    + '<div class="row2"><div class="f"><label for="' + p + 'Tit">Nombre del titular</label><input id="' + p + 'Tit" maxlength="80"></div>'
+    + '<div class="f"><label for="' + p + 'DocT">Documento del titular</label><input id="' + p + 'DocT" inputmode="numeric" maxlength="15"></div></div>'
+    + '<div class="f"><label for="' + p + 'MailT">Correo del titular (opcional)</label><input id="' + p + 'MailT" type="email"></div>';
+}
+function leerBanco(p) { return { tipoCuenta: $(p + 'Tipo').value, cuenta: $(p + 'Cuenta').value.trim(), titular: $(p + 'Tit').value.trim(), docTitular: $(p + 'DocT').value.trim(), correoTitular: $(p + 'MailT').value.trim() }; }
+$('bankReg').innerHTML = camposBanco('rb');
+$('bankDat').innerHTML = camposBanco('db');
+
+/* ── vistas ─────────────────────────────────────────────── */
+function mostrar(v) {
+  $('vAuth').hidden = v !== 'auth'; $('vApp').hidden = v !== 'app'; $('vReset').hidden = v !== 'reset';
+  $('btnSalir').hidden = v !== 'app'; $('topWho').hidden = v !== 'app';
+  window.scrollTo(0, 0);
+}
+function verAuth(t) {
+  $('tabIn').classList.toggle('on', t === 'in'); $('tabReg').classList.toggle('on', t === 'reg');
+  $('fIn').hidden = t !== 'in'; $('fReg').hidden = t !== 'reg'; $('fOlv').hidden = true;
+}
+function verOlvide(on) { $('fIn').hidden = on; $('fOlv').hidden = !on; if (on) $('olvCorreo').value = $('inCorreo').value; }
+function verTab(t) {
+  ['p', 'c', 'd'].forEach(x => { $('tab' + x.toUpperCase()).hidden = x !== t; $('tb' + x.toUpperCase()).classList.toggle('on', x === t); });
+  if (t === 'c') cargarComisiones();
+  if (t === 'd') pintarDatos();
+}
+
+function edad(iso) {
+  const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return -1;
+  const h = new Date(); let e = h.getFullYear() - +m[1];
+  if (h.getMonth() + 1 < +m[2] || (h.getMonth() + 1 === +m[2] && h.getDate() < +m[3])) e--;
+  return e;
+}
+function edadInfo() {
+  const e = edad($('rNac').value), s = $('rEdad');
+  if (e < 0) { s.textContent = ''; return; }
+  s.textContent = e < 18 ? '⚠️ Tienes ' + e + ' años. El programa es solo para mayores de 18.' : 'Edad: ' + e + ' años';
+  s.style.color = e < 18 ? 'var(--err)' : '';
+}
+function claveOk(c) { return c.length >= 8 && /[A-Za-zÁÉÍÓÚáéíóúÑñ]/.test(c) && /\d/.test(c); }
+
+/* ── ingreso / registro / contraseña ────────────────────── */
+async function ingresar(ev) {
+  ev.preventDefault(); msg('inMsg', ''); ocupado('inBtn', true, 'Ingresando…');
+  const r = await gas('usuarioLogin', [$('inCorreo').value.trim(), $('inClave').value]);
+  ocupado('inBtn', false);
+  if (!r.ok) return msg('inMsg', r.error);
+  entrar(r);
+}
+async function registrar(ev) {
+  ev.preventDefault(); msg('regMsg', '');
+  const c1 = $('rClave').value, c2 = $('rClave2').value;
+  if (edad($('rNac').value) < 18) return msg('regMsg', 'Debes ser mayor de 18 años para participar.');
+  if (!claveOk(c1)) return msg('regMsg', 'La contraseña debe tener mínimo 8 caracteres, con letras y números.');
+  if (c1 !== c2) return msg('regMsg', 'Las contraseñas no coinciden.');
+  if (!$('rTerm').checked || !$('rPriv').checked) return msg('regMsg', 'Debes aceptar los términos y la política de privacidad.');
+  const b = leerBanco('rb');
+  const d = Object.assign({
+    nombre: $('rNombre').value.trim(), apellidos: $('rApellidos').value.trim(), tipoDoc: $('rTipoDoc').value,
+    documento: $('rDoc').value.trim(), telefono: $('rTel').value.trim(), whatsapp: $('rWa').value.trim() || $('rTel').value.trim(),
+    fechaNac: $('rNac').value, correo: $('rCorreo').value.trim(), clave: c1,
+    acepta: $('rTerm').checked, privacidad: $('rPriv').checked
+  }, b);
+  ocupado('regBtn', true, 'Creando tu cuenta…');
+  const r = await gas('usuarioRegistro', [d]);
+  ocupado('regBtn', false);
+  if (!r.ok) return msg('regMsg', r.error);
+  toast(r.msg || '¡Cuenta creada!');
+  entrar(r);
+}
+async function olvide(ev) {
+  ev.preventDefault(); ocupado('olvBtn', true, 'Enviando…');
+  const r = await gas('usuarioOlvide', [$('olvCorreo').value.trim()]);
+  ocupado('olvBtn', false);
+  msg('olvMsg', r.msg || r.error, r.ok);
+}
+async function resetear(ev) {
+  ev.preventDefault();
+  const c1 = $('rsClave').value, c2 = $('rsClave2').value;
+  if (!claveOk(c1)) return msg('rsMsg', 'Mínimo 8 caracteres, con letras y números.');
+  if (c1 !== c2) return msg('rsMsg', 'Las contraseñas no coinciden.');
+  ocupado('rsBtn', true, 'Guardando…');
+  const r = await gas('usuarioReset', [RESET.u, RESET.t, c1]);
+  ocupado('rsBtn', false);
+  if (!r.ok) return msg('rsMsg', r.error);
+  history.replaceState(null, '', location.pathname);
+  toast('Contraseña actualizada');
+  entrar(r);
+}
+async function salir() { const t = TOKEN; guardarTok(''); USU = null; mostrar('auth'); verAuth('in'); if (t) gas('usuarioSalir', [t]); }
+
+function entrar(r) {
+  guardarTok(r.token || TOKEN); USU = r.usuario;
+  $('hola').textContent = 'Hola, ' + USU.nombre;
+  $('topWho').textContent = USU.nombre;
+  $('miCodigo').textContent = USU.codigo.toUpperCase();
+  $('avisoBanco').innerHTML = USU.datosBancarios ? ''
+    : '<p class="note warn">💳 Aún no registras la cuenta donde te transferimos tus comisiones. <button class="link-btn" onclick="verTab(\'d\')">Complétala en Mis datos</button>.</p>';
+  mostrar('app'); verTab('p'); cargarPromos();
+}
+
+/* ── promociones ────────────────────────────────────────── */
+async function cargarPromos() {
+  $('promos').innerHTML = '<div class="load"><div class="spin"></div></div>';
+  const r = await gas('usuarioPromociones', [TOKEN]);
+  if (!r.ok) { $('promos').innerHTML = '<div class="empty">' + esc(r.error) + '</div>'; return; }
+  PROMOS = r.promociones || [];
+  pintarPromos();
+}
+function filtro(b) { FILTRO = b.dataset.f; document.querySelectorAll('.pill').forEach(x => x.classList.toggle('on', x === b)); pintarPromos(); }
+function estrellas(v) { const n = Math.round(v || 0); return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n); }
+
+function pintarPromos() {
+  const q = sinT($('q').value.trim());
+  const lista = PROMOS.filter(p => (FILTRO === 'todo' || p.tipo === FILTRO)
+    && (!q || sinT([p.nombre, p.dueno, p.perfil && p.perfil.servicios, p.tipoEvento].join(' ')).includes(q)));
+  if (!PROMOS.length) { $('promos').innerHTML = '<div class="empty">Por ahora no hay promociones abiertas a usuarios. Vuelve pronto: los profesionales publican nuevas con frecuencia. 🌿</div>'; return; }
+  if (!lista.length) { $('promos').innerHTML = '<div class="empty">No hay promociones con ese filtro.</div>'; return; }
+  $('promos').innerHTML = lista.map(p => tarjeta(p, PROMOS.indexOf(p))).join('');
+}
+
+function tarjeta(p, i) {
+  const pf = p.perfil || {};
+  const nom = pf.nombre || String(p.dueno || '').replace(/_/g, ' ');
+  const foto = pf.foto
+    ? '<img class="p-foto" src="' + esc(pf.foto) + '" alt="" loading="lazy" onerror="this.outerHTML=\'<div class=p-ini>' + esc(nom.charAt(0)) + '</div>\'">'
+    : '<div class="p-ini">' + esc(nom.charAt(0)) + '</div>';
+  const val = pf.valoracion ? '<div class="stars">' + estrellas(pf.valoracion) + ' <b style="color:var(--text)">' + pf.valoracion.toFixed(1) + '</b><small>' + (pf.opiniones ? pf.opiniones + ' opinión' + (pf.opiniones === 1 ? '' : 'es') : 'sin opiniones aún') + '</small></div>' : '<div class="stars"><small>Sin valoraciones aún</small></div>';
+  const revs = (pf.comentarios || []).map(c => '<div class="rev">“' + esc(c.texto) + '” <span class="stars">' + estrellas(c.rating) + '</span></div>').join('');
+  let valor, gana;
+  if (p.tipo === 'taller') {
+    valor = cop(p.precio) + ' por persona' + (p.cuposLibres != null ? ' · ' + p.cuposLibres + ' cupos libres' : '');
+    gana = 'Ganas ' + cop(p.gana) + ' por cada inscripción pagada';
+  } else {
+    valor = [p.precioSede ? 'En sede ' + cop(p.precioSede) : '', p.precioDom ? 'A domicilio ' + cop(p.precioDom) : ''].filter(Boolean).join(' · ') || '—';
+    gana = 'Ganas ' + [p.precioSede ? cop(p.ganaSede) + ' (sede)' : '', p.precioDom ? cop(p.ganaDom) + ' (domicilio)' : ''].filter(Boolean).join(' · ') + ' por reserva pagada';
+  }
+  const v = p.video;
+  const video = v
+    ? '<div class="vid" data-src="' + esc(v.ver) + '" onclick="verVideo(this)" role="button" tabindex="0" aria-label="Ver video comercial"><img src="' + esc(v.thumb) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"><span class="play"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></div>'
+      + '<div class="vid-acts"><a class="btn btn-sm" href="' + esc(v.descargar) + '" target="_blank" rel="noopener">⬇ Descargar video</a><span style="font-size:.74rem;color:var(--text-muted);align-self:center">' + (v.mb ? v.mb + ' MB' : '') + '</span></div>'
+    : '<div class="novid">Este profesional aún no ha subido un video para esta promoción.<br>Puedes compartir el mensaje y tu link.</div>';
+  const empieza = !p.vigenteHoy && p.desde ? ' · <b style="color:#8a5a0a">empieza el ' + p.desde.split('-').reverse().join('/') + '</b>' : '';
+  return '<article class="promo">'
+    + '<div class="p-head">' + foto + '<div class="grow"><div class="p-name">' + esc(nom) + '</div>' + val
+    + '<div class="p-sub">' + esc([pf.servicios, pf.ciudad].filter(Boolean).join(' · ')) + '</div></div>'
+    + '<button class="btn btn-sm btn-out" onclick="toggleP(' + i + ')">Ver perfil</button></div>'
+    + '<div class="p-perfil" id="pp' + i + '" hidden>'
+    + (pf.descripcion ? '<p>' + esc(pf.descripcion) + '</p>' : '')
+    + (pf.horario ? '<p>🕐 ' + esc(pf.horario) + '</p>' : '')
+    + (revs ? '<p><b>Lo que dicen sus clientes:</b></p>' + revs : '')
+    + (pf.perfilUrl ? '<p><a href="' + esc(pf.perfilUrl) + '" target="_blank" rel="noopener">Ver su perfil completo en Koneksi ↗</a></p>' : '') + '</div>'
+    + '<div class="p-body"><div>'
+    + '<div class="p-tit"><div class="pct">' + p.pct + '%</div><div><span class="tag">' + (p.tipo === 'taller' ? esc(p.tipoEvento || 'Evento') : 'Servicio') + '</span><h3>' + esc(p.nombre) + '</h3></div></div>'
+    + '<div class="meta">' + (p.tipo === 'taller' ? '📅 <b>' + esc(p.fecha) + ' · ' + esc(p.hora) + '</b>' + (p.direccion ? ' · 📍 ' + esc(p.direccion) : '') + '<br>' : '')
+    + '💳 ' + valor + '<br>⏳ Vigencia: ' + esc(p.vigencia) + empieza + '</div>'
+    + '<div class="gana">💰 ' + gana + '</div>'
+    + (p.mensaje ? '<div style="font-size:.78rem;font-weight:600;color:var(--text-mid);margin-top:.7rem">Mensaje para publicar</div><div class="promsg">' + esc(p.mensaje) + '</div>' : '')
+    + '<div style="font-size:.78rem;font-weight:600;color:var(--text-mid);margin-top:.7rem">Tu link personal</div>'
+    + '<div class="lnk"><input readonly value="' + esc(p.link) + '" onclick="this.select()">'
+    + '<button class="btn btn-sm btn-out" onclick="copiar(' + i + ',false)">📋 Link</button>'
+    + '<button class="btn btn-sm btn-out" onclick="copiar(' + i + ',true)">📋 Mensaje + link</button>'
+    + '<a class="btn btn-sm btn-wa" target="_blank" rel="noopener" href="' + wa(p) + '">WhatsApp</a></div>'
+    + '</div><div>' + video + '</div></div></article>';
+}
+function toggleP(i) { const e = $('pp' + i); e.hidden = !e.hidden; }
+function verVideo(el) { if (!el.dataset.src) return; el.innerHTML = '<iframe src="' + el.dataset.src + '" allow="autoplay; encrypted-media" allowfullscreen></iframe>'; el.onclick = null; el.style.cursor = 'default'; }
+function textoCompartir(p) {
+  const base = p.mensaje || (p.tipo === 'taller'
+    ? '🎓 ' + (p.tipoEvento || 'Evento') + ' *' + p.nombre + '* con ' + String(p.dueno).replace(/_/g, ' ') + ' — ' + p.fecha + ' ' + p.hora + '.'
+    : '🌿 Te recomiendo *' + p.nombre + '* con ' + String(p.dueno).replace(/_/g, ' ') + ' en Koneksi.');
+  return base + '\n\n👉 ' + (p.tipo === 'taller' ? 'Inscríbete aquí: ' : 'Reserva aquí: ') + p.link;
+}
+function wa(p) { return 'https://wa.me/?text=' + encodeURIComponent(textoCompartir(p)); }
+function copiar(i, conMensaje) {
+  const p = PROMOS[i]; if (!p) return;
+  const t = conMensaje ? textoCompartir(p) : p.link;
+  const ok = () => toast(conMensaje ? 'Mensaje y link copiados' : 'Link copiado');
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok).catch(() => { fb(t); ok(); });
+  else { fb(t); ok(); }
+}
+function fb(t) { const a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) {} a.remove(); }
+
+/* ── comisiones ─────────────────────────────────────────── */
+async function cargarComisiones() {
+  $('comLista').innerHTML = '<div class="load"><div class="spin"></div></div>';
+  const r = await gas('usuarioMisComisiones', [TOKEN]);
+  if (!r.ok) { $('comLista').innerHTML = '<div class="empty">' + esc(r.error) + '</div>'; return; }
+  const t = r.totales || {};
+  $('kpis').innerHTML = '<div class="kpi"><b>' + cop(t.ganadoPagado) + '</b><span>Ganado (reservas pagadas)</span></div>'
+    + '<div class="kpi"><b>' + cop(t.ganadoPendiente) + '</b><span>En espera de pago del cliente</span></div>'
+    + '<div class="kpi"><b>' + (r.ganadas || []).length + '</b><span>Reservas con tu link</span></div>';
+  const L = r.ganadas || [];
+  $('comLista').innerHTML = L.length ? L.map(x => '<div class="crow"><div><b>' + esc(x.servicio) + '</b> <small>(' + x.tipo + ' de ' + esc(String(x.dueno).replace(/_/g, ' ')) + ')</small><br>'
+      + '<small>📅 ' + esc(x.fecha) + ' ' + esc(x.hora) + ' · Cliente: ' + esc(x.cliente) + ' · ' + cop(x.valor) + ' × ' + x.pct + ' %</small></div>'
+      + '<div style="text-align:right;white-space:nowrap"><b>' + cop(x.comision) + '</b><br><span class="st ' + (x.pagada ? 'ok' : 'p') + '">' + (x.pagada ? 'Cliente pagó' : 'Cliente aún no paga') + '</span></div></div>').join('')
+    : '<div class="empty">Aún no tienes reservas con tu link. Comparte una promoción para empezar a ganar. 🌿</div>';
+}
+
+/* ── mis datos ──────────────────────────────────────────── */
+function pintarDatos() {
+  const u = USU; if (!u) return;
+  $('dNombre').value = u.nombre + ' ' + u.apellidos; $('dDoc').value = u.tipoDoc + ' ' + u.documento; $('dCorreo').value = u.correo;
+  $('dTel').value = u.telefono; $('dWa').value = u.whatsapp; $('dDesde').textContent = u.suscripcion || '';
+  $('dbTipo').value = u.tipoCuenta || ''; $('dbCuenta').value = u.cuenta || ''; $('dbTit').value = u.titular || '';
+  $('dbDocT').value = u.docTitular || ''; $('dbMailT').value = u.correoTitular || '';
+}
+async function guardarDatos() {
+  msg('dMsg', ''); ocupado('dBtn', true, 'Guardando…');
+  const r = await gas('usuarioActualizar', [TOKEN, Object.assign({ telefono: $('dTel').value.trim(), whatsapp: $('dWa').value.trim() }, leerBanco('db'))]);
+  ocupado('dBtn', false);
+  if (!r.ok) return msg('dMsg', r.error);
+  USU = r.usuario; msg('dMsg', 'Datos guardados', true);
+  $('avisoBanco').innerHTML = USU.datosBancarios ? '' : $('avisoBanco').innerHTML;
+}
+async function cambiarClave() {
+  const n = $('cNueva').value;
+  if (!claveOk(n)) return msg('cMsg', 'Mínimo 8 caracteres, con letras y números.');
+  ocupado('cBtn', true, 'Actualizando…');
+  const r = await gas('usuarioCambiarClave', [TOKEN, $('cActual').value, n]);
+  ocupado('cBtn', false);
+  msg('cMsg', r.ok ? 'Contraseña actualizada' : r.error, r.ok);
+  if (r.ok) { $('cActual').value = ''; $('cNueva').value = ''; }
+}
+function abrirRetiro() { $('rtClave').value = ''; $('rtOk').checked = false; msg('rtMsg', ''); $('mRetiro').hidden = false; }
+async function retirarme() {
+  if (!$('rtOk').checked) return msg('rtMsg', 'Marca la casilla para confirmar.');
+  if (!$('rtClave').value) return msg('rtMsg', 'Escribe tu contraseña.');
+  ocupado('rtBtn', true, 'Procesando…');
+  const r = await gas('usuarioRetirar', [TOKEN, $('rtClave').value, $('rtMotivo').value.trim()]);
+  ocupado('rtBtn', false);
+  if (!r.ok) return msg('rtMsg', r.error);
+  $('mRetiro').hidden = true; guardarTok(''); USU = null;
+  mostrar('auth'); verAuth('in');
+  toast(r.msg || 'Te desvinculaste del programa');
+}
+
+/* ── arranque ───────────────────────────────────────────── */
+(async function () {
+  const sp = new URLSearchParams(location.search);
+  if (sp.get('reset') && sp.get('u')) { RESET = { t: sp.get('reset'), u: sp.get('u') }; mostrar('reset'); return; }
+  if (sp.get('registro') !== null) { mostrar('auth'); verAuth('reg'); }
+  const t = leerTok();
+  if (!t) { mostrar('auth'); return; }
+  TOKEN = t;
+  const r = await gas('usuarioSesion', [t]);
+  if (r.ok) entrar(Object.assign(r, { token: t })); else { guardarTok(''); mostrar('auth'); }
+})();
+</script>
+</body>
+</html>
