@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mis mensajes | Koneksi</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garant:wght@500;600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap">
+<style>
+:root{
+  --bg:#FAF4EC;--bg-alt:#EDE0CC;--surface:#FFFFFF;--surface-el:#FFF8F2;
+  --espresso:#2D1A10;--brown:#6B3D2E;--caramel:#BF9B6F;--caramel-dk:#A07845;--caramel-lt:#E8D5BB;
+  --text:#1A0F08;--text-mid:#5C3A2A;--text-muted:#9A7060;--err:#c62828;
+  --border:rgba(191,155,111,.28);--sh-md:0 4px 20px rgba(45,26,16,.11);
+  --fd:'Cormorant Garant',Georgia,serif;--fb:'DM Sans',system-ui,sans-serif;color-scheme:light;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#1A0F08;--bg-alt:#261710;--surface:#2D1A10;--surface-el:#3D2415;--caramel-lt:#4D3020;
+  --text:#F5EBE0;--text-mid:#C4A08A;--text-muted:#8A6355;--border:rgba(191,155,111,.18);color-scheme:dark}}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--fb);line-height:1.5;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column}
+a{color:var(--caramel-dk)}
+button{font-family:inherit;cursor:pointer}
+.top{background:var(--espresso);color:#fff;flex-shrink:0}
+.top-in{max-width:760px;margin:0 auto;padding:.8rem 1.1rem;display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:var(--fd);font-size:1.5rem;font-weight:600;color:#fff;text-decoration:none}
+.top a.lnk{color:#E8D5BB;text-decoration:none;font-size:.84rem}
+main{flex:1;display:flex;flex-direction:column;max-width:760px;width:100%;margin:0 auto;min-height:0}
+/* cabecera del chat */
+.ch{display:flex;gap:.8rem;align-items:center;padding:.9rem 1.1rem;background:var(--surface);border-bottom:1px solid var(--border)}
+.ch img,.ch .ini{width:46px;height:46px;border-radius:50%;object-fit:cover;flex-shrink:0;background:var(--caramel);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:1.4rem}
+.ch .who{flex:1;min-width:0}
+.ch h1{font-family:var(--fd);font-size:1.3rem;font-weight:600;line-height:1.15}
+.ch p{font-size:.78rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{display:inline-flex;align-items:center;gap:.35rem;border:none;border-radius:50px;padding:.55rem 1rem;font-size:.82rem;font-weight:500;background:var(--caramel);color:#fff;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--caramel-dk)}
+.btn-out{background:transparent;color:var(--caramel-dk);border:1.5px solid var(--caramel)}
+.btn-out:hover{background:var(--bg-alt)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+/* mensajes */
+.msgs{flex:1;overflow-y:auto;padding:1.1rem;display:flex;flex-direction:column;gap:.55rem;min-height:200px}
+.b{max-width:80%;padding:.6rem .85rem;border-radius:16px;font-size:.9rem;white-space:pre-wrap;word-wrap:break-word;box-shadow:0 1px 2px rgba(45,26,16,.06)}
+.b small{display:block;font-size:.68rem;opacity:.7;margin-top:.25rem}
+.b.yo{align-self:flex-end;background:var(--espresso);color:#F5EBE0;border-bottom-right-radius:4px}
+.b.el{align-self:flex-start;background:var(--surface);border:1px solid var(--border);border-bottom-left-radius:4px}
+.sep{align-self:center;font-size:.72rem;color:var(--text-muted);background:var(--bg-alt);padding:.2rem .7rem;border-radius:50px;margin:.3rem 0}
+/* caja de respuesta */
+.reply{flex-shrink:0;padding:.75rem 1.1rem 1rem;background:var(--surface);border-top:1px solid var(--border)}
+.reply .row{display:flex;gap:.5rem;align-items:flex-end}
+.reply textarea{flex:1;resize:none;min-height:46px;max-height:140px;padding:.7rem .9rem;border-radius:14px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:inherit;font-size:.9rem}
+.reply textarea:focus{outline:none;border-color:var(--caramel)}
+.reply .send{height:46px;width:46px;border-radius:50%;padding:0;justify-content:center;font-size:1.1rem}
+.warn{font-size:.76rem;color:var(--err);margin-top:.4rem}
+.hint{font-size:.72rem;color:var(--text-muted);margin-top:.4rem}
+/* lista / vacíos */
+.pad{padding:1.4rem 1.1rem}
+.pad h1{font-family:var(--fd);font-size:1.8rem;font-weight:600;margin-bottom:.4rem}
+.pad p{color:var(--text-mid);font-size:.9rem}
+.lista{margin-top:1rem;display:flex;flex-direction:column;gap:.5rem}
+.item{display:flex;justify-content:space-between;gap:.6rem;align-items:center;padding:.8rem 1rem;background:var(--surface);border:1px solid var(--border);border-radius:12px;text-decoration:none;color:var(--text)}
+.item:hover{border-color:var(--caramel)}
+.item small{color:var(--text-muted)}
+.load{display:flex;justify-content:center;padding:3rem}
+.spin{width:30px;height:30px;border:3px solid var(--caramel-lt);border-top-color:var(--caramel);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(max-width:520px){.ch .acts .btn-out{display:none}.b{max-width:88%}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in"><a class="logo" href="https://koneksiapp.com/">Koneksi</a><a class="lnk" href="/mensajes">Mis mensajes</a></div></header>
+<main id="app"><div class="load"><div class="spin"></div></div></main>
+
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbzTn4ZG-xqdhCMLcT7VtSPxNHqaRLYBoPDYKcgIPMSPlDuYFoqCl3V903I4o_8J2l12/exec';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const BLOQ = 'Por seguridad, en el chat no se pueden compartir números de teléfono, correos, enlaces ni redes sociales. Si quieres agendar, usa el botón «Reservar».';
+let C = null, T = null, N = 0, timer = null;
+
+async function gas(fn, args) {
+  try {
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: fn, args: args }) });
+    return await r.json();
+  } catch (e) { return { ok: false, error: 'No se pudo conectar. Revisa tu internet.' }; }
+}
+function filtro(x) {
+  let t = (x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  if (/[a-z0-9._%+-]+\s*(@|\barroba\b)\s*[a-z0-9-]+\s*(\.|\bpunto\b)\s*[a-z]{2,}/.test(t)) return BLOQ;
+  if (/(https?:\/\/|www\.|wa\.me|bit\.ly|t\.me|\b[a-z0-9-]{2,}\.(com|co|net|org|me|io|app|site|online|store|shop|link)\b)/.test(t)) return BLOQ;
+  if (/(^|[\s(])@[a-z0-9_.]{3,}/.test(t)) return BLOQ;
+  if (/\b(whats?\s*app|guasap|wasa+p|wats?ap|wpp|wsp|telegram|instagram|insta|facebook|tik\s*tok|celular|cel|telefono|movil|llamame|marcame|mi numero|mi correo)\b/.test(t)) return BLOQ;
+  t = t.replace(/\$\s*[\d.,\s]+/g, ' ').replace(/\b\d[\d.,]*\s*(pesos|cop|mil|millon(es)?|k)\b/g, ' ').replace(/\b\d{1,2}\s*[\/-]\s*\d{1,2}\s*[\/-]\s*\d{2,4}\b/g, ' ').replace(/\b\d{1,2}\s*:\s*\d{2}\b/g, ' ');
+  if ((t.match(/\+?\d(?:[\s.\-()]*\d)+/g) || []).some(r => r.replace(/\D/g, '').length >= 7)) return BLOQ;
+  return '';
+}
+function guardados() { try { return JSON.parse(localStorage.getItem('ks_chats') || '[]'); } catch (e) { return []; } }
+function recordar(id, t, p) {
+  try {
+    const L = guardados().filter(x => x.id !== id);
+    L.unshift({ id: id, t: t, p: p, f: new Date().toISOString() });
+    localStorage.setItem('ks_chats', JSON.stringify(L.slice(0, 30)));
+  } catch (e) {}
+}
+
+/* ── Lista de conversaciones guardadas en este dispositivo ── */
+function verLista() {
+  const L = guardados();
+  $('app').innerHTML = '<div class="pad"><h1>Mis mensajes</h1>'
+    + (L.length
+      ? '<p>Conversaciones que iniciaste desde este dispositivo:</p><div class="lista">' + L.map(x =>
+          '<a class="item" href="?c=' + encodeURIComponent(x.id) + '&t=' + encodeURIComponent(x.t) + '"><span>💬 <b>' + esc(String(x.p || '').replace(/_/g, ' ')) + '</b></span><small>' + new Date(x.f).toLocaleDateString('es-CO') + ' ›</small></a>').join('') + '</div>'
+      : '<p>Aquí verás tus conversaciones con los profesionales de Koneksi. Para escribirle a alguien, abre su perfil en <a href="https://koneksiapp.com/#equipo">koneksiapp.com</a> y toca «💬 Enviar mensaje».</p>')
+    + '<p class="hint" style="margin-top:1.2rem">¿Escribiste desde otro dispositivo? Abre el enlace que te enviamos por correo.</p></div>';
+}
+
+/* ── Conversación ── */
+async function cargar(silencio) {
+  const r = await gas('chatHiloCliente', [C, T]);
+  if (!r.ok) { if (!silencio) $('app').innerHTML = '<div class="pad"><h1>No encontramos la conversación</h1><p>' + esc(r.error) + '</p><p style="margin-top:1rem"><a href="/mensajes">Ver mis mensajes</a></p></div>'; return; }
+  if (!$('msgs')) pintarMarco(r.conv);
+  if (r.mensajes.length !== N) { pintarMensajes(r.mensajes, r.conv); N = r.mensajes.length; }
+}
+function pintarMarco(c) {
+  recordar(c.id, T, c.profesional);
+  document.title = c.profesional + ' · Mensajes | Koneksi';
+  const ini = esc(c.profesional.charAt(0));
+  $('app').innerHTML = '<div class="ch">'
+    + (c.foto ? '<img src="' + esc(c.foto) + '" alt="" onerror="this.outerHTML=\'<div class=ini>' + ini + '</div>\'">' : '<div class="ini">' + ini + '</div>')
+    + '<div class="who"><h1>' + esc(c.profesional) + '</h1><p>' + (c.servicio ? 'Sobre: ' + esc(c.servicio) : 'Pregunta general') + '</p></div>'
+    + '<div class="acts" style="display:flex;gap:.4rem"><a class="btn btn-out" href="' + esc(c.perfilUrl) + '">Ver perfil</a><a class="btn" href="' + esc(c.reservarUrl) + '">Reservar</a></div></div>'
+    + '<div class="msgs" id="msgs"></div>'
+    + '<div class="reply"><div class="row"><textarea id="txt" rows="1" maxlength="1000" placeholder="Escribe tu mensaje…" oninput="alEscribir()" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();enviar()}"></textarea>'
+    + '<button class="btn send" id="bt" onclick="enviar()" aria-label="Enviar">➤</button></div>'
+    + '<div class="warn" id="wr" hidden></div>'
+    + '<div class="hint">🔒 Por seguridad no se permiten teléfonos, correos ni enlaces. Reserva y paga siempre en Koneksi.</div></div>';
+}
+function pintarMensajes(ms, c) {
+  let dia = '';
+  $('msgs').innerHTML = ms.map(m => {
+    const d = (m.fecha || '').split(' ')[0];
+    const sep = d && d !== dia ? '<div class="sep">' + esc(d) + '</div>' : '';
+    dia = d || dia;
+    const hora = (m.fecha || '').split(' ').slice(1).join(' ');
+    return sep + '<div class="b ' + (m.de === 'cliente' ? 'yo' : 'el') + '">' + esc(m.texto) + '<small>' + (m.de === 'cliente' ? 'Tú' : esc(c.profesional.split(' ')[0])) + ' · ' + esc(hora) + '</small></div>';
+  }).join('') + (ms.length && ms[ms.length - 1].de === 'cliente' ? '<div class="sep">Te avisaremos por correo cuando ' + esc(c.profesional.split(' ')[0]) + ' responda</div>' : '');
+  const box = $('msgs'); box.scrollTop = box.scrollHeight;
+}
+function alEscribir() {
+  const t = $('txt'); t.style.height = 'auto'; t.style.height = Math.min(140, t.scrollHeight) + 'px';
+  const e = filtro(t.value); $('wr').hidden = !e; $('wr').textContent = e;
+}
+async function enviar() {
+  const t = $('txt'), v = t.value.trim();
+  if (v.length < 2) return;
+  const e = filtro(v); if (e) { $('wr').hidden = false; $('wr').textContent = e; return; }
+  $('bt').disabled = true;
+  const r = await gas('chatEnviarCliente', [C, T, v]);
+  $('bt').disabled = false;
+  if (!r.ok) { $('wr').hidden = false; $('wr').textContent = r.error; return; }
+  t.value = ''; alEscribir();
+  N = 0; await cargar(true);
+}
+
+(function () {
+  const sp = new URLSearchParams(location.search);
+  C = sp.get('c'); T = sp.get('t');
+  if (!C || !T) { verLista(); return; }
+  cargar(false);
+  timer = setInterval(() => { if (!document.hidden) cargar(true); }, 20000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) cargar(true); });
+})();
+</script>
+</body>
+</html>

@@ -141,6 +141,34 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
   transition:all .2s;padding:0 4px;
 }
 .app-tab.active{color:var(--rose-dk);border-bottom-color:var(--rose)}
+.app-tabs{overflow-x:auto;scrollbar-width:none}.app-tabs::-webkit-scrollbar{display:none}
+.app-tab{flex:1 0 auto;white-space:nowrap;padding:0 10px}
+.tab-badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:3px;border-radius:9px;background:#d84315;color:#fff;font-size:.68rem;font-weight:700;line-height:18px;text-align:center}
+/* v8: mensajes */
+.chat-wrap{display:grid;grid-template-columns:300px 1fr;gap:12px;margin-top:14px;min-height:460px}
+.chat-list{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow-y:auto;max-height:70vh}
+.chat-it{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--border);background:transparent;padding:12px 14px;font:inherit;cursor:pointer;color:var(--text)}
+.chat-it:hover{background:rgba(191,155,111,.08)}
+.chat-it.on{background:rgba(191,155,111,.16)}
+.chat-it b{font-size:.88rem}.chat-it .r{display:block;font-size:.78rem;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.chat-it .f{float:right;font-size:.7rem;color:var(--text3)}
+.chat-it.nl b,.chat-it.nl .r{font-weight:700;color:var(--text)}
+.chat-hilo{background:var(--card);border:1px solid var(--border);border-radius:12px;display:flex;flex-direction:column;max-height:70vh;min-height:460px}
+.chat-h{padding:12px 16px;border-bottom:1px solid var(--border);font-size:.9rem}
+.chat-h small{display:block;color:var(--text3);font-size:.75rem}
+.chat-ms{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.cb{max-width:78%;padding:8px 12px;border-radius:14px;font-size:.86rem;white-space:pre-wrap;word-wrap:break-word}
+.cb small{display:block;font-size:.66rem;opacity:.7;margin-top:3px}
+.cb.yo{align-self:flex-end;background:var(--rose-dk,#8a6a42);color:#fff;border-bottom-right-radius:4px}
+.cb.el{align-self:flex-start;background:var(--card);border:1px solid var(--border);border-bottom-left-radius:4px}
+.chat-r{padding:10px 12px;border-top:1px solid var(--border)}
+.chat-r .row{display:flex;gap:8px;align-items:flex-end}
+.chat-r textarea{flex:1;resize:none;min-height:42px;max-height:130px;padding:9px 12px;border-radius:12px;border:1px solid var(--border);font:inherit;font-size:.86rem;background:var(--bg);color:var(--text)}
+.chat-warn{font-size:.75rem;color:#c62828;margin-top:5px}
+.chat-tip{font-size:.72rem;color:var(--text3);margin-top:5px}
+.chat-vacio{flex:1;display:flex;align-items:center;justify-content:center;color:var(--text3);font-size:.85rem;padding:20px;text-align:center}
+.chat-back{display:none}
+@media(max-width:700px){.chat-wrap{grid-template-columns:1fr}.chat-wrap.abierto .chat-list{display:none}.chat-wrap:not(.abierto) .chat-hilo{display:none}.chat-back{display:inline-block;margin-right:8px}}
 .app-tab:hover:not(.active){color:var(--text)}
 
 .app-main{flex:1;padding:0 0 80px;max-width:var(--max);width:100%;margin:0 auto}
@@ -663,6 +691,7 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
     <button class="app-tab" onclick="showTab('fotos',this)">📷 Fotos</button>
     <button class="app-tab" onclick="showTab('ingresos',this)">💰 Ingresos</button>
     <button class="app-tab" onclick="showTab('comisiones',this)">🤝 Comisiones</button>
+    <button class="app-tab" id="tabBtnMensajes" onclick="showTab('mensajes',this)">💬 Mensajes<span class="tab-badge" id="msgBadge" hidden></span></button>
   </nav>
 
   <main class="app-main">
@@ -1242,6 +1271,16 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
       <div id="comPagadasWrap"></div>
       <div style="text-align:center;margin:14px 0"><button class="btn btn-secondary btn-sm" onclick="loadComisiones()">🔄 Actualizar</button></div>
     </div><!-- /tabComisiones -->
+
+    <!-- ══ TAB: MENSAJES (v8) ══ -->
+    <div class="tab-panel hidden" id="tabMensajes">
+      <p class="section-title">💬 Preguntas de clientes</p>
+      <p style="font-size:.8rem;color:var(--text2);line-height:1.5;margin:0">Los clientes te escriben desde tu perfil en koneksiapp.com. Responder rápido ayuda a que reserven contigo. Por seguridad no se pueden compartir teléfonos, correos, enlaces ni redes: invita siempre a reservar por Koneksi.</p>
+      <div class="chat-wrap" id="chatWrap">
+        <div class="chat-list" id="chatList"><div class="com-empty" style="margin:10px">Cargando…</div></div>
+        <div class="chat-hilo" id="chatHilo"><div class="chat-vacio">Elige una conversación</div></div>
+      </div>
+    </div><!-- /tabMensajes -->
     <input type="file" id="vidFile" accept="video/mp4,video/quicktime,video/*,image/jpeg,image/png,image/webp" hidden>
 
   </main>
@@ -1394,9 +1433,108 @@ function enterDashboard() {
   document.getElementById('headerName').textContent = String(SESSION.nombre || '').replace(/_/g, ' ');
   fillProfile();
   loadAgenda();
+  // v8: mensajes (contador y enlace directo desde el correo ?tab=mensajes&c=ID)
+  const sp = new URLSearchParams(location.search);
+  if (sp.get('tab') === 'mensajes') {
+    CHAT_ABRIR = sp.get('c') || '';
+    showTab('mensajes', document.getElementById('tabBtnMensajes'));
+    history.replaceState(null, '', location.pathname);
+  } else cargarChats(true);
+  clearInterval(CHAT_TIMER);
+  CHAT_TIMER = setInterval(function() { if (SESSION && !document.hidden) cargarChats(true); }, 60000);
+}
+
+// ════════════════════════════════════════════════════════════
+//  MENSAJES (v8)
+// ════════════════════════════════════════════════════════════
+let CHATS = [], CHAT_ID = '', CHAT_ABRIR = '', CHAT_TIMER = null, CHAT_N = -1;
+const CHAT_BLOQ = 'Por seguridad, en el chat no se pueden compartir números de teléfono, correos, enlaces ni redes sociales. Invita al cliente a reservar por Koneksi.';
+function _chatFiltro(x) {
+  let t = (x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (/[a-z0-9._%+-]+\s*(@|\barroba\b)\s*[a-z0-9-]+\s*(\.|\bpunto\b)\s*[a-z]{2,}/.test(t)) return CHAT_BLOQ;
+  if (/(https?:\/\/|www\.|wa\.me|bit\.ly|t\.me|\b[a-z0-9-]{2,}\.(com|co|net|org|me|io|app|site|online|store|shop|link)\b)/.test(t)) return CHAT_BLOQ;
+  if (/(^|[\s(])@[a-z0-9_.]{3,}/.test(t)) return CHAT_BLOQ;
+  if (/\b(whats?\s*app|guasap|wasa+p|wats?ap|wpp|wsp|telegram|instagram|insta|facebook|tik\s*tok|celular|cel|telefono|movil|llamame|marcame|mi numero|mi correo)\b/.test(t)) return CHAT_BLOQ;
+  t = t.replace(/\$\s*[\d.,\s]+/g, ' ').replace(/\b\d[\d.,]*\s*(pesos|cop|mil|millon(es)?|k)\b/g, ' ').replace(/\b\d{1,2}\s*[\/-]\s*\d{1,2}\s*[\/-]\s*\d{2,4}\b/g, ' ').replace(/\b\d{1,2}\s*:\s*\d{2}\b/g, ' ');
+  if ((t.match(/\+?\d(?:[\s.\-()]*\d)+/g) || []).some(function(r) { return r.replace(/\D/g, '').length >= 7; })) return CHAT_BLOQ;
+  return '';
+}
+function _chatGAS(fn, args) {
+  // sin toast de error automático (los errores del filtro se muestran junto a la caja)
+  return fetch(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: fn, args: args }) })
+    .then(function(r) { return r.json(); }).catch(function() { return { ok: false, error: 'No se pudo conectar' }; });
+}
+function _chatBadge(n) {
+  const b = document.getElementById('msgBadge'); if (!b) return;
+  b.hidden = !n; b.textContent = n > 9 ? '9+' : n;
+}
+async function cargarChats(silencio) {
+  if (!SESSION) return;
+  const r = await _chatGAS('chatLista', [SESSION.correo, SESSION.clave]);
+  if (!r.ok) { if (!silencio) document.getElementById('chatList').innerHTML = '<div class="com-empty" style="margin:10px">' + esc(r.error) + '</div>'; return; }
+  CHATS = r.conversaciones || [];
+  _chatBadge(r.noLeidos || 0);
+  _pintarLista();
+  if (CHAT_ABRIR) { const id = CHAT_ABRIR; CHAT_ABRIR = ''; abrirConv(id); }
+  else if (CHAT_ID && !document.getElementById('tabMensajes').classList.contains('hidden')) abrirConv(CHAT_ID, true);
+}
+function _pintarLista() {
+  const L = document.getElementById('chatList'); if (!L) return;
+  L.innerHTML = CHATS.length ? CHATS.map(function(c) {
+    return '<button class="chat-it' + (c.noLeidos ? ' nl' : '') + (c.id === CHAT_ID ? ' on' : '') + '" onclick="abrirConv(\'' + esc(c.id) + '\')">'
+      + '<span class="f">' + esc((c.ultimo || '').split(' ')[0]) + '</span><b>' + esc(c.cliente) + (c.noLeidos ? ' <span class="tab-badge">' + c.noLeidos + '</span>' : '') + '</b>'
+      + '<span class="r">' + esc(c.servicio || 'Pregunta general') + '</span><span class="r">' + esc(c.resumen) + '</span></button>';
+  }).join('') : '<div class="com-empty" style="margin:10px">Aún no tienes mensajes. Cuando un cliente te escriba desde tu perfil, aparecerá aquí y te avisaremos por correo.</div>';
+}
+async function abrirConv(id, silencio) {
+  const nuevo = id !== CHAT_ID;
+  CHAT_ID = id;
+  document.getElementById('chatWrap').classList.add('abierto');
+  _pintarLista();
+  const H = document.getElementById('chatHilo');
+  if (nuevo) { CHAT_N = -1; H.innerHTML = '<div class="chat-vacio">Cargando…</div>'; }
+  const r = await _chatGAS('chatHiloProf', [SESSION.correo, SESSION.clave, id]);
+  if (!r.ok) { if (!silencio) H.innerHTML = '<div class="chat-vacio">' + esc(r.error) + '</div>'; return; }
+  const it = CHATS.find(function(c) { return c.id === id; });
+  if (it && it.noLeidos) { it.noLeidos = 0; _pintarLista(); _chatBadge(CHATS.reduce(function(s, c) { return s + c.noLeidos; }, 0)); }
+  if (!document.getElementById('chatMs') || nuevo) {
+    H.innerHTML = '<div class="chat-h"><button class="btn btn-secondary btn-sm chat-back" onclick="document.getElementById(\'chatWrap\').classList.remove(\'abierto\')">←</button>'
+      + '<b>' + esc(r.conv.cliente) + '</b><small>' + esc(r.conv.servicio || 'Pregunta general') + ' · desde ' + esc((r.conv.fecha || '').split(' ')[0]) + '</small></div>'
+      + '<div class="chat-ms" id="chatMs"></div>'
+      + '<div class="chat-r"><div class="row"><textarea id="chatTxt" rows="1" maxlength="1000" placeholder="Escribe tu respuesta…" oninput="chatEscribiendo()" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();responderChat()}"></textarea>'
+      + '<button class="btn btn-primary btn-sm" id="chatBtn" onclick="responderChat()">Enviar</button></div>'
+      + '<div class="chat-warn" id="chatWarn" hidden></div>'
+      + '<div class="chat-tip">💡 Si el cliente quiere agendar, invítalo a tocar «Reservar» en la conversación: la cita y el pago quedan en Koneksi.</div></div>';
+  }
+  if (r.mensajes.length !== CHAT_N) {
+    CHAT_N = r.mensajes.length;
+    const M = document.getElementById('chatMs');
+    M.innerHTML = r.mensajes.map(function(m) {
+      return '<div class="cb ' + (m.de === 'profesional' ? 'yo' : 'el') + '">' + esc(m.texto) + '<small>' + (m.de === 'profesional' ? 'Tú' : esc(r.conv.cliente)) + ' · ' + esc(m.fecha) + '</small></div>';
+    }).join('');
+    M.scrollTop = M.scrollHeight;
+  }
+}
+function chatEscribiendo() {
+  const t = document.getElementById('chatTxt'); t.style.height = 'auto'; t.style.height = Math.min(130, t.scrollHeight) + 'px';
+  const e = _chatFiltro(t.value), w = document.getElementById('chatWarn'); w.hidden = !e; w.textContent = e;
+}
+async function responderChat() {
+  const t = document.getElementById('chatTxt'), v = t.value.trim(), w = document.getElementById('chatWarn');
+  if (v.length < 2) return;
+  const e = _chatFiltro(v); if (e) { w.hidden = false; w.textContent = e; return; }
+  const b = document.getElementById('chatBtn'); b.disabled = true;
+  const r = await _chatGAS('chatEnviarProf', [SESSION.correo, SESSION.clave, CHAT_ID, v]);
+  b.disabled = false;
+  if (!r.ok) { w.hidden = false; w.textContent = r.error; return; }
+  t.value = ''; chatEscribiendo();
+  CHAT_N = -1; await abrirConv(CHAT_ID, true);
+  const it = CHATS.find(function(c) { return c.id === CHAT_ID; });
+  if (it) { it.resumen = 'Tú: ' + v.slice(0, 90); _pintarLista(); }
 }
 
 function logout() {
+  clearInterval(CHAT_TIMER); CHATS = []; CHAT_ID = ''; _chatBadge(0);
   SESSION = null; SLOTS = []; MEDIA = []; SERVICES = []; SEDES = [];
   document.getElementById('loginScreen').style.display = 'flex';
   document.getElementById('dashboard').style.display   = 'none';
@@ -1412,11 +1550,12 @@ function showTab(tab, btn) {
   document.querySelectorAll('.app-tab').forEach(b => b.classList.remove('active'));
   document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1))
     .classList.remove('hidden');
-  if (btn) btn.classList.add('active');
+  if (btn) { btn.classList.add('active'); try { btn.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {} }
   if (tab === 'fotos' && !MEDIA.length) loadMedia();
   if (tab === 'servicios' && !SERVICES.length) loadServices();
   if (tab === 'ingresos') initIngresoTab();
   if (tab === 'comisiones') loadComisiones();
+  if (tab === 'mensajes') cargarChats();
 }
 
 function showSubTab(id, btn) {

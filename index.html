@@ -469,7 +469,19 @@ footer{background:var(--espresso);color:rgba(255,255,255,.65);padding-block:3.5r
 .btn-video{display:inline-flex;align-items:center;gap:.55rem;padding:.7rem 1.5rem;border-radius:50px;background:linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045);color:#fff;font-size:.88rem;font-weight:600;text-decoration:none;transition:opacity .2s,transform .15s;letter-spacing:.02em}
 .btn-video:hover{opacity:.88;transform:translateY(-1px)}
 .btn-video svg{flex-shrink:0}
-.modal-booking{display:flex;justify-content:center}
+.modal-booking{display:flex;justify-content:center;flex-wrap:wrap;gap:.6rem}
+.btn-msg{display:inline-flex;align-items:center;gap:.45rem;padding:.85rem 1.5rem;border-radius:50px;background:transparent;color:var(--caramel-dk,#8a6a42);border:1.5px solid var(--caramel);font-size:.9rem;font-weight:500;cursor:pointer;font-family:inherit;transition:background .2s}
+.btn-msg:hover{background:var(--bg-alt)}
+#chatModal .modal-box{max-width:480px}
+.cm-head{display:flex;gap:.8rem;align-items:center;margin-bottom:1rem}
+.cm-head img{width:48px;height:48px;border-radius:50%;object-fit:cover;background:var(--bg-alt)}
+.cm-head h3{font-family:var(--font-display,Georgia),serif;font-size:1.25rem;margin:0;color:var(--text)}
+.cm-head p{margin:.1rem 0 0;font-size:.8rem;color:var(--text-muted)}
+.cm-note{font-size:.76rem;color:var(--text-muted);background:var(--bg-alt);border-radius:8px;padding:.6rem .8rem;line-height:1.5;margin:.2rem 0 .9rem}
+.cm-count{float:right;font-size:.72rem;color:var(--text-muted);text-transform:none;letter-spacing:0}
+.cm-ok{text-align:center;padding:.5rem 0}
+.cm-ok .big{font-size:2.4rem}
+.cm-hp{position:absolute;left:-5000px;width:1px;height:1px;overflow:hidden}
 .btn-booking{display:inline-flex;align-items:center;gap:.5rem;padding:.85rem 2rem;border-radius:50px;background:var(--caramel);color:#fff;font-size:.9rem;font-weight:500;box-shadow:0 4px 15px rgba(191,155,111,.4);transition:background .2s,transform .15s;border:none;cursor:pointer;font-family:inherit;text-decoration:none}
 .btn-booking:hover{background:var(--caramel-dk);transform:translateY(-2px)}
 
@@ -556,6 +568,8 @@ footer{background:var(--espresso);color:rgba(255,255,255,.65);padding-block:3.5r
 .bw-svc-btn:hover{border-color:var(--caramel);background:var(--bg-alt)}
 .bw-svc-btn-name{font-size:.88rem;font-weight:500;color:var(--text)}
 .bw-svc-btn-meta{font-size:.77rem;color:var(--text-muted);margin-top:.15rem}
+.bw-svc-btn:disabled,.bw-mod-btn:disabled{opacity:.45;cursor:not-allowed;background:var(--surface-el);border-color:var(--border)}
+.bw-svc-btn .bw-no{color:#b5562a;font-weight:500}
 .bw-back{background:none;border:none;color:var(--caramel);font-size:.82rem;cursor:pointer;padding:0;margin-bottom:1rem;display:flex;align-items:center;gap:.35rem;font-family:inherit}
 .bw-back:hover{text-decoration:underline}
 .bw-loading{text-align:center;padding:2rem;color:var(--text-muted);font-size:.88rem}
@@ -1166,6 +1180,27 @@ footer{background:var(--espresso);color:rgba(255,255,255,.65);padding-block:3.5r
   </div>
 </div>
 
+<!-- v12: mensaje directo al profesional -->
+<div id="chatModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="cmTitulo" style="display:none">
+  <div class="modal-box">
+    <button class="modal-close" onclick="cerrarChat()" aria-label="Cerrar">&#x2715;</button>
+    <div class="cm-head"><img id="cmFoto" alt="" onerror="this.style.visibility='hidden'"><div><h3 id="cmTitulo">Escríbele</h3><p>Responde normalmente en pocas horas</p></div></div>
+    <div id="cmCuerpo">
+      <form class="bw-form" onsubmit="enviarChat(event)">
+        <div class="fg"><label for="cmSvc">¿Sobre qué servicio?</label><select id="cmSvc"></select></div>
+        <div class="fg"><label for="cmTexto">Tu pregunta <span class="cm-count" id="cmN">0/1000</span></label>
+          <textarea id="cmTexto" maxlength="1000" required placeholder="Ej.: ¿Este masaje sirve si tengo dolor de espalda? ¿Cuánto dura?" oninput="chatContar()"></textarea></div>
+        <div class="fg"><label for="cmNombre">Tu nombre</label><input id="cmNombre" required maxlength="60" autocomplete="given-name"></div>
+        <div class="fg"><label for="cmCorreo">Tu correo (para avisarte la respuesta)</label><input id="cmCorreo" type="email" required autocomplete="email"></div>
+        <div class="cm-hp" aria-hidden="true"><input id="cmWeb" tabindex="-1" autocomplete="off"></div>
+        <p class="cm-note">🔒 Tu correo no se muestra al profesional. Por seguridad, en el chat no se permiten teléfonos, correos, enlaces ni redes sociales: las reservas y los pagos se hacen siempre en Koneksi.</p>
+        <div id="cmMsg"></div>
+        <button class="bw-submit" id="cmBtn" type="submit">Enviar mensaje</button>
+      </form>
+    </div>
+  </div>
+</div>
+
 <!-- Lightbox reutilizable para fotos del profesional -->
 <div id="tmodLightbox" hidden onclick="this.hidden=true">
   <button class="tmod-lb-close" aria-label="Cerrar">&#x2715;</button>
@@ -1577,7 +1612,7 @@ async function loadTeam(){
       if(found){
         const _bPresel={profesional:found.name,codigo:found.codigo||'',svcs:found.svcs||''};
         // Abrir wizard de inmediato (el usuario ve En sede/A domicilio mientras carga extras)
-        setTimeout(()=>{openBookingWizard(_bPresel);if(window._svcToPick){bwS._svcPrefer=window._svcToPick;window._svcToPick=null;}},450);
+        setTimeout(()=>{openBookingWizard(_bPresel);if(window._svcToPick){bwS._svcPrefer=window._svcToPick;window._svcToPick=null;bwRender();}},450);
         // Cargar servicios propios del profesional (SERVICIOS COLA) en paralelo
         // Mismo patrón que _loadProfExtras: siempre fetch, codigo opcional
         fetch(GAS_CONTACT+'?profesional='+encodeURIComponent(found.name)+(found.codigo?'&codigo='+encodeURIComponent(found.codigo):'')+  '&action=getProfServices')
@@ -1728,6 +1763,8 @@ function openTeamModal(t,ph){
   }else{
     document.getElementById('tmodBooking').innerHTML='<button class="btn-booking" onclick="openBookingWizard(window._bwPresel)">Reservar con '+firstName+' &#x2192;</button>';
   }
+  window._chatProf={codigo:t.codigo||'',nombre:t.name,foto:(document.getElementById('tmodPhoto')||{}).src||'',svcs:t.svcs||''};
+  if(t.codigo)document.getElementById('tmodBooking').insertAdjacentHTML('beforeend','<button class="btn-msg" onclick="abrirChat()">💬 Enviar mensaje a '+firstName+'</button>');
   teamModal.hidden=false;teamModal.style.display='flex';
   document.body.style.overflow='hidden';
   teamModal.querySelector('.modal-box').scrollTop=0;
@@ -2205,6 +2242,59 @@ async function _submitRating(ec,ef){
 }
 // ── FIN SISTEMA DE VALORACIONES ──────────────────────────────────
 
+/* ── v12: mensaje directo al profesional ─────────────────────────────── */
+const PORTAL_API='https://script.google.com/macros/s/AKfycbzTn4ZG-xqdhCMLcT7VtSPxNHqaRLYBoPDYKcgIPMSPlDuYFoqCl3V903I4o_8J2l12/exec';
+const CHAT_BLOQ='Por seguridad, en el chat no se pueden compartir números de teléfono, correos, enlaces ni redes sociales. Si quieres agendar, usa el botón «Reservar».';
+function _chatFiltro(x){
+  let t=(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  if(/[a-z0-9._%+-]+\s*(@|\barroba\b)\s*[a-z0-9-]+\s*(\.|\bpunto\b)\s*[a-z]{2,}/.test(t))return CHAT_BLOQ;
+  if(/(https?:\/\/|www\.|wa\.me|bit\.ly|t\.me|\b[a-z0-9-]{2,}\.(com|co|net|org|me|io|app|site|online|store|shop|link)\b)/.test(t))return CHAT_BLOQ;
+  if(/(^|[\s(])@[a-z0-9_.]{3,}/.test(t))return CHAT_BLOQ;
+  if(/\b(whats?\s*app|guasap|wasa+p|wats?ap|wpp|wsp|telegram|instagram|insta|facebook|tik\s*tok|celular|cel|telefono|movil|llamame|marcame|mi numero|mi correo)\b/.test(t))return CHAT_BLOQ;
+  t=t.replace(/\$\s*[\d.,\s]+/g,' ').replace(/\b\d[\d.,]*\s*(pesos|cop|mil|millon(es)?|k)\b/g,' ').replace(/\b\d{1,2}\s*[\/-]\s*\d{1,2}\s*[\/-]\s*\d{2,4}\b/g,' ').replace(/\b\d{1,2}\s*:\s*\d{2}\b/g,' ');
+  if((t.match(/\+?\d(?:[\s.\-()]*\d)+/g)||[]).some(r=>r.replace(/\D/g,'').length>=7))return CHAT_BLOQ;
+  return '';
+}
+function abrirChat(){
+  const p=window._chatProf;if(!p)return;
+  const cu=document.getElementById('cmCuerpo');
+  if(!_cmForm)_cmForm=cu.innerHTML; else if(!cu.querySelector('form'))cu.innerHTML=_cmForm;
+  document.getElementById('cmTexto').value='';document.getElementById('cmN').textContent='0/1000';
+  const fn=_nomCorto(p.nombre);
+  document.getElementById('cmTitulo').textContent='Escríbele a '+fn;
+  const f=document.getElementById('cmFoto');f.src=p.foto||'';f.style.visibility=p.foto?'visible':'hidden';
+  const svcs=[];
+  ((window._bwPresel&&window._bwPresel.extraServices)||[]).forEach(s=>{if(s.servicio&&!svcs.includes(s.servicio))svcs.push(s.servicio);});
+  String(p.svcs||'').split(',').map(x=>x.trim()).filter(Boolean).forEach(x=>{if(!svcs.some(y=>y.toLowerCase()===x.toLowerCase()))svcs.push(x);});
+  document.getElementById('cmSvc').innerHTML='<option value="">Pregunta general</option>'+svcs.map(x=>'<option>'+x.replace(/</g,'&lt;')+'</option>').join('');
+  try{const g=JSON.parse(localStorage.getItem('ks_chat_yo')||'{}');if(g.n)document.getElementById('cmNombre').value=g.n;if(g.c)document.getElementById('cmCorreo').value=g.c;}catch(e){}
+  document.getElementById('cmMsg').innerHTML='';
+  const m=document.getElementById('chatModal');m.hidden=false;m.style.display='flex';
+  setTimeout(()=>document.getElementById('cmTexto').focus(),50);
+}
+let _cmForm='';
+function cerrarChat(){const m=document.getElementById('chatModal');m.hidden=true;m.style.display='';
+  const c=document.getElementById('cmCuerpo');if(!c.querySelector('form')&&_cmForm){c.innerHTML=_cmForm;}}
+function chatContar(){const t=document.getElementById('cmTexto');document.getElementById('cmN').textContent=t.value.length+'/1000';
+  const e=_chatFiltro(t.value);document.getElementById('cmMsg').innerHTML=e?'<div class="bw-msg err">'+e+'</div>':'';}
+async function enviarChat(ev){
+  ev.preventDefault();
+  const p=window._chatProf,msg=document.getElementById('cmMsg'),btn=document.getElementById('cmBtn');
+  const texto=document.getElementById('cmTexto').value.trim(),nombre=document.getElementById('cmNombre').value.trim(),correo=document.getElementById('cmCorreo').value.trim();
+  const f=_chatFiltro(texto);if(f){msg.innerHTML='<div class="bw-msg err">'+f+'</div>';return;}
+  btn.disabled=true;btn.textContent='Enviando…';
+  try{
+    const r=await fetch(PORTAL_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({action:'chatIniciar',args:[{codigo:p.codigo,nombre,correo,servicio:document.getElementById('cmSvc').value,texto,web:document.getElementById('cmWeb').value}]})}).then(x=>x.json());
+    if(!r.ok){msg.innerHTML='<div class="bw-msg err">'+(r.error||'No se pudo enviar')+'</div>';btn.disabled=false;btn.textContent='Enviar mensaje';return;}
+    try{localStorage.setItem('ks_chat_yo',JSON.stringify({n:nombre,c:correo}));
+      const L=JSON.parse(localStorage.getItem('ks_chats')||'[]');L.unshift({id:r.id,t:r.token,p:r.profesional||p.nombre,f:new Date().toISOString()});localStorage.setItem('ks_chats',JSON.stringify(L.slice(0,30)));}catch(e){}
+    const link='/mensajes?c='+encodeURIComponent(r.id)+'&t='+encodeURIComponent(r.token);
+    document.getElementById('cmCuerpo').innerHTML='<div class="cm-ok"><div class="big">✅</div><p><b>¡Mensaje enviado!</b></p><p style="font-size:.88rem;color:var(--text-muted)">Te avisaremos a tu correo cuando '+_nomCorto(p.nombre)+' responda. Ahí también te enviamos el enlace de la conversación.</p>'
+      +'<p style="margin-top:1rem"><a class="btn-booking" href="'+link+'">Ver la conversación</a></p></div>';
+  }catch(e){msg.innerHTML='<div class="bw-msg err">No se pudo conectar. Intenta de nuevo.</div>';btn.disabled=false;btn.textContent='Enviar mensaje';}
+}
+
 function closeTeamModal(){teamModal.hidden=true;teamModal.style.display='';document.body.style.overflow='';}
 teamModalClose.addEventListener('click',closeTeamModal);
 teamModal.addEventListener('click',e=>{if(e.target===teamModal)closeTeamModal();});
@@ -2356,19 +2446,44 @@ function bwBack(){
 }
 
 /* PASO 0 — Modalidad */
+/* v12: precio de un servicio en una modalidad (0 = no se ofrece) */
+function _bwPrecio(s,mod,extra){
+  const v=extra?(mod==='Domicilio'?s.precioDom:s.precioSede):(mod==='Domicilio'?s.priceDom:s.priceSede);
+  return parseInt(String(v==null?'':v).replace(/[^\d]/g,''),10)||0;
+}
+/* Servicios que se pueden ofrecer en este asistente (propios del profesional o de Koneksi) */
+function _bwServicios(){
+  const _ns=x=>(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
+  const out=[];
+  const profSvcsNorm=bwS._profSvcs?_ns(bwS._profSvcs):null;
+  (typeof SERVICES!=='undefined'&&SERVICES||[]).forEach(s=>{
+    const n=s.name||s.nombre||'';
+    if(profSvcsNorm&&!profSvcsNorm.includes(_ns(n)))return;
+    out.push({n,s,extra:false});
+  });
+  (bwS._extraServices||[]).forEach(s=>out.push({n:s.servicio,s,extra:true}));
+  if(bwS._svcPrefer){
+    const p=_ns(bwS._svcPrefer);
+    const f=out.filter(x=>x.extra&&(_ns(x.n)===p||_ns(x.n).includes(p)||p.includes(_ns(x.n))));
+    if(f.length)return f;
+  }
+  return out;
+}
 function bwStep0(c){
+  const L=_bwServicios();
+  // Solo se limita cuando conocemos los servicios (si no hay datos, se muestran ambas)
+  const okS=!L.length||L.some(x=>_bwPrecio(x.s,'Sede',x.extra)>0);
+  const okD=!L.length||L.some(x=>_bwPrecio(x.s,'Domicilio',x.extra)>0);
+  const quien=bwS.profesional?_nomCorto(bwS.profesional):'Este servicio';
+  const btn=(m,ok,icon,name,desc,no)=>`<button class="bw-mod-btn" ${ok?`onclick="bwPickMod('${m}')"`:'disabled title="'+no+'"'}>
+      <div class="bw-mod-icon">${icon}</div>
+      <div class="bw-mod-name">${name}</div>
+      <div class="bw-mod-desc">${ok?desc:no}</div>
+    </button>`;
   c.innerHTML=`<p class="bw-label">¿Cómo prefieres el servicio?</p>
   <div class="bw-mod-btns">
-    <button class="bw-mod-btn" onclick="bwPickMod('Sede')">
-      <div class="bw-mod-icon">🏢</div>
-      <div class="bw-mod-name">En sede</div>
-      <div class="bw-mod-desc">Visítanos en nuestra sede</div>
-    </button>
-    <button class="bw-mod-btn" onclick="bwPickMod('Domicilio')">
-      <div class="bw-mod-icon">🚗</div>
-      <div class="bw-mod-name">A domicilio</div>
-      <div class="bw-mod-desc">Vamos donde tú estés</div>
-    </button>
+    ${btn('Sede',okS,'🏢','En sede','Visítanos en nuestra sede',(bwS._svcPrefer?'Este servicio':quien)+' no se ofrece en sede')}
+    ${btn('Domicilio',okD,'🚗','A domicilio','Vamos donde tú estés',(bwS._svcPrefer?'Este servicio':quien)+' no se ofrece a domicilio')}
   </div>`;
 }
 function bwPickMod(m){bwS.modalidad=m;bwS.step=1;bwRender();}
@@ -2386,9 +2501,12 @@ function bwStep1(c){
     const nombre=s.name||s.nombre||'';
     if(profSvcsNorm&&!profSvcsNorm.includes(_ns(nombre)))return '';
     const dur=s.duration?s.duration+' · ':'';
-    const precio=bwS.modalidad==='Sede'&&s.priceSede?`$${Number(s.priceSede).toLocaleString('es-CO')}`:
-                 bwS.modalidad==='Domicilio'&&s.priceDom?`$${Number(s.priceDom).toLocaleString('es-CO')}`:
-                 s.priceSede?`$${Number(s.priceSede).toLocaleString('es-CO')}`:'';
+    const pv=_bwPrecio(s,bwS.modalidad,false);
+    if(!pv)return `<button class="bw-svc-btn" disabled>
+      <div class="bw-svc-btn-name">${nombre}</div>
+      <div class="bw-svc-btn-meta"><span class="bw-no">No disponible ${bwS.modalidad==='Domicilio'?'a domicilio':'en sede'}</span></div>
+    </button>`;
+    const precio=`$${pv.toLocaleString('es-CO')}`;
     return `<button class="bw-svc-btn${bwS.servicio===nombre&&!bwS._isExtraSvc?' active':''}" onclick="bwPickSvc(${i})">
       <div class="bw-svc-btn-name">${nombre}</div>
       <div class="bw-svc-btn-meta">${dur}${precio}</div>
@@ -2400,8 +2518,12 @@ function bwStep1(c){
     const extraTitle=bwS.profesional?`Otros servicios de ${_nomCorto(bwS.profesional)}`:'Servicios adicionales';
     extraRows=`<p class="bw-label" style="margin-top:1.1rem">${extraTitle}</p><div class="bw-svc-list">`;
     bwS._extraServices.forEach((s,i)=>{
-      const precio=bwS.modalidad==='Domicilio'&&s.precioDom?`$${Number(s.precioDom).toLocaleString('es-CO')}`:
-                   s.precioSede?`$${Number(s.precioSede).toLocaleString('es-CO')}`:'';
+      const pv=_bwPrecio(s,bwS.modalidad,true);
+      if(!pv){extraRows+=`<button class="bw-svc-btn" disabled>
+        <div class="bw-svc-btn-name">${s.servicio}</div>
+        <div class="bw-svc-btn-meta"><span class="bw-no">No disponible ${bwS.modalidad==='Domicilio'?'a domicilio':'en sede'}</span></div>
+      </button>`;return;}
+      const precio=`$${pv.toLocaleString('es-CO')}`;
       extraRows+=`<button class="bw-svc-btn${bwS._isExtraSvc&&bwS.servicio===s.servicio?' active':''}" onclick="bwPickExtraSvc(${i})">
         <div class="bw-svc-btn-name">${s.servicio}</div>
         <div class="bw-svc-btn-meta">${precio}</div>
@@ -2415,7 +2537,7 @@ function bwStep1(c){
     let ix=bwS._extraServices.findIndex(s=>_ns(s.servicio)===pref);
     if(ix<0)ix=bwS._extraServices.findIndex(s=>_ns(s.servicio).includes(pref)||pref.includes(_ns(s.servicio)));
     bwS._svcPrefer=null;
-    if(ix>=0){bwPickExtraSvc(ix);return;}
+    if(ix>=0&&_bwPrecio(bwS._extraServices[ix],bwS.modalidad,true)>0){bwPickExtraSvc(ix);return;}
   }
   c.innerHTML=`<button class="bw-back" onclick="bwBack()">← Atrás</button>
   <p class="bw-label">Elige el servicio</p>
@@ -2424,6 +2546,7 @@ function bwStep1(c){
 }
 function bwPickSvc(i){
   const s=SERVICES[i];
+  if(!_bwPrecio(s,bwS.modalidad,false))return;
   bwS.servicio=s.name||s.nombre||'';
   bwS._svcDur=parseInt(s.duration||s.duracion||'60')||60;
   bwS._isExtraSvc=false;bwS._extraSvcPrice=null;
@@ -2432,6 +2555,7 @@ function bwPickSvc(i){
 }
 function bwPickExtraSvc(i){
   const s=bwS._extraServices[i];
+  if(!_bwPrecio(s,bwS.modalidad,true))return;
   bwS.servicio=s.servicio;
   bwS._svcDur=60;
   bwS._isExtraSvc=true;
