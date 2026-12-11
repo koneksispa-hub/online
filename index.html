@@ -3214,15 +3214,19 @@ function _buscarProf(q){
 (function(){
   const sp=new URLSearchParams(window.location.search);
   if(sp.get('wompi')==='ok'){
+    const txId=sp.get('id')||'';
     history.replaceState(null,'',window.location.pathname+window.location.hash);
+    const toast=(html,ms)=>{const t=document.createElement('div');t.className='bw-pay-toast';t.innerHTML=html;document.body.appendChild(t);setTimeout(()=>{if(t.parentNode)t.parentNode.removeChild(t);},ms||8000);};
     window.addEventListener('DOMContentLoaded',()=>{
-      setTimeout(()=>{
-        const t=document.createElement('div');
-        t.className='bw-pay-toast';
-        t.innerHTML='✅ <strong>¡Pago recibido!</strong> Tu reserva está confirmada. Pronto te contactaremos. 🌿';
-        document.body.appendChild(t);
-        setTimeout(()=>{if(t.parentNode)t.parentNode.removeChild(t);},7000);
-      },600);
+      if(!txId){setTimeout(()=>toast('✅ <strong>¡Pago recibido!</strong> Tu reserva está confirmada. Pronto te contactaremos. 🌿',7000),600);return;}
+      // v14.1: el servidor consulta la transacción en Wompi y registra el pago aunque el webhook no llegue
+      fetch(GAS_CONTACT+'?action=confirmarPago&id='+encodeURIComponent(txId)).then(r=>r.json()).then(d=>{
+        const e=d&&d.estado;
+        if(e==='APPROVED')toast('✅ <strong>¡Pago recibido!</strong> Tu cita está confirmada. Te enviamos la confirmación a tu correo. 🌿',9000);
+        else if(e==='PENDING')toast('⏳ <strong>Tu pago está en proceso.</strong> Te avisaremos por correo cuando Wompi lo apruebe.',10000);
+        else if(e==='DECLINED'||e==='VOIDED'||e==='ERROR')toast('⚠️ <strong>El pago no fue aprobado.</strong> Puedes intentarlo de nuevo o escribirnos por WhatsApp.',12000);
+        else toast('✅ <strong>Gracias.</strong> Estamos confirmando tu pago; te llegará un correo en unos minutos.',9000);
+      }).catch(()=>toast('✅ <strong>Gracias.</strong> Estamos confirmando tu pago; te llegará un correo en unos minutos.',9000));
     });
   }
 })();
