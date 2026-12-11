@@ -586,6 +586,18 @@ footer{background:var(--espresso);color:rgba(255,255,255,.65);padding-block:3.5r
 .bw-page-btn{padding:.45rem 1rem;border-radius:8px;border:1.5px solid var(--border-s);background:var(--surface-el);font-size:.82rem;cursor:pointer;font-family:inherit;color:var(--text);transition:border-color .2s,background .2s}
 .bw-page-btn:hover{border-color:var(--caramel);background:var(--bg-alt)}
 .bw-page-info{font-size:.78rem;color:var(--text-muted);text-align:center;flex:1}
+.bw-qty{background:var(--bg-alt);border-radius:12px;padding:1rem 1.1rem;margin-bottom:1rem;display:flex;flex-direction:column;gap:.7rem}
+.bw-qty-row{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.bw-qty-row b{font-size:.88rem;font-weight:500}
+.bw-qty-row small{display:block;font-size:.72rem;color:var(--text-muted)}
+.bw-step{display:flex;align-items:center;gap:.5rem}
+.bw-step button{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--caramel);background:var(--surface);color:var(--caramel-dk,#8a6a42);font-size:1.1rem;cursor:pointer;font-family:inherit;line-height:1}
+.bw-step button:disabled{opacity:.35;cursor:not-allowed}
+.bw-step span{min-width:1.6rem;text-align:center;font-weight:600}
+.bw-qty-total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--border-s);padding-top:.6rem;font-size:.85rem}
+.bw-qty-total strong{font-size:1.15rem}
+.bw-qty-total s{color:var(--text-muted);font-size:.8rem;margin-right:.35rem}
+.bw-qty-nota{font-size:.74rem;color:var(--text-muted)}
 .bw-summary{display:flex;flex-direction:column;gap:.6rem;background:var(--bg-alt);border-radius:10px;padding:1rem 1.1rem;margin-bottom:1.25rem}
 .bw-summary-item{display:flex;gap:.6rem;font-size:.85rem}
 .bw-summary-item b{color:var(--text-muted);min-width:90px;font-weight:500}
@@ -2526,7 +2538,7 @@ function bwStep1(c){
       const precio=`$${pv.toLocaleString('es-CO')}`;
       extraRows+=`<button class="bw-svc-btn${bwS._isExtraSvc&&bwS.servicio===s.servicio?' active':''}" onclick="bwPickExtraSvc(${i})">
         <div class="bw-svc-btn-name">${s.servicio}</div>
-        <div class="bw-svc-btn-meta">${precio}</div>
+        <div class="bw-svc-btn-meta">${precio}${_bwCfgTxt(s.config)}</div>
       </button>`;
     });
     extraRows+='</div>';
@@ -2547,6 +2559,7 @@ function bwStep1(c){
 function bwPickSvc(i){
   const s=SERVICES[i];
   if(!_bwPrecio(s,bwS.modalidad,false))return;
+  bwS._cfg=null;bwS._qtyH=1;bwS._qtyP=1;
   bwS.servicio=s.name||s.nombre||'';
   bwS._svcDur=parseInt(s.duration||s.duracion||'60')||60;
   bwS._isExtraSvc=false;bwS._extraSvcPrice=null;
@@ -2559,9 +2572,96 @@ function bwPickExtraSvc(i){
   bwS.servicio=s.servicio;
   bwS._svcDur=60;
   bwS._isExtraSvc=true;
+  bwS._cfg=_bwCfgActiva(s.config);bwS._qtyH=1;bwS._qtyP=1;
   bwS._extraSvcPrice={sede:s.precioSede||0,dom:s.precioDom||0,pct:s.anticipoPct===100?100:50};
   bwS._cachedSlots=null;bwS._slotPage=0;
   bwS.step=2;bwRender();
+}
+
+/* ── v13: reservas por varias horas y/o personas ───────────────────────── */
+/**
+ * Precio de una reserva por horas y personas (el MISMO cálculo en la página, el portal y el servidor).
+ *  base: precio de 1 persona por 1 hora en la modalidad elegida.
+ *  cfg:  { horas:{max, reglas:[{desde, tipo:'pct'|'fijo', v, s, d}]}, personas:{max, modo:'juntos'|'seguidos', reglas:[…]} }
+ *  Reglas "desde N": se aplica la de mayor N que no supere lo elegido.
+ *    · Horas    pct  → descuento % sobre el valor de cada hora.      fijo → precio por hora (por persona).
+ *    · Personas pct  → descuento % sobre el valor de cada persona.   fijo → precio por persona (por hora).
+ *  Devuelve { total, lista (sin descuentos), descuento, horasAgenda (horas que se ocupan en la agenda) }
+ */
+function kxPrecio(base, cfg, horas, personas, modalidad) {
+  base = Number(base) || 0;
+  cfg = cfg || {};
+  var maxH = cfg.horas && cfg.horas.max > 1 ? cfg.horas.max : 1;
+  var maxP = cfg.personas && cfg.personas.max > 1 ? cfg.personas.max : 1;
+  horas = Math.min(Math.max(1, parseInt(horas, 10) || 1), maxH);
+  personas = Math.min(Math.max(1, parseInt(personas, 10) || 1), maxP);
+  var dom = String(modalidad || '').toLowerCase() === 'domicilio';
+  function regla(r, n) {
+    var m = null;
+    (r || []).forEach(function(x) { if (n >= x.desde && (!m || x.desde > m.desde)) m = x; });
+    return m;
+  }
+  function fijo(r) { return Number(dom ? (r.d || r.s) : (r.s || r.d)) || 0; }
+  var hora = base;
+  var rh = horas > 1 && cfg.horas ? regla(cfg.horas.reglas, horas) : null;
+  if (rh) hora = rh.tipo === 'fijo' && fijo(rh) > 0 ? fijo(rh) : (rh.tipo === 'pct' ? base * (1 - (Number(rh.v) || 0) / 100) : base);
+  var persona = hora;
+  var rp = personas > 1 && cfg.personas ? regla(cfg.personas.reglas, personas) : null;
+  if (rp) persona = rp.tipo === 'fijo' && fijo(rp) > 0 ? fijo(rp) * (base > 0 ? hora / base : 1)
+                  : (rp.tipo === 'pct' ? hora * (1 - (Number(rp.v) || 0) / 100) : hora);
+  var total = Math.round(persona * horas * personas);
+  var lista = Math.round(base * horas * personas);
+  var seguidos = cfg.personas && cfg.personas.modo === 'seguidos';
+  return { total: total, lista: lista, descuento: Math.max(0, lista - total), horas: horas, personas: personas,
+           horasAgenda: seguidos ? horas * personas : horas, reglaHoras: rh, reglaPersonas: rp };
+}
+
+function _bwCfgActiva(c){
+  if(!c)return null;
+  const h=c.horas&&c.horas.max>1,p=c.personas&&c.personas.max>1;
+  return h||p?c:null;
+}
+function _bwCfgTxt(c){
+  c=_bwCfgActiva(c);if(!c)return '';
+  const t=[];
+  if(c.horas&&c.horas.max>1)t.push('por hora · hasta '+c.horas.max+' h');
+  if(c.personas&&c.personas.max>1)t.push('por persona · hasta '+c.personas.max);
+  const desc=((c.horas&&c.horas.reglas)||[]).length+((c.personas&&c.personas.reglas)||[]).length;
+  return ' · '+t.join(' · ')+(desc?' · 🏷️ con descuentos':'');
+}
+/** Cálculo actual (null si el servicio es de 1 hora / 1 persona) */
+function _bwCalc(){
+  if(!bwS._isExtraSvc||!bwS._cfg)return null;
+  const base=_bwPrecio({precioSede:bwS._extraSvcPrice.sede,precioDom:bwS._extraSvcPrice.dom},bwS.modalidad,true);
+  return kxPrecio(base,bwS._cfg,bwS._qtyH||1,bwS._qtyP||1,bwS.modalidad);
+}
+function _bwNecesita(){const x=_bwCalc();return x?x.horasAgenda:1;}
+function _bwHoraFin(ts,n){
+  if(!ts)return '';
+  const d=new Date(ts+n*3600000);
+  const h=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'America/Bogota'});
+  return h.replace(/\s+/g,' ').replace('AM','am').replace('PM','pm');   // mismo formato que los horarios: "11:00 am"
+}
+function _bwQtyHtml(){
+  const x=_bwCalc();if(!x)return '';
+  const c=bwS._cfg,mh=c.horas&&c.horas.max>1?c.horas.max:1,mp=c.personas&&c.personas.max>1?c.personas.max:1;
+  const fila=(k,lbl,sub,v,max)=>`<div class="bw-qty-row"><div><b>${lbl}</b><small>${sub}</small></div><div class="bw-step">
+    <button type="button" onclick="bwQty('${k}',-1)" ${v<=1?'disabled':''} aria-label="Menos ${lbl}">−</button><span>${v}</span>
+    <button type="button" onclick="bwQty('${k}',1)" ${v>=max?'disabled':''} aria-label="Más ${lbl}">+</button></div></div>`;
+  const rTxt=(rs,u)=>(rs||[]).map(r=>'desde '+r.desde+' '+u+': '+(r.tipo==='pct'?r.v+' % menos':'precio especial')).join(' · ');
+  const promo=[rTxt(c.horas&&c.horas.reglas,'horas'),rTxt(c.personas&&c.personas.reglas,'personas')].filter(Boolean).join(' · ');
+  return `<div class="bw-qty">
+    ${mp>1?fila('P','Personas','Máximo '+mp+(c.personas.modo==='seguidos'?' · se atienden una tras otra':' · se atienden a la vez'),x.personas,mp):''}
+    ${mh>1?fila('H','Horas seguidas','Máximo '+mh,x.horas,mh):''}
+    ${promo?`<div class="bw-qty-nota">🏷️ ${promo}</div>`:''}
+    <div class="bw-qty-total"><span>Total${x.horasAgenda>1?' · '+x.horasAgenda+' h en agenda':''}</span><span>${x.descuento?'<s>$'+x.lista.toLocaleString('es-CO')+'</s>':''}<strong>$${x.total.toLocaleString('es-CO')}</strong></span></div>
+  </div>`;
+}
+function bwQty(k,d){
+  const c=bwS._cfg;if(!c)return;
+  if(k==='H'){const m=c.horas&&c.horas.max>1?c.horas.max:1;bwS._qtyH=Math.min(m,Math.max(1,(bwS._qtyH||1)+d));}
+  else{const m=c.personas&&c.personas.max>1?c.personas.max:1;bwS._qtyP=Math.min(m,Math.max(1,(bwS._qtyP||1)+d));}
+  bwS._slotPage=0;bwRender();
 }
 
 /* PASO 2 — Horario */
@@ -2592,9 +2692,13 @@ function bwRenderSlots(c,slots){
   slots.forEach(s=>{
     const fKey=s.fecha;
     if(!byDate[fKey])byDate[fKey]=[];
-    byDate[fKey].push({row:s.row,hora:s.hora,colaborador:s.colaborador||null,ts:s.ts||0});
+    byDate[fKey].push({row:s.row,hora:s.hora,colaborador:s.colaborador||null,codigo:s.codigo||'',ts:s.ts||0,ciudad:s.ciudad||''});
   });
-  let html='<button class="bw-back" onclick="bwBack()">← Atrás</button><p class="bw-label">Selecciona horario</p>';
+  let html='<button class="bw-back" onclick="bwBack()">← Atrás</button>'+_bwQtyHtml()+'<p class="bw-label">Selecciona '+(_bwNecesita()>1?'la hora de inicio':'horario')+'</p>';
+  // v13: con varias horas solo se muestran las horas de inicio que tienen las siguientes horas libres
+  const _nec=_bwNecesita(),_libres={};
+  if(_nec>1)slots.forEach(s=>{const k=(s.codigo||_profKeyJs(s.colaborador||''));(_libres[k]=_libres[k]||new Set()).add(s.ts);});
+  const _alcanza=h=>{if(_nec<=1)return true;const set=_libres[h.codigo||_profKeyJs(h.colaborador||'')];if(!set)return false;for(let k=1;k<_nec;k++)if(!set.has(h.ts+k*3600000))return false;return true;};
   // Fix: solo filtrar por profesional si los slots realmente tienen datos de colaborador
   const hasColabData=slots.some(s=>s.colaborador&&s.colaborador.trim()!=='');
   if(bwS.modalidad==='Sede'&&hasColabData){
@@ -2631,10 +2735,11 @@ function bwRenderSlots(c,slots){
           return _profKeyJs(h.colaborador)===_profKeyJs(activeProfFilter);
         })
       :horas;
-    if(filtered.length)dateGroups.push({fechaLabel,filtered});
+    const filtradas=filtered.filter(_alcanza);
+    if(filtradas.length)dateGroups.push({fechaLabel,filtered:filtradas});
   });
   if(!dateGroups.length){
-    html+='<div class="bw-error">No hay horarios disponibles para este profesional. Intenta con "Cualquiera".</div>';
+    html+=_nec>1?'<div class="bw-error">No hay '+_nec+' horas seguidas libres en los próximos días. Prueba con menos horas'+(bwS._qtyP>1&&bwS._cfg&&bwS._cfg.personas&&bwS._cfg.personas.modo==='seguidos'?' o menos personas':'')+'.</div>':'<div class="bw-error">No hay horarios disponibles para este profesional. Intenta con "Cualquiera".</div>';
     c.innerHTML=html;return;
   }
   // Paginación — 7 fechas por página
@@ -2644,8 +2749,8 @@ function bwRenderSlots(c,slots){
   pageDates.forEach(({fechaLabel,filtered})=>{
     html+=`<div class="bw-date-group"><div class="bw-date-label">${fechaLabel}</div><div class="bw-hours">`;
     filtered.forEach(h=>{
-      const slotData=JSON.stringify({fecha:fechaLabel,hora:h.hora,colaborador:h.colaborador||'',row:h.row,ciudad:h.ciudad||''});
-      html+=`<button class="bw-hour" onclick='bwPickSlot(${slotData})'>${h.hora}</button>`;
+      const slotData=JSON.stringify({fecha:fechaLabel,hora:h.hora,colaborador:h.colaborador||'',row:h.row,ciudad:h.ciudad||'',ts:h.ts||0}).replace(/'/g,'&#39;');
+      html+=`<button class="bw-hour" onclick='bwPickSlot(${slotData})'>${h.hora}${_nec>1?' <small style="opacity:.7">a '+_bwHoraFin(h.ts,_nec)+'</small>':''}</button>`;
     });
     html+='</div></div>';
   });
@@ -2685,6 +2790,8 @@ function bwStep3(c){
     <div class="bw-summary-item"><b>Modalidad</b><span>${bwS.modalidad}</span></div>
     <div class="bw-summary-item"><b>Servicio</b><span>${bwS.servicio}</span></div>
     <div class="bw-summary-item"><b>Fecha</b><span>${bwFmtSlot()}</span></div>
+    ${_bwCalc()?(()=>{const x=_bwCalc();return `<div class="bw-summary-item"><b>Reserva</b><span>${x.personas} ${x.personas===1?'persona':'personas'} · ${x.horas} ${x.horas===1?'hora':'horas'}${bwS.slot&&bwS.slot.ts?' (hasta '+_bwHoraFin(bwS.slot.ts,x.horasAgenda)+')':''}</span></div>
+    <div class="bw-summary-item"><b>Total</b><span>${x.descuento?'<s style="opacity:.6">$'+x.lista.toLocaleString('es-CO')+'</s> ':''}<strong>$${x.total.toLocaleString('es-CO')}</strong></span></div>`;})():''}
     ${bwS.slot&&bwS.slot.colaborador?`<div class="bw-summary-item"><b>Profesional</b><span>${_nomVer(bwS.slot.colaborador)}</span></div>`:''}
   </div>
   ${_bwSedeHtml}
@@ -2738,7 +2845,9 @@ async function bwSubmit(e){
       nombre:bwS.nombre,
       email:bwS.email||'',
       telefono:bwS.telefono,
-      duracion:bwS._svcDur||60,
+      duracion:_bwCalc()?_bwCalc().horasAgenda*60:(bwS._svcDur||60),
+      horas:_bwCalc()?_bwCalc().horas:1,
+      personas:_bwCalc()?_bwCalc().personas:1,
       observacion:bwS.notas||'',
       direccion:bwS.direccion||'',
       dirSede:_dirSedeToBook,
@@ -2746,7 +2855,7 @@ async function bwSubmit(e){
     });
     const r=await fetch(GAS_CONTACT+'?'+params.toString());
     const data=await r.json();
-    if(data.ok){bwS._bookedRow=bwS.slot.row;bwS._limitePago=data.limitePago||'';bwS._limiteTexto=data.limiteTexto||'';bwS._minPago=data.minutosPago||45;bwS.step=4;bwRender();}
+    if(data.ok){bwS._bookedRow=bwS.slot.row;bwS._anticipoSrv=data.anticipo||0;bwS._valorSrv=data.valor||0;bwS._limitePago=data.limitePago||'';bwS._limiteTexto=data.limiteTexto||'';bwS._minPago=data.minutosPago||45;bwS.step=4;bwRender();}
     else{
       msg.innerHTML=`<div class="bw-msg err">${data.error||'Ocurrió un error. Intenta de nuevo.'}</div>`;
       btn.disabled=false;btn.textContent='Confirmar reserva';
@@ -2761,7 +2870,9 @@ function bwStep4(c){
   // Calcular anticipo: servicio adicional (SERVICIOS COLA) o servicio de Koneksi
   let anticipo=0;
   const pctAnt=bwS._isExtraSvc&&bwS._extraSvcPrice&&bwS._extraSvcPrice.pct===100?100:50;
-  if(bwS._isExtraSvc&&bwS._extraSvcPrice){
+  if(bwS._anticipoSrv>0){
+    anticipo=bwS._anticipoSrv;                      // v13: calculado por el servidor con el total de la reserva
+  }else if(bwS._isExtraSvc&&bwS._extraSvcPrice){
     const precio=bwS.modalidad==='Domicilio'?bwS._extraSvcPrice.dom:bwS._extraSvcPrice.sede;
     anticipo=Math.round((precio||0)*pctAnt/100);
   }else{
@@ -2818,7 +2929,9 @@ async function bwPagar(){
       modalidad:bwS.modalidad
     });
     // Servicio adicional: pasar el monto (anticipo = 50 % del precio) al GAS directamente
-    if(bwS._isExtraSvc&&bwS._extraSvcPrice){
+    if(bwS._anticipoSrv>0){
+      params.set('monto',String(bwS._anticipoSrv));   // el servidor lo recalcula con el total guardado
+    }else if(bwS._isExtraSvc&&bwS._extraSvcPrice){
       const precio=bwS.modalidad==='Domicilio'?bwS._extraSvcPrice.dom:bwS._extraSvcPrice.sede;
       const pct=bwS._extraSvcPrice.pct===100?100:50;
       const anticipo=Math.round((precio||0)*pct/100);
@@ -2846,7 +2959,7 @@ function bwStep5(c){
   c.innerHTML=`<div class="bw-ok">
     <div class="bw-ok-icon">✅</div>
     <h3>¡Reserva confirmada!</h3>
-    <p>Hola <strong>${bwS.nombre}</strong>, tu cita de <strong>${bwS.servicio}</strong> ha sido reservada para el <strong>${bwFmtSlot()}</strong>.<br><br>Te contactaremos al ${bwS.telefono} para confirmarte los detalles. 🌿</p>
+    <p>Hola <strong>${bwS.nombre}</strong>, tu cita de <strong>${bwS.servicio}</strong>${_bwCalc()?' ('+_bwCalc().personas+(_bwCalc().personas===1?' persona':' personas')+' · '+_bwCalc().horas+(_bwCalc().horas===1?' hora':' horas')+')':''} ha sido reservada para el <strong>${bwFmtSlot()}</strong>.<br><br>Te contactaremos al ${bwS.telefono} para confirmarte los detalles. 🌿</p>
     <button class="bw-ok-close" onclick="closeBookingWizard()">Cerrar</button>
   </div>`;
 }

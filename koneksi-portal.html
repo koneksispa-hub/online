@@ -464,6 +464,23 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
 .svc-ant-badge{display:inline-block;padding:2px 7px;border-radius:20px;background:#FFF3E0;color:#B26A00;font-size:.72rem;font-weight:600;white-space:nowrap}
 .svc-ant-badge.full{background:#E3F2FD;color:#1565C0}
 /* ── COMISIONES POR REFERIDOS ── */
+.rsv-box{border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;margin:4px 0 14px;background:var(--surface)}
+.rsv-box > b{display:block;font-size:.86rem;margin-bottom:2px}
+.rsv-sw{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:.84rem;cursor:pointer}
+.rsv-sw input{margin-top:3px}
+.rsv-body{margin:8px 0 4px 24px;padding:10px 12px;border-left:3px solid var(--rose);background:var(--bg);border-radius:0 8px 8px 0}
+.rsv-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.8rem;margin:6px 0}
+.rsv-row input[type=number]{width:96px!important;flex:none!important;margin:0!important;padding:6px 8px;border:1.5px solid var(--border);border-radius:8px;font:inherit;background:var(--surface);color:var(--text1)}
+.rsv-row select{width:auto!important;flex:none!important;margin:0!important;padding:6px 8px;border:1.5px solid var(--border);border-radius:8px;font:inherit;background:var(--surface);color:var(--text1)}
+.rsv-regla{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 8px}
+.rsv-x{border:0;background:none;color:#c62828;font-size:1rem;cursor:pointer;padding:0 4px}
+.rsv-modo{display:flex;flex-direction:column;gap:4px;font-size:.8rem;margin:6px 0}
+.rsv-prev{margin-top:10px;font-size:.78rem;color:var(--text2)}
+.rsv-prev table{border-collapse:collapse;margin-top:4px;width:100%}
+.rsv-prev td,.rsv-prev th{border-bottom:1px solid var(--border);padding:4px 6px;text-align:left}
+.rsv-prev th{font-weight:600;color:var(--text1)}
+.rsv-prev s{color:var(--text3)}
+.rsv-err{color:#c62828;font-size:.76rem;margin-top:6px}
 .com-box{border:1.5px dashed var(--sage);border-radius:10px;padding:12px 14px;margin:4px 0 14px;background:var(--sage-lt)}
 .com-box .com-switch{display:flex;align-items:center;gap:8px;font-size:.88rem;cursor:pointer;color:#3a6855}
 .com-box .com-switch input{width:18px;height:18px;accent-color:#3a6855}
@@ -987,6 +1004,32 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
               <label class="ant-opt"><input type="radio" name="svcAnticipo" value="50" checked><b>50 %</b><span>Anticipo · el resto el día del servicio</span></label>
               <label class="ant-opt"><input type="radio" name="svcAnticipo" value="100"><b>100 %</b><span>Pago total al reservar</span></label>
             </div>
+          </div>
+          <!-- v10: reservas por horas y personas -->
+          <div class="rsv-box" id="rsvBox">
+            <b>⏱👥 Reservas por horas y personas</b>
+            <small class="com-help">Por defecto cada reserva es de 1 hora para 1 persona. Actívalo si el cliente puede reservar varias horas seguidas o para varias personas: el sistema calcula el total y aparta las horas en tu agenda.</small>
+            <label class="rsv-sw"><input type="checkbox" id="rsvHOn" onchange="rsvPintar()"><span><b>Se puede reservar por varias horas seguidas</b><br><small class="com-help" style="margin:0">Ej.: cuidado del adulto mayor. Los precios de arriba son <b>por hora</b>.</small></span></label>
+            <div class="rsv-body hidden" id="rsvHBody">
+              <div class="rsv-row">Máximo de horas por reserva <input type="number" id="rsvHMax" min="2" max="12" value="4" oninput="rsvPrev()"></div>
+              <div class="rsv-row" style="margin-top:8px"><b>Descuentos por cantidad de horas</b> <small>(opcional)</small></div>
+              <div id="rsvHReglas"></div>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="rsvAgregar('H')">➕ Agregar descuento</button>
+            </div>
+            <label class="rsv-sw"><input type="checkbox" id="rsvPOn" onchange="rsvPintar()"><span><b>Se puede reservar para varias personas</b><br><small class="com-help" style="margin:0">Ej.: masaje en pareja. Los precios de arriba son <b>por persona</b>.</small></span></label>
+            <div class="rsv-body hidden" id="rsvPBody">
+              <div class="rsv-row">Máximo de personas por reserva <input type="number" id="rsvPMax" min="2" max="10" value="2" oninput="rsvPrev()"></div>
+              <div class="rsv-modo">
+                <b>¿Cómo las atiendes?</b>
+                <label><input type="radio" name="rsvModo" value="juntos" checked onchange="rsvPrev()"> A la vez: se ocupa el mismo horario (ej. 2 personas, 1 hora = 1 hora de tu agenda)</label>
+                <label><input type="radio" name="rsvModo" value="seguidos" onchange="rsvPrev()"> Una tras otra: cada persona ocupa su tiempo (ej. 2 personas, 1 hora = 2 horas de tu agenda)</label>
+              </div>
+              <div class="rsv-row" style="margin-top:8px"><b>Descuentos por cantidad de personas</b> <small>(opcional)</small></div>
+              <div id="rsvPReglas"></div>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="rsvAgregar('P')">➕ Agregar descuento</button>
+            </div>
+            <div class="rsv-prev" id="rsvPrev"></div>
+            <div class="rsv-err" id="rsvErr"></div>
           </div>
           <div class="field">
             <label>Dimensión de Bienestar</label>
@@ -2416,6 +2459,11 @@ function renderServices() {
       + (dom  ? '<span class="svc-price">' + dom  + '</span>' : '')
       + antBadge
       + comBadge(s.comision)
+      + (s.reserva && ((s.reserva.horas && s.reserva.horas.max > 1) || (s.reserva.personas && s.reserva.personas.max > 1))
+          ? ' <span class="svc-usu-badge" title="Reservas por varias horas o personas">'
+            + (s.reserva.horas && s.reserva.horas.max > 1 ? '⏱ hasta ' + s.reserva.horas.max + ' h' : '')
+            + (s.reserva.horas && s.reserva.horas.max > 1 && s.reserva.personas && s.reserva.personas.max > 1 ? ' · ' : '')
+            + (s.reserva.personas && s.reserva.personas.max > 1 ? '👥 hasta ' + s.reserva.personas.max : '') + '</span>' : '')
       + dimBadge
       + '</div>'
       + obsTxt
@@ -2444,6 +2492,7 @@ function showServiceForm(row) {
       document.getElementById('svcDimension').value    = s.dimension   || '';
       _setAnticipoRadio(s.anticipoPct === 100 ? 100 : 50);
       comSet('svcCom', s.comision || null);
+      rsvSet(s.reserva || null);
     }
     title.textContent = 'Editar servicio';
   } else {
@@ -2454,6 +2503,7 @@ function showServiceForm(row) {
     document.getElementById('svcDimension').value    = '';
     _setAnticipoRadio(50);
     comSet('svcCom', null);
+    rsvSet(null);
     title.textContent = 'Nuevo servicio';
   }
   document.getElementById('serviceFormWrap').classList.remove('hidden');
@@ -2467,6 +2517,163 @@ function _getAnticipoRadio() {
   var r = document.querySelector('input[name="svcAnticipo"]:checked');
   return r && r.value === '100' ? 100 : 50;
 }
+
+// ════════════════════════════════════════════════════════════
+//  RESERVAS POR HORAS Y PERSONAS (v10)
+// ════════════════════════════════════════════════════════════
+/**
+ * Precio de una reserva por horas y personas (el MISMO cálculo en la página, el portal y el servidor).
+ *  base: precio de 1 persona por 1 hora en la modalidad elegida.
+ *  cfg:  { horas:{max, reglas:[{desde, tipo:'pct'|'fijo', v, s, d}]}, personas:{max, modo:'juntos'|'seguidos', reglas:[…]} }
+ *  Reglas "desde N": se aplica la de mayor N que no supere lo elegido.
+ *    · Horas    pct  → descuento % sobre el valor de cada hora.      fijo → precio por hora (por persona).
+ *    · Personas pct  → descuento % sobre el valor de cada persona.   fijo → precio por persona (por hora).
+ *  Devuelve { total, lista (sin descuentos), descuento, horasAgenda (horas que se ocupan en la agenda) }
+ */
+function kxPrecio(base, cfg, horas, personas, modalidad) {
+  base = Number(base) || 0;
+  cfg = cfg || {};
+  var maxH = cfg.horas && cfg.horas.max > 1 ? cfg.horas.max : 1;
+  var maxP = cfg.personas && cfg.personas.max > 1 ? cfg.personas.max : 1;
+  horas = Math.min(Math.max(1, parseInt(horas, 10) || 1), maxH);
+  personas = Math.min(Math.max(1, parseInt(personas, 10) || 1), maxP);
+  var dom = String(modalidad || '').toLowerCase() === 'domicilio';
+  function regla(r, n) {
+    var m = null;
+    (r || []).forEach(function(x) { if (n >= x.desde && (!m || x.desde > m.desde)) m = x; });
+    return m;
+  }
+  function fijo(r) { return Number(dom ? (r.d || r.s) : (r.s || r.d)) || 0; }
+  var hora = base;
+  var rh = horas > 1 && cfg.horas ? regla(cfg.horas.reglas, horas) : null;
+  if (rh) hora = rh.tipo === 'fijo' && fijo(rh) > 0 ? fijo(rh) : (rh.tipo === 'pct' ? base * (1 - (Number(rh.v) || 0) / 100) : base);
+  var persona = hora;
+  var rp = personas > 1 && cfg.personas ? regla(cfg.personas.reglas, personas) : null;
+  if (rp) persona = rp.tipo === 'fijo' && fijo(rp) > 0 ? fijo(rp) * (base > 0 ? hora / base : 1)
+                  : (rp.tipo === 'pct' ? hora * (1 - (Number(rp.v) || 0) / 100) : hora);
+  var total = Math.round(persona * horas * personas);
+  var lista = Math.round(base * horas * personas);
+  var seguidos = cfg.personas && cfg.personas.modo === 'seguidos';
+  return { total: total, lista: lista, descuento: Math.max(0, lista - total), horas: horas, personas: personas,
+           horasAgenda: seguidos ? horas * personas : horas, reglaHoras: rh, reglaPersonas: rp };
+}
+
+function _rsvPrecios() {
+  return { s: parseInt(document.getElementById('svcPrecioSede').value, 10) || 0,
+           d: parseInt(document.getElementById('svcPrecioDom').value, 10) || 0 };
+}
+function _copR(n) { return '$' + Math.round(n || 0).toLocaleString('es-CO'); }
+function rsvReglaHtml(K, g) {
+  g = g || { desde: 2, tipo: 'pct', v: 10 };
+  const p = _rsvPrecios(), uni = K === 'H' ? 'horas' : 'personas', fijoLbl = K === 'H' ? 'Precio especial por hora' : 'Precio especial por persona';
+  return '<div class="rsv-row rsv-regla" data-k="' + K + '">Desde <input type="number" class="rg-desde" min="2" max="12" value="' + (g.desde || 2) + '" oninput="rsvPrev()"> ' + uni
+    + ' <select class="rg-tipo" onchange="rsvTipo(this)"><option value="pct"' + (g.tipo !== 'fijo' ? ' selected' : '') + '>% de descuento</option><option value="fijo"' + (g.tipo === 'fijo' ? ' selected' : '') + '>' + fijoLbl + '</option></select>'
+    + '<span class="rg-pct"' + (g.tipo === 'fijo' ? ' hidden' : '') + '><input type="number" class="rg-v" min="1" max="90" step="0.5" value="' + (g.v || 10) + '" oninput="rsvPrev()"> %</span>'
+    + '<span class="rg-fijo"' + (g.tipo === 'fijo' ? '' : ' hidden') + '>'
+    + (p.s || !p.d ? 'Sede $<input type="number" class="rg-s" min="0" step="1000" value="' + (g.s || '') + '" oninput="rsvPrev()"> ' : '')
+    + (p.d ? 'Domicilio $<input type="number" class="rg-d" min="0" step="1000" value="' + (g.d || '') + '" oninput="rsvPrev()">' : '')
+    + '</span><button type="button" class="rsv-x" title="Quitar" onclick="this.parentNode.remove();rsvPrev()">✕</button></div>';
+}
+function rsvTipo(sel) {
+  const r = sel.closest('.rsv-regla');
+  r.querySelector('.rg-pct').hidden = sel.value === 'fijo';
+  r.querySelector('.rg-fijo').hidden = sel.value !== 'fijo';
+  rsvPrev();
+}
+function rsvAgregar(K, g) {
+  const cont = document.getElementById('rsv' + K + 'Reglas');
+  if (cont.children.length >= 6) { toast('Máximo 6 descuentos', 'err'); return; }
+  if (!g) { const ult = Array.from(cont.querySelectorAll('.rg-desde')).map(function(i) { return +i.value || 0; }); g = { desde: Math.max(1, ...ult, 1) + 1, tipo: 'pct', v: 10 }; }
+  cont.insertAdjacentHTML('beforeend', rsvReglaHtml(K, g));
+  rsvPrev();
+}
+function rsvPintar() {
+  document.getElementById('rsvHBody').classList.toggle('hidden', !document.getElementById('rsvHOn').checked);
+  document.getElementById('rsvPBody').classList.toggle('hidden', !document.getElementById('rsvPOn').checked);
+  rsvPrev();
+}
+function rsvSet(c) {
+  c = c || {};
+  document.getElementById('rsvHOn').checked = !!(c.horas && c.horas.max > 1);
+  document.getElementById('rsvPOn').checked = !!(c.personas && c.personas.max > 1);
+  document.getElementById('rsvHMax').value = c.horas && c.horas.max > 1 ? c.horas.max : 4;
+  document.getElementById('rsvPMax').value = c.personas && c.personas.max > 1 ? c.personas.max : 2;
+  document.querySelectorAll('input[name="rsvModo"]').forEach(function(r) { r.checked = r.value === ((c.personas && c.personas.modo) || 'juntos'); });
+  document.getElementById('rsvHReglas').innerHTML = '';
+  document.getElementById('rsvPReglas').innerHTML = '';
+  ((c.horas && c.horas.reglas) || []).forEach(function(g) { rsvAgregar('H', g); });
+  ((c.personas && c.personas.reglas) || []).forEach(function(g) { rsvAgregar('P', g); });
+  rsvPintar();
+}
+function _rsvLeer() {
+  const leer = function(K) {
+    return Array.from(document.querySelectorAll('#rsv' + K + 'Reglas .rsv-regla')).map(function(r) {
+      const t = r.querySelector('.rg-tipo').value;
+      const g = { desde: parseInt(r.querySelector('.rg-desde').value, 10) || 0, tipo: t };
+      if (t === 'pct') g.v = parseFloat(r.querySelector('.rg-v').value) || 0;
+      else { const s = r.querySelector('.rg-s'), d = r.querySelector('.rg-d'); g.s = s ? parseInt(s.value, 10) || 0 : 0; g.d = d ? parseInt(d.value, 10) || 0 : 0; }
+      return g;
+    });
+  };
+  const modo = (document.querySelector('input[name="rsvModo"]:checked') || {}).value || 'juntos';
+  return {
+    horas:    { activa: document.getElementById('rsvHOn').checked, max: parseInt(document.getElementById('rsvHMax').value, 10) || 0, reglas: leer('H') },
+    personas: { activa: document.getElementById('rsvPOn').checked, max: parseInt(document.getElementById('rsvPMax').value, 10) || 0, modo: modo, reglas: leer('P') }
+  };
+}
+/** Revisa la configuración; devuelve '' si está bien o el motivo. */
+function _rsvError(r) {
+  const p = _rsvPrecios();
+  const rev = function(x, uni, tope) {
+    if (!x.activa) return '';
+    if (!(x.max >= 2 && x.max <= tope)) return 'El máximo de ' + uni + ' debe estar entre 2 y ' + tope + '.';
+    const vistos = {};
+    for (const g of x.reglas) {
+      if (!(g.desde >= 2 && g.desde <= x.max)) return 'Cada descuento por ' + uni + ' debe aplicar desde 2 hasta ' + x.max + '.';
+      if (vistos[g.desde]) return 'Hay dos descuentos desde ' + g.desde + ' ' + uni + '.';
+      vistos[g.desde] = 1;
+      if (g.tipo === 'pct' && !(g.v > 0 && g.v <= 90)) return 'El descuento debe estar entre 1 % y 90 %.';
+      if (g.tipo === 'fijo') {
+        if (p.s && !(g.s > 0)) return 'Escribe el precio especial en sede (desde ' + g.desde + ' ' + uni + ').';
+        if (p.d && !(g.d > 0)) return 'Escribe el precio especial a domicilio (desde ' + g.desde + ' ' + uni + ').';
+        if ((p.s && g.s > p.s) || (p.d && g.d > p.d)) return 'El precio especial no puede ser mayor que el precio normal.';
+      }
+    }
+    return '';
+  };
+  return rev(r.horas, 'horas', 12) || rev(r.personas, 'personas', 10);
+}
+function _rsvCfg(r) {
+  const c = {};
+  if (r.horas.activa) c.horas = { max: r.horas.max, reglas: r.horas.reglas };
+  if (r.personas.activa) c.personas = { max: r.personas.max, modo: r.personas.modo, reglas: r.personas.reglas };
+  return c;
+}
+function rsvPrev() {
+  const box = document.getElementById('rsvPrev'); if (!box) return;
+  const r = _rsvLeer(), err = _rsvError(r);
+  document.getElementById('rsvErr').textContent = err;
+  const p = _rsvPrecios();
+  if (err || (!r.horas.activa && !r.personas.activa) || !(p.s || p.d)) { box.innerHTML = (!r.horas.activa && !r.personas.activa) ? '' : (!(p.s || p.d) ? 'Escribe el precio del servicio para ver los ejemplos.' : ''); return; }
+  const cfg = _rsvCfg(r), mod = p.s ? 'Sede' : 'Domicilio', base = p.s || p.d;
+  const combos = [];
+  const mh = r.horas.activa ? r.horas.max : 1, mp = r.personas.activa ? r.personas.max : 1;
+  for (let pe = 1; pe <= Math.min(mp, 4); pe++) for (let h = 1; h <= Math.min(mh, 5); h++) if (combos.length < 10 && (pe > 1 || h > 1)) combos.push([h, pe]);
+  if (mh > 5 && combos.length < 10) combos.push([mh, 1]);
+  box.innerHTML = '<b>Así lo verá el cliente (' + (mod === 'Sede' ? 'en sede' : 'a domicilio') + '):</b><table><tr><th>Reserva</th><th>Total</th><th>Ocupa en tu agenda</th></tr>'
+    + combos.map(function(c) {
+        const x = kxPrecio(base, cfg, c[0], c[1], mod);
+        return '<tr><td>' + c[1] + (c[1] === 1 ? ' persona' : ' personas') + ' · ' + c[0] + (c[0] === 1 ? ' hora' : ' horas') + '</td><td>'
+          + (x.descuento ? '<s>' + _copR(x.lista) + '</s> ' : '') + '<b>' + _copR(x.total) + '</b></td><td>' + x.horasAgenda + ' h</td></tr>';
+      }).join('') + '</table>';
+}
+/** Para guardar: objeto validado, o null si hay un error (se muestra). */
+function rsvGet() {
+  const r = _rsvLeer(), err = _rsvError(r);
+  if (err) { toast(err, 'err'); document.getElementById('rsvErr').textContent = err; return null; }
+  return r;
+}
+document.addEventListener('input', function(e) { if (e.target && (e.target.id === 'svcPrecioSede' || e.target.id === 'svcPrecioDom')) rsvPrev(); });
 
 function hideServiceForm() {
   document.getElementById('serviceFormWrap').classList.add('hidden');
@@ -2483,10 +2690,12 @@ function saveService() {
   if (!nombre) { toast('Ingresa el nombre del servicio', 'err'); return; }
   const comision = comGet('svcCom');
   if (!comision) return;
+  const reserva = rsvGet();
+  if (!reserva) return;
 
   showLoading();
   if (_editingSvcRow) {
-    runGAS('updateService', [SESSION.correo, SESSION.clave, _editingSvcRow, nombre, precioSede, precioDom, observacion, dimension, anticipoPct, comision], function(r) {
+    runGAS('updateService', [SESSION.correo, SESSION.clave, _editingSvcRow, nombre, precioSede, precioDom, observacion, dimension, anticipoPct, comision, reserva], function(r) {
       hideLoading();
       if (!r) return;
       toast(r.msg || 'Servicio actualizado', 'ok', r.avisados ? 7000 : 3500);
@@ -2494,7 +2703,7 @@ function saveService() {
       loadServices();
     });
   } else {
-    runGAS('addService', [SESSION.correo, SESSION.clave, nombre, precioSede, precioDom, (SESSION.codigo||''), observacion, dimension, anticipoPct, comision], function(r) {
+    runGAS('addService', [SESSION.correo, SESSION.clave, nombre, precioSede, precioDom, (SESSION.codigo||''), observacion, dimension, anticipoPct, comision, reserva], function(r) {
       hideLoading();
       if (!r) return;
       toast(r.msg || 'Servicio agregado', 'ok', r.avisados ? 7000 : 3500);
