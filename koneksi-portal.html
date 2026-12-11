@@ -358,6 +358,16 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
 .perfil-info{background:var(--bg2);border-radius:8px;padding:12px;margin-bottom:16px;font-size:.85rem}
 .perfil-info strong{color:var(--text2)}
 /* ── MI LINK CARD ── */
+.foto-card{background:var(--card);border-radius:var(--radius);padding:18px 20px;border:1px solid var(--border);margin-bottom:16px;display:flex;gap:18px;align-items:center}
+.foto-prev{width:104px;height:104px;border-radius:50%;flex-shrink:0;background:var(--bg);border:3px solid var(--rose);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:2.4rem;color:var(--text3);position:relative}
+.foto-prev img{width:100%;height:100%;object-fit:cover}
+.foto-prev .fp-cargando{position:absolute;inset:0;background:rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center;font-size:.75rem;color:var(--text2)}
+.foto-info h3{margin:0 0 4px;font-size:1rem}
+.foto-info p{margin:0 0 10px;font-size:.8rem;color:var(--text2);line-height:1.45}
+.foto-acts{display:flex;gap:8px;flex-wrap:wrap}
+.media-star{position:absolute;top:6px;left:6px;border:0;border-radius:50px;padding:3px 8px;font-size:.68rem;font-weight:600;cursor:pointer;background:rgba(255,255,255,.92);color:#8a6a42;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.media-star.on{background:#BF9B6F;color:#fff;cursor:default}
+@media(max-width:520px){.foto-card{flex-direction:column;text-align:center}.foto-acts{justify-content:center}}
 .mi-link-card{background:var(--card);border-radius:var(--radius);padding:20px;border:2px solid var(--rose);margin-bottom:16px;display:flex;flex-direction:column;gap:12px}
 .mi-link-card-header{display:flex;align-items:center;gap:8px}
 .mi-link-card-header .link-emoji{font-size:1.4rem}
@@ -1048,6 +1058,20 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
 
     <!-- ── PERFIL TAB ──────────────────────────────────────── -->
     <div class="tab-panel hidden" id="tabPerfil">
+
+      <!-- v9: foto de perfil (la que se ve en koneksiapp.com → Equipo) -->
+      <div class="foto-card">
+        <div class="foto-prev" id="fotoPrev">👤</div>
+        <div class="foto-info">
+          <h3>Tu foto de perfil</h3>
+          <p>Es la que ven los clientes en koneksiapp.com, en la sección Equipo y en tu perfil. Usa una foto clara de tu rostro o tu logo: la recortamos cuadrada y centrada automáticamente.</p>
+          <div class="foto-acts">
+            <button class="btn btn-primary btn-sm" id="btnFoto" onclick="document.getElementById('fotoFile').click()">📷 Cambiar foto</button>
+            <button class="btn btn-secondary btn-sm" onclick="showTab('fotos', document.querySelector('.app-tab[onclick*=fotos]'))">Elegir de mis fotos</button>
+          </div>
+          <input type="file" id="fotoFile" accept="image/jpeg,image/png,image/webp,image/*" hidden onchange="cambiarFoto(this)">
+        </div>
+      </div>
 
       <!-- Mi link personalizado -->
       <div class="mi-link-card" id="miLinkCard" style="display:none">
@@ -2041,6 +2065,7 @@ function fillProfile() {
   document.getElementById('pfDesc').value      = SESSION.descripcion|| '';
   document.getElementById('pfCiudad').value    = SESSION.ciudad    || '';
   initLinks(SESSION.links || '');
+  pintarFotoPerfil();
 
   document.getElementById('perfilInfo').innerHTML =
     '<strong>Nombre:</strong> ' + esc(String(SESSION.nombre || '').replace(/_/g, ' ')) +
@@ -2054,6 +2079,70 @@ function fillProfile() {
     document.getElementById('miLinkUrl').textContent = SESSION.link;
     document.getElementById('miLinkCard').style.display = '';
   }
+}
+
+// ── Foto de perfil (v9) ─────────────────────────────────────
+function _driveIdDe(u) {
+  const m = String(u || '').match(/\/d\/([\w-]{20,})/) || String(u || '').match(/[?&]id=([\w-]{20,})/);
+  return m ? m[1] : '';
+}
+function pintarFotoPerfil(cargando) {
+  const box = document.getElementById('fotoPrev'); if (!box || !SESSION) return;
+  const ini = esc(String(SESSION.nombre || '?').charAt(0).toUpperCase());
+  const id = _driveIdDe(SESSION.foto);
+  box.innerHTML = SESSION.foto
+    ? '<img src="' + esc(SESSION.foto) + '" alt="Tu foto de perfil" onerror="if(!this.dataset.fb&&\'' + id + '\'){this.dataset.fb=1;this.src=\'https://drive.google.com/thumbnail?id=' + id + '&sz=w400\'}else{this.replaceWith(document.createTextNode(\'' + ini + '\'))}">'
+    : ini;
+  if (cargando) box.insertAdjacentHTML('beforeend', '<div class="fp-cargando">Guardando…</div>');
+}
+function _fotoAJpeg(file) {
+  // Recorta al centro en cuadrado y reduce a máx. 900 px → JPEG liviano
+  return new Promise(function(ok, fail) {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = function() {
+      const lado = Math.min(img.naturalWidth, img.naturalHeight);
+      const out = Math.min(900, lado);
+      const c = document.createElement('canvas'); c.width = c.height = out;
+      const g = c.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, out, out);
+      g.drawImage(img, (img.naturalWidth - lado) / 2, (img.naturalHeight - lado) / 2, lado, lado, 0, 0, out, out);
+      URL.revokeObjectURL(url);
+      ok({ dataUrl: c.toDataURL('image/jpeg', 0.88) });
+    };
+    img.onerror = function() { URL.revokeObjectURL(url); fail(new Error('No se pudo leer la imagen. Prueba con una foto JPG o PNG.')); };
+    img.src = url;
+  });
+}
+async function cambiarFoto(input) {
+  const file = input.files && input.files[0];
+  input.value = '';
+  if (!file || !SESSION) return;
+  if (!/^image\//.test(file.type || 'image/')) { toast('Elige una imagen (JPG, PNG o WEBP)', 'err'); return; }
+  if (file.size > 25 * 1048576) { toast('La imagen pesa demasiado (máx. 25 MB)', 'err'); return; }
+  let r;
+  try { r = await _fotoAJpeg(file); } catch (e) { toast(e.message, 'err'); return; }
+  const anterior = SESSION.foto;
+  SESSION.foto = r.dataUrl; pintarFotoPerfil(true);
+  const btn = document.getElementById('btnFoto'); btn.disabled = true;
+  runGAS('cambiarFotoPerfil', [SESSION.correo, SESSION.clave, r.dataUrl.split(',')[1], 'image/jpeg'], function(res) {
+    btn.disabled = false;
+    if (!res) { SESSION.foto = anterior; pintarFotoPerfil(); return; }
+    SESSION.foto = r.dataUrl;                      // se muestra la que acaba de elegir (la de Drive tarda en estar lista)
+    SESSION.fotoId = _driveIdDe(res.url);
+    pintarFotoPerfil();
+    toast(res.msg || 'Foto actualizada', 'ok');
+    MEDIA = []; // la lista de Fotos se recarga la próxima vez
+  });
+}
+function usarComoFoto(id, name) {
+  confirmAction('Foto de perfil', '¿Usar "' + name + '" como tu foto de perfil en koneksiapp.com?', '⭐ Usar como foto', 'btn-primary', function() {
+    runGAS('usarFotoPerfil', [SESSION.correo, SESSION.clave, id], function(res) {
+      if (!res) return;
+      SESSION.foto = res.foto; SESSION.fotoId = id;
+      pintarFotoPerfil(); renderMedia();
+      toast(res.msg || 'Foto actualizada', 'ok');
+    });
+  });
 }
 
 function copiarLink() {
@@ -2150,9 +2239,10 @@ function renderMedia() {
   }
   grid.innerHTML = MEDIA.map(f => {
     if (f.isImage) {
-      return `<div class="media-card">
-        <img class="media-thumb" src="${esc(f.thumbUrl)}" alt="${esc(f.name)}"
-             onerror="this.src='data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'100\' height=\'100\'><rect fill=\'%23e8ddd9\'/><text x=\'50%25\' y=\'55%25\' text-anchor=\'middle\' fill=\'%23aaa098\' font-size=\'28\'>🖼</text></svg>'">
+      const esPerfil = f.id === (SESSION.fotoId || _driveIdDe(SESSION.foto));
+      return `<div class="media-card" style="position:relative">
+        ${esPerfil ? '<span class="media-star on">⭐ Foto de perfil</span>' : `<button class="media-star" onclick="usarComoFoto('${esc(f.id)}','${esc(f.name)}')" title="Usar como foto de perfil">⭐ Usar de perfil</button>`}
+        <img class="media-thumb" src="${esc(f.thumbUrl)}" alt="${esc(f.name)}" onerror="this.onerror=null;this.style.opacity='0.12'"><rect fill=\'%23e8ddd9\'/><text x=\'50%25\' y=\'55%25\' text-anchor=\'middle\' fill=\'%23aaa098\' font-size=\'28\'>🖼</text></svg>'">
         <div class="media-overlay">
           <a class="media-link" href="${esc(f.viewUrl)}" target="_blank" title="Ver en Drive">↗</a>
           <span class="media-name">${esc(f.name)}</span>
@@ -2182,7 +2272,8 @@ function renderMedia() {
 function deleteMediaFile(id, name) {
   confirmAction(
     'Eliminar archivo',
-    '¿Deseas eliminar "' + name + '"? Esta acción no se puede deshacer.',
+    '¿Deseas eliminar "' + name + '"? Esta acción no se puede deshacer.'
+      + (id === (SESSION.fotoId || _driveIdDe(SESSION.foto)) ? ' ⚠️ Es tu foto de perfil: tu tarjeta en koneksiapp.com quedará sin foto hasta que elijas otra.' : ''),
     'Eliminar', 'btn-danger',
     function() {
       showLoading();
