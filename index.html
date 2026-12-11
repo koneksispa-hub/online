@@ -2582,16 +2582,18 @@ function bwPickExtraSvc(i){
 /**
  * Precio de una reserva por horas y personas (el MISMO cálculo en la página, el portal y el servidor).
  *  base: precio de 1 persona por 1 hora en la modalidad elegida.
- *  cfg:  { horas:{max, reglas:[{desde, tipo:'pct'|'fijo', v, s, d}]}, personas:{max, modo:'juntos'|'seguidos', reglas:[…]} }
+ *  cfg:  { dur, horas:{max, reglas:[{desde, tipo:'pct'|'fijo', v, s, d}]}, personas:{max, modo:'juntos'|'seguidos', reglas:[…]} }
+ *        dur = duración fija del servicio en horas (precio por el servicio completo; excluye "varias horas").
  *  Reglas "desde N": se aplica la de mayor N que no supere lo elegido.
  *    · Horas    pct  → descuento % sobre el valor de cada hora.      fijo → precio por hora (por persona).
  *    · Personas pct  → descuento % sobre el valor de cada persona.   fijo → precio por persona (por hora).
- *  Devuelve { total, lista (sin descuentos), descuento, horasAgenda (horas que se ocupan en la agenda) }
+ *  Devuelve { total, lista (sin descuentos), descuento, duracion (horas por persona), horasAgenda (horas que se ocupan en la agenda) }
  */
 function kxPrecio(base, cfg, horas, personas, modalidad) {
   base = Number(base) || 0;
   cfg = cfg || {};
-  var maxH = cfg.horas && cfg.horas.max > 1 ? cfg.horas.max : 1;
+  var dur = parseInt(cfg.dur, 10) > 1 ? parseInt(cfg.dur, 10) : 1;
+  var maxH = dur === 1 && cfg.horas && cfg.horas.max > 1 ? cfg.horas.max : 1;
   var maxP = cfg.personas && cfg.personas.max > 1 ? cfg.personas.max : 1;
   horas = Math.min(Math.max(1, parseInt(horas, 10) || 1), maxH);
   personas = Math.min(Math.max(1, parseInt(personas, 10) || 1), maxP);
@@ -2612,19 +2614,21 @@ function kxPrecio(base, cfg, horas, personas, modalidad) {
   var total = Math.round(persona * horas * personas);
   var lista = Math.round(base * horas * personas);
   var seguidos = cfg.personas && cfg.personas.modo === 'seguidos';
-  return { total: total, lista: lista, descuento: Math.max(0, lista - total), horas: horas, personas: personas,
-           horasAgenda: seguidos ? horas * personas : horas, reglaHoras: rh, reglaPersonas: rp };
+  var porPersona = dur > 1 ? dur : horas;          // horas que dura la atención de cada persona
+  return { total: total, lista: lista, descuento: Math.max(0, lista - total), horas: horas, personas: personas, dur: dur,
+           duracion: porPersona, horasAgenda: seguidos ? porPersona * personas : porPersona, reglaHoras: rh, reglaPersonas: rp };
 }
 
 function _bwCfgActiva(c){
   if(!c)return null;
-  const h=c.horas&&c.horas.max>1,p=c.personas&&c.personas.max>1;
-  return h||p?c:null;
+  const h=c.horas&&c.horas.max>1,p=c.personas&&c.personas.max>1,d=parseInt(c.dur,10)>1;
+  return h||p||d?c:null;
 }
 function _bwCfgTxt(c){
   c=_bwCfgActiva(c);if(!c)return '';
   const t=[];
-  if(c.horas&&c.horas.max>1)t.push('por hora · hasta '+c.horas.max+' h');
+  if(parseInt(c.dur,10)>1)t.push('duración '+c.dur+' h');
+  else if(c.horas&&c.horas.max>1)t.push('por hora · hasta '+c.horas.max+' h');
   if(c.personas&&c.personas.max>1)t.push('por persona · hasta '+c.personas.max);
   const desc=((c.horas&&c.horas.reglas)||[]).length+((c.personas&&c.personas.reglas)||[]).length;
   return ' · '+t.join(' · ')+(desc?' · 🏷️ con descuentos':'');
@@ -2644,7 +2648,7 @@ function _bwHoraFin(ts,n){
 }
 function _bwQtyHtml(){
   const x=_bwCalc();if(!x)return '';
-  const c=bwS._cfg,mh=c.horas&&c.horas.max>1?c.horas.max:1,mp=c.personas&&c.personas.max>1?c.personas.max:1;
+  const c=bwS._cfg,dur=parseInt(c.dur,10)>1?parseInt(c.dur,10):1,mh=dur===1&&c.horas&&c.horas.max>1?c.horas.max:1,mp=c.personas&&c.personas.max>1?c.personas.max:1;
   const fila=(k,lbl,sub,v,max)=>`<div class="bw-qty-row"><div><b>${lbl}</b><small>${sub}</small></div><div class="bw-step">
     <button type="button" onclick="bwQty('${k}',-1)" ${v<=1?'disabled':''} aria-label="Menos ${lbl}">−</button><span>${v}</span>
     <button type="button" onclick="bwQty('${k}',1)" ${v>=max?'disabled':''} aria-label="Más ${lbl}">+</button></div></div>`;
@@ -2653,6 +2657,7 @@ function _bwQtyHtml(){
   return `<div class="bw-qty">
     ${mp>1?fila('P','Personas','Máximo '+mp+(c.personas.modo==='seguidos'?' · se atienden una tras otra':' · se atienden a la vez'),x.personas,mp):''}
     ${mh>1?fila('H','Horas seguidas','Máximo '+mh,x.horas,mh):''}
+    ${dur>1?`<div class="bw-qty-row"><div><b>⏱ Duración</b><small>Precio por el servicio completo${mp>1?' de cada persona':''}</small></div><b>${dur} horas</b></div>`:''}
     ${promo?`<div class="bw-qty-nota">🏷️ ${promo}</div>`:''}
     <div class="bw-qty-total"><span>Total${x.horasAgenda>1?' · '+x.horasAgenda+' h en agenda':''}</span><span>${x.descuento?'<s>$'+x.lista.toLocaleString('es-CO')+'</s>':''}<strong>$${x.total.toLocaleString('es-CO')}</strong></span></div>
   </div>`;
@@ -2790,7 +2795,7 @@ function bwStep3(c){
     <div class="bw-summary-item"><b>Modalidad</b><span>${bwS.modalidad}</span></div>
     <div class="bw-summary-item"><b>Servicio</b><span>${bwS.servicio}</span></div>
     <div class="bw-summary-item"><b>Fecha</b><span>${bwFmtSlot()}</span></div>
-    ${_bwCalc()?(()=>{const x=_bwCalc();return `<div class="bw-summary-item"><b>Reserva</b><span>${x.personas} ${x.personas===1?'persona':'personas'} · ${x.horas} ${x.horas===1?'hora':'horas'}${bwS.slot&&bwS.slot.ts?' (hasta '+_bwHoraFin(bwS.slot.ts,x.horasAgenda)+')':''}</span></div>
+    ${_bwCalc()?(()=>{const x=_bwCalc();return `<div class="bw-summary-item"><b>Reserva</b><span>${x.personas} ${x.personas===1?'persona':'personas'} · ${x.duracion} ${x.duracion===1?'hora':'horas'}${bwS.slot&&bwS.slot.ts?' (hasta '+_bwHoraFin(bwS.slot.ts,x.horasAgenda)+')':''}</span></div>
     <div class="bw-summary-item"><b>Total</b><span>${x.descuento?'<s style="opacity:.6">$'+x.lista.toLocaleString('es-CO')+'</s> ':''}<strong>$${x.total.toLocaleString('es-CO')}</strong></span></div>`;})():''}
     ${bwS.slot&&bwS.slot.colaborador?`<div class="bw-summary-item"><b>Profesional</b><span>${_nomVer(bwS.slot.colaborador)}</span></div>`:''}
   </div>
@@ -2959,7 +2964,7 @@ function bwStep5(c){
   c.innerHTML=`<div class="bw-ok">
     <div class="bw-ok-icon">✅</div>
     <h3>¡Reserva confirmada!</h3>
-    <p>Hola <strong>${bwS.nombre}</strong>, tu cita de <strong>${bwS.servicio}</strong>${_bwCalc()?' ('+_bwCalc().personas+(_bwCalc().personas===1?' persona':' personas')+' · '+_bwCalc().horas+(_bwCalc().horas===1?' hora':' horas')+')':''} ha sido reservada para el <strong>${bwFmtSlot()}</strong>.<br><br>Te contactaremos al ${bwS.telefono} para confirmarte los detalles. 🌿</p>
+    <p>Hola <strong>${bwS.nombre}</strong>, tu cita de <strong>${bwS.servicio}</strong>${_bwCalc()?' ('+_bwCalc().personas+(_bwCalc().personas===1?' persona':' personas')+' · '+_bwCalc().duracion+(_bwCalc().duracion===1?' hora':' horas')+')':''} ha sido reservada para el <strong>${bwFmtSlot()}</strong>.<br><br>Te contactaremos al ${bwS.telefono} para confirmarte los detalles. 🌿</p>
     <button class="bw-ok-close" onclick="closeBookingWizard()">Cerrar</button>
   </div>`;
 }
