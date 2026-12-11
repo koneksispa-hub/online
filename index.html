@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <title>Koneksi | Bienestar y Rituales en Cali</title>
-<meta name="description" content="Koneksi en Cali conecta con profesionales del bienestar: masajes, chocoterapia, baño de luna, frutoterapia, bambuterapia, pindas y más. Atención a domicilio disponible. Reserva tu cita.">
+<meta name="description" content="Koneksi conecta con profesionales del bienestar físico, emocional, mental, social, espiritual y más: terapias, acompañamiento, talleres y rituales de spa. En sede, a domicilio o en línea. Reserva tu cita.">
 <meta name="keywords" content="spa cali colombia, masajes cali, chocoterapia cali, frutoterapia cali, bambuterapia, baño de luna, pindas, bienestar cali, masaje a domicilio cali, koneksi spa">
 <meta name="author" content="Koneksi">
 <meta name="robots" content="index,follow">
@@ -182,6 +182,23 @@ button{cursor:pointer;border:none;background:none;font-family:inherit}
 .section-hdr p{margin-top:.75rem;color:var(--text-muted);max-width:520px;margin-inline:auto}
 
 /* SERVICES */
+.dim-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1.1rem;margin-bottom:1.75rem}
+.dim-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.4rem 1.4rem 1.2rem;display:flex;flex-direction:column;gap:.5rem;box-shadow:var(--sh-sm);cursor:pointer;text-align:left;font-family:inherit;transition:transform .2s,box-shadow .2s,border-color .2s}
+.dim-card:hover{transform:translateY(-4px);box-shadow:var(--sh-md);border-color:var(--caramel)}
+.dim-icon{font-size:2rem}
+.dim-kicker{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--caramel);margin-bottom:-.35rem}
+.dim-name{font-family:var(--fd);font-size:1.3rem;font-weight:500;color:var(--text)}
+.dim-desc{font-size:.85rem;color:var(--text-mid);line-height:1.5;flex:1}
+.dim-count{font-size:.76rem;color:var(--text-muted)}
+.dim-tags{display:flex;flex-wrap:wrap;gap:.35rem}
+.dim-tags span{font-size:.72rem;background:var(--bg-alt);border-radius:50px;padding:.18rem .6rem;color:var(--text-mid)}
+.dim-card .svc-cta{margin-top:.35rem}
+.dim-card.vacia{opacity:.7}
+.dim-all{text-align:center;margin:0 0 3rem}
+@media(max-width:600px){.dim-grid{grid-template-columns:1fr 1fr;gap:.7rem}.dim-card{padding:1rem .9rem;gap:.35rem}.dim-icon{font-size:1.6rem}.dim-name{font-size:1.1rem}.dim-desc,.dim-tags{display:none}.dim-card .svc-cta{font-size:.78rem}}
+.svc-sub{text-align:center;margin:0 0 1.5rem}
+.svc-sub h3{font-family:var(--fd);font-size:1.6rem;font-weight:500;color:var(--text)}
+.svc-sub p{color:var(--text-muted);font-size:.9rem;margin-top:.35rem}
 .services-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.5rem}
 .svc-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.75rem;display:flex;flex-direction:column;gap:.6rem;box-shadow:var(--sh-sm);cursor:pointer;transition:transform .2s,box-shadow .2s}
 .svc-card:hover{transform:translateY(-4px);box-shadow:var(--sh-md)}
@@ -860,7 +877,7 @@ footer{background:var(--espresso);color:rgba(255,255,255,.65);padding-block:3.5r
       <div class="hero-text">
         <span class="hero-eyebrow">Bienestar &middot; Colombia</span>
         <h1>Rituales de bienestar para tu cuerpo y tu alma</h1>
-        <p>Tratamientos de bienestar profesionales diseñados para restaurar tu equilibrio, con la calidez y dedicación que mereces.</p>
+        <p>Servicios de bienestar profesionales para tu cuerpo, tu mente y tus emociones, con la calidez y dedicación que mereces.</p>
         <p>Koneksi te conecta con los profesionales que te permitirán llegar al bienestar que necesitas para tu vida.</p>
         <div class="hero-cta">
           <button class="btn-primary" onclick="openBookingWizard()">Reservar ahora</button>
@@ -894,8 +911,14 @@ footer{background:var(--espresso);color:rgba(255,255,255,.65);padding-block:3.5r
     <div class="container">
       <div class="section-hdr reveal">
         <span class="eyebrow">Lo que ofrecemos</span>
-        <h2 id="svc-h">Nuestros servicios</h2>
-        <p>Cada ritual está diseñado para liberar tensiones, nutrir tu piel y renovar tu energía.</p>
+        <h2 id="svc-h">Servicios para cada dimensión de tu bienestar</h2>
+        <p>Profesionales de distintas áreas te acompañan en el cuidado de tu cuerpo, tu mente, tus emociones, tus relaciones y tu propósito. Atienden en sede, a domicilio o en línea, en varias ciudades. Elige una dimensión y encuentra lo que necesitas.</p>
+      </div>
+      <div class="dim-grid" id="dimGrid" aria-live="polite"></div>
+      <div class="dim-all"><button class="btn-primary" onclick="openBookingWizard()">Ver todos los servicios y reservar</button></div>
+      <div class="svc-sub reveal">
+        <h3>Rituales de Koneksi Spa</h3>
+        <p>Nuestros tratamientos corporales en la sede de Cali o a domicilio.</p>
       </div>
       <div class="services-grid" id="servicesGrid" aria-live="polite">
         <article class="svc-card" data-svc-idx="0" role="button" tabindex="0" aria-label="Ver detalle de Masaje Relajante">
@@ -2467,7 +2490,7 @@ function openBookingWizard(presel){
   // v14: sin profesional ni servicio elegido → primero el catálogo de todos los servicios por dimensión
   const _sinPresel=!presel||!(presel.profesional||presel.servicio||presel.codigo);
   bwS._fromCat=_sinPresel;bwS._koneksiIdx=null;bwS._svcPrefer=null;bwS._catSel=null;
-  bwS._catProf=presel&&presel.catProf?presel.catProf:'';bwS._catQ='';bwS._catDim='';
+  bwS._catProf=presel&&presel.catProf?presel.catProf:'';bwS._catQ=presel&&presel.catQ||'';bwS._catDim=presel&&presel.catDim||'';
   bwS._catCiudad=(typeof _selectedCity!=='undefined'&&_selectedCity)||'';
   if(_sinPresel){bwS.step=-1;_catLoad().catch(()=>{});}
   document.getElementById('bookingWizard').hidden=false;
@@ -2670,6 +2693,42 @@ function _catPintar(){
   list.innerHTML=html;
 }
 function bwCatDim(d){bwS._catDim=d||'';_catPintar();}
+/* ── v14.2: sección «Servicios» por dimensiones de bienestar (datos del catálogo) ── */
+const _DIM_DESC=[['emocion','Reconoce y gestiona tus emociones: acompañamiento, terapia y manejo del estrés.'],
+ ['fisic','Cuida tu cuerpo: masajes, movimiento, nutrición, descanso y cuidado de la piel.'],
+ ['social','Relaciones sanas y sentido de comunidad: acompañamiento, cuidado de personas y encuentros.'],
+ ['espiritu','Conecta con tu paz interior y tu propósito: meditación, energía y prácticas contemplativas.'],
+ ['intelect','Mantén tu mente activa y sigue aprendiendo: talleres, capacitaciones y desarrollo personal.'],
+ ['mental','Claridad, enfoque y salud mental: orientación psicológica, hábitos y técnicas de atención.'],
+ ['ocupacion','Bienestar en el trabajo y en tu vocación: coaching, orientación y formación.'],
+ ['laboral','Bienestar en el trabajo y en tu vocación: coaching, orientación y formación.'],
+ ['profesion','Bienestar en el trabajo y en tu vocación: coaching, orientación y formación.'],
+ ['financ','Tranquilidad con tu dinero: educación financiera, organización y planeación.'],
+ ['econom','Tranquilidad con tu dinero: educación financiera, organización y planeación.'],
+ ['ambient','Entornos que te hacen bien: tu hogar, la naturaleza y hábitos sostenibles.']];
+const _DIM_BASE=['FÍSICO','EMOCIONAL','MENTAL','SOCIAL','ESPIRITUAL','OCUPACIONAL','FINANCIERO','AMBIENTAL'];
+function _dimDesc(d){const n=_catNs(d);const m=_DIM_DESC.find(x=>n.includes(x[0]));return m?m[1]:'Servicios de profesionales para tu bienestar integral.';}
+function pintarDimensiones(){
+  const el=document.getElementById('dimGrid');if(!el)return;
+  const items=_catData?_catItems():[];
+  const dims=_catData?_catDims():_DIM_BASE;
+  el.innerHTML=dims.map(d=>{
+    const L=items.filter(x=>_catNs(x.dim)===_catNs(d));
+    const profs=new Set(L.map(x=>x.codigo||'koneksi')).size;
+    const tags=[...new Set(L.map(x=>x.nombre))].slice(0,4);
+    const cuenta=!_catData?'':(L.length?L.length+(L.length===1?' servicio':' servicios')+' · '+profs+(profs===1?' profesional':' profesionales'):'Muy pronto');
+    return `<button class="dim-card${_catData&&!L.length?' vacia':''}" data-d="${_catEsc(d)}" onclick="openBookingWizard({catDim:this.dataset.d})">
+      <span class="dim-icon" aria-hidden="true">${_catIcon(d)}</span>
+      <span class="dim-kicker">${d===_CAT_OTROS?'Más opciones':'Dimensión'}</span><span class="dim-name">${_catEsc(_catTitulo(d))}</span>
+      <span class="dim-desc">${_dimDesc(d)}</span>
+      ${tags.length?`<span class="dim-tags">${tags.map(t=>`<span>${_catEsc(t)}</span>`).join('')}</span>`:''}
+      ${cuenta?`<span class="dim-count">${cuenta}</span>`:''}
+      <span class="svc-cta">Ver servicios</span>
+    </button>`;
+  }).join('');
+}
+document.addEventListener('DOMContentLoaded',()=>{pintarDimensiones();_catLoad().then(pintarDimensiones).catch(()=>{});});
+
 function bwCatProf(cod){bwS._catProf=cod||'';bwRender();}
 function bwCatLimpiar(){bwS._catQ='';bwS._catCiudad='';bwS._catDim='';bwRender();}
 function bwCatSinCatalogo(){bwS._fromCat=false;bwS.step=0;bwRender();}
