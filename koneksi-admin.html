@@ -212,6 +212,7 @@ select.ver{padding:5px 8px;border-radius:8px;border:1.5px solid var(--border);ba
       <button class="tab active" data-v="resumen">📊 Resumen</button>
       <button class="tab" data-v="profesionales">👥 Profesionales</button>
       <button class="tab" data-v="informe">💰 Informe de ingresos</button>
+      <button class="tab" data-v="comisiones">🤝 Comisiones del mes</button>
       <button class="tab" data-v="valoraciones">⭐ Valoraciones</button>
       <button class="tab" data-v="config">⚙️ Configuración</button>
     </div>
@@ -260,6 +261,24 @@ select.ver{padding:5px 8px;border-radius:8px;border:1.5px solid var(--border);ba
         </div>
       </div>
       <div id="reportArea"><p class="empty">Elige un rango de fechas y presiona <b>Generar</b>.</p></div>
+    </section>
+
+    <!-- COMISIONES DEL MES (v4) -->
+    <section class="view" id="v-comisiones" hidden>
+      <div class="sec-h no-print">
+        <div><h2>Comisiones del mes</h2><p>Comisiones por referidos (profesionales y usuarios registrados) que se transfieren una vez al mes. Se cuentan las reservas cuyo pago se recibió en el mes. El día 1 llega este informe por correo con el mes anterior.</p></div>
+      </div>
+      <div class="card pad no-print" style="margin-bottom:16px">
+        <div class="toolbar" style="margin:0">
+          <div class="field"><label>Mes</label><input class="inp" type="month" id="comMes"></div>
+          <button class="btn btn-p" onclick="loadComMes()">Generar</button>
+          <span style="flex:1"></span>
+          <button class="btn btn-o btn-sm" onclick="if(COMM)window.print()" id="btnComPrint" disabled>🖨️ Imprimir / PDF</button>
+          <button class="btn btn-g btn-sm" onclick="comExcel()" id="btnComXls" disabled>⬇️ Excel</button>
+          <button class="btn btn-d btn-sm" onclick="comEmail()" id="btnComMail">✉️ Enviar por correo</button>
+        </div>
+      </div>
+      <div id="comArea"><p class="empty">Elige un mes y presiona <b>Generar</b>.</p></div>
     </section>
 
     <!-- VALORACIONES -->
@@ -388,7 +407,7 @@ $('loginForm').addEventListener('submit', async e => {
 });
 function logout() {
   try { sessionStorage.removeItem('kx_admin'); } catch (_) {}
-  SES = null; D = null; REP = null;
+  SES = null; D = null; REP = null; COMM = null;
   $('app').hidden = true; $('login').hidden = false; $('lgClave').value = ''; $('lgClave').type = 'password'; $('lgEye').querySelector('.eye-on').hidden = false; $('lgEye').querySelector('.eye-off').hidden = true;
 }
 (function restore() {
@@ -401,6 +420,7 @@ function showView(v) {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.v === v));
   document.querySelectorAll('.view').forEach(s => s.hidden = s.id !== 'v-' + v);
   if (v === 'informe' && !REP) loadReport();
+  if (v === 'comisiones' && !COMM) loadComMes();
 }
 
 async function startApp() {
@@ -670,16 +690,16 @@ function refCelda(r) {
 function htmlReferidos(R) {
   const L = R.referidos || [], t = R.totales;
   if (!L.length) return '';
-  return '<div class="prof-block"><h3 style="font-family:var(--fd);font-size:1.5rem;margin:24px 0 4px;border-top:2px solid var(--caramel);padding-top:14px">🤝 Comisiones por referidos a transferir</h3>'
-    + '<p style="font-size:.78rem;color:var(--muted);margin-bottom:8px">Profesionales que consiguieron reservas para otros con su link. Se calcula sobre el valor total y ya se descontó de lo que se transfiere al dueño (Koneksi no cobra comisión ni IVA sobre este valor).</p>'
-    + '<div class="card tbl-wrap"><table class="t"><thead><tr><th>Profesional que ganó</th><th>Datos para transferir</th><th>Detalle</th><th class="r">A transferir (Koneksi)</th><th class="r">A pagar directamente por el dueño</th></tr></thead><tbody>'
+  return '<div class="prof-block"><h3 style="font-family:var(--fd);font-size:1.5rem;margin:24px 0 4px;border-top:2px solid var(--caramel);padding-top:14px">🤝 Comisiones por referidos generadas</h3>'
+    + '<p style="font-size:.78rem;color:var(--muted);margin-bottom:8px">Profesionales y usuarios que consiguieron reservas para otros con su link. Se calcula sobre el valor total y ya se descontó de lo que se transfiere al dueño (Koneksi no cobra comisión ni IVA sobre este valor). <b style="color:#1565c0">Se transfieren una vez al mes: mira la pestaña 🤝 Comisiones del mes.</b></p>'
+    + '<div class="card tbl-wrap"><table class="t"><thead><tr><th>Quién ganó</th><th>Datos para transferir</th><th>Detalle</th><th class="r">Acumulado (se paga a fin de mes)</th><th class="r">A pagar directamente por el dueño</th></tr></thead><tbody>'
     + L.map(P => '<tr><td><b>' + esc(P.nombreCompleto) + '</b> (' + esc(P.codigo) + ')<br><small style="color:var(--muted)">CC ' + esc(P.cedula || '—') + (P.telefono ? ' · Tel ' + esc(P.telefono) : '') + (P.correo ? '<br>' + esc(P.correo) : '') + '</small></td>'
       + '<td>' + (P.contrato ? esc(P.banco) + ' · ' + esc(P.tipoCuenta) + '<br>N° <b>' + esc(P.numCuenta) + '</b>' : '<span style="color:var(--err);font-size:.8rem">' + (P.tipoRef === 'usuario' ? 'El usuario no ha registrado sus datos bancarios' : 'Sin datos bancarios en CONTRATOS<br>(cédula ' + esc(P.cedula || 'no registrada') + ')') + '</span>') + '</td>'
       + '<td><small>' + P.detalle.map(x => esc(x.fechaPago) + ' · ' + esc(x.servicio) + ' de ' + esc(x.dueno) + ' · ' + cop(x.valor) + ' × ' + pctTxt(x.pct) + ' = <b>' + cop(x.comision) + '</b>' + (x.directo ? ' <span style="color:var(--err)">(paga ' + esc(x.dueno) + ')</span>' : '')).join('<br>') + '</small></td>'
       + '<td class="r"><b style="color:var(--ok);font-size:1rem">' + cop(P.total) + '</b><br><small style="color:var(--muted)">' + P.n + ' reserva(s)</small></td>'
       + '<td class="r">' + (P.directo ? cop(P.directo) + '<br><small style="color:var(--muted)">' + P.nDirecto + ' reserva(s)</small>' : '—') + '</td></tr>').join('')
     + '<tr class="tot"><td colspan="3">TOTAL COMISIONES POR REFERIDOS</td><td class="r">' + cop(t.comRef) + '</td><td class="r">' + (t.comRefDirecto ? cop(t.comRefDirecto) : '—') + '</td></tr>'
-    + '<tr class="tot"><td colspan="3">GRAN TOTAL A TRANSFERIR (profesionales + referidos)</td><td class="r" colspan="2">' + cop(t.granTotal) + '</td></tr></tbody></table></div></div>';
+    + '</tbody></table></div></div>';
 }
 
 function printReport() { if (REP) window.print(); }
@@ -740,6 +760,77 @@ async function emailReport() {
   if (!confirm('¿Enviar el informe de ' + (d === h ? fmtK(d) : fmtK(d) + ' al ' + fmtK(h)) + ' (todos los profesionales) a koneksispa@gmail.com y a los super usuarios?')) return;
   const b = $('btnMail'); b.disabled = true; b.textContent = 'Enviando…';
   try { const r = await api('sendReportNow', d, h); toast('Informe enviado a ' + r.enviadoA.join(', '), 'ok'); }
+  catch (err) { toast(err.message, 'err'); }
+  finally { b.disabled = false; b.textContent = '✉️ Enviar por correo'; }
+}
+
+/* ═════════════ COMISIONES DEL MES (v4) ═════════════ */
+let COMM = null;
+(function () { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); $('comMes').value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); })();
+async function loadComMes() {
+  const m = $('comMes').value;
+  if (!m) { toast('Elige el mes', 'err'); return; }
+  $('comArea').innerHTML = '<div class="loading"><div class="spin"></div>Calculando…</div>';
+  $('btnComPrint').disabled = $('btnComXls').disabled = true;
+  try { COMM = await api('getComisionesMes', m); renderComMes(); $('btnComPrint').disabled = $('btnComXls').disabled = false; }
+  catch (err) { $('comArea').innerHTML = '<div class="msg err">' + esc(err.message) + '</div>'; }
+}
+function _comBanco(P) {
+  return P.contrato
+    ? esc(P.banco) + (P.tipoRef === 'usuario' ? '<br>' : ' · ') + esc(P.tipoCuenta) + '<br>N° / llave <b>' + esc(P.numCuenta) + '</b>'
+    : '<span style="color:var(--err);font-size:.8rem">' + (P.tipoRef === 'usuario' ? 'El usuario no ha registrado sus datos bancarios' : 'Sin datos bancarios en CONTRATOS<br>(cédula ' + esc(P.cedula || 'no registrada') + ')') + '</span>';
+}
+function renderComMes() {
+  const M = COMM, t = M.totales;
+  const kp = (l, v, ok) => '<div class="card kpi"><div class="l">' + l + '</div><div class="v' + (ok ? ' ok' : '') + '">' + v + '</div></div>';
+  let h = '<div class="print-head"><h2 style="font-family:var(--fd);font-size:1.6rem">Koneksi · Comisiones por referidos</h2><p>' + esc(M.mesTxt) + '</p></div>';
+  h += '<p style="font-size:.82rem;color:var(--muted);margin-bottom:10px">Pagos recibidos del <b>' + fmtK(M.desde) + '</b> al <b>' + fmtK(M.hasta) + '</b>.'
+    + (M.enCurso ? ' <b style="color:var(--err)">El mes aún no termina: los valores son parciales.</b>' : '') + (M.futuro ? ' <b style="color:var(--err)">Este mes aún no empieza.</b>' : '') + '</p>';
+  h += '<div class="kpis">' + kp('A transferir', cop(t.total), 1) + kp('Personas', t.personas) + kp('Profesionales', t.profesionales) + kp('Usuarios registrados', t.usuarios) + kp('Reservas con referido', t.reservas)
+    + (t.directo ? kp('Pagan directo los dueños', cop(t.directo)) : '') + '</div>';
+  if (!M.personas.length) { $('comArea').innerHTML = h + '<div class="card empty">No se generaron comisiones por referidos en ' + esc(M.mesTxt) + '.</div>'; return; }
+  if (t.sinDatos) h += '<div class="msg err" style="margin-bottom:12px">⚠️ ' + t.sinDatos + ' persona(s) no tienen datos bancarios registrados. Pídeselos antes de transferir.</div>';
+  h += '<div class="card tbl-wrap"><table class="t"><thead><tr><th>Quién ganó la comisión</th><th>Datos bancarios</th><th>Reservas</th><th class="r">A transferir</th></tr></thead><tbody>'
+    + M.personas.map(P => '<tr><td><b>' + esc(P.nombreCompleto) + '</b> (' + esc(P.codigo) + ')<br><small style="color:var(--muted)">' + (P.tipoRef === 'usuario' ? 'Usuario registrado' : 'Profesional') + ' · CC ' + esc(P.cedula || '—')
+      + (P.telefono ? ' · Tel ' + esc(P.telefono) : '') + (P.correo ? '<br>' + esc(P.correo) : '') + '</small></td>'
+      + '<td>' + _comBanco(P) + '</td>'
+      + '<td><small>' + P.detalle.map(x => esc(x.fechaPago) + ' · ' + esc(x.servicio) + ' de ' + esc(x.dueno) + ' · ' + cop(x.valor) + ' × ' + pctTxt(x.pct) + ' = <b>' + cop(x.comision) + '</b>' + (x.directo ? ' <span style="color:var(--err)">(paga ' + esc(x.dueno) + ' directamente)</span>' : '')).join('<br>') + '</small></td>'
+      + '<td class="r"><b style="color:var(--ok);font-size:1rem">' + cop(P.total) + '</b><br><small style="color:var(--muted)">' + P.n + ' reserva(s)' + (P.directo ? '<br>+ ' + cop(P.directo) + ' pago directo' : '') + '</small></td></tr>').join('')
+    + '<tr class="tot"><td colspan="3">TOTAL A TRANSFERIR POR COMISIONES — ' + esc(M.mesTxt.toUpperCase()) + '</td><td class="r">' + cop(t.total) + '</td></tr></tbody></table></div>';
+  if (M.duenos.length) h += '<h3 style="font-family:var(--fd);font-size:1.3rem;margin:22px 0 8px">De dónde salen (descontado a cada dueño del servicio)</h3>'
+    + '<div class="card tbl-wrap"><table class="t"><thead><tr><th>Dueño del servicio</th><th class="r">Reservas</th><th class="r">Descontado por Koneksi</th><th class="r">Paga directamente</th></tr></thead><tbody>'
+    + M.duenos.map(D => '<tr><td>' + esc(D.dueno) + '</td><td class="r">' + D.n + '</td><td class="r">' + cop(D.total) + '</td><td class="r">' + (D.directo ? cop(D.directo) : '—') + '</td></tr>').join('') + '</tbody></table></div>';
+  $('comArea').innerHTML = h;
+}
+async function comExcel() {
+  if (!COMM) return;
+  const M = COMM;
+  const res = [['Quién ganó la comisión', 'Código', 'Tipo', 'Cédula', 'Banco / titular', 'Tipo de cuenta', 'N° de cuenta o llave', 'Teléfono', 'Correo', 'Reservas', 'A transferir', 'Reservas pago directo', 'Paga directamente el dueño']];
+  M.personas.forEach(P => res.push([P.nombreCompleto, P.codigo, P.tipoRef === 'usuario' ? 'Usuario' : 'Profesional', P.cedula, P.banco, P.tipoCuenta, P.numCuenta, P.telefono, P.correo, P.n, P.total, P.nDirecto, P.directo]));
+  res.push(['TOTAL', '', '', '', '', '', '', '', '', '', M.totales.total, '', M.totales.directo]);
+  const det = [['Quién ganó', 'Código', 'Fecha pago', 'Servicio', 'Dueño del servicio', 'Valor servicio', '% comisión', 'Comisión', 'Pago directo del dueño']];
+  M.personas.forEach(P => P.detalle.forEach(x => det.push([P.nombreCompleto, P.codigo, x.fechaPago, x.servicio, x.dueno, x.valor, x.pct, x.comision, x.directo ? 'Sí' : 'No'])));
+  const nombre = 'Koneksi_comisiones_' + M.mes;
+  try {
+    await loadXLSX();
+    const wb = XLSX.utils.book_new(), s1 = XLSX.utils.aoa_to_sheet(res), s2 = XLSX.utils.aoa_to_sheet(det);
+    s1['!cols'] = res[0].map((x, i) => ({ wch: i === 0 ? 32 : 16 })); s2['!cols'] = det[0].map((x, i) => ({ wch: i === 0 || i === 3 ? 30 : 15 }));
+    const fmt = (ws, cols, z) => { const rg = XLSX.utils.decode_range(ws['!ref']); for (let r = 1; r <= rg.e.r; r++) cols.forEach(c => { const a = XLSX.utils.encode_cell({ r, c }); if (ws[a] && typeof ws[a].v === 'number') ws[a].z = z; }); };
+    fmt(s1, [10, 12], '"$"#,##0'); fmt(s2, [5, 7], '"$"#,##0'); fmt(s2, [6], '0.0%');
+    XLSX.utils.book_append_sheet(wb, s1, 'Transferencias'); XLSX.utils.book_append_sheet(wb, s2, 'Detalle');
+    XLSX.writeFile(wb, nombre + '.xlsx');
+  } catch (err) {
+    const csv = '﻿' + res.concat([[]], det).map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = nombre + '.csv'; a.click();
+    toast('Se descargó en CSV (Excel no disponible)', '');
+  }
+}
+async function comEmail() {
+  const m = $('comMes').value;
+  if (!m) { toast('Elige el mes', 'err'); return; }
+  if (!confirm('¿Enviar el informe de comisiones de ' + m + ' a koneksispa@gmail.com y a los super usuarios?')) return;
+  const b = $('btnComMail'); b.disabled = true; b.textContent = 'Enviando…';
+  try { const r = await api('sendComisionesMes', m); toast('Informe enviado a ' + r.enviadoA.join(', '), 'ok'); }
   catch (err) { toast(err.message, 'err'); }
   finally { b.disabled = false; b.textContent = '✉️ Enviar por correo'; }
 }
