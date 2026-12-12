@@ -95,6 +95,10 @@ main{padding:24px 0 60px}
 .b-on{background:var(--ok-lt);color:var(--ok)}
 .stars{color:#E0A526;letter-spacing:1px}
 
+/* v5: bienvenida */
+.bienv-box{background:var(--ok-lt,#e8f5e9);border:1px solid #b7dfbf;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:.86rem}
+.bienv-box small{display:block;color:var(--muted);margin-top:4px;font-size:.78rem}
+.link-btn{background:none;border:0;padding:0;color:var(--caramel-dk,#8a6a40);text-decoration:underline;cursor:pointer;font:inherit}
 /* TABLA */
 .tbl-wrap{overflow-x:auto;border-radius:var(--r)}
 table.t{width:100%;border-collapse:collapse;font-size:.84rem}
@@ -497,7 +501,8 @@ function renderProfTable() {
         + '<option value="PLUS"' + (v === 'plus' ? ' selected' : '') + '>PLUS</option></select></td>'
         + '<td>' + sw(p, 'pasarela propia', isSi(val(p, 'pasarela propia')) ? 'Sí' : 'No') + '</td>'
         + '<td>' + sw(p, 'super usuario', isSi(val(p, 'super usuario')) ? 'Sí' : 'No') + '</td>'
-        + '<td><button class="btn btn-o btn-sm" onclick="openProfModal(' + p.row + ')">✏️ Editar</button></td></tr>';
+        + '<td style="white-space:nowrap"><button class="btn btn-o btn-sm" onclick="openProfModal(' + p.row + ')">✏️ Editar</button> '
+        + '<button class="btn btn-o btn-sm" onclick="reenviarBienvenida(' + p.row + ')" title="Enviar el correo de bienvenida con su acceso">✉️ Bienvenida</button></td></tr>';
     }).join('') + '</tbody>';
   if (!list.length) $('profTable').innerHTML += '<tr><td colspan="7" class="empty">Sin resultados</td></tr>';
 }
@@ -581,6 +586,8 @@ function openProfModal(row) {
   });
   const resto = D.headers.map((h, i) => (!usados.has(i) && h) ? fieldHtml(i, h, p.values[i] || '', isNew) : '').join('');
   if (resto) html += '<div class="fgroup"><h4>Otros datos</h4><div class="fgrid">' + resto + '</div></div>';
+  if (isNew) html = '<div class="bienv-box"><label><input type="checkbox" id="pmBienv" checked> <b>✉️ Enviar correo de bienvenida</b> al guardar</label>'
+    + '<small>Le llega a su correo con el enlace a los tutoriales, el acceso a su portal (correo y clave temporal) y su enlace para compartir. Escribe una clave temporal genérica o <button type="button" class="link-btn" onclick="genClave()">genera una</button>.</small></div>' + html;
   $('pmBody').innerHTML = html;
   $('pmTitle').textContent = isNew ? 'Nuevo profesional' : 'Editar · ' + val(p, 'colaborador');
   $('pmMsg').innerHTML = '';
@@ -604,8 +611,8 @@ async function saveProf() {
   const btn = $('pmSave'); btn.disabled = true; btn.textContent = 'Guardando…';
   try {
     if (isNew) {
-      const r = await api('addProfesional', cambios);
-      toast('Profesional creado con código ' + (r.codigo || ''), 'ok');
+      const r = await api('addProfesional', cambios, !!($('pmBienv') && $('pmBienv').checked));
+      toast('Profesional creado con código ' + (r.codigo || '') + (r.bienvenida ? ' · bienvenida enviada a su correo' : r.errorBienvenida ? ' · no se pudo enviar la bienvenida: ' + r.errorBienvenida : ''), r.errorBienvenida ? 'err' : 'ok');
       closeProfModal();
       await reloadDashboard();
     } else {
@@ -615,6 +622,27 @@ async function saveProf() {
     }
   } catch (err) { $('pmMsg').innerHTML = '<span style="color:var(--err)">' + esc(err.message) + '</span>'; }
   finally { btn.disabled = false; btn.textContent = '💾 Guardar'; }
+}
+/* v5: bienvenida */
+function genClave() {
+  const el = $('pf_' + H['clave acceso']); if (!el) return;
+  const nom = (($('pf_' + H['colaborador']) || {}).value || 'Koneksi').trim().split(/[\s_]+/);
+  const base = (nom[0] || 'Koneksi').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z]/g, '') || 'Koneksi';
+  el.value = base.charAt(0).toUpperCase() + base.slice(1).toLowerCase() + (nom[1] ? nom[1].charAt(0).toUpperCase() : 'K') + String(Math.floor(100000 + Math.random() * 900000));
+  el.focus();
+}
+async function reenviarBienvenida(row) {
+  const p = profByRow(row); if (!p) return;
+  const correo = val(p, 'correo');
+  if (!correo) { toast('Este profesional no tiene correo', 'err'); return; }
+  const clave = prompt('Correo de bienvenida para ' + val(p, 'colaborador') + ' (' + correo + ').\n\nClave temporal que se le enviará. Si escribes una distinta a la actual, quedará guardada como su nueva clave:', val(p, 'clave acceso'));
+  if (clave == null) return;
+  if (clave.trim().length < 6) { toast('La clave debe tener al menos 6 caracteres', 'err'); return; }
+  try {
+    const r = await api('sendBienvenida', row, clave.trim());
+    if (r.claveCambiada && H['clave acceso'] != null) p.values[H['clave acceso']] = clave.trim();
+    toast('Bienvenida enviada a ' + r.enviadoA + (r.claveCambiada ? ' · clave actualizada' : ''), 'ok');
+  } catch (err) { toast(err.message, 'err'); }
 }
 const myRow = () => { const p = D.profesionales.find(x => norm(val(x, 'correo')) === norm(SES.correo) && isSi(val(x, 'super usuario'))); return p ? p.row : 0; };
 async function reloadDashboard() {
