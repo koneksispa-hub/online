@@ -137,6 +137,7 @@ main{max-width:1120px;margin:0 auto;padding:1.4rem 1.2rem 3rem}
 .play{position:absolute;inset:0;margin:auto;width:60px;height:60px;border-radius:50%;background:rgba(191,155,111,.94);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 .novid{border:1.5px dashed var(--border);border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;padding:1.5rem;color:var(--text-muted);font-size:.84rem;aspect-ratio:16/9}
 .vid-acts{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.6rem}
+.vid-uno+.vid-uno{margin-top:1rem}
 .empty{text-align:center;padding:2.5rem 1rem;color:var(--text-muted);background:var(--surface);border:1px dashed var(--border);border-radius:16px}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin-bottom:1rem}
 @media(max-width:600px){.kpis{grid-template-columns:1fr}}
@@ -621,13 +622,17 @@ function tarjeta(p, i) {
     valor = [p.precioSede ? 'En sede ' + cop(p.precioSede) : '', p.precioDom ? 'A domicilio ' + cop(p.precioDom) : ''].filter(Boolean).join(' · ') || '—';
     gana = 'Ganas ' + [p.precioSede ? cop(p.ganaSede) + ' (sede)' : '', p.precioDom ? cop(p.ganaDom) + ' (domicilio)' : ''].filter(Boolean).join(' · ') + ' por reserva pagada';
   }
-  const v = p.video;
-  const video = v && v.tipo === 'imagen'
+  const _L = (p.videos && p.videos.length) ? p.videos : (p.video ? [p.video] : []);
+  const _uno = function(v) {
+    return v.tipo === 'imagen'
     ? '<a class="vid" style="display:block;background:#f6efe6" href="' + esc(v.ver) + '" target="_blank" rel="noopener" aria-label="Ver imagen comercial"><img src="' + esc(v.thumb) + '" alt="Imagen comercial" loading="lazy" style="opacity:1;object-fit:contain;background:#f6efe6" onerror="this.style.visibility=\'hidden\'"></a>'
       + '<div class="vid-acts"><a class="btn btn-sm" href="' + esc(v.descargar) + '" target="_blank" rel="noopener">⬇ Descargar imagen</a><span style="font-size:.74rem;color:var(--text-muted);align-self:center">' + (v.mb ? v.mb + ' MB' : '') + '</span></div>'
-    : v
-    ? '<div class="vid" data-src="' + esc(v.ver) + '" onclick="verVideo(this)" role="button" tabindex="0" aria-label="Ver video comercial"><img src="' + esc(v.thumb) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"><span class="play"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></div>'
-      + '<div class="vid-acts"><a class="btn btn-sm" href="' + esc(v.descargar) + '" target="_blank" rel="noopener">⬇ Descargar video</a><span style="font-size:.74rem;color:var(--text-muted);align-self:center">' + (v.mb ? v.mb + ' MB' : '') + '</span></div>'
+    : '<div class="vid" data-src="' + esc(v.ver) + '" onclick="verVideo(this)" role="button" tabindex="0" aria-label="Ver video comercial"><img src="' + esc(v.thumb) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"><span class="play"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></div>'
+      + '<div class="vid-acts"><a class="btn btn-sm" href="' + esc(v.descargar) + '" target="_blank" rel="noopener">⬇ Descargar video</a><span style="font-size:.74rem;color:var(--text-muted);align-self:center">' + (v.mb ? v.mb + ' MB' : '') + '</span></div>';
+  };
+  const video = _L.length
+    ? (_L.length > 1 ? '<div style="font-size:.78rem;font-weight:600;color:var(--text-mid);margin-bottom:.45rem">' + _L.length + ' comerciales para descargar</div>' : '')
+      + _L.map(function(v) { return '<div class="vid-uno">' + _uno(v) + '</div>'; }).join('')
     : '<div class="novid">Este profesional aún no ha subido un comercial para esta promoción.<br>Puedes compartir el mensaje y tu link.</div>';
   const empieza = !p.vigenteHoy && p.desde ? ' · <b style="color:#8a5a0a">empieza el ' + p.desde.split('-').reverse().join('/') + '</b>' : '';
   return '<article class="promo">'
