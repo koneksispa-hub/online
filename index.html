@@ -310,6 +310,14 @@ button{cursor:pointer;border:none;background:none;font-family:inherit}
 .tmod-taller-tipo{display:inline-block;font-size:.7rem;font-weight:600;color:var(--caramel-dk);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.3rem}
 .tmod-taller-nombre{font-family:var(--fd);font-size:1.08rem;font-weight:600;color:var(--text);margin-bottom:.35rem;line-height:1.3}
 .tmod-taller-desc{font-size:.83rem;color:var(--text-mid);margin-bottom:.6rem;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ins-asis{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:.2rem 0 .9rem}
+.ins-asis>span{grid-column:1/-1;font-size:.82rem;font-weight:600;color:var(--text)}
+.ins-asis-btn{border:1.5px solid var(--border-s,#e5d8c6);background:var(--surface-el,#fff);border-radius:12px;padding:.6rem;font-family:inherit;font-size:.88rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.15rem;color:var(--text)}
+.ins-asis-btn small{font-size:.72rem;color:var(--text-muted)}
+.ins-asis-btn.active{border-color:var(--caramel);background:rgba(191,155,111,.12)}
+.ins-asis-btn:disabled{opacity:.45;cursor:not-allowed}
+.ins-vir-info{background:#eef3fd;color:#2f4b8a;border-radius:10px;padding:.55rem .8rem;font-size:.8rem;margin-bottom:.8rem}
+.tmod-taller-fmt{display:inline-block;background:#e8eefc;color:#2f4b8a;border-radius:50px;padding:.1rem .55rem;font-size:.72rem;margin-left:.35rem}
 .tmod-taller-meta{display:flex;flex-wrap:wrap;gap:.5rem .9rem;font-size:.8rem;color:var(--text-muted);margin-bottom:.7rem}
 .tmod-taller-meta span{display:flex;align-items:center;gap:.25rem}
 .tmod-taller-cupo{font-size:.77rem;font-weight:600}
@@ -589,6 +597,7 @@ footer{background:var(--espresso);color:rgba(255,255,255,.65);padding-block:3.5r
 .cat-price{font-size:.8rem;color:var(--caramel);font-weight:500}
 .cat-mods{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.15rem}
 .cat-mods i{font-style:normal;font-size:.68rem;background:var(--bg-alt);border-radius:50px;padding:.1rem .5rem;color:var(--text-muted)}
+.cat-mods i.cat-vir{background:#e8eefc;color:#2f4b8a}
 .cat-empty{font-size:.84rem;color:var(--text-muted);padding:.8rem 0}
 .cat-clear,.cat-prof-chip button{background:none;border:none;color:var(--caramel);cursor:pointer;font-family:inherit;font-size:.8rem;text-decoration:underline}
 .cat-prof-chip{display:inline-flex;align-items:center;gap:.5rem;background:var(--bg-alt);border-radius:50px;padding:.35rem .9rem;font-size:.82rem;margin-bottom:.8rem}
@@ -655,6 +664,9 @@ footer{background:var(--espresso);color:rgba(255,255,255,.65);padding-block:3.5r
 .bw-summary-item span{color:var(--text)}
 .bw-form{display:flex;flex-direction:column;gap:.85rem}
 .bw-form .fg{margin:0}
+.bw-mod-btns:has(.bw-mod-btn:nth-child(3)){grid-template-columns:repeat(3,1fr)}
+@media(max-width:520px){.bw-mod-btns:has(.bw-mod-btn:nth-child(3)){grid-template-columns:1fr 1fr}}
+.bw-vir-info{background:#eef3fd;border-radius:10px;padding:.7rem .9rem;font-size:.82rem;color:#2f4b8a;margin-bottom:1rem;line-height:1.5}
 .bw-2col{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}
 .bw-msg{font-size:.82rem;padding:.6rem .85rem;border-radius:7px;margin-top:.25rem}
 .bw-msg.err{background:rgba(220,38,38,.07);color:#9b1c1c;border:1px solid rgba(220,38,38,.18)}
@@ -1879,9 +1891,10 @@ async function _loadProfExtras(profName,codigo){
         d.services.forEach(s=>{
           const sede=s.precioSede?'Sede: $'+Number(s.precioSede).toLocaleString('es-CO'):'';
           const dom=s.precioDom?'Dom: $'+Number(s.precioDom).toLocaleString('es-CO'):'';
+          const vir=s.precioVirtual?'💻 Virtual: $'+Number(s.precioVirtual).toLocaleString('es-CO'):'';
           html+=`<div class="tmod-extra-svc">
             <span class="tmod-extra-svc-name">${s.servicio}</span>
-            <span class="tmod-extra-svc-prices">${sede?'<span>'+sede+'</span>':''}${dom?'<span>'+dom+'</span>':''}</span>
+            <span class="tmod-extra-svc-prices">${sede?'<span>'+sede+'</span>':''}${dom?'<span>'+dom+'</span>':''}${vir?'<span>'+vir+'</span>':''}</span>
           </div>`;
         });
         el.innerHTML=html;
@@ -1922,18 +1935,20 @@ async function _loadProfExtras(profName,codigo){
           let cupoClass='libre',cupoTxt=libres+' cupos libres';
           if(libres<=0){cupoClass='lleno';cupoTxt='Sin cupos';}
           else if(pct>=70){cupoClass='casi';cupoTxt=libres+' cupos';}
-          const lleno=libres<=0;
+          // v15: con «presencial y virtual» se muestran los dos cupos
+          if(ev.formato==='ambas'){const lv=(ev.cupoVirtual||0)-(ev.inscritosVirtual||0);cupoTxt='📍 '+(libres>0?libres:'sin')+' cupos · 💻 '+(lv>0?lv:'sin')+' en línea';cupoClass=libres<=0&&lv<=0?'lleno':'libre';}
+          const lleno=!_tallerHayCupo(ev);
           th+=`<div class="tmod-taller-card">
-            <div class="tmod-taller-tipo">${_esc(ev.tipo||'Evento')}</div>
+            <div class="tmod-taller-tipo">${_esc(ev.tipo||'Evento')}${ev.formato==='virtual'?'<span class="tmod-taller-fmt">💻 Virtual</span>':ev.formato==='ambas'?'<span class="tmod-taller-fmt">📍 Presencial y 💻 virtual</span>':''}</div>
             <div class="tmod-taller-nombre">${_esc(ev.nombre)}</div>
             ${ev.descripcion?`<div class="tmod-taller-desc">${_esc(ev.descripcion)}</div>`:''}
             <div class="tmod-taller-meta">
               <span>📅 ${_esc(ev.fecha)}</span>
               <span>🕐 ${_esc(ev.hora)}</span>
-              ${ev.direccion?`<span>📍 ${_esc(ev.direccion)}</span>`:''}
+              ${ev.direccion&&ev.formato!=='virtual'?`<span>📍 ${_esc(ev.direccion)}</span>`:ev.formato==='virtual'?'<span>💻 En línea</span>':''}
               <span class="tmod-taller-cupo ${cupoClass}">${cupoTxt}</span>
             </div>
-            <div class="tmod-taller-precio">${_tallerPrecioTxt(ev)}</div>
+            <div class="tmod-taller-precio">${_tallerPrecioTxt(ev)}${ev.formato==='ambas'?' <span style="opacity:.8">· en línea: '+(ev.precioVirtual>0?_cop(ev.precioVirtual):'gratis')+'</span>':''}</div>
             <button class="btn-inscribirse" ${lleno?'disabled':''} onclick="abrirInscripcionTaller(${JSON.stringify(ev).replace(/"/g,'&quot;')})">
               ${lleno?'Sin cupos disponibles':(ev.montoPagar>0?'Inscribirse y pagar →':'Inscribirse →')}
             </button>
@@ -1944,7 +1959,7 @@ async function _loadProfExtras(profName,codigo){
         if(window._evToOpen){
           const evId=window._evToOpen;window._evToOpen=null;
           const evx=dt.talleres.find(x=>x.id===evId);
-          if(evx&&evx.cupoMax-evx.inscritos>0)setTimeout(()=>abrirInscripcionTaller(evx),500);
+          if(evx&&_tallerHayCupo(evx))setTimeout(()=>abrirInscripcionTaller(evx),500);
         }
       }else{
         elt.innerHTML='';
@@ -2043,9 +2058,40 @@ function _tallerPrecioTxt(ev){
     ? '💳 <strong>'+_cop(ev.precio)+'</strong> · pago total al inscribirte'
     : '💳 <strong>'+_cop(ev.precio)+'</strong> · anticipo '+_cop(ev.montoPagar)+' (50 %) al inscribirte';
 }
+/* ── v15: eventos presenciales, virtuales o ambos ── */
+function _insOpc(ev,asis){
+  const v=ev.formato==='virtual'||(ev.formato==='ambas'&&asis==='Virtual');
+  const aparte=v&&ev.formato==='ambas';
+  return {virtual:v,asis:v?'Virtual':'Presencial',
+    precio:aparte?(ev.precioVirtual||0):ev.precio,montoPagar:aparte?(ev.montoPagarVirtual||0):ev.montoPagar,
+    libres:aparte?(ev.cupoVirtual||0)-(ev.inscritosVirtual||0):ev.cupoMax-ev.inscritos};
+}
+function _tallerHayCupo(ev){return _insOpc(ev,'Presencial').libres>0||(ev.formato==='ambas'&&_insOpc(ev,'Virtual').libres>0);}
+function _insPagoHtml(o,ev){
+  return o.montoPagar>0?`<div class="tmod-ins-pago">
+        <div><span>Valor del evento${ev.formato==='ambas'?(o.virtual?' (virtual)':' (presencial)'):''}</span><strong>${_cop(o.precio)}</strong></div>
+        <div><span>${ev.anticipoPct===100?'Pagas hoy (100 %)':'Pagas hoy (anticipo 50 %)'}</span><strong>${_cop(o.montoPagar)}</strong></div>
+        ${ev.anticipoPct===100?'':`<div><span>Saldo el día del evento</span><strong>${_cop(o.precio-o.montoPagar)}</strong></div>`}
+        <p>Tu cupo queda apartado por <strong>45 minutos</strong> y te llevamos a la pasarela segura de <strong>Wompi</strong> para pagar. Si no se registra el pago en ese tiempo, el cupo se libera automáticamente.</p>
+      </div>`:'';
+}
+let _insAsis='Presencial';
+function insElegir(asis){
+  if(!_insEvento)return;
+  const o=_insOpc(_insEvento,asis);
+  if(o.libres<=0)return;
+  _insAsis=o.asis;
+  document.querySelectorAll('.ins-asis-btn').forEach(b=>b.classList.toggle('active',b.dataset.a===_insAsis));
+  const pb=document.getElementById('insPagoBox');if(pb)pb.innerHTML=_insPagoHtml(o,_insEvento);
+  const vi=document.getElementById('insVirInfo');if(vi)vi.hidden=!o.virtual;
+  const bt=document.getElementById('insSubmitBtn');if(bt)bt.textContent=o.montoPagar>0?'Continuar al pago '+_cop(o.montoPagar)+' →':'Confirmar inscripción →';
+}
 let _insEvento=null;
 function abrirInscripcionTaller(ev){
   _insEvento=ev;
+  const _oP=_insOpc(ev,'Presencial'),_oV=_insOpc(ev,'Virtual');
+  _insAsis=ev.formato==='virtual'?'Virtual':(ev.formato==='ambas'&&_oP.libres<=0?'Virtual':'Presencial');
+  const _o0=_insOpc(ev,_insAsis);
   // Crear overlay si no existe
   let ol=document.getElementById('tallerInsOverlay');
   if(!ol){
@@ -2057,7 +2103,12 @@ function abrirInscripcionTaller(ev){
   ol.innerHTML=`<div class="tmod-ins-box">
     <button class="tmod-ins-close" onclick="cerrarInscripcionTaller()">✕</button>
     <div class="tmod-ins-titulo">Inscribirse</div>
-    <div class="tmod-ins-subtitulo">${_esc(ev.tipo||'Evento')}: <strong>${_esc(ev.nombre)}</strong><br>📅 ${_esc(ev.fecha)} &nbsp;🕐 ${_esc(ev.hora)}</div>
+    <div class="tmod-ins-subtitulo">${_esc(ev.tipo||'Evento')}: <strong>${_esc(ev.nombre)}</strong><br>📅 ${_esc(ev.fecha)} &nbsp;🕐 ${_esc(ev.hora)}${ev.formato==='virtual'?' &nbsp;💻 Virtual':''}</div>
+    ${ev.formato==='ambas'?`<div class="ins-asis"><span>¿Cómo vas a asistir?</span>
+      <button type="button" class="ins-asis-btn${_insAsis==='Presencial'?' active':''}" data-a="Presencial" ${_oP.libres>0?'onclick="insElegir(\'Presencial\')"':'disabled'}>📍 Presencial<small>${_oP.libres>0?_oP.libres+' cupos · '+(_oP.precio>0?_cop(_oP.precio):'gratis'):'sin cupos'}</small></button>
+      <button type="button" class="ins-asis-btn${_insAsis==='Virtual'?' active':''}" data-a="Virtual" ${_oV.libres>0?'onclick="insElegir(\'Virtual\')"':'disabled'}>💻 Virtual<small>${_oV.libres>0?_oV.libres+' cupos · '+(_oV.precio>0?_cop(_oV.precio):'gratis'):'sin cupos'}</small></button>
+    </div>`:''}
+    <div class="ins-vir-info" id="insVirInfo" ${_o0.virtual?'':'hidden'}>💻 Asistes en línea: el enlace para conectarte te llega al correo${_o0.montoPagar>0||ev.formato==='ambas'?' cuando se confirme tu pago (o de inmediato si es gratis)':''}.</div>
     <form id="insForm" onsubmit="enviarInscripcion(event)">
       <div class="tmod-ins-field">
         <label for="insNombre">Nombre completo *</label>
@@ -2098,13 +2149,8 @@ function abrirInscripcionTaller(ev){
         <input type="checkbox" id="insAcepta" required>
         <span>Autorizo a Koneksi y al profesional a tratar mis datos personales para gestionar mi inscripción y facturación, según la <a href="politica-privacidad.html" target="_blank" rel="noopener">Política de Privacidad</a> (Ley 1581 de 2012).</span>
       </label>
-      ${ev.montoPagar>0?`<div class="tmod-ins-pago">
-        <div><span>Valor del evento</span><strong>${_cop(ev.precio)}</strong></div>
-        <div><span>${ev.anticipoPct===100?'Pagas hoy (100 %)':'Pagas hoy (anticipo 50 %)'}</span><strong>${_cop(ev.montoPagar)}</strong></div>
-        ${ev.anticipoPct===100?'':`<div><span>Saldo el día del evento</span><strong>${_cop(ev.precio-ev.montoPagar)}</strong></div>`}
-        <p>Tu cupo queda apartado por <strong>45 minutos</strong> y te llevamos a la pasarela segura de <strong>Wompi</strong> para pagar. Si no se registra el pago en ese tiempo, el cupo se libera automáticamente.</p>
-      </div>`:''}
-      <button class="tmod-ins-submit" id="insSubmitBtn" type="submit">${ev.montoPagar>0?'Continuar al pago '+_cop(ev.montoPagar)+' →':'Confirmar inscripción →'}</button>
+      <div id="insPagoBox">${_insPagoHtml(_o0,ev)}</div>
+      <button class="tmod-ins-submit" id="insSubmitBtn" type="submit">${_o0.montoPagar>0?'Continuar al pago '+_cop(_o0.montoPagar)+' →':'Confirmar inscripción →'}</button>
     </form>
     <div class="tmod-ins-msg" id="insMsg"></div>
   </div>`;
@@ -2150,6 +2196,7 @@ async function enviarInscripcion(e){
       tallerNombre:_insEvento.nombre||'',
       tallerFecha:_insEvento.fecha||'',
       tallerHora:_insEvento.hora||'',
+      asistencia:_insAsis,
       ref:_getRef()
     });
     const r=await fetch(GAS_CONTACT+'?'+params.toString());
@@ -2531,9 +2578,12 @@ function bwBack(){
 /* PASO 0 — Modalidad */
 /* v12: precio de un servicio en una modalidad (0 = no se ofrece) */
 function _bwPrecio(s,mod,extra){
-  const v=extra?(mod==='Domicilio'?s.precioDom:s.precioSede):(mod==='Domicilio'?s.priceDom:s.priceSede);
+  const v=mod==='Virtual'?(extra?s.precioVirtual:s.priceVirtual):extra?(mod==='Domicilio'?s.precioDom:s.precioSede):(mod==='Domicilio'?s.priceDom:s.priceSede);
   return parseInt(String(v==null?'':v).replace(/[^\d]/g,''),10)||0;
 }
+/* v15: texto de la modalidad y precio del servicio propio elegido */
+function _bwModTxt(m){return m==='Domicilio'?'a domicilio':m==='Virtual'?'en modalidad virtual':'en sede';}
+function _bwExtraPrecio(){const p=bwS._extraSvcPrice||{};return bwS.modalidad==='Domicilio'?p.dom:bwS.modalidad==='Virtual'?p.vir:p.sede;}
 /* Servicios que se pueden ofrecer en este asistente (propios del profesional o de Koneksi) */
 function _bwServicios(){
   if(bwS._koneksiIdx!=null&&typeof SERVICES!=='undefined'&&SERVICES[bwS._koneksiIdx]){const s=SERVICES[bwS._koneksiIdx];return [{n:s.name,s,extra:false}];}
@@ -2558,6 +2608,7 @@ function bwStep0(c){
   // Solo se limita cuando conocemos los servicios (si no hay datos, se muestran ambas)
   const okS=!L.length||L.some(x=>_bwPrecio(x.s,'Sede',x.extra)>0);
   const okD=!L.length||L.some(x=>_bwPrecio(x.s,'Domicilio',x.extra)>0);
+  const okV=L.some(x=>_bwPrecio(x.s,'Virtual',x.extra)>0);   // v15: solo si algún servicio tiene precio virtual
   const quien=bwS.profesional?_nomCorto(bwS.profesional):'Este servicio';
   const btn=(m,ok,icon,name,desc,no)=>`<button class="bw-mod-btn" ${ok?`onclick="bwPickMod('${m}')"`:'disabled title="'+no+'"'}>
       <div class="bw-mod-icon">${icon}</div>
@@ -2570,6 +2621,7 @@ function bwStep0(c){
   <div class="bw-mod-btns">
     ${btn('Sede',okS,'🏢','En sede','Visítanos en nuestra sede',(bwS._svcPrefer?'Este servicio':quien)+' no se ofrece en sede')}
     ${btn('Domicilio',okD,'🚗','A domicilio','Vamos donde tú estés',(bwS._svcPrefer?'Este servicio':quien)+' no se ofrece a domicilio')}
+    ${okV?btn('Virtual',true,'💻','Virtual','En línea, desde donde estés',''):''}
   </div>`;
 }
 function bwPickMod(m){
@@ -2615,7 +2667,7 @@ function _catItems(){
   const P=(_catData&&_catData.profesionales)||{};
   ((_catData&&_catData.servicios)||[]).forEach((s,j)=>{
     const p=P[_catNs(s.codigo)];if(!p)return;
-    out.push({k:'p'+j,tipo:'prof',j,nombre:s.servicio,dim:s.dimension||_CAT_OTROS,sede:s.precioSede||0,dom:s.precioDom||0,
+    out.push({k:'p'+j,tipo:'prof',j,nombre:s.servicio,dim:s.dimension||_CAT_OTROS,sede:s.precioSede||0,dom:s.precioDom||0,vir:s.precioVirtual||0,
       quien:_nomVer(p.nombre),ciudad:p.ciudad||'',pais:p.pais||'',foto:typeof _fotoUrl==='function'?_fotoUrl(p.foto):'',
       meta:_bwCfgTxt(s.config).replace(/^ · /,''),codigo:p.codigo});
   });
@@ -2625,7 +2677,7 @@ function _catFiltrados(sinDim){
   const q=_catNs(bwS._catQ),ciu=_catNs(bwS._catCiudad),pr=_catNs(bwS._catProf);
   return _catItems().filter(x=>{
     if(pr&&_catNs(x.codigo)!==pr)return false;
-    if(ciu&&_catNs(x.ciudad)!==ciu)return false;
+    if(ciu&&_catNs(x.ciudad)!==ciu&&!(x.vir>0))return false;      // v15: lo virtual sirve desde cualquier ciudad
     if(q&&!(_catNs(x.nombre).includes(q)||_catNs(x.quien).includes(q)||_catNs(x.dim).includes(q)))return false;
     if(!sinDim&&bwS._catDim&&_catNs(x.dim)!==_catNs(bwS._catDim))return false;
     return true;
@@ -2682,7 +2734,7 @@ function _catPintar(){
     }
     html+=`<div class="cat-group"><h4>${_catIcon(d)} ${_catEsc(_catTitulo(d))} <small>${L.length} ${L.length===1?'servicio':'servicios'}</small></h4><div class="cat-grid">`
       +L.map(x=>{
-        const min=Math.min(...[x.sede,x.dom].filter(v=>v>0));
+        const min=Math.min(...[x.sede,x.dom,x.vir].filter(v=>v>0));
         const ini=_catEsc((x.quien||'?').charAt(0));
         const av=x.tipo==='koneksi'?`<span class="cat-av cat-av-k">${x.icon}</span>`
           :(x.foto?`<img class="cat-av" src="${_catEsc(x.foto)}" alt="" loading="lazy" onerror="this.outerHTML='<span class=&quot;cat-av&quot;>${ini}</span>'">`:`<span class="cat-av">${ini}</span>`);
@@ -2691,7 +2743,7 @@ function _catPintar(){
             <span class="cat-name">${_catEsc(x.nombre)}</span>
             <span class="cat-who">${x.tipo==='koneksi'?'Koneksi Spa':'con '+_catEsc(x.quien)}${x.ciudad?' · 📍 '+_catEsc(x.ciudad):''}</span>
             <span class="cat-price">desde $${min.toLocaleString('es-CO')}${x.meta?' · '+_catEsc(x.meta):''}</span>
-            <span class="cat-mods">${x.sede?'<i>🏢 Sede</i>':''}${x.dom?'<i>🚗 Domicilio</i>':''}</span>
+            <span class="cat-mods">${x.sede?'<i>🏢 Sede</i>':''}${x.dom?'<i>🚗 Domicilio</i>':''}${x.vir?'<i class="cat-vir">💻 Virtual</i>':''}</span>
           </span></button>`;
       }).join('')+'</div></div>';
   });
@@ -2747,7 +2799,7 @@ function bwCatPick(k){
   }else{
     const s=_catData.servicios[x.j],p=_catData.profesionales[_catNs(s.codigo)];
     const extra=_catData.servicios.filter(y=>_catNs(y.codigo)===_catNs(s.codigo))
-      .map(y=>({servicio:y.servicio,precioSede:y.precioSede,precioDom:y.precioDom,anticipoPct:y.anticipoPct,config:y.config}));
+      .map(y=>({servicio:y.servicio,precioSede:y.precioSede,precioDom:y.precioDom,precioVirtual:y.precioVirtual||0,anticipoPct:y.anticipoPct,config:y.config}));
     Object.assign(bwS,{profesional:p.nombre,_profCodigo:p.codigo,_profSvcs:p.svcs||'—',_extraServices:extra,
       _profDirSede:p.dirSede||'',_trabajaEnKoneksi:p.trabajaEnKoneksi!==false,_svcPrefer:s.servicio,_koneksiIdx:null,
       _catSel:{nombre:s.servicio,quien:_nomVer(p.nombre),ciudad:p.ciudad||'',pais:p.pais||''}});
@@ -2772,7 +2824,7 @@ function bwStep1(c){
     const pv=_bwPrecio(s,bwS.modalidad,false);
     if(!pv)return `<button class="bw-svc-btn" disabled>
       <div class="bw-svc-btn-name">${nombre}</div>
-      <div class="bw-svc-btn-meta"><span class="bw-no">No disponible ${bwS.modalidad==='Domicilio'?'a domicilio':'en sede'}</span></div>
+      <div class="bw-svc-btn-meta"><span class="bw-no">No disponible ${_bwModTxt(bwS.modalidad)}</span></div>
     </button>`;
     const precio=`$${pv.toLocaleString('es-CO')}`;
     return `<button class="bw-svc-btn${bwS.servicio===nombre&&!bwS._isExtraSvc?' active':''}" onclick="bwPickSvc(${i})">
@@ -2789,7 +2841,7 @@ function bwStep1(c){
       const pv=_bwPrecio(s,bwS.modalidad,true);
       if(!pv){extraRows+=`<button class="bw-svc-btn" disabled>
         <div class="bw-svc-btn-name">${s.servicio}</div>
-        <div class="bw-svc-btn-meta"><span class="bw-no">No disponible ${bwS.modalidad==='Domicilio'?'a domicilio':'en sede'}</span></div>
+        <div class="bw-svc-btn-meta"><span class="bw-no">No disponible ${_bwModTxt(bwS.modalidad)}</span></div>
       </button>`;return;}
       const precio=`$${pv.toLocaleString('es-CO')}`;
       extraRows+=`<button class="bw-svc-btn${bwS._isExtraSvc&&bwS.servicio===s.servicio?' active':''}" onclick="bwPickExtraSvc(${i})">
@@ -2829,7 +2881,7 @@ function bwPickExtraSvc(i){
   bwS._svcDur=60;
   bwS._isExtraSvc=true;
   bwS._cfg=_bwCfgActiva(s.config);bwS._qtyH=1;bwS._qtyP=1;
-  bwS._extraSvcPrice={sede:s.precioSede||0,dom:s.precioDom||0,pct:s.anticipoPct===100?100:50};
+  bwS._extraSvcPrice={sede:s.precioSede||0,dom:s.precioDom||0,vir:s.precioVirtual||0,pct:s.anticipoPct===100?100:50};
   bwS._cachedSlots=null;bwS._slotPage=0;
   bwS.step=2;bwRender();
 }
@@ -2854,12 +2906,13 @@ function kxPrecio(base, cfg, horas, personas, modalidad) {
   horas = Math.min(Math.max(1, parseInt(horas, 10) || 1), maxH);
   personas = Math.min(Math.max(1, parseInt(personas, 10) || 1), maxP);
   var dom = String(modalidad || '').toLowerCase() === 'domicilio';
+  var vir = String(modalidad || '').toLowerCase() === 'virtual';
   function regla(r, n) {
     var m = null;
     (r || []).forEach(function(x) { if (n >= x.desde && (!m || x.desde > m.desde)) m = x; });
     return m;
   }
-  function fijo(r) { return Number(dom ? (r.d || r.s) : (r.s || r.d)) || 0; }
+  function fijo(r) { return Number(vir ? (r.vi || r.s || r.d) : dom ? (r.d || r.s) : (r.s || r.d)) || 0; }
   var hora = base;
   var rh = horas > 1 && cfg.horas ? regla(cfg.horas.reglas, horas) : null;
   if (rh) hora = rh.tipo === 'fijo' && fijo(rh) > 0 ? fijo(rh) : (rh.tipo === 'pct' ? base * (1 - (Number(rh.v) || 0) / 100) : base);
@@ -2892,7 +2945,7 @@ function _bwCfgTxt(c){
 /** Cálculo actual (null si el servicio es de 1 hora / 1 persona) */
 function _bwCalc(){
   if(!bwS._isExtraSvc||!bwS._cfg)return null;
-  const base=_bwPrecio({precioSede:bwS._extraSvcPrice.sede,precioDom:bwS._extraSvcPrice.dom},bwS.modalidad,true);
+  const base=_bwPrecio({precioSede:bwS._extraSvcPrice.sede,precioDom:bwS._extraSvcPrice.dom,precioVirtual:bwS._extraSvcPrice.vir},bwS.modalidad,true);
   return kxPrecio(base,bwS._cfg,bwS._qtyH||1,bwS._qtyP||1,bwS.modalidad);
 }
 function _bwNecesita(){const x=_bwCalc();return x?x.horasAgenda:1;}
@@ -3048,7 +3101,7 @@ function bwStep3(c){
   c.innerHTML=`<button class="bw-back" onclick="bwBack()">← Atrás</button>
   <p class="bw-label">Tus datos</p>
   <div class="bw-summary" style="margin-bottom:1rem">
-    <div class="bw-summary-item"><b>Modalidad</b><span>${bwS.modalidad}</span></div>
+    <div class="bw-summary-item"><b>Modalidad</b><span>${bwS.modalidad==='Virtual'?'💻 Virtual (en línea)':bwS.modalidad}</span></div>
     <div class="bw-summary-item"><b>Servicio</b><span>${bwS.servicio}</span></div>
     <div class="bw-summary-item"><b>Fecha</b><span>${bwFmtSlot()}</span></div>
     ${_bwCalc()?(()=>{const x=_bwCalc();return `<div class="bw-summary-item"><b>Reserva</b><span>${x.personas} ${x.personas===1?'persona':'personas'} · ${x.duracion} ${x.duracion===1?'hora':'horas'}${bwS.slot&&bwS.slot.ts?' (hasta '+_bwHoraFin(bwS.slot.ts,x.horasAgenda)+')':''}</span></div>
@@ -3057,10 +3110,11 @@ function bwStep3(c){
     ${bwS.modalidad==='Sede'&&((bwS._catSel&&bwS._catSel.ciudad)||(bwS.slot&&bwS.slot.ciudad))?`<div class="bw-summary-item"><b>Ciudad</b><span>${_catEsc((bwS._catSel&&bwS._catSel.ciudad)||bwS.slot.ciudad)}${bwS._catSel&&bwS._catSel.pais?', '+_catEsc(bwS._catSel.pais):''}</span></div>`:''}
   </div>
   ${_bwSedeHtml}
+  ${bwS.modalidad==='Virtual'?'<div class="bw-vir-info">💻 <b>Sesión en línea.</b> Cuando se confirme tu pago te enviamos a tu correo el enlace para conectarte (Meet, Zoom u otra plataforma).</div>':''}
   <form class="bw-form" onsubmit="bwSubmit(event)">
     <div class="fg"><label>Nombre completo *</label><input id="bwNombre" class="inp" placeholder="Tu nombre" required value="${bwS.nombre}"></div>
     <div class="fg"><label>Teléfono / WhatsApp *</label><input id="bwTelefono" class="inp" type="tel" placeholder="Ej. 300 123 4567" required value="${bwS.telefono}"></div>
-    <div class="fg"><label>Correo electrónico</label><input id="bwEmail" class="inp" type="email" placeholder="tu@correo.com" value="${bwS.email}"></div>
+    <div class="fg"><label>Correo electrónico${bwS.modalidad==='Virtual'?' * <small style="font-weight:400;color:var(--text-muted)">(ahí te llega el enlace)</small>':''}</label><input id="bwEmail" class="inp" type="email" placeholder="tu@correo.com" ${bwS.modalidad==='Virtual'?'required':''} value="${bwS.email}"></div>
     ${bwS.modalidad==='Domicilio'?`<div class="fg"><label>Dirección de servicio *</label><input id="bwDireccion" class="inp" placeholder="Calle, número, barrio" required value="${bwS.direccion||''}"></div>
     <div class="bw-2col">
       <div class="fg"><label>Ciudad *</label><input id="bwCiudadCli" class="inp" list="dlCiudad" placeholder="Ej. Cali" required autocomplete="address-level2" value="${_catEsc(bwS.ciudadCli||(bwS._catSel&&bwS._catSel.ciudad)||(bwS.slot&&bwS.slot.ciudad)||'')}"></div>
@@ -3109,7 +3163,7 @@ async function bwSubmit(e){
       procedimiento:bwS.servicio,
       colaborador:bwS.slot.colaborador||bwS.profesional||'',
       codigo:bwS._profCodigo||'',
-      ciudad:bwS.modalidad==='Domicilio'&&bwS.ciudadCli?bwS.ciudadCli:(bwS.slot.ciudad||_selectedCity||'Cali'),
+      ciudad:bwS.modalidad==='Virtual'?'Virtual':bwS.modalidad==='Domicilio'&&bwS.ciudadCli?bwS.ciudadCli:(bwS.slot.ciudad||_selectedCity||'Cali'),
       pais:bwS.modalidad==='Domicilio'?(bwS.paisCli||''):'',
       nombre:bwS.nombre,
       email:bwS.email||'',
@@ -3142,7 +3196,7 @@ function bwStep4(c){
   if(bwS._anticipoSrv>0){
     anticipo=bwS._anticipoSrv;                      // v13: calculado por el servidor con el total de la reserva
   }else if(bwS._isExtraSvc&&bwS._extraSvcPrice){
-    const precio=bwS.modalidad==='Domicilio'?bwS._extraSvcPrice.dom:bwS._extraSvcPrice.sede;
+    const precio=_bwExtraPrecio();
     anticipo=Math.round((precio||0)*pctAnt/100);
   }else{
     const svc=SERVICES.find(s=>(s.name||s.nombre||'')=== bwS.servicio);
@@ -3201,7 +3255,7 @@ async function bwPagar(){
     if(bwS._anticipoSrv>0){
       params.set('monto',String(bwS._anticipoSrv));   // el servidor lo recalcula con el total guardado
     }else if(bwS._isExtraSvc&&bwS._extraSvcPrice){
-      const precio=bwS.modalidad==='Domicilio'?bwS._extraSvcPrice.dom:bwS._extraSvcPrice.sede;
+      const precio=_bwExtraPrecio();
       const pct=bwS._extraSvcPrice.pct===100?100:50;
       const anticipo=Math.round((precio||0)*pct/100);
       if(anticipo>0)params.set('monto',anticipo.toString());
@@ -3276,7 +3330,7 @@ function _abrirEventoDirecto(clave,evId){
   fetch(GAS_CONTACT+'?codigo='+encodeURIComponent(clave)+'&profesional='+encodeURIComponent(String(clave).replace(/_/g,' '))+'&action=getTalleresPublicos')
     .then(r=>r.json()).then(d=>{
       const ev=d&&d.ok&&(d.talleres||[]).find(x=>x.id===evId);
-      if(ev&&ev.cupoMax-ev.inscritos>0)abrirInscripcionTaller(ev);
+      if(ev&&_tallerHayCupo(ev))abrirInscripcionTaller(ev);
       else if(ev&&typeof toast==='function')toast('Este evento ya no tiene cupos disponibles.');
     }).catch(()=>{});
 }
