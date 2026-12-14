@@ -506,6 +506,12 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
 .com-extra textarea,.com-extra select{width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font:inherit;font-size:.82rem}
 .com-vid-row{display:flex;gap:6px;align-items:center}
 .com-vid-row select{flex:1}
+.svc-row{flex-wrap:wrap}
+.link-dir{flex-basis:100%;width:100%;margin-top:10px;background:var(--bg2,#f6f1ea);border:1px dashed var(--border);border-radius:10px;padding:10px 12px}
+.link-dir-t{font-weight:600;font-size:.85rem}
+.link-dir-sub{font-size:.76rem;color:var(--text3);margin:2px 0 8px}
+.link-dir-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.link-dir-row input{flex:1;min-width:180px;padding:7px 9px;border:1px solid var(--border);border-radius:7px;font-size:.78rem;background:#fff}
 .com-vid-list{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto}
 .com-vid-opt{display:flex;gap:9px;align-items:center;background:var(--card);border:1.5px solid var(--border);border-radius:9px;padding:6px 8px;cursor:pointer;font-size:.8rem}
 .com-vid-opt.on{border-color:var(--primary,#2e7d32);background:rgba(46,125,50,.06)}
@@ -2488,6 +2494,7 @@ function renderServices() {
       + obsTxt
       + '</div>'
       + '<div class="svc-actions">'
+      + '<button class="btn btn-secondary btn-sm" title="Link para que reserven este servicio directamente" onclick="verLinkDirecto(\'svc\',' + s.row + ',this)">🔗 Link</button>'
       + '<button class="btn btn-secondary btn-sm btn-icon" title="Editar" onclick="showServiceForm(' + s.row + ')">✏️</button>'
       + '<button class="btn btn-danger btn-sm btn-icon" title="Eliminar" onclick="confirmDeleteService(' + s.row + ',\'' + esc(s.servicio).replace(/'/g,'&#39;') + '\')">🗑️</button>'
       + '</div>'
@@ -3290,6 +3297,49 @@ function loadTalleres() {
 }
 
 /** Renderizar lista de talleres */
+
+/* ── v13: LINK DIRECTO de un servicio o evento (para publicarlo en redes, sin comisión) ── */
+function _linkDirecto(tipo, x) {
+  const key = (SESSION && (SESSION.codigo || SESSION.nombre)) || '';
+  const base = 'https://koneksiapp.com/';
+  if (tipo === 'tal') return x.idEvento ? base + '?prof=' + encodeURIComponent(key) + '&ev=' + encodeURIComponent(x.idEvento) : base + '?prof=' + encodeURIComponent(key);
+  return base + '?book=' + encodeURIComponent(key) + '&svc=' + encodeURIComponent(x.servicio || '');
+}
+function verLinkDirecto(tipo, ref, btn) {
+  const x = tipo === 'tal' ? TALLERES[ref] : SERVICES.find(function(s) { return s.row === ref; });
+  if (!x) return;
+  const fila = btn.closest(tipo === 'tal' ? '.taller-list-item' : '.svc-row');
+  const prev = fila.querySelector('.link-dir');
+  document.querySelectorAll('.link-dir').forEach(function(e) { e.remove(); });
+  if (prev) return;                                   // segundo clic: cerrar
+  const link = _linkDirecto(tipo, x);
+  const nombre = tipo === 'tal' ? (x.nombre || x.tipo) : x.servicio;
+  const texto = (tipo === 'tal' ? '🎓 Inscríbete en «' : '🌿 Reserva aquí «') + nombre + '»: ' + link;
+  const box = document.createElement('div');
+  box.className = 'link-dir';
+  box.innerHTML = '<div class="link-dir-t">🔗 Link directo para publicar en tus redes</div>'
+    + '<div class="link-dir-sub">' + (tipo === 'tal'
+        ? 'Quien lo abra llega directo a la inscripción de este evento.'
+        : 'Quien lo abra llega directo a reservar este servicio contigo, sin pasar por tu perfil.')
+    + ' No genera comisiones.' + (tipo === 'tal' && !x.idEvento ? ' <b>Este evento es antiguo: el link abre tu perfil con tus eventos.</b>' : '') + '</div>'
+    + '<div class="link-dir-row"><input readonly value="' + esc(link) + '" onclick="this.select()">'
+    + '<button class="btn btn-primary btn-sm" type="button">📋 Copiar</button></div>'
+    + '<div class="link-dir-row">'
+    + '<a class="btn btn-secondary btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(texto) + '">💬 WhatsApp</a>'
+    + '<a class="btn btn-secondary btn-sm" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link) + '">📘 Facebook</a>'
+    + (navigator.share ? '<button class="btn btn-secondary btn-sm" type="button" data-share>📤 Compartir</button>' : '')
+    + '<a class="btn btn-secondary btn-sm" target="_blank" rel="noopener" href="' + esc(link) + '">👁️ Probar</a></div>';
+  fila.appendChild(box);
+  const inp = box.querySelector('input'), bc = box.querySelector('.btn-primary');
+  bc.onclick = function() {
+    const ok = function() { bc.textContent = '✅ ¡Copiado!'; setTimeout(function() { bc.textContent = '📋 Copiar'; }, 2200); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(ok).catch(function() { inp.select(); document.execCommand('copy'); ok(); });
+    else { inp.select(); document.execCommand('copy'); ok(); }
+  };
+  const bs = box.querySelector('[data-share]');
+  if (bs) bs.onclick = function() { navigator.share({ title: nombre, text: texto.replace(': ' + link, ''), url: link }).catch(function() {}); };
+}
+
 function renderTalleres() {
   const wrap = document.getElementById('talleresListWrap');
   if (!wrap) return;
@@ -3328,6 +3378,7 @@ function renderTalleres() {
       + '</div>'
       + '<div style="display:flex;gap:6px;align-items:flex-start;flex-shrink:0">'
       + '<span class="taller-badge ' + badgeClass + '">' + badgeText + '</span>'
+      + '<button class="btn btn-secondary btn-sm" title="Link para que se inscriban directamente" onclick="verLinkDirecto(\'tal\',' + idx + ',this)">🔗 Link</button>'
       + '<button class="btn btn-secondary btn-sm" title="Ver inscritos" onclick="verInscritos(' + idx + ')">👥 Inscritos</button>'
       + '<button class="btn btn-secondary btn-sm btn-icon" title="Editar evento" onclick="editarTaller(' + idx + ')">✏️</button>'
       + '<button class="btn btn-danger btn-sm btn-icon" title="Eliminar evento" onclick="confirmarEliminarTaller(' + (t.row || idx) + ',\'' + esc(t.nombre || t.tipo).replace(/'/g,'&#39;') + '\')">🗑️</button>'

@@ -1671,6 +1671,9 @@ async function loadTeam(){
       const found=_buscarProf(pname);
       if(found){
         setTimeout(()=>openTeamModal(found,found.fotoPerfil||_PHOTO_FALLBACK[found.name.split(' ')[0].toLowerCase()]||null),450);
+      }else if(window._evToOpen){
+        // v14.3: el profesional no está en el equipo visible → abrir el evento directamente
+        const evId=window._evToOpen;window._evToOpen=null;_abrirEventoDirecto(pname,evId);
       }
     }
     if(window._bookToOpen){
@@ -1692,6 +1695,9 @@ async function loadTeam(){
               if(bwS.step===1)bwRender();
             }
           }).catch(()=>{});
+      }else{
+        // v14.3: el profesional no está en el equipo visible → buscar en el catálogo
+        const svc=window._svcToPick||'';window._svcToPick=null;_abrirServicioDirecto(bname,svc);
       }
     }
   }catch(e){
@@ -3255,6 +3261,25 @@ function _getRef(){
     history.replaceState(null,'',window.location.pathname+(q?'?'+q:'')+window.location.hash);
   }
 })();
+/* v14.3: links directos (?book=k01&svc=… · ?prof=k01&ev=ID) aunque el profesional no aparezca en «Equipo» */
+function _abrirServicioDirecto(clave,svc){
+  _catLoad().then(()=>{
+    const k=_catNs(String(clave).replace(/[_+]+/g,' '));
+    const P=Object.values(_catData.profesionales||{});
+    const p=P.find(x=>_catNs(x.codigo)===k)||P.find(x=>_catNs(String(x.nombre).replace(/_/g,' '))===k);
+    if(!p){openBookingWizard();return;}
+    openBookingWizard({catProf:p.codigo});
+    if(svc){const it=_catItems().find(x=>x.tipo==='prof'&&_catNs(x.codigo)===_catNs(p.codigo)&&_catNs(x.nombre)===_catNs(svc));if(it)bwCatPick(it.k);}
+  }).catch(()=>openBookingWizard());
+}
+function _abrirEventoDirecto(clave,evId){
+  fetch(GAS_CONTACT+'?codigo='+encodeURIComponent(clave)+'&profesional='+encodeURIComponent(String(clave).replace(/_/g,' '))+'&action=getTalleresPublicos')
+    .then(r=>r.json()).then(d=>{
+      const ev=d&&d.ok&&(d.talleres||[]).find(x=>x.id===evId);
+      if(ev&&ev.cupoMax-ev.inscritos>0)abrirInscripcionTaller(ev);
+      else if(ev&&typeof toast==='function')toast('Este evento ya no tiene cupos disponibles.');
+    }).catch(()=>{});
+}
 /* Busca un profesional por código (k01), nombre exacto o parte del nombre */
 function _buscarProf(q){
   const n=s=>(s||'').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[_+\-]+/g,' ').replace(/\s+/g,' ').trim();
