@@ -1704,7 +1704,7 @@ async function loadTeam(){
               bwS._extraServices=d.services;
               if(d.dirSede)bwS._profDirSede=d.dirSede;
               if(d.trabajaEnKoneksi!==undefined)bwS._trabajaEnKoneksi=d.trabajaEnKoneksi!==false;
-              if(bwS.step===1)bwRender();
+              if(bwS.step<=1&&!document.getElementById('bookingWizard').hidden)bwRender();   // v15.1: también el paso de modalidad (Virtual)
             }
           }).catch(()=>{});
       }else{
@@ -1868,6 +1868,9 @@ async function _loadProfExtras(profName,codigo){
     if(el){
       if(d.ok&&d.services&&d.services.length){
         window._bwPresel.extraServices=d.services;
+        // v15.1: si ya abrieron la reserva con este profesional, actualizar modalidades y servicios
+        const _wz=document.getElementById('bookingWizard');
+        if(_wz&&!_wz.hidden&&bwS.profesional===window._bwPresel.profesional&&!bwS._extraServices){bwS._extraServices=d.services;if(bwS.step<=1)bwRender();}
         window._bwPresel.dirSede=d.dirSede||'';
         window._bwPresel.trabajaEnKoneksi=d.trabajaEnKoneksi!==false;
         // Mostrar dirección de Koneksi en el encabezado solo si trabaja en Koneksi
