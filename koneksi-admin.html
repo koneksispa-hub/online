@@ -95,6 +95,20 @@ main{padding:24px 0 60px}
 .b-on{background:var(--ok-lt);color:var(--ok)}
 .stars{color:#E0A526;letter-spacing:1px}
 
+/* v6: mensajes sin responder */
+.pend-badge{background:var(--err,#c62828);color:#fff;border-radius:20px;font-size:.68rem;padding:1px 7px;margin-left:3px}
+.card.pend{padding:14px 16px;margin-top:12px;border-left:4px solid var(--caramel,#BF9B6F)}
+.card.pend.urg{border-left-color:var(--err,#c62828);background:#fff8f8}
+.pend-t{font-size:.8rem;color:var(--muted)}
+.card.pend.urg .pend-t{color:var(--err,#c62828)}
+.pend-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0;font-size:.86rem}
+.pend-g small{display:block;font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.pend-msg{background:var(--bg,#FAF4EC);border-radius:9px;padding:8px 12px;margin-top:7px;white-space:pre-wrap;font-size:.87rem}
+.pend-msg small{display:block;font-size:.7rem;color:var(--muted)}
+.pend-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.pend-acts .mut,.pend-g .mut{color:var(--muted);font-size:.78rem}
+.btn.pend-mail{background:#1a73e8;color:#fff;text-decoration:none}
+.btn.pend-wa{background:#128C7E;color:#fff;text-decoration:none}
 /* v5: bienvenida */
 .bienv-box{background:var(--ok-lt,#e8f5e9);border:1px solid #b7dfbf;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:.86rem}
 .bienv-box small{display:block;color:var(--muted);margin-top:4px;font-size:.78rem}
@@ -217,6 +231,7 @@ select.ver{padding:5px 8px;border-radius:8px;border:1.5px solid var(--border);ba
       <button class="tab" data-v="profesionales">👥 Profesionales</button>
       <button class="tab" data-v="informe">💰 Informe de ingresos</button>
       <button class="tab" data-v="comisiones">🤝 Comisiones del mes</button>
+      <button class="tab" data-v="pendientes">💬 Sin responder <span class="pend-badge" id="pendBadge" hidden></span></button>
       <button class="tab" data-v="valoraciones">⭐ Valoraciones</button>
       <button class="tab" data-v="config">⚙️ Configuración</button>
     </div>
@@ -283,6 +298,16 @@ select.ver{padding:5px 8px;border-radius:8px;border:1.5px solid var(--border);ba
         </div>
       </div>
       <div id="comArea"><p class="empty">Elige un mes y presiona <b>Generar</b>.</p></div>
+    </section>
+
+    <!-- MENSAJES SIN RESPONDER (v6) -->
+    <section class="view" id="v-pendientes" hidden>
+      <div class="sec-h">
+        <div><h2>Mensajes sin responder</h2><p>Conversaciones del chat donde el último mensaje es del cliente (hace más de 1 hora). Los botones abren un recordatorio ya escrito para el profesional, sin los datos de contacto del cliente. Cada mañana llega por correo junto con el informe diario, solo si hay pendientes.</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-o btn-sm" onclick="loadPendientes()">🔄 Actualizar</button>
+        <button class="btn btn-d btn-sm" id="btnPendMail" onclick="pendEmail()">✉️ Enviar por correo</button></div>
+      </div>
+      <div id="pendArea"><p class="empty">Cargando…</p></div>
     </section>
 
     <!-- VALORACIONES -->
@@ -411,7 +436,7 @@ $('loginForm').addEventListener('submit', async e => {
 });
 function logout() {
   try { sessionStorage.removeItem('kx_admin'); } catch (_) {}
-  SES = null; D = null; REP = null; COMM = null;
+  SES = null; D = null; REP = null; COMM = null; PEND = null;
   $('app').hidden = true; $('login').hidden = false; $('lgClave').value = ''; $('lgClave').type = 'password'; $('lgEye').querySelector('.eye-on').hidden = false; $('lgEye').querySelector('.eye-off').hidden = true;
 }
 (function restore() {
@@ -425,6 +450,7 @@ function showView(v) {
   document.querySelectorAll('.view').forEach(s => s.hidden = s.id !== 'v-' + v);
   if (v === 'informe' && !REP) loadReport();
   if (v === 'comisiones' && !COMM) loadComMes();
+  if (v === 'pendientes' && !PEND) loadPendientes();
 }
 
 async function startApp() {
@@ -859,6 +885,45 @@ async function comEmail() {
   if (!confirm('¿Enviar el informe de comisiones de ' + m + ' a koneksispa@gmail.com y a los super usuarios?')) return;
   const b = $('btnComMail'); b.disabled = true; b.textContent = 'Enviando…';
   try { const r = await api('sendComisionesMes', m); toast('Informe enviado a ' + r.enviadoA.join(', '), 'ok'); }
+  catch (err) { toast(err.message, 'err'); }
+  finally { b.disabled = false; b.textContent = '✉️ Enviar por correo'; }
+}
+
+/* ═════════════ MENSAJES SIN RESPONDER (v6) ═════════════ */
+let PEND = null;
+async function loadPendientes() {
+  $('pendArea').innerHTML = '<div class="loading"><div class="spin"></div>Revisando conversaciones…</div>';
+  try { PEND = await api('getMensajesPendientes'); renderPendientes(); }
+  catch (err) { $('pendArea').innerHTML = '<div class="msg err">' + esc(err.message) + '</div>'; }
+}
+function _tEsp(h) { if (h < 24) return h + (h === 1 ? ' hora' : ' horas'); const d = Math.floor(h / 24); return d + (d === 1 ? ' día' : ' días'); }
+function renderPendientes() {
+  const R = PEND, b = $('pendBadge');
+  if (b) { b.textContent = R.total || ''; b.hidden = !R.total; }
+  if (!R.total) { $('pendArea').innerHTML = '<div class="card empty">🎉 No hay conversaciones esperando respuesta.</div>'; return; }
+  $('pendArea').innerHTML = '<div class="kpis"><div class="card kpi"><div class="l">Conversaciones sin responder</div><div class="v">' + R.total + '</div></div>'
+    + '<div class="card kpi"><div class="l">Profesionales</div><div class="v">' + R.profesionales + '</div></div>'
+    + '<div class="card kpi"><div class="l">Más de 24 horas</div><div class="v" style="color:var(--err)">' + R.pendientes.filter(x => x.horas >= 24).length + '</div></div></div>'
+    + R.pendientes.map((x, i) => '<div class="card pend' + (x.horas >= 24 ? ' urg' : '') + '">'
+      + '<div class="pend-t">⏳ Esperando hace <b>' + _tEsp(x.horas) + '</b> · desde ' + esc(x.desde) + (x.respondidoAntes ? ' · ya había conversación' : ' · primer mensaje') + '</div>'
+      + '<div class="pend-g"><div><small>Cliente</small><b>' + esc(x.cliente) + '</b><br><a href="mailto:' + esc(x.correoCliente) + '">' + esc(x.correoCliente) + '</a></div>'
+      + '<div><small>Le preguntó a</small><b>' + esc(x.profesional) + '</b>' + (x.codigo ? ' (' + esc(x.codigo) + ')' : '') + '<br><span class="mut">' + esc(x.correoProf || 'sin correo') + (x.telefonoProf ? ' · ' + esc(x.telefonoProf) : ' · sin teléfono') + '</span></div>'
+      + (x.servicio ? '<div><small>Servicio</small>' + esc(x.servicio) + '</div>' : '') + '</div>'
+      + x.mensajes.map(m => '<div class="pend-msg"><small>' + esc(m.fecha) + '</small>' + esc(m.texto) + '</div>').join('')
+      + '<div class="pend-acts">'
+      + (x.mailto ? '<a class="btn btn-sm pend-mail" href="' + esc(x.mailto) + '">✉️ Recordar por correo</a>' : '<span class="mut">Sin correo del profesional</span>')
+      + (x.whatsapp ? '<a class="btn btn-sm pend-wa" target="_blank" rel="noopener" href="' + esc(x.whatsapp) + '">💬 Recordar por WhatsApp</a>' : '<span class="mut">Sin teléfono del profesional</span>')
+      + '<button class="btn btn-o btn-sm" onclick="copiarRecordatorio(' + i + ',this)">📋 Copiar mensaje</button></div></div>').join('');
+}
+function copiarRecordatorio(i, btn) {
+  const t = PEND.pendientes[i].recordatorio;
+  const ok = () => { btn.textContent = '✅ Copiado'; setTimeout(() => btn.textContent = '📋 Copiar mensaje', 2000); };
+  if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok).catch(() => prompt('Copia el mensaje:', t)); else prompt('Copia el mensaje:', t);
+}
+async function pendEmail() {
+  if (!confirm('¿Enviar el informe de mensajes sin responder a koneksispa@gmail.com y a los super usuarios?')) return;
+  const b = $('btnPendMail'); b.disabled = true; b.textContent = 'Enviando…';
+  try { const r = await api('sendMensajesPendientes'); toast('Informe enviado (' + r.total + ' pendientes) a ' + r.enviadoA.join(', '), 'ok'); }
   catch (err) { toast(err.message, 'err'); }
   finally { b.disabled = false; b.textContent = '✉️ Enviar por correo'; }
 }
