@@ -173,6 +173,12 @@ footer{text-align:center;font-size:.76rem;color:var(--text-muted);padding:1rem 1
   .app-bar-in{align-items:flex-start}
 }
 footer a{color:inherit}
+/* v14: compartir */
+.btn-share{background:linear-gradient(45deg,#f09433,#dc2743 50%,#bc1888);color:#fff;border:0}
+.btn-share:hover,.btn-share:focus{background:linear-gradient(45deg,#f09433,#dc2743 50%,#bc1888);color:#fff;filter:brightness(1.08)}
+.btn-share.kxs-listo{background:#2e7d32;animation:kxsPulso 1.2s ease-in-out infinite}
+@keyframes kxsPulso{50%{transform:scale(1.04)}}
+.vid-acts{flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -623,12 +629,13 @@ function tarjeta(p, i) {
     gana = 'Ganas ' + [p.precioSede ? cop(p.ganaSede) + ' (sede)' : '', p.precioDom ? cop(p.ganaDom) + ' (domicilio)' : ''].filter(Boolean).join(' · ') + ' por reserva pagada';
   }
   const _L = (p.videos && p.videos.length) ? p.videos : (p.video ? [p.video] : []);
+  const _sh = function(v) { return '<button class="btn btn-sm btn-share" onclick="compartirComercial(this,\'' + esc(v.id) + '\',textoCompartir(PROMOS[' + i + ']))">📲 Compartir en WhatsApp, Instagram o TikTok</button>'; };
   const _uno = function(v) {
     return v.tipo === 'imagen'
     ? '<a class="vid" style="display:block;background:#f6efe6" href="' + esc(v.ver) + '" target="_blank" rel="noopener" aria-label="Ver imagen comercial"><img src="' + esc(v.thumb) + '" alt="Imagen comercial" loading="lazy" style="opacity:1;object-fit:contain;background:#f6efe6" onerror="this.style.visibility=\'hidden\'"></a>'
-      + '<div class="vid-acts"><a class="btn btn-sm" href="' + esc(v.descargar) + '" target="_blank" rel="noopener">⬇ Descargar imagen</a><span style="font-size:.74rem;color:var(--text-muted);align-self:center">' + (v.mb ? v.mb + ' MB' : '') + '</span></div>'
+      + '<div class="vid-acts"><a class="btn btn-sm" href="' + esc(v.descargar) + '" target="_blank" rel="noopener">⬇ Descargar imagen</a>' + _sh(v) + '<span style="font-size:.74rem;color:var(--text-muted);align-self:center">' + (v.mb ? v.mb + ' MB' : '') + '</span></div>'
     : '<div class="vid" data-src="' + esc(v.ver) + '" onclick="verVideo(this)" role="button" tabindex="0" aria-label="Ver video comercial"><img src="' + esc(v.thumb) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"><span class="play"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></div>'
-      + '<div class="vid-acts"><a class="btn btn-sm" href="' + esc(v.descargar) + '" target="_blank" rel="noopener">⬇ Descargar video</a><span style="font-size:.74rem;color:var(--text-muted);align-self:center">' + (v.mb ? v.mb + ' MB' : '') + '</span></div>';
+      + '<div class="vid-acts"><a class="btn btn-sm" href="' + esc(v.descargar) + '" target="_blank" rel="noopener">⬇ Descargar video</a>' + _sh(v) + '<span style="font-size:.74rem;color:var(--text-muted);align-self:center">' + (v.mb ? v.mb + ' MB' : '') + '</span></div>';
   };
   const video = _L.length
     ? (_L.length > 1 ? '<div style="font-size:.78rem;font-weight:600;color:var(--text-mid);margin-bottom:.45rem">' + _L.length + ' comerciales para descargar</div>' : '')
@@ -674,6 +681,65 @@ function copiar(i, conMensaje) {
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok).catch(() => { fb(t); ok(); });
   else { fb(t); ok(); }
 }
+/* ═════════ v14: compartir comerciales directo en Instagram / TikTok (hoja de compartir del celular) ═════════ */
+const _KXS = {};                                    // id del comercial → archivo ya preparado
+function _kxsMovil() { return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)); }
+function _kxsSoporta() {
+  try { return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [new File([new Blob(['x'])], 'x.jpg', { type: 'image/jpeg' })] })); } catch (e) { return false; }
+}
+function _kxsCopiar(t) {
+  const fbk = () => { const a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) {} a.remove(); };
+  try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).catch(fbk); else fbk(); } catch (e) { fbk(); }
+}
+async function _kxsBajar(id, prog) {
+  const partes = []; let off = 0, d = null;
+  while (off !== null) {
+    const r = await fetch(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: 'comercialParte', args: [id, off] }) });
+    d = await r.json();
+    if (!d.ok) throw new Error(d.error || 'No se pudo preparar el archivo');
+    const bin = atob(d.b64), u = new Uint8Array(bin.length);
+    for (let k = 0; k < bin.length; k++) u[k] = bin.charCodeAt(k);
+    partes.push(u);
+    off = d.siguiente;
+    prog(Math.round(((off === null ? d.size : off) / d.size) * 100));
+  }
+  let nombre = String(d.nombre || 'comercial').replace(/[^\w.\- ]/g, '') || 'comercial';
+  const ext = { 'video/mp4': '.mp4', 'video/quicktime': '.mov', 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif' }[d.mime] || '';
+  if (ext && !/\.\w{2,4}$/.test(nombre)) nombre += ext;
+  return new File(partes, nombre, { type: d.mime });
+}
+/** Botón «📲 Compartir»: copia mensaje + link y abre la hoja de compartir con el video o la imagen. */
+async function compartirComercial(btn, id, texto) {
+  if (btn.dataset.busy) return;
+  if (!_kxsMovil() || !_kxsSoporta()) {
+    toast('Para compartir directo en WhatsApp, Instagram o TikTok abre esta página desde tu celular. Desde el computador usa ⬇ Descargar.');
+    return;
+  }
+  if (texto) _kxsCopiar(texto);
+  let file = _KXS[id];
+  if (!file) {
+    const orig = btn.innerHTML; btn.dataset.busy = '1'; btn.textContent = '⏳ Preparando 0%';
+    try { file = await _kxsBajar(id, p => { btn.textContent = '⏳ Preparando ' + p + '%'; }); _KXS[id] = file; }
+    catch (e) { toast(e.message); btn.innerHTML = orig; delete btn.dataset.busy; return; }
+    btn.innerHTML = orig; delete btn.dataset.busy;
+    if (!navigator.canShare({ files: [file] })) { toast('Tu celular no permite compartir este tipo de archivo. Usa ⬇ Descargar.'); return; }
+  }
+  try {
+    await navigator.share({ files: [file] });
+    btn.classList.remove('kxs-listo'); btn.innerHTML = btn.dataset.txt || btn.innerHTML;
+  } catch (e) {
+    if (e.name === 'AbortError') return;                      // la persona cerró la hoja de compartir
+    if (e.name === 'NotAllowedError') {                       // el celular pide un toque nuevo después de preparar
+      btn.dataset.txt = btn.dataset.txt || btn.innerHTML;
+      btn.classList.add('kxs-listo'); btn.innerHTML = '✅ Listo · toca para compartir';
+      toast('Archivo listo. Toca otra vez el botón y elige Instagram, TikTok o WhatsApp.');
+      return;
+    }
+    toast('No se pudo compartir: ' + e.message);
+  }
+  if (texto) toast('El mensaje y tu link quedaron copiados: pégalos en la descripción o en un sticker de enlace.');
+}
+
 function fb(t) { const a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) {} a.remove(); }
 
 /* ── comisiones ─────────────────────────────────────────── */
