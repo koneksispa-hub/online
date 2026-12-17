@@ -635,6 +635,10 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
 .btn-share:hover,.btn-share:focus{background:linear-gradient(45deg,#f09433,#dc2743 50%,#bc1888);color:#fff;filter:brightness(1.08)}
 .btn-share.kxs-listo{background:#2e7d32;animation:kxsPulso 1.2s ease-in-out infinite}
 @keyframes kxsPulso{50%{transform:scale(1.04)}}
+/* v15.1: recuperar contraseña */
+.rc-info{background:rgba(191,155,111,.15);border-radius:10px;padding:10px 12px;font-size:.84rem;line-height:1.45;margin:0 0 14px;color:var(--text2,#6b5a4a)}
+.rc-msg{font-size:.84rem;min-height:1.2em;margin:4px 0 10px;line-height:1.4}
+.rc-msg.ok{color:#2e7d32}.rc-msg.err{color:#b3261e}
 </style>
 </head>
 <body>
@@ -719,6 +723,25 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
         </div>
       </div>
       <button type="submit" class="btn btn-primary btn-full" id="loginBtn">Ingresar</button>
+      <p style="text-align:center;margin-top:14px;font-size:.85rem"><a href="#" onclick="verRecuperar('olvide');return false" style="color:var(--accent,#A07845)">¿Olvidaste tu contraseña?</a></p>
+    </form>
+
+    <!-- v15.1: recuperar contraseña -->
+    <form id="olvideForm" onsubmit="enviarOlvide(event)" style="display:none">
+      <p class="rc-info">Escribe el correo con el que ingresas al portal y te enviaremos un enlace para crear una contraseña nueva (vence en 60 minutos).</p>
+      <div class="field"><label>Correo electrónico</label><input type="email" id="olvideEmail" placeholder="tu@correo.com" required autocomplete="email"></div>
+      <div id="olvideMsg" class="rc-msg"></div>
+      <button type="submit" class="btn btn-primary btn-full" id="olvideBtn">Enviar enlace</button>
+      <p style="text-align:center;margin-top:14px;font-size:.85rem"><a href="#" onclick="verRecuperar('login');return false" style="color:var(--accent,#A07845)">← Volver a ingresar</a></p>
+    </form>
+
+    <form id="resetForm" onsubmit="enviarReset(event)" style="display:none">
+      <p class="rc-info">Crea tu nueva contraseña: mínimo 8 caracteres, con letras y números. Nadie en Koneksi podrá verla.</p>
+      <div class="field"><label>Nueva contraseña</label><div class="pass-wrap"><input type="password" id="resetPass" required autocomplete="new-password"><button type="button" class="toggle-pass" onclick="togglePass('resetPass')" tabindex="-1" aria-label="Mostrar contraseña"><svg id="eye-resetPass" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+      <div class="field"><label>Repite la contraseña</label><input type="password" id="resetPass2" required autocomplete="new-password"></div>
+      <div id="resetMsg" class="rc-msg"></div>
+      <button type="submit" class="btn btn-primary btn-full" id="resetBtn">Guardar contraseña</button>
+      <p style="text-align:center;margin-top:14px;font-size:.85rem"><a href="#" onclick="verRecuperar('login');return false" style="color:var(--accent,#A07845)">← Volver a ingresar</a></p>
     </form>
   </div>
 </div>
@@ -1605,6 +1628,49 @@ function _forzarCambioClave() {
   ov.style.display = 'flex';
   setTimeout(function() { document.getElementById('fcNew').focus(); }, 50);
 }
+
+/* v15.1: recuperar contraseña */
+let RESET_TOKEN = '';
+function verRecuperar(v) {
+  const titulos = { login: 'Inicia sesión en tu portal', olvide: 'Recupera tu contraseña', reset: 'Crea una nueva contraseña' };
+  document.getElementById('loginForm').style.display = v === 'login' ? '' : 'none';
+  document.getElementById('olvideForm').style.display = v === 'olvide' ? '' : 'none';
+  document.getElementById('resetForm').style.display = v === 'reset' ? '' : 'none';
+  const t = document.querySelector('#loginScreen .login-title'); if (t) t.textContent = titulos[v];
+  if (v === 'olvide') { const e = document.getElementById('loginEmail').value.trim(); if (e) document.getElementById('olvideEmail').value = e; document.getElementById('olvideMsg').textContent = ''; }
+}
+function _rcMsg(id, txt, tipo) { const m = document.getElementById(id); m.textContent = txt; m.className = 'rc-msg ' + (tipo || ''); }
+function enviarOlvide(e) {
+  e.preventDefault();
+  const correo = document.getElementById('olvideEmail').value.trim(), btn = document.getElementById('olvideBtn');
+  btn.disabled = true; btn.textContent = 'Enviando…';
+  runGAS('profOlvide', [correo], function(r) {
+    btn.disabled = false; btn.textContent = 'Enviar enlace';
+    if (r) _rcMsg('olvideMsg', r.msg, 'ok');
+  });
+}
+function enviarReset(e) {
+  e.preventDefault();
+  const a = document.getElementById('resetPass').value.trim(), b = document.getElementById('resetPass2').value.trim();
+  if (a !== b) { _rcMsg('resetMsg', 'Las contraseñas no coinciden', 'err'); return; }
+  if (a.length < 8 || !/[A-Za-zÁÉÍÓÚáéíóúÑñ]/.test(a) || !/\d/.test(a)) { _rcMsg('resetMsg', 'Usa mínimo 8 caracteres, con letras y números', 'err'); return; }
+  const btn = document.getElementById('resetBtn'); btn.disabled = true; btn.textContent = 'Guardando…';
+  runGAS('profReset', [RESET_TOKEN, a], function(r) {
+    btn.disabled = false; btn.textContent = 'Guardar contraseña';
+    if (!r) return;
+    RESET_TOKEN = '';
+    history.replaceState(null, '', location.pathname);
+    document.getElementById('loginEmail').value = r.correo || '';
+    document.getElementById('loginPass').value = '';
+    verRecuperar('login');
+    toast(r.msg || 'Contraseña actualizada. Ya puedes ingresar.', 'ok');
+    document.getElementById('loginPass').focus();
+  });
+}
+(function() {
+  const t = new URLSearchParams(location.search).get('reset');
+  if (t) { RESET_TOKEN = t; document.addEventListener('DOMContentLoaded', function() { verRecuperar('reset'); }); if (document.readyState !== 'loading') verRecuperar('reset'); }
+})();
 
 function enterDashboard() {
   document.getElementById('loginScreen').style.display   = 'none';
