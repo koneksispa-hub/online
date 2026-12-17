@@ -155,6 +155,12 @@ button{cursor:pointer;border:none;background:none;font-family:inherit}
 footer{background:var(--espresso);color:rgba(255,255,255,.55);padding-block:2rem;text-align:center;font-size:.8rem}
 footer a{color:var(--caramel);text-decoration:none}
 footer a:hover{text-decoration:underline}
+.kx-consent-u{background:rgba(191,155,111,.12);border:1px solid rgba(191,155,111,.35);border-radius:14px;padding:1rem 1.1rem;margin:1rem 0 1.2rem;font-size:.85rem;line-height:1.5}
+.kx-consent-u p{margin:0 0 .6rem;color:var(--text-muted,#9A7060)}
+.kx-consent-u label{display:flex;gap:.55rem;align-items:flex-start;margin:.45rem 0;cursor:pointer}
+.kx-consent-u input{width:18px;height:18px;flex:none;margin-top:.15rem;accent-color:#A07845}
+.kx-consent-u a{color:#A07845}
+footer .legal-id{display:flex;flex-direction:column;gap:.15rem;margin-top:.6rem;font-size:.74rem}
 
 /* REQUIRED BADGE */
 .req-legend{font-size:.77rem;color:var(--text-muted);margin-bottom:2rem}
@@ -230,10 +236,8 @@ footer a:hover{text-decoration:underline}
           <select id="tipoDocumento" name="tipoDocumento" required>
             <option value="" selected disabled>Selecciona una opción</option>
             <option value="Cédula de ciudadanía">Cédula de ciudadanía</option>
-            <option value="Tarjeta de identidad">Tarjeta de identidad</option>
             <option value="Cédula de extranjería">Cédula de extranjería</option>
             <option value="Pasaporte">Pasaporte</option>
-            <option value="Registro civil">Registro civil</option>
           </select>
         </div>
         <div class="fg">
@@ -327,6 +331,10 @@ footer a:hover{text-decoration:underline}
         <textarea id="procedimientos" name="procedimientos" placeholder="Ej: Masaje relajante sueco, chocoterapia, reflexología podal, masaje descontracturante, piedras calientes..." required rows="4"></textarea>
         <span class="fg-hint">Lista todos los procedimientos que ofreces, separados por coma.</span>
       </div>
+      <div class="fg">
+        <label for="tarjetaProf">Tarjeta profesional o registro ReTHUS <span style="font-weight:400;color:var(--text-muted,#9A7060)">(obligatorio si eres psicólogo, enfermero u otro profesional de la salud)</span></label>
+        <input type="text" id="tarjetaProf" name="tarjetaProf" maxlength="60" placeholder="Ej: TP 12345 del Colegio Colombiano de Psicólogos">
+      </div>
 
       <!-- REDES SOCIALES -->
       <div class="fg">
@@ -414,6 +422,13 @@ footer a:hover{text-decoration:underline}
         Una vez recibida tu solicitud, el equipo de Koneksi la revisará. <strong>En un plazo máximo de 3 días hábiles</strong> te contactaremos al correo y/o WhatsApp que indicaste para informarte sobre los siguientes pasos del proceso de vinculación.</p>
     </div>
 
+    <!-- AUTORIZACIONES (Ley 1581 de 2012) -->
+    <div class="kx-consent-u">
+      <p>Alexander Franco Ávila (Koneksi), NIT 94.531.114-1, Cali, tratará tus datos, tu foto y tus certificados para evaluar tu solicitud y contactarte. Puedes conocer, actualizar, rectificar y suprimir tus datos o revocar la autorización en koneksispa@gmail.com. <a href="https://koneksiapp.com/politica-privacidad" target="_blank" rel="noopener">Política de Tratamiento de Datos</a>.</p>
+      <label><input type="checkbox" id="ckMayor"> <span><b>(Obligatoria)</b> Declaro que soy mayor de edad y que la información y los certificados que envío son verdaderos.</span></label>
+      <label><input type="checkbox" id="ckDatosU"> <span><b>(Obligatoria)</b> Autorizo a Alexander Franco Ávila (Koneksi) a tratar mis datos personales, mi foto y mis certificados para evaluar mi solicitud y contactarme, según la <a href="https://koneksiapp.com/politica-privacidad" target="_blank" rel="noopener">Política de Tratamiento de Datos</a>. Si mi solicitud no es aprobada, mis datos se eliminarán en un plazo máximo de 6 meses.</span></label>
+    </div>
+
     <!-- SUBMIT -->
     <div class="submit-wrap">
       <button type="submit" class="btn-submit" id="submitBtn">
@@ -427,6 +442,7 @@ footer a:hover{text-decoration:underline}
 
 <footer>
   <p>© 2026 Koneksi · Cali, Valle del Cauca &nbsp;·&nbsp; <a href="https://koneksiapp.com/">koneksiapp.com</a></p>
+  <div class="legal-id" data-kx-legal><span>Alexander Franco Ávila — Koneksi · NIT 94.531.114-1 · Calle 51 # 15A-13, Chapinero, Cali · Tel. 318 809 7131</span></div>
 </footer>
 
 <script>
@@ -635,6 +651,15 @@ document.getElementById('joinForm').addEventListener('submit', async function(e)
     document.getElementById('numDocumento').focus();
     return;
   }
+  if (!document.getElementById('ckMayor').checked || !document.getElementById('ckDatosU').checked) {
+    showMsg('Para enviar la solicitud debes declarar que eres mayor de edad y autorizar el tratamiento de tus datos.', 'err');
+    return;
+  }
+  if (/psic|enferm|fisioter|nutric|médic|medic|odont|fonoaud|terapeuta ocupacional/i.test(proced) && !document.getElementById('tarjetaProf').value.trim()) {
+    showMsg('Por los servicios que indicas, escribe tu número de tarjeta profesional o registro ReTHUS.', 'err');
+    document.getElementById('tarjetaProf').focus();
+    return;
+  }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     showMsg('El correo electrónico no es válido.', 'err');
     return;
@@ -699,7 +724,11 @@ document.getElementById('joinForm').addEventListener('submit', async function(e)
     observaciones:    document.getElementById('observaciones').value.trim(),
     certificados:     certs,
     foto:             fotoPayload,
-    fechaEnvio:       new Date().toLocaleString('es-CO', { timeZone: 'America/Bogota' })
+    fechaEnvio:       new Date().toLocaleString('es-CO', { timeZone: 'America/Bogota' }),
+    tarjetaProfesional: document.getElementById('tarjetaProf').value.trim(),
+    mayorEdad:        true,
+    consentimiento:   { datos: true, mayorEdad: true, versionPolitica: (window.KX_LEGAL || {}).versionPolitica || 'P-2.0',
+                        fechaCliente: new Date().toISOString(), navegador: String(navigator.userAgent || '').slice(0, 200) }
   };
 
   /* Envío */
@@ -719,5 +748,6 @@ document.getElementById('joinForm').addEventListener('submit', async function(e)
   }
 });
 </script>
+<script src="kx-legal.js"></script>
 </body>
 </html>

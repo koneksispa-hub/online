@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Peticiones, quejas y reclamos | Koneksi</title>
+<meta name="description" content="Radica peticiones, quejas, reclamos, devoluciones, retracto o solicitudes de datos personales ante Koneksi y recibe un número de radicado.">
+<link rel="canonical" href="https://koneksiapp.com/quejas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap">
+<style>
+
+:root{--bg:#FAF4EC;--bg-alt:#EDE0CC;--surface:#fff;--espresso:#2D1A10;--caramel:#BF9B6F;--caramel-dk:#A07845;--text:#1A0F08;--text-mid:#5C3A2A;--text-muted:#9A7060;--border:rgba(191,155,111,.28);--fd:'Cormorant Garamond',Georgia,serif;--fb:'DM Sans',system-ui,sans-serif;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#1A0F08;--bg-alt:#261710;--surface:#2D1A10;--text:#F5EBE0;--text-mid:#C4A08A;--text-muted:#8A6355;--border:rgba(191,155,111,.18);color-scheme:dark}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--fb);line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:var(--caramel-dk)}
+@media(prefers-color-scheme:dark){a{color:#d9b98f}}
+.top{background:var(--espresso);color:#fff}
+.top-in{max-width:860px;margin:0 auto;padding:.85rem 1.2rem;display:flex;justify-content:space-between;align-items:center}
+.logo{font-family:var(--fd);font-size:1.55rem;font-weight:600;color:#fff;text-decoration:none}
+.top a.back{color:#E8D5BB;font-size:.84rem;text-decoration:none}
+main{max-width:860px;margin:0 auto;padding:2.2rem 1.2rem 3rem}
+.eyebrow{font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;color:var(--caramel-dk)}
+h1{font-family:var(--fd);font-weight:600;font-size:clamp(2rem,4.5vw,2.8rem);line-height:1.1;margin:.4rem 0 .4rem}
+.fecha{font-size:.84rem;color:var(--text-muted);margin-bottom:1.4rem}
+.resumen{background:var(--bg-alt);border-radius:14px;padding:1.1rem 1.3rem;margin-bottom:1.6rem;font-size:.92rem}
+.resumen ul{margin:.4rem 0 0 1.1rem}
+h2{font-family:var(--fd);font-size:1.5rem;font-weight:600;margin:1.8rem 0 .5rem;scroll-margin-top:1rem}
+p,li{font-size:.95rem;color:var(--text-mid)}
+p{margin:.45rem 0}
+ul,ol{margin:.4rem 0 .6rem 1.3rem}
+li{margin:.2rem 0}
+b{color:var(--text)}
+.caja{border:1.5px solid var(--caramel);border-radius:14px;padding:1rem 1.2rem;margin:.8rem 0;background:var(--surface)}
+footer{text-align:center;font-size:.78rem;color:var(--text-muted);padding:0 1rem 2rem}
+footer a{color:inherit}
+
+.legal-id{display:flex;flex-direction:column;gap:.15rem;font-size:.78rem;color:var(--text-muted);text-align:center;padding:1.2rem 1rem 2rem;border-top:1px solid var(--border);max-width:860px;margin:0 auto}
+.legal-id a{color:inherit}
+table{width:100%;border-collapse:collapse;margin:.6rem 0;font-size:.9rem}
+th,td{border:1px solid var(--border);padding:.5rem .6rem;text-align:left;vertical-align:top;color:var(--text-mid)}
+th{background:var(--bg-alt);color:var(--text)}
+.toc{columns:2;font-size:.88rem;margin:.6rem 0 1.4rem 1.1rem}
+@media(max-width:600px){.toc{columns:1}}
+</style>
+<style>
+.form{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.3rem;margin-top:1rem}
+.fg{margin-bottom:.9rem}
+.fg label{display:block;font-size:.84rem;font-weight:600;color:var(--text);margin-bottom:.3rem}
+.inp{width:100%;padding:.65rem .8rem;border:1.5px solid var(--border);border-radius:10px;font:inherit;font-size:.95rem;background:var(--bg);color:var(--text)}
+.inp:focus{outline:none;border-color:var(--caramel)}
+textarea.inp{min-height:140px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+@media(max-width:600px){.row2{grid-template-columns:1fr}}
+.chk{display:flex;gap:.55rem;align-items:flex-start;font-size:.86rem;color:var(--text-mid);margin:.7rem 0}
+.chk input{margin-top:.3rem;width:18px;height:18px;flex:none;accent-color:var(--caramel-dk)}
+.btn{background:var(--espresso);color:#fff;border:0;border-radius:999px;padding:.8rem 1.6rem;font:inherit;font-weight:600;cursor:pointer}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.msg{margin-top:.8rem;font-size:.9rem}
+.msg.err{color:#b3261e}
+.ok-box{border:2px solid #2e7d32;background:#f1f8f1;border-radius:14px;padding:1.2rem;margin-top:1rem;color:#1b5e20}
+.ok-box .rad{font-size:1.5rem;font-weight:700;letter-spacing:.04em;color:#1b5e20}
+.cnt{font-size:.75rem;color:var(--text-muted);text-align:right}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in"><a class="logo" href="https://koneksiapp.com/">Koneksi</a><a class="back" href="https://koneksiapp.com/">← Volver a Koneksi</a></div></header>
+<main>
+  <span class="eyebrow">Atención al cliente</span>
+  <h1>Peticiones, quejas y reclamos</h1>
+  <p class="fecha">Respuesta en máximo 15 días hábiles</p>
+  <p>Usa este formulario para peticiones, quejas, reclamos, solicitudes de devolución, retracto o asuntos de tus datos personales. Al enviarlo recibes un <b>número de radicado</b> con la fecha y la hora, y una copia en tu correo. Respondemos en máximo <b>15 días hábiles</b> (consultas de datos personales: 10 días hábiles).</p>
+
+  <form class="form" id="pqrForm" novalidate>
+    <div class="fg"><label for="qTipo">Tipo de solicitud *</label>
+      <select id="qTipo" class="inp" required>
+        <option value="">Selecciona una opción</option>
+        <option>Petición</option><option>Queja</option><option>Reclamo</option>
+        <option>Solicitud de devolución</option><option>Derecho de retracto</option>
+        <option>Datos personales (consulta, corrección, supresión o revocatoria)</option>
+        <option>Felicitación o sugerencia</option>
+      </select></div>
+    <div class="row2">
+      <div class="fg"><label for="qNombre">Nombre completo *</label><input id="qNombre" class="inp" required maxlength="100" autocomplete="name"></div>
+      <div class="fg"><label for="qDoc">Documento de identidad *</label><input id="qDoc" class="inp" required maxlength="20" inputmode="numeric"></div>
+    </div>
+    <div class="row2">
+      <div class="fg"><label for="qCorreo">Correo electrónico *</label><input id="qCorreo" class="inp" type="email" required maxlength="100" autocomplete="email"></div>
+      <div class="fg"><label for="qTel">Teléfono / WhatsApp</label><input id="qTel" class="inp" type="tel" maxlength="20" autocomplete="tel"></div>
+    </div>
+    <div class="fg"><label for="qReserva">Reserva relacionada (servicio, profesional y fecha, si aplica)</label><input id="qReserva" class="inp" maxlength="150" placeholder="Ej. Masaje relajante con Karol, 20/12/2026 10:00 AM"></div>
+    <div class="fg"><label for="qTexto">Describe tu solicitud *</label><textarea id="qTexto" class="inp" required maxlength="1500"></textarea><div class="cnt"><span id="qCnt">0</span>/1500</div></div>
+    <label class="chk"><input type="checkbox" id="qDatos"><span>(Obligatoria) Autorizo a Alexander Franco Ávila (Koneksi) a tratar mis datos para radicar, tramitar y responder esta solicitud, según la <a href="https://koneksiapp.com/politica-privacidad" target="_blank" rel="noopener">Política de Tratamiento de Datos</a>.</span></label>
+    <button class="btn" id="qBtn" type="submit" disabled>Radicar solicitud</button>
+    <div class="msg" id="qMsg" role="status"></div>
+  </form>
+  <div id="qOk" hidden></div>
+  <p style="font-size:.85rem;margin-top:1.4rem">Si no quedas satisfecho con nuestra respuesta, puedes acudir a la <a href="https://www.sic.gov.co" target="_blank" rel="noopener">Superintendencia de Industria y Comercio</a>.</p>
+
+</main>
+<footer class="legal-id" data-kx-legal>
+  <span>Alexander Franco Ávila — Koneksi · NIT 94.531.114-1</span>
+  <span>Calle 51 # 15A-13, barrio Chapinero, Cali · Tel. 318 809 7131 · koneksispa@gmail.com</span>
+</footer>
+<script src="kx-legal.js"></script>
+<script>
+const GAS_PQR = 'https://script.google.com/macros/s/AKfycbwHOZmVPMlUmY97GaU7CMoDC9hejIJcLsPGTisk-fAfGxXBfIXoHt1rWd1IX_eWhUSJ/exec';
+const $q = id => document.getElementById(id);
+$q('qDatos').addEventListener('change', () => { $q('qBtn').disabled = !$q('qDatos').checked; });
+$q('qTexto').addEventListener('input', () => { $q('qCnt').textContent = $q('qTexto').value.length; });
+$q('pqrForm').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const v = id => $q(id).value.trim(), msg = $q('qMsg');
+  msg.className = 'msg';
+  if (!v('qTipo') || !v('qNombre') || !v('qDoc') || !v('qTexto')) { msg.className = 'msg err'; msg.textContent = 'Completa los campos marcados con *.'; return; }
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('qCorreo'))) { msg.className = 'msg err'; msg.textContent = 'Escribe un correo válido.'; return; }
+  if (!$q('qDatos').checked) { msg.className = 'msg err'; msg.textContent = 'Debes autorizar el tratamiento de tus datos para radicar.'; return; }
+  const L = window.KX_LEGAL || {};
+  const p = new URLSearchParams({ action: 'pqr', tipo: v('qTipo'), nombre: v('qNombre'), documento: v('qDoc'), correo: v('qCorreo'),
+    telefono: v('qTel'), reserva: v('qReserva'), texto: v('qTexto'),
+    consentimiento: JSON.stringify({ datos: true, versionPolitica: L.versionPolitica || 'P-2.0', fechaCliente: new Date().toISOString(), navegador: navigator.userAgent.slice(0, 200) }) });
+  $q('qBtn').disabled = true; $q('qBtn').textContent = 'Radicando…';
+  try {
+    const r = await (await fetch(GAS_PQR + '?' + p.toString())).json();
+    if (!r.ok) throw new Error(r.error || 'No se pudo radicar');
+    $q('pqrForm').hidden = true;
+    const ok = $q('qOk'); ok.hidden = false;
+    ok.innerHTML = '<div class="ok-box"><div>Tu solicitud quedó radicada con el número</div><div class="rad"></div><div class="fh"></div><p style="color:#1b5e20;margin-top:.5rem">Te enviamos una copia a tu correo. Responderemos en máximo 15 días hábiles. Guarda este número para hacer seguimiento.</p></div>';
+    ok.querySelector('.rad').textContent = r.radicado;
+    ok.querySelector('.fh').textContent = 'Fecha y hora: ' + r.fecha;
+  } catch (e) {
+    msg.className = 'msg err'; msg.textContent = e.message + '. Inténtalo de nuevo o escríbenos a koneksispa@gmail.com.';
+    $q('qBtn').disabled = false; $q('qBtn').textContent = 'Radicar solicitud';
+  }
+});
+</script>
+</body>
+</html>
