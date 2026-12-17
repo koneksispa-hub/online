@@ -589,10 +589,11 @@ function fieldHtml(i, header, value, isNew) {
     inp = '<textarea class="inp" id="' + id + '" rows="' + (k === 'descripcion' ? 4 : 2) + '">' + esc(value) + '</textarea>';
   } else {
     const type = k === 'correo' ? 'email' : 'text';
-    const ph = k === 'codigo' && isNew ? 'Se asigna solo (k08…)' : k === 'link' && isNew ? 'Se genera solo' : '';
+    const ph = k === 'codigo' && isNew ? 'Se asigna solo (k08…)' : k === 'link' && isNew ? 'Se genera solo'
+      : k === 'clave acceso' ? (isNew ? 'Clave temporal (mín. 6)' : 'Cifrada · escribe una nueva solo para cambiarla') : '';
     inp = '<input class="inp" id="' + id + '" type="' + type + '" value="' + esc(value) + '"' + (ro ? ' readonly' : '') + (ph ? ' placeholder="' + ph + '"' : '') + '>';
   }
-  const lbl = esc(header) + (['colaborador', 'correo', 'clave acceso'].includes(k) ? ' *' : '') + (k === 'version' ? ' <small style="color:var(--muted)">(No = Estándar)</small>' : '');
+  const lbl = esc(header) + ((['colaborador', 'correo'].includes(k) || (k === 'clave acceso' && isNew)) ? ' *' : '') + (k === 'version' ? ' <small style="color:var(--muted)">(No = Estándar)</small>' : '');
   return '<div class="field' + (LARGOS.includes(k) ? ' full' : '') + '"><label for="' + id + '">' + lbl + '</label>' + inp + '</div>';
 }
 
@@ -661,13 +662,13 @@ async function reenviarBienvenida(row) {
   const p = profByRow(row); if (!p) return;
   const correo = val(p, 'correo');
   if (!correo) { toast('Este profesional no tiene correo', 'err'); return; }
-  const clave = prompt('Correo de bienvenida para ' + val(p, 'colaborador') + ' (' + correo + ').\n\nClave temporal que se le enviará. Si escribes una distinta a la actual, quedará guardada como su nueva clave:', val(p, 'clave acceso'));
+  const sug = 'Koneksi' + String(Math.floor(1000 + Math.random() * 9000));
+  const clave = prompt('Correo de bienvenida para ' + val(p, 'colaborador') + ' (' + correo + ').\n\nLas claves se guardan cifradas, así que se le enviará esta clave temporal NUEVA (reemplaza la anterior). El portal le pedirá cambiarla al entrar:', sug);
   if (clave == null) return;
   if (clave.trim().length < 6) { toast('La clave debe tener al menos 6 caracteres', 'err'); return; }
   try {
     const r = await api('sendBienvenida', row, clave.trim());
-    if (r.claveCambiada && H['clave acceso'] != null) p.values[H['clave acceso']] = clave.trim();
-    toast('Bienvenida enviada a ' + r.enviadoA + (r.claveCambiada ? ' · clave actualizada' : ''), 'ok');
+    toast('Bienvenida enviada a ' + r.enviadoA + (r.claveCambiada ? ' · clave temporal guardada cifrada' : ''), 'ok');
   } catch (err) { toast(err.message, 'err'); }
 }
 const myRow = () => { const p = D.profesionales.find(x => norm(val(x, 'correo')) === norm(SES.correo) && isSi(val(x, 'super usuario'))); return p ? p.row : 0; };

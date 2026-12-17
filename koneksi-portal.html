@@ -1568,8 +1568,42 @@ function handleLogin(e) {
     hideLoading();
     if (!r) return;
     SESSION = { correo, clave, ...r };
+    if (r.debeCambiarClave) { _forzarCambioClave(); return; }   // v15: clave temporal
     enterDashboard();
   });
+}
+
+/* v15: la clave temporal del correo de bienvenida debe cambiarse en el primer ingreso */
+function _forzarCambioClave() {
+  let ov = document.getElementById('fcOverlay');
+  if (!ov) {
+    ov = document.createElement('div'); ov.id = 'fcOverlay';
+    ov.style.cssText = 'position:fixed;inset:0;background:rgba(20,12,6,.72);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
+    ov.innerHTML = '<form id="fcForm" style="background:var(--surface,#fff);color:var(--text,#2d2420);border-radius:16px;max-width:400px;width:100%;padding:22px;box-shadow:0 10px 40px rgba(0,0,0,.3)">'
+      + '<h3 style="margin:0 0 6px;font-size:1.15rem">🔒 Crea tu contraseña</h3>'
+      + '<p style="font-size:.86rem;margin:0 0 14px;color:var(--text2,#7a6a5a)">Entraste con una clave temporal. Por seguridad, crea tu propia contraseña: mínimo 8 caracteres, con letras y números. Nadie en Koneksi podrá verla.</p>'
+      + '<label style="font-size:.8rem;font-weight:600">Nueva contraseña</label><input id="fcNew" type="password" autocomplete="new-password" required style="width:100%;padding:10px;margin:4px 0 10px;border:1px solid #ccc;border-radius:8px">'
+      + '<label style="font-size:.8rem;font-weight:600">Repite la contraseña</label><input id="fcConf" type="password" autocomplete="new-password" required style="width:100%;padding:10px;margin:4px 0 12px;border:1px solid #ccc;border-radius:8px">'
+      + '<div id="fcMsg" style="font-size:.82rem;color:#b3261e;min-height:1.2em;margin-bottom:8px"></div>'
+      + '<button type="submit" class="btn btn-primary" style="width:100%">Guardar y entrar</button></form>';
+    document.body.appendChild(ov);
+    document.getElementById('fcForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const nw = document.getElementById('fcNew').value.trim(), cf = document.getElementById('fcConf').value.trim(), m = document.getElementById('fcMsg');
+      if (nw !== cf) { m.textContent = 'Las contraseñas no coinciden'; return; }
+      if (nw.length < 8 || !/[A-Za-zÁÉÍÓÚáéíóúÑñ]/.test(nw) || !/\d/.test(nw)) { m.textContent = 'Usa mínimo 8 caracteres, con letras y números'; return; }
+      showLoading();
+      runGAS('changePassword', [SESSION.correo, SESSION.clave, nw], function(r) {
+        hideLoading();
+        if (!r) return;
+        SESSION.clave = nw; SESSION.debeCambiarClave = false;
+        ov.remove(); toast('Contraseña creada. ¡Bienvenido(a)!', 'ok');
+        enterDashboard();
+      });
+    });
+  }
+  ov.style.display = 'flex';
+  setTimeout(function() { document.getElementById('fcNew').focus(); }, 50);
 }
 
 function enterDashboard() {
@@ -2327,7 +2361,7 @@ function doChangePass(e) {
   const conf    = document.getElementById('cpConfirm').value.trim();
 
   if (nw !== conf) { toast('Las contraseñas nuevas no coinciden', 'err'); return; }
-  if (nw.length < 4) { toast('La nueva contraseña debe tener al menos 4 caracteres', 'err'); return; }
+  if (nw.length < 8 || !/[A-Za-zÁÉÍÓÚáéíóúÑñ]/.test(nw) || !/\d/.test(nw)) { toast('La nueva contraseña debe tener mínimo 8 caracteres, con letras y números', 'err'); return; }
 
   showLoading();
   runGAS('changePassword', [SESSION.correo, current, nw], function(r) {
@@ -3909,18 +3943,19 @@ async function compartirComercial(btn, id, texto) {
   if (texto) toast('El mensaje y tu link quedaron copiados: pégalos en la descripción o en un sticker de enlace.');
 }
 
+const KX_PUBLI = '\n\n#Publicidad · Recibo una comisión si reservas con mi enlace.';   // v15: Guía SIC de influenciadores
 function _waPromo(p) {
-  if (p.mensaje) return 'https://wa.me/?text=' + encodeURIComponent(p.mensaje + '\n\n👉 ' + (p.tipo === 'taller' ? 'Inscríbete aquí: ' : 'Reserva aquí: ') + p.link);
+  if (p.mensaje) return 'https://wa.me/?text=' + encodeURIComponent(p.mensaje + '\n\n👉 ' + (p.tipo === 'taller' ? 'Inscríbete aquí: ' : 'Reserva aquí: ') + p.link + KX_PUBLI);
   const txt = p.tipo === 'taller'
     ? '🎓 ' + (p.tipoEvento || 'Evento') + ' *' + p.nombre + '* con ' + p.dueno + ' — ' + p.fecha + ' ' + p.hora + '. Inscríbete aquí 👉 ' + p.link
     : '🌿 Te recomiendo *' + p.nombre + '* con ' + p.dueno + ' en Koneksi. Reserva aquí 👉 ' + p.link;
-  return 'https://wa.me/?text=' + encodeURIComponent(txt);
+  return 'https://wa.me/?text=' + encodeURIComponent(txt + KX_PUBLI);
 }
 
 function copiarPromo(i, conMensaje) {
   const p = PROMOS[i]; if (!p) return;
   if (conMensaje && p.mensaje) {
-    const t = p.mensaje + '\n\n👉 ' + (p.tipo === 'taller' ? 'Inscríbete aquí: ' : 'Reserva aquí: ') + p.link;
+    const t = p.mensaje + '\n\n👉 ' + (p.tipo === 'taller' ? 'Inscríbete aquí: ' : 'Reserva aquí: ') + p.link + KX_PUBLI;
     const ok2 = function() { toast('Mensaje y link copiados', 'ok'); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok2).catch(function() { _copiarFallback(t); ok2(); });
     else { _copiarFallback(t); ok2(); }

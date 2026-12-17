@@ -1,169 +1,184 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Política de Privacidad — Koneksi</title>
-<meta name="description" content="Política de privacidad y tratamiento de datos personales de Koneksi, Cali, Colombia.">
-<meta name="robots" content="noindex">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Política de Tratamiento de Datos Personales | Koneksi</title>
+<meta name="description" content="Política de tratamiento de datos personales de Koneksi (Ley 1581 de 2012): responsable, finalidades, derechos y procedimiento.">
+<link rel="canonical" href="https://koneksiapp.com/politica-privacidad">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap">
 <style>
-:root{
-  --espresso:#2d1a10;
-  --caramel:#b5793a;
-  --cream:#f5f0e8;
-  --bg:#fdfaf5;
-  --text:#2d2420;
-  --text-muted:#7a6a5a;
-  --border:#e8ddd0;
-  --surface:#fff;
-  --fd:'Cormorant Garamond',Georgia,serif;
-  --fb:'DM Sans',system-ui,sans-serif;
-}
-@media(prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --bg:#1a110a;--surface:#231509;--cream:#231509;
-    --text:#f0e8dc;--text-muted:#a09080;--border:#3a2a1a;
-    color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#1a110a;--surface:#231509;--cream:#231509;
-  --text:#f0e8dc;--text-muted:#a09080;--border:#3a2a1a;
-  color-scheme:dark;
-}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-body{font-family:var(--fb);background:var(--bg);color:var(--text);line-height:1.7;font-size:1rem}
 
-/* NAV */
-.topbar{background:var(--espresso);padding:.9rem max(20px,env(safe-area-inset-left,0px));display:flex;align-items:center;justify-content:space-between}
-.topbar-logo{font-family:var(--fd);font-size:1.4rem;font-weight:600;color:#fff;text-decoration:none}
-.topbar-back{color:var(--caramel);font-size:.85rem;text-decoration:none;display:flex;align-items:center;gap:.35rem}
-.topbar-back:hover{color:#d4954a}
+:root{--bg:#FAF4EC;--bg-alt:#EDE0CC;--surface:#fff;--espresso:#2D1A10;--caramel:#BF9B6F;--caramel-dk:#A07845;--text:#1A0F08;--text-mid:#5C3A2A;--text-muted:#9A7060;--border:rgba(191,155,111,.28);--fd:'Cormorant Garamond',Georgia,serif;--fb:'DM Sans',system-ui,sans-serif;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#1A0F08;--bg-alt:#261710;--surface:#2D1A10;--text:#F5EBE0;--text-mid:#C4A08A;--text-muted:#8A6355;--border:rgba(191,155,111,.18);color-scheme:dark}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--fb);line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:var(--caramel-dk)}
+@media(prefers-color-scheme:dark){a{color:#d9b98f}}
+.top{background:var(--espresso);color:#fff}
+.top-in{max-width:860px;margin:0 auto;padding:.85rem 1.2rem;display:flex;justify-content:space-between;align-items:center}
+.logo{font-family:var(--fd);font-size:1.55rem;font-weight:600;color:#fff;text-decoration:none}
+.top a.back{color:#E8D5BB;font-size:.84rem;text-decoration:none}
+main{max-width:860px;margin:0 auto;padding:2.2rem 1.2rem 3rem}
+.eyebrow{font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;color:var(--caramel-dk)}
+h1{font-family:var(--fd);font-weight:600;font-size:clamp(2rem,4.5vw,2.8rem);line-height:1.1;margin:.4rem 0 .4rem}
+.fecha{font-size:.84rem;color:var(--text-muted);margin-bottom:1.4rem}
+.resumen{background:var(--bg-alt);border-radius:14px;padding:1.1rem 1.3rem;margin-bottom:1.6rem;font-size:.92rem}
+.resumen ul{margin:.4rem 0 0 1.1rem}
+h2{font-family:var(--fd);font-size:1.5rem;font-weight:600;margin:1.8rem 0 .5rem;scroll-margin-top:1rem}
+p,li{font-size:.95rem;color:var(--text-mid)}
+p{margin:.45rem 0}
+ul,ol{margin:.4rem 0 .6rem 1.3rem}
+li{margin:.2rem 0}
+b{color:var(--text)}
+.caja{border:1.5px solid var(--caramel);border-radius:14px;padding:1rem 1.2rem;margin:.8rem 0;background:var(--surface)}
+footer{text-align:center;font-size:.78rem;color:var(--text-muted);padding:0 1rem 2rem}
+footer a{color:inherit}
 
-/* CONTENT */
-.page-wrap{max-width:780px;margin:0 auto;padding:3rem max(20px,env(safe-area-inset-left,0px)) 5rem}
-.page-eyebrow{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--caramel);font-weight:500;margin-bottom:.6rem}
-.page-title{font-family:var(--fd);font-size:2.4rem;font-weight:600;color:var(--espresso);line-height:1.2;margin-bottom:.5rem}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .page-title{color:var(--caramel)}}
-:root[data-theme="dark"] .page-title{color:var(--caramel)}
-.page-updated{font-size:.8rem;color:var(--text-muted);margin-bottom:2.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border)}
-.policy-section{margin-bottom:2.2rem}
-.policy-section h2{font-family:var(--fd);font-size:1.3rem;font-weight:600;color:var(--caramel);margin-bottom:.8rem;padding-bottom:.4rem;border-bottom:1px solid var(--border)}
-.policy-section p{color:var(--text);margin-bottom:.8rem;font-size:.95rem}
-.policy-section ul{padding-left:1.3rem;display:flex;flex-direction:column;gap:.5rem;margin-bottom:.8rem}
-.policy-section ul li{font-size:.95rem;color:var(--text)}
-.policy-section ul li strong{color:var(--caramel)}
-.note-box{background:var(--cream);border-left:3px solid var(--caramel);border-radius:0 8px 8px 0;padding:.9rem 1.1rem;margin:1rem 0;font-size:.88rem;color:var(--text-muted)}
-
-/* FOOTER */
-.page-footer{margin-top:3rem;padding-top:1.5rem;border-top:1px solid var(--border);font-size:.8rem;color:var(--text-muted);display:flex;flex-wrap:wrap;gap:.5rem;justify-content:space-between}
-.page-footer a{color:var(--caramel);text-decoration:none}
-.page-footer a:hover{text-decoration:underline}
+.legal-id{display:flex;flex-direction:column;gap:.15rem;font-size:.78rem;color:var(--text-muted);text-align:center;padding:1.2rem 1rem 2rem;border-top:1px solid var(--border);max-width:860px;margin:0 auto}
+.legal-id a{color:inherit}
+table{width:100%;border-collapse:collapse;margin:.6rem 0;font-size:.9rem}
+th,td{border:1px solid var(--border);padding:.5rem .6rem;text-align:left;vertical-align:top;color:var(--text-mid)}
+th{background:var(--bg-alt);color:var(--text)}
+.toc{columns:2;font-size:.88rem;margin:.6rem 0 1.4rem 1.1rem}
+@media(max-width:600px){.toc{columns:1}}
 </style>
+
 </head>
 <body>
-
-<nav class="topbar">
-  <a href="/" class="topbar-logo">Koneksi</a>
-  <a href="/" class="topbar-back">&#8592; Volver al sitio</a>
-</nav>
-
-<div class="page-wrap">
-  <p class="page-eyebrow">Información legal</p>
-  <h1 class="page-title">Política de Privacidad y Tratamiento de Datos Personales</h1>
-  <p class="page-updated">Última actualización: 10 de diciembre de 2026</p>
-
-  <p style="margin-bottom:2rem;font-size:.95rem">En <strong>Koneksi</strong> (en adelante, "Nosotros"), nos tomamos muy en serio la privacidad de nuestros usuarios y clientes. Esta Política de Privacidad explica cómo recopilamos, utilizamos, compartimos y protegemos tu información cuando interactúas con nosotros a través de las plataformas de Meta Platforms, Inc. (Facebook, Instagram, WhatsApp y Messenger) y nuestras herramientas de publicidad (Meta Ads).</p>
-
-  <div class="policy-section">
-    <h2>1. ¿Qué información recopilamos?</h2>
-    <p>Cuando interactúas con nuestras páginas de Meta o anuncios, podemos recibir los siguientes datos:</p>
+<header class="top"><div class="top-in"><a class="logo" href="https://koneksiapp.com/">Koneksi</a><a class="back" href="https://koneksiapp.com/">← Volver a Koneksi</a></div></header>
+<main>
+  <span class="eyebrow">Información legal</span>
+  <h1>Política de Tratamiento de Datos Personales</h1>
+  <p class="fecha">Versión P-2.0 · Vigente desde el 17 de diciembre de 2026</p>
+  <div class="resumen">
+    <b>En resumen</b>
     <ul>
-      <li><strong>Información de Perfil Público:</strong> Nombre, nombre de usuario y foto de perfil si interactúas con nuestras publicaciones (likes, comentarios, compartidos).</li>
-      <li><strong>Datos de Contacto Directo:</strong> Mensajes que nos envías a través de Facebook Messenger, Instagram Direct o WhatsApp Business (incluyendo tu número de teléfono y el contenido del mensaje).</li>
-      <li><strong>Datos de Clientes Potenciales (Lead Ads):</strong> Si llenas un formulario en nuestros anuncios, recopilamos explícitamente los datos que nos proporciones (por ejemplo: correo electrónico, teléfono, ciudad, etc.).</li>
-      <li><strong>Datos de Navegación y Conversión (Meta Pixel / API de Conversiones):</strong> Si visitas nuestro sitio web desde Meta, recopilamos información anónima sobre tus acciones (páginas visitadas, compras realizadas) para optimizar nuestros anuncios.</li>
+      <li>El responsable de tus datos es Alexander Franco Ávila (Koneksi), NIT 94.531.114-1, Cali.</li>
+      <li>Usamos tus datos solo para las finalidades de esta política: reservas, pagos, comunicación con profesionales, vinculación de profesionales y el programa de comisiones.</li>
+      <li>Nunca vendemos tus datos. Los datos de salud son opcionales y solo se usan con tu autorización expresa.</li>
+      <li>Puedes conocer, actualizar, corregir y borrar tus datos, o revocar tu autorización, escribiendo a <a href="mailto:koneksispa@gmail.com">koneksispa@gmail.com</a>.</li>
     </ul>
   </div>
 
-  <div class="policy-section">
-    <h2>2. ¿Cómo utilizamos tu información?</h2>
-    <p>Utilizamos los datos recolectados a través de Meta para los siguientes fines legítimos:</p>
+  <ol class="toc">
+    <li><a href="#responsable">Responsable</a></li>
+    <li><a href="#marco">Marco legal y principios</a></li>
+    <li><a href="#bases">Datos que tratamos y para qué</a></li>
+    <li><a href="#sensibles">Datos sensibles</a></li>
+    <li><a href="#menores">Niños, niñas y adolescentes</a></li>
+    <li><a href="#terceros">Con quién compartimos los datos</a></li>
+    <li><a href="#derechos">Tus derechos</a></li>
+    <li><a href="#procedimiento">Cómo ejercerlos</a></li>
+    <li><a href="#seguridad">Seguridad</a></li>
+    <li><a href="#conservacion">Tiempo de conservación</a></li>
+    <li><a href="#cookies">Cookies, píxeles y redes sociales</a></li>
+    <li><a href="#comisiones">Programa de comisiones</a></li>
+    <li><a href="#vigencia">Vigencia y cambios</a></li>
+  </ol>
+
+  <h2 id="responsable">1. Responsable del tratamiento</h2>
+  <div class="caja">
+    <b>Alexander Franco Ávila — Koneksi</b><br>
+    Persona natural · NIT 94.531.114-1<br>
+    Domicilio y dirección: Calle 51 # 15A-13, barrio Chapinero, Cali, Valle del Cauca, Colombia<br>
+    Teléfono y WhatsApp: 318 809 7131 · Correo: <a href="mailto:koneksispa@gmail.com">koneksispa@gmail.com</a><br>
+    Sitio web: <a href="https://koneksiapp.com">koneksiapp.com</a><br>
+    Área que atiende consultas y reclamos: Administración de Koneksi (correo <a href="mailto:koneksispa@gmail.com">koneksispa@gmail.com</a>, asunto «Protección de Datos»)
+  </div>
+
+  <h2 id="marco">2. Marco legal y principios</h2>
+  <p>Esta política cumple la Ley Estatutaria 1581 de 2012, el Decreto 1074 de 2015 (capítulos 25 y 26), la Ley 1266 de 2008 en lo aplicable y las instrucciones de la Superintendencia de Industria y Comercio. Aplicamos los principios de legalidad, finalidad, libertad, veracidad, transparencia, acceso y circulación restringida, seguridad y confidencialidad. Tratamos tus datos solo con tu autorización previa, expresa e informada, salvo en los casos en que la ley no la exige.</p>
+
+  <h2 id="bases">3. Datos que tratamos y para qué</h2>
+  <table>
+    <tr><th>Grupo de personas</th><th>Datos</th><th>Finalidades</th></tr>
+    <tr><td><b>Clientes que reservan</b></td><td>Nombre, teléfono o WhatsApp, correo, dirección y ciudad del servicio (domicilio), servicio, fecha, valor, estado del pago y notas de la reserva. No vemos ni guardamos datos de tarjetas: los procesa Wompi.</td><td>Gestionar la reserva y el pago; enviar confirmaciones, recordatorios y el enlace de sesiones virtuales; compartir con el profesional los datos necesarios para prestar el servicio; atender cancelaciones, devoluciones y quejas; pedir tu opinión del servicio; cumplir obligaciones contables y tributarias; con tu autorización aparte, enviarte promociones.</td></tr>
+    <tr><td><b>Inscritos en eventos y talleres</b></td><td>Los anteriores más tipo y número de documento y datos para la factura.</td><td>Gestionar la inscripción, el cupo, el pago y la factura; enviar la información y el enlace del evento.</td></tr>
+    <tr><td><b>Personas que escriben a un profesional</b></td><td>Nombre, correo, servicio de interés y contenido de los mensajes.</td><td>Permitir la comunicación con el profesional; avisarte de sus respuestas; atender quejas, verificar las reglas del chat y controlar la calidad de la atención. <b>El profesional no ve tu correo.</b></td></tr>
+    <tr><td><b>Aspirantes a profesional (/unirse)</b></td><td>Nombre, documento, correo, teléfono, ciudad, dirección de la sede, redes sociales, foto, certificados de estudio y registro profesional.</td><td>Evaluar la solicitud, verificar identidad e idoneidad y contactarte sobre el proceso de vinculación.</td></tr>
+    <tr><td><b>Profesionales vinculados</b></td><td>Nombre, cédula, contacto, ciudad, servicios, horarios, foto e imagen, datos bancarios, firma electrónica, IP y fecha del acuerdo, clave de acceso (cifrada) y valoraciones de clientes.</td><td>Ejecutar el acuerdo de vinculación; publicar el perfil; administrar la agenda y las reservas; pagar los servicios y comisiones; facturar y cumplir obligaciones tributarias; usar la imagen en la plataforma y en redes según la autorización del acuerdo.</td></tr>
+    <tr><td><b>Usuarios del programa de comisiones</b></td><td>Ver la sección 12.</td><td>Ver la sección 12.</td></tr>
+    <tr><td><b>Personas que presentan quejas</b></td><td>Nombre, documento, contacto, reserva relacionada y descripción.</td><td>Radicar, tramitar y responder la petición, queja o reclamo, y llevar el registro que exige la ley.</td></tr>
+    <tr><td><b>Seguidores en redes y visitantes</b></td><td>Datos públicos del perfil, mensajes por Messenger, Instagram o WhatsApp, formularios de anuncios y datos de navegación (ver sección 11).</td><td>Responder mensajes, atender solicitudes y medir y mejorar nuestras campañas.</td></tr>
+  </table>
+  <p>Si queremos usar tus datos para una finalidad distinta, te pediremos una nueva autorización.</p>
+
+  <h2 id="sensibles">4. Datos sensibles</h2>
+  <p>Son datos sensibles los que afectan tu intimidad, como los de salud, y tu imagen en algunos usos. <b>No estás obligado a entregarlos</b> y ningún servicio depende de que lo hagas. Solo tratamos datos de salud (por ejemplo, una condición que el profesional deba conocer para atenderte con seguridad, o información que compartes en una sesión de acompañamiento) cuando los escribes voluntariamente y marcas la casilla de autorización expresa, y solo para que el profesional preste el servicio de forma segura. El acceso a esa información se limita al profesional que te atiende y, cuando sea necesario para atender una queja, al administrador de Koneksi.</p>
+
+  <h2 id="menores">5. Niños, niñas y adolescentes</h2>
+  <p>Koneksi no vincula menores de edad como profesionales ni como usuarios del programa de comisiones. Si un servicio es para un menor, la reserva la hace y la autoriza su representante legal, y solo tratamos los datos necesarios para el servicio, respetando su interés superior y sus derechos fundamentales.</p>
+
+  <h2 id="terceros">6. Con quién compartimos los datos</h2>
+  <p>No vendemos ni alquilamos datos. Los compartimos solo con:</p>
+  <ul>
+    <li><b>El profesional que eliges</b>, que recibe lo necesario para prestarte el servicio y debe guardar confidencialidad.</li>
+    <li><b>Encargados que nos prestan servicios tecnológicos</b>, bajo contrato y con obligaciones de seguridad y confidencialidad: Google LLC (Gmail, Drive, Hojas de cálculo, Estados Unidos); Wompi / Bancolombia (pasarela de pagos, Colombia); Hostinger (servidor de nuestros asistentes automáticos, con centros de datos fuera de Colombia); Meta Platforms (WhatsApp Business, Facebook e Instagram, Estados Unidos); y el proveedor del modelo de inteligencia artificial que usa nuestro asistente virtual (Estados Unidos).</li>
+    <li><b>Autoridades</b>, cuando lo exija la ley o una orden judicial.</li>
+  </ul>
+  <p>Estados Unidos y los países de la Unión Europea figuran entre los países con nivel adecuado de protección de datos según la Superintendencia de Industria y Comercio. La transmisión a encargados se hace con un contrato de transmisión o con las condiciones de tratamiento de datos de cada proveedor.</p>
+
+  <h2 id="derechos">7. Tus derechos</h2>
+  <ul>
+    <li>Conocer, actualizar y rectificar tus datos.</li>
+    <li>Pedir prueba de la autorización que nos diste.</li>
+    <li>Ser informado del uso que damos a tus datos.</li>
+    <li>Revocar la autorización y pedir la supresión de tus datos cuando no exista un deber legal o contractual de conservarlos.</li>
+    <li>Acceder gratis a tus datos.</li>
+    <li>Presentar quejas ante la Superintendencia de Industria y Comercio, después de agotar el trámite ante Koneksi.</li>
+  </ul>
+
+  <h2 id="procedimiento">8. Cómo ejercer tus derechos</h2>
+  <ul>
+    <li><b>Canales:</b> correo <a href="mailto:koneksispa@gmail.com">koneksispa@gmail.com</a> con el asunto «Protección de Datos», el formulario de <a href="https://koneksiapp.com/quejas">quejas y reclamos</a>, o por escrito en la Calle 51 # 15A-13, Chapinero, Cali.</li>
+    <li><b>Qué incluir:</b> tu nombre, documento, datos de contacto, la descripción de lo que pides y, si actúas por otra persona, el documento que lo acredite.</li>
+    <li><b>Consultas</b> (conocer qué datos tenemos): respondemos en máximo <b>10 días hábiles</b>. Si no es posible, te informamos el motivo y respondemos en máximo 5 días hábiles más.</li>
+    <li><b>Reclamos</b> (corregir, actualizar, suprimir o revocar): respondemos en máximo <b>15 días hábiles</b>. Si no es posible, te informamos el motivo y respondemos en máximo 8 días hábiles más. Si el reclamo está incompleto, te pedimos completarlo dentro de los 5 días siguientes; si pasan 2 meses sin respuesta, se entiende desistido.</li>
+    <li>Los profesionales y los usuarios del programa de comisiones también pueden actualizar sus datos desde su portal.</li>
+  </ul>
+
+  <h2 id="seguridad">9. Seguridad</h2>
+  <p>Guardamos la información en archivos de acceso restringido, las contraseñas se almacenan cifradas (nadie en Koneksi puede verlas), los pagos se procesan en la pasarela Wompi y el chat bloquea el intercambio de datos de contacto. Si ocurre un incidente de seguridad que afecte tus datos, lo informaremos a la Superintendencia de Industria y Comercio y a los afectados.</p>
+
+  <h2 id="conservacion">10. Tiempo de conservación</h2>
+  <ul>
+    <li>Reservas, pagos y facturas: el tiempo que exigen las normas contables y tributarias (hasta 10 años para los soportes contables).</li>
+    <li>Conversaciones del chat: hasta 2 años después del último mensaje.</li>
+    <li>Solicitudes de vinculación no aprobadas: se eliminan en máximo 6 meses.</li>
+    <li>Profesionales: mientras dure el acuerdo y después lo necesario para cerrar pagos y obligaciones legales.</li>
+    <li>Quejas y reclamos: 3 años desde su respuesta.</li>
+    <li>Las bases de datos estarán vigentes mientras Koneksi desarrolle su actividad.</li>
+  </ul>
+
+  <h2 id="cookies">11. Cookies, píxeles y redes sociales</h2>
+  <p>Nuestro sitio puede usar el píxel de Meta y la API de Conversiones para saber qué páginas visitas cuando llegas desde un anuncio y medir nuestras campañas, y almacenamiento local del navegador para recordar tu sesión y preferencias. Cuando nos escribes por Messenger, Instagram o WhatsApp, o llenas un formulario de anuncio, recibimos los datos que nos envías para responderte. Puedes gestionar los anuncios que ves y desactivar el rastreo publicitario en la configuración de privacidad de tu cuenta de Facebook o Instagram, y borrar las cookies desde tu navegador.</p>
+
+  <h2 id="comisiones">12. Programa de comisiones (usuarios referidores)</h2>
+<p>Esta sección aplica a las personas que se registran en <a href="https://koneksiapp.com/comisiones">koneksiapp.com/comisiones</a> para recomendar a nuestros profesionales y ganar comisiones. Al marcar la casilla de autorización en el registro, nos das tu autorización previa, expresa e informada para tratar tus datos según la Ley 1581 de 2012 y el Decreto 1074 de 2015.</p>
     <ul>
-      <li><strong>Atención al Cliente:</strong> Responder a tus dudas, comentarios o solicitudes enviados por mensaje directo o WhatsApp.</li>
-      <li><strong>Marketing y Publicidad:</strong> Mostrarte anuncios personalizados en Facebook e Instagram basados en tus intereses o visitas previas a nuestra web (Retargeting).</li>
-      <li><strong>Gestión Comercial:</strong> Contactarte si decidiste llenar un formulario de registro para ofrecerte los productos o servicios solicitados.</li>
-      <li><strong>Análisis Estadístico:</strong> Evaluar el rendimiento de nuestras campañas publicitarias de Meta Ads para mejorar nuestro contenido.</li>
-    </ul>
-  </div>
-
-  <div class="policy-section">
-    <h2>3. Uso de Herramientas de Rastreo (Meta Pixel y Cookies)</h2>
-    <p>Nuestro sitio web utiliza el Meta Pixel y la API de Conversiones. Estas herramientas permiten a Meta rastrear el comportamiento de los usuarios en nuestra web y asociarlo a sus perfiles de Redes Sociales.</p>
-    <div class="note-box">💡 <strong>Nota para el usuario:</strong> Puedes gestionar tus preferencias de anuncios y desactivar el rastreo publicitario directamente desde la configuración de privacidad de tu cuenta de Facebook o Instagram.</div>
-  </div>
-
-  <div class="policy-section">
-    <h2>4. ¿Con quién compartimos tus datos?</h2>
-    <p>Nosotros no vendemos tus datos a terceros. Sin embargo, tus datos se procesan a través del ecosistema de Meta.</p>
-    <ul>
-      <li><strong>Meta Platforms, Inc.:</strong> Actúa como encargado del tratamiento de datos para la optimización de la publicidad. Meta almacena esta información en servidores que pueden estar ubicados en los Estados Unidos.</li>
-      <li><strong>Proveedores de Servicios:</strong> Podemos compartir tus datos con herramientas de CRM o plataformas de email marketing vinculadas a Meta, únicamente para gestionar tu solicitud.</li>
-    </ul>
-  </div>
-
-  <div class="policy-section">
-    <h2>5. Tus Derechos (ARCO)</h2>
-    <p>Dependiendo de tu país de residencia, tienes derecho a:</p>
-    <ul>
-      <li><strong>Acceder</strong> a los datos personales que tenemos de ti.</li>
-      <li><strong>Rectificar o actualizar</strong> tu información si es inexacta.</li>
-      <li><strong>Cancelar o Eliminar</strong> tus datos de nuestras bases de datos comerciales.</li>
-      <li><strong>Oponerte</strong> a que sigamos usando tus datos para fines publicitarios.</li>
-    </ul>
-    <p>Para ejercer cualquiera de estos derechos, puedes enviarnos un correo electrónico a <a href="mailto:koneksispa@gmail.com" style="color:var(--caramel)">koneksispa@gmail.com</a> con el asunto <em>"Protección de Datos"</em>.</p>
-  </div>
-
-  <div class="policy-section">
-    <h2>6. Cambios en esta Política</h2>
-    <p>Nos reservamos el derecho de modificar esta política en cualquier momento para adaptarla a novedades legislativas o cambios en las herramientas de Meta. Cualquier cambio será publicado en esta misma sección.</p>
-  </div>
-
-  <div class="policy-section">
-    <h2>7. Datos de Contacto</h2>
-    <p>Si tienes dudas sobre cómo manejamos tu privacidad, puedes contactarnos en:</p>
-    <ul>
-      <li><strong>Razón Social:</strong> ALEXANDER FRANCO AVILA — KONEKSI</li>
-      <li><strong>Correo electrónico:</strong> <a href="mailto:koneksispa@gmail.com" style="color:var(--caramel)">koneksispa@gmail.com</a></li>
-      <li><strong>Sitio Web:</strong> <a href="https://koneksiapp.com" style="color:var(--caramel)">koneksiapp.com</a></li>
-    </ul>
-  </div>
-
-
-  <div class="policy-section" id="comisiones" style="scroll-margin-top:1rem">
-    <h2>8. Programa de comisiones (usuarios referidores)</h2>
-    <p>Esta sección aplica a las personas que se registran en <a href="https://koneksiapp.com/comisiones" style="color:var(--caramel)">koneksiapp.com/comisiones</a> para recomendar a nuestros profesionales y ganar comisiones. Al marcar la casilla de autorización en el registro, nos das tu autorización previa, expresa e informada para tratar tus datos según la Ley 1581 de 2012 y el Decreto 1377 de 2013.</p>
-    <ul>
-      <li><strong>Responsable:</strong> ALEXANDER FRANCO ÁVILA — KONEKSI, Cali, Colombia · <a href="mailto:koneksispa@gmail.com" style="color:var(--caramel)">koneksispa@gmail.com</a>.</li>
+      <li><strong>Responsable:</strong> Alexander Franco Ávila — Koneksi, NIT 94.531.114-1, Calle 51 # 15A-13, Chapinero, Cali · <a href="mailto:koneksispa@gmail.com">koneksispa@gmail.com</a>.</li>
       <li><strong>Datos que pedimos:</strong> nombre y apellidos, tipo y número de documento, fecha de nacimiento y edad, teléfono, WhatsApp, correo electrónico, contraseña (que guardamos cifrada; nadie en Koneksi puede verla) y, para pagarte, la llave o cuenta bancaria, el tipo de cuenta y el nombre, documento y correo del titular. Además registramos la fecha de tu suscripción, tus aceptaciones y las reservas asociadas a tu código.</li>
       <li><strong>Para qué los usamos:</strong> crear y administrar tu cuenta; verificar que eres mayor de edad y evitar cuentas duplicadas o fraudes; asociar a tu código las reservas que generas y calcular tus comisiones; transferirte tus pagos y cumplir obligaciones contables y tributarias; enviarte mensajes sobre tu cuenta, tus comisiones, nuevas promociones y cambios del programa.</li>
       <li><strong>Quién los ve:</strong> el equipo administrador de Koneksi. Los profesionales cuya reserva generaste ven únicamente tu nombre y tu código como referidor, para saber a quién se le paga la comisión. No vendemos ni alquilamos tus datos.</li>
       <li><strong>Dónde se guardan:</strong> en servicios de Google (Google Drive y Hojas de cálculo) en un archivo de acceso restringido, que puede estar alojado fuera de Colombia, con las medidas de seguridad de esos servicios.</li>
       <li><strong>Por cuánto tiempo:</strong> mientras tu cuenta esté activa. Si te desvinculas, borramos de inmediato tu contraseña y datos de contacto, y el resto en máximo 30 días, cuando terminemos de pagarte, salvo la información mínima que la ley nos obligue a conservar, por ejemplo, soportes contables de pagos.</li>
       <li><strong>Tus derechos:</strong> conocer, actualizar y rectificar tus datos; pedir prueba de la autorización; ser informado del uso que les damos; revocar la autorización y pedir su supresión cuando no exista un deber legal de conservarlos; y presentar quejas ante la Superintendencia de Industria y Comercio.</li>
-      <li><strong>Cómo ejercerlos:</strong> puedes actualizar tus datos en "Mis datos", desvincularte desde tu cuenta o escribirnos a <a href="mailto:koneksispa@gmail.com" style="color:var(--caramel)">koneksispa@gmail.com</a> con el asunto <em>"Protección de Datos"</em>. Respondemos consultas en máximo 10 días hábiles y reclamos en máximo 15 días hábiles.</li>
+      <li><strong>Cómo ejercerlos:</strong> puedes actualizar tus datos en "Mis datos", desvincularte desde tu cuenta o escribirnos a <a href="mailto:koneksispa@gmail.com">koneksispa@gmail.com</a> con el asunto <em>"Protección de Datos"</em>. Respondemos consultas en máximo 10 días hábiles y reclamos en máximo 15 días hábiles.</li>
       <li><strong>Menores de edad:</strong> el programa es solo para mayores de 18 años; no recolectamos a sabiendas datos de menores para este programa.</li>
     </ul>
-  </div>
 
-  <div class="page-footer">
-    <span>&copy; 2026 Koneksi &mdash; Cali, Colombia</span>
-    <a href="/">Volver al sitio</a>
-  </div>
-</div>
+  <h2 id="vigencia">13. Vigencia y cambios</h2>
+  <p>Esta política rige desde el 17 de diciembre de 2026 (versión P-2.0) y reemplaza la publicada el 7 de noviembre de 2026. Si hacemos cambios sustanciales (por ejemplo, en las finalidades o en la identidad del responsable), te avisaremos antes de aplicarlos por correo o en la plataforma y, si cambian las finalidades, te pediremos una nueva autorización.</p>
+
+</main>
+<footer class="legal-id" data-kx-legal>
+  <span>Alexander Franco Ávila — Koneksi · NIT 94.531.114-1</span>
+  <span>Calle 51 # 15A-13, barrio Chapinero, Cali · Tel. 318 809 7131 · koneksispa@gmail.com</span>
+</footer>
+<script src="kx-legal.js"></script>
 
 </body>
 </html>
