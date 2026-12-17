@@ -842,6 +842,15 @@ footer{background:var(--espresso);color:rgba(255,255,255,.65);padding-block:3.5r
 .lp-link{color:#BF9B6F;font-size:.82rem;text-decoration:none;font-weight:500}
 .lp-link:hover{text-decoration:underline}
 
+/* Cumplimiento legal (dic 2026) */
+.kx-consent{background:var(--bg-alt,#EDE0CC);border-radius:12px;padding:.8rem .9rem;margin:.6rem 0 .8rem;font-size:.8rem;line-height:1.45}
+.kx-consent .kx-aviso{margin:0 0 .55rem;color:var(--text-muted,#7a6a5a)}
+.kx-consent label{display:flex;gap:.5rem;align-items:flex-start;margin:.4rem 0;cursor:pointer;color:var(--text,#2d2420);font-weight:400}
+.kx-consent input{width:17px;height:17px;margin-top:.1rem;flex:none;accent-color:#A07845}
+.kx-consent a{color:#A07845;text-decoration:underline}
+.kx-consent .op{color:var(--text-muted,#7a6a5a)}
+.legal-id{display:flex;flex-direction:column;gap:.2rem;font-size:.74rem;color:rgba(255,255,255,.55);text-align:center;padding:.9rem 1rem 0;line-height:1.5}
+.legal-id a{color:rgba(255,255,255,.7)}
 </style>
 </head>
 <body>
@@ -1197,7 +1206,9 @@ footer{background:var(--espresso);color:rgba(255,255,255,.65);padding-block:3.5r
         <li><a href="#servicios">Ver servicios</a></li>
         <li><a href="#equipo">Nuestro equipo</a></li>
         <li><a href="podcast.html">Podcast Koneksi</a></li>
-        <li><a href="politica-privacidad.html">Política de Privacidad</a></li>
+        <li><a href="https://koneksiapp.com/terminos">Términos y Condiciones</a></li>
+        <li><a href="https://koneksiapp.com/politica-privacidad">Política de Tratamiento de Datos</a></li>
+        <li><a href="https://koneksiapp.com/quejas">Quejas y reclamos</a></li>
         <li><a href="https://koneksiapp.com/comisiones" style="color:var(--caramel)">Gana comisiones recomendando</a></li>
         <li><a href="https://koneksiapp.com/unirse" style="color:var(--caramel)">Únete al equipo</a></li>
       </ul>
@@ -1205,7 +1216,12 @@ footer{background:var(--espresso);color:rgba(255,255,255,.65);padding-block:3.5r
   </div>
   <div class="footer-bottom">
     <span>&copy; 2026 Koneksi &mdash; Cali, Colombia</span>
-    <a href="politica-privacidad.html" style="color:rgba(255,255,255,.45);font-size:.75rem;text-decoration:none">Política de Privacidad</a>
+    <a href="https://koneksiapp.com/politica-privacidad" style="color:rgba(255,255,255,.45);font-size:.75rem;text-decoration:none">Política de Tratamiento de Datos</a>
+  </div>
+  <div class="legal-id" data-kx-legal>
+    <span>Alexander Franco Ávila — Koneksi · NIT 94.531.114-1</span>
+    <span>Calle 51 # 15A-13, barrio Chapinero, Cali · Tel. y WhatsApp 318 809 7131 · koneksispa@gmail.com</span>
+    <span><a href="https://koneksiapp.com/terminos">Términos y Condiciones</a> · <a href="https://koneksiapp.com/politica-privacidad">Política de Tratamiento de Datos</a> · <a href="https://koneksiapp.com/quejas">Quejas y reclamos</a> · <a href="https://www.sic.gov.co" target="_blank" rel="noopener">Superintendencia de Industria y Comercio</a></span>
   </div>
 </footer>
 
@@ -1273,6 +1289,7 @@ footer{background:var(--espresso);color:rgba(255,255,255,.65);padding-block:3.5r
         <div class="fg"><label for="cmNombre">Tu nombre</label><input id="cmNombre" required maxlength="60" autocomplete="given-name"></div>
         <div class="fg"><label for="cmCorreo">Tu correo (para avisarte la respuesta)</label><input id="cmCorreo" type="email" required autocomplete="email"></div>
         <div class="cm-hp" aria-hidden="true"><input id="cmWeb" tabindex="-1" autocomplete="off"></div>
+        <label class="kx-consent" style="display:flex;gap:.5rem;align-items:flex-start"><input type="checkbox" id="cmDatos" required style="width:17px;height:17px;margin-top:.15rem;flex:none"><span>Autorizo que mi nombre, correo y mensajes se usen para comunicarme con el profesional y para controlar la calidad de la atención, según la <a href="https://koneksiapp.com/politica-privacidad" target="_blank" rel="noopener">Política de Tratamiento de Datos</a>. No escribiré datos de salud salvo que sean necesarios.</span></label>
         <p class="cm-note">🔒 Tu correo no se muestra al profesional. Por seguridad, en el chat no se permiten teléfonos, correos, enlaces ni redes sociales: las reservas y los pagos se hacen siempre en Koneksi.</p>
         <div id="cmMsg"></div>
         <button class="bw-submit" id="cmBtn" type="submit">Enviar mensaje</button>
@@ -2149,8 +2166,12 @@ function abrirInscripcionTaller(ev){
       </div>
       <p class="tmod-ins-nota">Usamos estos datos para tu factura y para contactarte sobre el evento.</p>
       <label class="tmod-ins-consent">
+        <input type="checkbox" id="insTerm" required>
+        <span>He leído y acepto los <a href="https://koneksiapp.com/terminos" target="_blank" rel="noopener">Términos y Condiciones</a> y la política de cancelación y reembolso.</span>
+      </label>
+      <label class="tmod-ins-consent">
         <input type="checkbox" id="insAcepta" required>
-        <span>Autorizo a Koneksi y al profesional a tratar mis datos personales para gestionar mi inscripción y facturación, según la <a href="politica-privacidad.html" target="_blank" rel="noopener">Política de Privacidad</a> (Ley 1581 de 2012).</span>
+        <span>Autorizo a Alexander Franco Ávila (Koneksi) y al profesional a tratar mis datos personales para gestionar mi inscripción y facturación, según la <a href="https://koneksiapp.com/politica-privacidad" target="_blank" rel="noopener">Política de Tratamiento de Datos</a> (Ley 1581 de 2012).</span>
       </label>
       <div id="insPagoBox">${_insPagoHtml(_o0,ev)}</div>
       <button class="tmod-ins-submit" id="insSubmitBtn" type="submit">${_o0.montoPagar>0?'Continuar al pago '+_cop(_o0.montoPagar)+' →':'Confirmar inscripción →'}</button>
@@ -2181,6 +2202,8 @@ async function enviarInscripcion(e){
   const acepta=document.getElementById('insAcepta').checked;
   const btn=document.getElementById('insSubmitBtn');
   const msg=document.getElementById('insMsg');
+  const term=document.getElementById('insTerm')?document.getElementById('insTerm').checked:false;
+  if(!acepta||!term){msg.innerHTML='<div class="bw-msg err">Debes aceptar los Términos y Condiciones y autorizar el tratamiento de tus datos.</div>';return;}
   btn.disabled=true;btn.textContent='Enviando…';
   try{
     const params=new URLSearchParams({
@@ -2194,6 +2217,7 @@ async function enviarInscripcion(e){
       direccion:direccion,
       ciudad:ciudad,
       acepta:acepta?'1':'0',
+      consentimiento:JSON.stringify(_kxConsentimiento({terminos:term,datos:acepta})),
       colaborador:_insEvento.colaborador||'',
       codigo:_insEvento.codigo||'',
       tallerNombre:_insEvento.nombre||'',
@@ -2406,10 +2430,11 @@ async function enviarChat(ev){
   const p=window._chatProf,msg=document.getElementById('cmMsg'),btn=document.getElementById('cmBtn');
   const texto=document.getElementById('cmTexto').value.trim(),nombre=document.getElementById('cmNombre').value.trim(),correo=document.getElementById('cmCorreo').value.trim();
   const f=_chatFiltro(texto);if(f){msg.innerHTML='<div class="bw-msg err">'+f+'</div>';return;}
+  if(!document.getElementById('cmDatos')||!document.getElementById('cmDatos').checked){msg.innerHTML='<div class="bw-msg err">Para enviar el mensaje debes autorizar el tratamiento de tus datos.</div>';return;}
   btn.disabled=true;btn.textContent='Enviando…';
   try{
     const r=await fetch(PORTAL_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body:JSON.stringify({action:'chatIniciar',args:[{codigo:p.codigo,nombre,correo,servicio:document.getElementById('cmSvc').value,texto,web:document.getElementById('cmWeb').value}]})}).then(x=>x.json());
+      body:JSON.stringify({action:'chatIniciar',args:[{codigo:p.codigo,nombre,correo,servicio:document.getElementById('cmSvc').value,texto,web:document.getElementById('cmWeb').value,consentimiento:_kxConsentimiento({datos:true})}]})}).then(x=>x.json());
     if(!r.ok){msg.innerHTML='<div class="bw-msg err">'+(r.error||'No se pudo enviar')+'</div>';btn.disabled=false;btn.textContent='Enviar mensaje';return;}
     try{localStorage.setItem('ks_chat_yo',JSON.stringify({n:nombre,c:correo}));
       const L=JSON.parse(localStorage.getItem('ks_chats')||'[]');L.unshift({id:r.id,t:r.token,p:r.profesional||p.nombre,f:new Date().toISOString()});localStorage.setItem('ks_chats',JSON.stringify(L.slice(0,30)));}catch(e){}
@@ -2530,12 +2555,12 @@ setTimeout(()=>{
 /* =====================================================
    BOOKING WIZARD — lógica
 ====================================================== */
-const bwS={step:0,modalidad:null,servicio:null,profesional:null,slot:null,nombre:'',telefono:'',email:'',notas:'',_svcDur:60,_slotPage:0,_cachedSlots:null,_profSvcs:null,_profFilter:null,_extraServices:null,_isExtraSvc:false,_extraSvcPrice:null};
+const bwS={step:0,modalidad:null,servicio:null,profesional:null,slot:null,nombre:'',telefono:'',email:'',notas:'',_svcDur:60,_slotPage:0,_cachedSlots:null,_profSvcs:null,_profFilter:null,_extraServices:null,_isExtraSvc:false,_extraSvcPrice:null,ck:{t:false,d:false,s:false,p:false}};
 const BW_STEPS=['Modalidad','Servicio','Horario','Datos','Pago','Confirmación'];
 const BW_ICONS={Sede:'🏢',Domicilio:'🚗'};
 
 function openBookingWizard(presel){
-  Object.assign(bwS,{step:0,modalidad:null,servicio:null,slot:null,nombre:'',telefono:'',notas:'',_svcDur:60,_slotPage:0,_cachedSlots:null,_profFilter:null,_isExtraSvc:false,_extraSvcPrice:null,_profDirSede:'',_trabajaEnKoneksi:true});
+  Object.assign(bwS,{step:0,modalidad:null,servicio:null,slot:null,nombre:'',telefono:'',notas:'',_svcDur:60,_slotPage:0,_cachedSlots:null,_profFilter:null,_isExtraSvc:false,_extraSvcPrice:null,_profDirSede:'',_trabajaEnKoneksi:true,ck:{t:false,d:false,s:false,p:false}});
   if(presel&&presel.profesional){bwS.profesional=presel.profesional;}else{bwS.profesional=null;}
   if(presel&&presel.codigo!==undefined){bwS._profCodigo=presel.codigo||'';}else{bwS._profCodigo='';}
   if(presel&&presel.svcs!==undefined){bwS._profSvcs=presel.svcs||null;}else{bwS._profSvcs=null;}
@@ -3123,9 +3148,11 @@ function bwStep3(c){
       <div class="fg"><label>Ciudad *</label><input id="bwCiudadCli" class="inp" list="dlCiudad" placeholder="Ej. Cali" required autocomplete="address-level2" value="${_catEsc(bwS.ciudadCli||(bwS._catSel&&bwS._catSel.ciudad)||(bwS.slot&&bwS.slot.ciudad)||'')}"></div>
       <div class="fg"><label>País *</label><input id="bwPaisCli" class="inp" list="dlPais" placeholder="Ej. Colombia" required autocomplete="country-name" value="${_catEsc(bwS.paisCli||(bwS._catSel&&bwS._catSel.pais)||'Colombia')}"></div>
     </div>`:''}
-    <div class="fg"><label>Notas adicionales</label><textarea id="bwNotas" class="inp" rows="2" placeholder="Preferencias, alergias…">${bwS.notas}</textarea></div>
+    <div class="fg"><label>Notas adicionales</label><textarea id="bwNotas" class="inp" rows="2" placeholder="Preferencias de horario, cómo llegar o acceder a tu domicilio u otras indicaciones">${bwS.notas}</textarea>
+      <small style="display:block;font-size:.74rem;line-height:1.4;margin-top:.35rem;color:var(--text-muted)">No escribas aquí información de salud salvo que sea necesaria para atenderte con seguridad y marques la casilla de autorización.</small></div>
+    ${_kxConsentHtml()}
     <div id="bwFormMsg"></div>
-    <button type="submit" class="bw-submit" id="bwSubmitBtn">Confirmar reserva</button>
+    <button type="submit" class="bw-submit" id="bwSubmitBtn" ${bwS.ck.t&&bwS.ck.d?'':'disabled'}>Confirmar reserva</button>
   </form>`;
 }
 function bwFmtSlot(){
@@ -3141,6 +3168,7 @@ async function bwSubmit(e){
   bwS.telefono=document.getElementById('bwTelefono').value.trim();
   bwS.email=document.getElementById('bwEmail')?document.getElementById('bwEmail').value.trim():'';
   bwS.notas=document.getElementById('bwNotas')?document.getElementById('bwNotas').value.trim():'';
+  if(!bwS.ck.t||!bwS.ck.d){const m0=document.getElementById('bwFormMsg');if(m0)m0.innerHTML='<div class="bw-msg err">Para reservar debes aceptar los Términos y Condiciones y autorizar el tratamiento de tus datos.</div>';return;}
   if(bwS.modalidad==='Domicilio'){
     bwS.direccion=document.getElementById('bwDireccion')?document.getElementById('bwDireccion').value.trim():'';
     bwS.ciudadCli=document.getElementById('bwCiudadCli')?document.getElementById('bwCiudadCli').value.trim():'';
@@ -3161,6 +3189,7 @@ async function bwSubmit(e){
   try{
     const params=new URLSearchParams({
       action:'book',
+      consentimiento:JSON.stringify(_kxConsentimiento()),
       row:bwS.slot.row||'',
       modalidad:bwS.modalidad,
       procedimiento:bwS.servicio,
@@ -3215,8 +3244,9 @@ function bwStep4(c){
     </div>
     <div class="bw-pay-policy">
       <p>Para consolidar tu reserva debes realizar el pago del <strong>${pctAnt===100?'100 % (valor total)':'50 % del valor total'}</strong> del servicio.</p>
-      <p>En caso de cancelación <strong>hasta 24 horas antes</strong>, comunícate al <strong>3202561705</strong>; podrás cambiar el horario o solicitar la devolución del dinero con un descuento del <strong>10 % del valor pagado</strong>.</p>
-      <p>Si la cancelación ocurre <strong>el mismo día</strong> de la reserva, <strong>no habrá devolución del dinero</strong>.</p>
+      <p><strong>Con 24 horas o más</strong> de anticipación puedes reprogramar una vez sin costo o pedir la devolución del anticipo menos el <strong>10 % del valor total del servicio</strong>. Escríbenos al WhatsApp <strong>318 809 7131</strong>.</p>
+      <p><strong>Con menos de 24 horas</strong> o si no asistes, no hay devolución del anticipo. Si cancela el profesional, te devolvemos el <strong>100 %</strong>.</p>
+      <p>Tienes <strong>derecho de retracto</strong> dentro de los 5 días hábiles siguientes al pago si el servicio no ha comenzado (devolución del 100 % en máximo 15 días calendario). <a href="https://koneksiapp.com/terminos#cancelacion" target="_blank" rel="noopener">Ver condiciones completas</a>.</p>
     </div>
     ${bwS._limitePago?`<div class="pago-limite" id="bwPagoLimite">⏳ Tu horario queda <strong>apartado por ${bwS._minPago} minutos</strong> (hasta las ${bwS._limiteTexto}). Si no se registra el pago, se liberará automáticamente para otra persona.<span class="pago-limite-reloj" id="bwPagoReloj"></span></div>`:''}
     <div id="bwPayMsg"></div>
@@ -4006,6 +4036,30 @@ document.getElementById('ks-input').addEventListener('input', function() {
 });
 </script>
 
+<script src="kx-legal.js"></script>
+<script>
+/* Cumplimiento legal: casillas de aceptación (clickwrap) y prueba del consentimiento */
+function _kxVer(){const L=window.KX_LEGAL||{};return{t:L.versionTerminos||'T-1.0',p:L.versionPolitica||'P-2.0'};}
+function _kxConsentHtml(){
+  const c=bwS.ck,ch=v=>v?'checked':'';
+  return `<div class="kx-consent">
+    <p class="kx-aviso">Alexander Franco Ávila (Koneksi), NIT 94.531.114-1, tratará tus datos para gestionar tu reserva, el pago, los recordatorios y la comunicación con el profesional. Puedes conocer, actualizar, rectificar y suprimir tus datos o revocar la autorización en koneksispa@gmail.com. <a href="https://koneksiapp.com/politica-privacidad" target="_blank" rel="noopener">Política completa</a>.</p>
+    <label><input type="checkbox" id="ckTerm" ${ch(c.t)} onchange="_kxCk()"><span>He leído y acepto los <a href="https://koneksiapp.com/terminos" target="_blank" rel="noopener">Términos y Condiciones</a> y la política de cancelación y reembolso.</span></label>
+    <label><input type="checkbox" id="ckDatos" ${ch(c.d)} onchange="_kxCk()"><span>Autorizo a Alexander Franco Ávila (Koneksi) y al profesional que elegí a tratar mis datos personales para gestionar esta reserva, según la <a href="https://koneksiapp.com/politica-privacidad" target="_blank" rel="noopener">Política de Tratamiento de Datos</a> (Ley 1581 de 2012).</span></label>
+    <label class="op"><input type="checkbox" id="ckSens" ${ch(c.s)} onchange="_kxCk()"><span>(Opcional) Si escribo en las notas información sobre mi salud, autorizo de forma expresa su tratamiento solo para que el profesional preste el servicio de forma segura. Sé que no estoy obligado a darla.</span></label>
+    <label class="op"><input type="checkbox" id="ckPub" ${ch(c.p)} onchange="_kxCk()"><span>(Opcional) Quiero recibir promociones de Koneksi por correo o WhatsApp. Puedo darme de baja cuando quiera.</span></label>
+  </div>`;
+}
+function _kxCk(){
+  const g=id=>{const e=document.getElementById(id);return !!(e&&e.checked);};
+  bwS.ck={t:g('ckTerm'),d:g('ckDatos'),s:g('ckSens'),p:g('ckPub')};
+  const b=document.getElementById('bwSubmitBtn');if(b)b.disabled=!(bwS.ck.t&&bwS.ck.d);
+}
+function _kxConsentimiento(o){
+  const v=_kxVer(),c=o||{terminos:bwS.ck.t,datos:bwS.ck.d,sensibles:bwS.ck.s,publicidad:bwS.ck.p};
+  return Object.assign({terminos:false,datos:false,sensibles:false,publicidad:false},c,{versionTerminos:v.t,versionPolitica:v.p,fechaCliente:new Date().toISOString(),navegador:String(navigator.userAgent||'').slice(0,200)});
+}
+</script>
 </body>
 </html>
 

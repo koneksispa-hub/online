@@ -393,7 +393,7 @@ footer a{color:inherit}
   </div>
 </div>
 
-<footer>© Koneksi · <a href="https://koneksiapp.com/">koneksiapp.com</a> · <a href="https://koneksiapp.com/terminos-comisiones">Términos del programa</a> · <a href="https://koneksiapp.com/politica-privacidad#comisiones">Privacidad</a></footer>
+<footer>© Koneksi · <a href="https://koneksiapp.com/">koneksiapp.com</a> · <a href="https://koneksiapp.com/terminos-comisiones">Términos del programa</a> · <a href="https://koneksiapp.com/politica-privacidad#comisiones">Privacidad</a> · <a href="https://koneksiapp.com/quejas">Quejas y reclamos</a><br><span style="font-size:.72rem">Alexander Franco Ávila — Koneksi · NIT 94.531.114-1 · Calle 51 # 15A-13, Chapinero, Cali · Tel. 318 809 7131</span></footer>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -671,7 +671,8 @@ function textoCompartir(p) {
   const base = p.mensaje || (p.tipo === 'taller'
     ? '🎓 ' + (p.tipoEvento || 'Evento') + ' *' + p.nombre + '* con ' + String(p.dueno).replace(/_/g, ' ') + ' — ' + p.fecha + ' ' + p.hora + '.'
     : '🌿 Te recomiendo *' + p.nombre + '* con ' + String(p.dueno).replace(/_/g, ' ') + ' en Koneksi.');
-  return base + '\n\n👉 ' + (p.tipo === 'taller' ? 'Inscríbete aquí: ' : 'Reserva aquí: ') + p.link;
+  return base + '\n\n👉 ' + (p.tipo === 'taller' ? 'Inscríbete aquí: ' : 'Reserva aquí: ') + p.link
+    + '\n\n#Publicidad · Recibo una comisión si reservas con mi enlace.';   // Guía SIC de influenciadores
 }
 function wa(p) { return 'https://wa.me/?text=' + encodeURIComponent(textoCompartir(p)); }
 function copiar(i, conMensaje) {
