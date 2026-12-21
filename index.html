@@ -47,7 +47,7 @@
         {"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"09:00","closes":"18:00"},
         {"@type":"OpeningHoursSpecification","dayOfWeek":"Saturday","opens":"09:00","closes":"14:00"}
       ],
-      "sameAs":["https://www.instagram.com/koneksispa"],
+      "sameAs":["https://www.instagram.com/koneksiapp"],
       "priceRange":"$$",
       "currenciesAccepted":"COP",
       "paymentAccepted":"Cash, Bank Transfer",
@@ -851,6 +851,29 @@ footer{background:var(--espresso);color:rgba(255,255,255,.65);padding-block:3.5r
 .kx-consent .op{color:var(--text-muted,#7a6a5a)}
 .legal-id{display:flex;flex-direction:column;gap:.2rem;font-size:.74rem;color:rgba(255,255,255,.55);text-align:center;padding:.9rem 1rem 0;line-height:1.5}
 .legal-id a{color:rgba(255,255,255,.7)}
+
+/* BANNER CURSO DE MASAJES */
+.kxb{background:var(--bg,#FAF4EC);padding:72px 24px 0}
+.kxb-in{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:1fr 1.1fr;background:#2D1A10;border-radius:20px;overflow:hidden}
+.kxb-img{width:100%;height:100%;min-height:100%;object-fit:cover;display:block}
+.kxb-tx{padding:48px 44px;color:#F6EADB}
+.kxb-tx h2{font-family:var(--fd);font-weight:500;font-size:clamp(1.9rem,3.2vw,2.7rem);line-height:1.12;color:#fff;margin:0 0 14px;text-wrap:balance}
+.kxb-tx p{margin:0;line-height:1.6}
+.kxb-tx dl{margin:26px 0 14px}
+.kxb-tx dl div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid rgba(232,213,187,.22)}
+.kxb-tx dt{margin:0}
+.kxb-tx dd{margin:0;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+.kxb-tx .kxb-nota{font-size:.875rem;color:#E8D5BB}
+.kxb-btn{display:inline-block;margin-top:26px;padding:14px 28px;border-radius:999px;background:var(--caramel,#BF9B6F);color:#2D1A10;font-weight:600;text-decoration:none;transition:background .2s}
+.kxb-btn:hover{background:#E8D5BB}
+.kxb-btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(max-width:820px){
+  .kxb{padding:44px 16px 0}
+  .kxb-in{grid-template-columns:1fr}
+  .kxb-img{height:auto;aspect-ratio:4/3;min-height:0;object-position:50% 40%}
+  .kxb-tx{padding:28px 22px 32px}
+  .kxb-btn{display:block;text-align:center}
+}
 </style>
 </head>
 <body>
@@ -924,6 +947,26 @@ footer{background:var(--espresso);color:rgba(255,255,255,.65);padding-block:3.5r
           <!-- arrow right icon -->
           <svg class="arrow-r" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
         </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- BANNER CURSO DE MASAJES -->
+  <section id="servicios"> ═══ -->
+  <section id="curso-masajes" class="kxb" aria-labelledby="kxbTitulo">
+    <div class="kxb-in">
+      <img class="kxb-img" src="/curso-masajes.jpg" width="900" height="816" loading="lazy"
+           alt="Un instructor de Koneksi enseña a una mujer a dar un masaje de espalda">
+      <div class="kxb-tx">
+        <h2 id="kxbTitulo">Aprendan a darse un buen masaje relajante</h2>
+        <p>Capacitación práctica de 2 horas para dos personas. No necesitan ser especialistas.</p>
+        <dl>
+          <div><dt>En sede</dt><dd>$200.000</dd></div>
+          <div><dt>Virtual</dt><dd>$230.000</dd></div>
+          <div><dt>A domicilio en Cali</dt><dd>$250.000</dd></div>
+        </dl>
+        <p class="kxb-nota">Precio total por las dos personas. A domicilio, el instructor lleva la camilla y los insumos.</p>
+        <a class="kxb-btn" href="/?book=k01&amp;svc=Capacitaciones%20en%20Masajes%20Relajantes">Reservar la capacitación</a>
       </div>
     </div>
   </section>
@@ -1041,7 +1084,7 @@ footer{background:var(--espresso);color:rgba(255,255,255,.65);padding-block:3.5r
               <div class="ci-icon" aria-hidden="true">📸</div>
               <div class="ci-text">
                 <span class="ci-label">Instagram</span>
-                <span class="ci-val"><a href="https://www.instagram.com/koneksispa" target="_blank" rel="noopener">@koneksispa</a></span>
+                <span class="ci-val"><a href="https://www.instagram.com/koneksiapp" target="_blank" rel="noopener">@koneksiapp</a></span>
               </div>
             </div>
           </div>
@@ -1195,7 +1238,7 @@ footer{background:var(--espresso);color:rgba(255,255,255,.65);padding-block:3.5r
       <ul>
         <li><a href="https://wa.me/573202561705" target="_blank" rel="noopener">WhatsApp</a></li>
         <li><a href="mailto:koneksispa@gmail.com">koneksispa@gmail.com</a></li>
-        <li><a href="https://www.instagram.com/koneksispa" target="_blank" rel="noopener">@koneksispa</a></li>
+        <li><a href="https://www.instagram.com/koneksiapp" target="_blank" rel="noopener">@koneksiapp</a></li>
         <li><a href="https://maps.app.goo.gl/ViWiFEu3CG1KQFFXA" target="_blank" rel="noopener">Cómo llegar</a></li>
       </ul>
     </div>
@@ -1209,6 +1252,7 @@ footer{background:var(--espresso);color:rgba(255,255,255,.65);padding-block:3.5r
         <li><a href="https://koneksiapp.com/terminos">Términos y Condiciones</a></li>
         <li><a href="https://koneksiapp.com/politica-privacidad">Política de Tratamiento de Datos</a></li>
         <li><a href="https://koneksiapp.com/quejas">Quejas y reclamos</a></li>
+        <li><a href="#" onclick="if(window.kxCookies)kxCookies();return false">Preferencias de cookies</a></li>
         <li><a href="https://koneksiapp.com/comisiones" style="color:var(--caramel)">Gana comisiones recomendando</a></li>
         <li><a href="https://koneksiapp.com/unirse" style="color:var(--caramel)">Únete al equipo</a></li>
       </ul>
@@ -4060,6 +4104,8 @@ function _kxConsentimiento(o){
   return Object.assign({terminos:false,datos:false,sensibles:false,publicidad:false},c,{versionTerminos:v.t,versionPolitica:v.p,fechaCliente:new Date().toISOString(),navegador:String(navigator.userAgent||'').slice(0,200)});
 }
 </script>
+<!-- Píxel de Meta con aviso de cookies (debe ir al final, sin async ni defer) -->
+<script src="/kx-pixel.js" charset="utf-8"></script>
 </body>
 </html>
 
