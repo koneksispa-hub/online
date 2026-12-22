@@ -1,8 +1,8 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   KONEKSI — Píxel de Meta con consentimiento previo
+   KONEKSI — Píxel de Meta y etiqueta de Google Ads con consentimiento previo
    Instalación: en index.html, justo ANTES de </body>, sin async ni defer:
        <script src="/kx-pixel.js"></script>
-   - No carga nada de Meta hasta que la persona pulsa "Aceptar".
+   - No carga nada de Meta ni de Google hasta que la persona pulsa "Aceptar".
    - Nunca envía el servicio, el profesional, ni datos de contacto.
    - Eventos: PageView, Schedule (reserva o inscripción registrada),
      InitiateCheckout (va a pagar) y Purchase (pago aprobado por Wompi).
@@ -10,8 +10,13 @@
 (function () {
   'use strict';
   var PIXEL_ID = '1659214925943078';
-  var K_OK = 'kx_ck_marketing', K_VAL = 'kx_px_monto', K_TX = 'kx_px_tx';
-  var activo = false;
+  /* Google Ads: mientras GOOGLE_ID esté vacío no se carga nada de Google. */
+  var GOOGLE_ID = '';          // ejemplo: 'AW-1234567890'
+  var GOOGLE_RESERVA = '';     // etiqueta de la conversión "Reserva"
+  var GOOGLE_PAGO = '';        // etiqueta de la conversión "Pago"
+  var K_ANT = 'kx_ck_marketing';   // decisión anterior: solo cubría Meta
+  var K_OK = 'kx_ck_marketing2', K_VAL = 'kx_px_monto', K_TX = 'kx_px_tx';
+  var activo = false, gActivo = false;
 
   function leer(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function guardar(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -25,6 +30,36 @@
       if (id) document.cookie = '_fbc=fb.1.' + Date.now() + '.' + id +
         ';max-age=7776000;path=/;domain=.' + location.hostname.replace(/^www\./, '') + ';SameSite=Lax;Secure';
     } catch (e) {}
+  }
+
+  function cargarGoogle() {
+    if (gActivo || !GOOGLE_ID) return;
+    if (/[?&](svc|prof|book|ev)=/i.test(location.search)) return;
+    gActivo = true;
+    /* Solo la página y el identificador del anuncio; nunca el servicio ni el profesional. */
+    var lugar = location.origin + location.pathname, q = [];
+    try {
+      var u = new URL(performance.getEntriesByType('navigation')[0].name);
+      ['gclid', 'gbraid', 'wbraid'].forEach(function (k) {
+        var v = u.searchParams.get(k); if (v) q.push(k + '=' + encodeURIComponent(v));
+      });
+    } catch (e) {}
+    if (q.length) lugar += '?' + q.join('&');
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function () { dataLayer.push(arguments); };
+    gtag('consent', 'default', { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'denied', analytics_storage: 'denied' });
+    gtag('js', new Date());
+    gtag('set', { page_location: lugar, page_title: 'Koneksi' });
+    gtag('config', GOOGLE_ID, { allow_ad_personalization_signals: false });
+    var s = document.createElement('script');
+    s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GOOGLE_ID;
+    document.head.appendChild(s);
+  }
+
+  function conversionGoogle(etiqueta, datos) {
+    if (!gActivo || !etiqueta) return;
+    datos = datos || {}; datos.send_to = GOOGLE_ID + '/' + etiqueta;
+    try { gtag('event', 'conversion', datos); } catch (e) {}
   }
 
   function cargar() {
@@ -68,9 +103,11 @@
             if (d.estado !== 'APPROVED' || !tx || leer(K_TX) === tx || !activo) return;
             guardar(K_TX, tx);
             evento('Purchase', { value: Number(leer(K_VAL)) || 0, currency: 'COP' }, tx);
+            conversionGoogle(GOOGLE_PAGO, { value: Number(leer(K_VAL)) || 0, currency: 'COP', transaction_id: tx });
           } else if (d.ok) {
             if (activo) guardar(K_VAL, String(Number(accion === 'book' ? d.anticipo : d.montoPagar) || 0));
             evento('Schedule');
+            conversionGoogle(GOOGLE_RESERVA);
             if (d.pagoUrl) evento('InitiateCheckout');
           }
         }).catch(function () {});
@@ -92,7 +129,7 @@
     document.head.appendChild(st);
     var d = document.createElement('div');
     d.id = 'kxCk'; d.setAttribute('role', 'region'); d.setAttribute('aria-label', 'Aviso de cookies');
-    d.innerHTML = '<p>¿Nos permites usar cookies de Meta para medir nuestra publicidad? No compartimos qué servicio miras o reservas. ' +
+    d.innerHTML = '<p>¿Nos permites usar cookies de Meta y Google para medir nuestra publicidad? No compartimos qué servicio miras o reservas. ' +
       '<a href="/politica-privacidad" target="_blank" rel="noopener">Más información</a></p>' +
       '<div><button type="button" data-r="no">Rechazar</button><button type="button" data-r="si">Aceptar</button></div>';
     d.addEventListener('click', function (e) {
@@ -100,12 +137,12 @@
       if (!r) return;
       var habia = activo;
       guardar(K_OK, r); d.remove();
-      if (r === 'si') cargar();
+      if (r === 'si') { cargar(); cargarGoogle(); }
       else {
-        ['_fbp', '_fbc'].forEach(function (c) {
+        ['_fbp', '_fbc', '_gcl_au', '_gcl_aw', '_gcl_gb'].forEach(function (c) {
           document.cookie = c + '=;max-age=0;path=/;domain=.' + location.hostname.replace(/^www\./, '');
         });
-        activo = false;
+        activo = false; gActivo = false;
         if (habia) location.reload();
       }
     });
@@ -115,7 +152,10 @@
   /* Para cambiar la decisión después: <a href="#" onclick="kxCookies();return false">Preferencias de cookies</a> */
   window.kxCookies = aviso;
 
-  var dec = leer(K_OK);
-  if (dec === 'si') cargar();
-  else if (dec !== 'no') aviso();
+  var dec = leer(K_OK), ant = leer(K_ANT);
+  if (dec === 'si') { cargar(); cargarGoogle(); }
+  else if (dec !== 'no' && ant !== 'no') {
+    if (ant === 'si') cargar();    // ya había aceptado Meta; se pregunta de nuevo por Google
+    aviso();
+  }
 })();
