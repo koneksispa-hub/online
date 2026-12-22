@@ -10,10 +10,10 @@
 (function () {
   'use strict';
   var PIXEL_ID = '1659214925943078';
-  /* Google Ads: mientras GOOGLE_ID esté vacío no se carga nada de Google. */
-  var GOOGLE_ID = '';          // ejemplo: 'AW-1234567890'
-  var GOOGLE_RESERVA = '';     // etiqueta de la conversión "Reserva"
-  var GOOGLE_PAGO = '';        // etiqueta de la conversión "Pago"
+  /* Google Ads. Si GOOGLE_ID queda vacío, no se carga nada de Google. */
+  var GOOGLE_ID = 'AW-18649298773';
+  var GOOGLE_RESERVA = 'snIuCK2-4NEdENXu1rxF';     // etiqueta de la conversión "Reserva"
+  var GOOGLE_PAGO = 'a-jPCLC-4NEdENXu1rxF';        // etiqueta de la conversión "Pago"
   var K_ANT = 'kx_ck_marketing';   // decisión anterior: solo cubría Meta
   var K_OK = 'kx_ck_marketing2', K_VAL = 'kx_px_monto', K_TX = 'kx_px_tx';
   var activo = false, gActivo = false;
