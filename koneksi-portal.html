@@ -1096,10 +1096,11 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
 
     <!-- ══ TAB: INSCRIBIRME (v16.1) ══ -->
     <div class="tab-panel hidden" id="tabInscribirme">
-      <p class="section-title">✍️ Cursos y talleres de otros profesionales</p>
-      <p style="font-size:.82rem;color:var(--text2);line-height:1.55;margin:0 0 12px">Inscríbete a los eventos que organizan tus colegas. Si el organizador dio un descuento o entrada gratis para profesionales, aquí ya ves tu precio.</p>
+      <p class="section-title">✍️ Cursos, talleres y servicios de otros profesionales</p>
+      <p style="font-size:.82rem;color:var(--text2);line-height:1.55;margin:0 0 12px">Inscríbete a los eventos que organizan tus colegas y reserva sus servicios. Si dieron un descuento o acceso gratis para profesionales, aquí ya ves tu precio.</p>
       <div id="iprMias"></div>
       <div id="iprLista"><div class="com-empty">Cargando…</div></div>
+      <div id="iprSvcs"></div>
       <div style="text-align:center;margin:14px 0"><button class="btn btn-secondary btn-sm" onclick="loadInscribirme()">🔄 Actualizar</button></div>
     </div><!-- /tabInscribirme -->
 
@@ -1220,6 +1221,20 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
               <input type="number" id="svcDscPct" min="1" max="99" step="1" inputmode="numeric" placeholder="20" aria-label="Porcentaje de descuento" oninput="dscPintar('svcDsc')"> % de descuento
             </div>
             <small class="com-resumen" id="svcDscRes"></small>
+          </div>
+          <!-- v16.2: descuento para profesionales de Koneksi -->
+          <div class="dsc-box" id="svcDspBox">
+            <b>🧑‍⚕️ Descuento para profesionales de Koneksi <small>(opcional)</small></b>
+            <small class="com-help">Es independiente del anterior. Solo lo reciben otros profesionales que reserven este servicio desde su portal, en la pestaña <b>✍️ Inscribirme</b>. Si no pones ninguno, pagan el precio normal.</small>
+            <div class="dsc-ops" role="radiogroup" aria-label="Descuento para profesionales de Koneksi">
+              <label><input type="radio" name="svcDspTipo" value="no" checked onchange="dscPintar('svcDsp')"> Sin descuento</label>
+              <label><input type="radio" name="svcDspTipo" value="pct" onchange="dscPintar('svcDsp')"> Porcentaje</label>
+              <label><input type="radio" name="svcDspTipo" value="gratis" onchange="dscPintar('svcDsp')"> Totalmente gratis</label>
+            </div>
+            <div class="dsc-pct hidden" id="svcDspPctRow">
+              <input type="number" id="svcDspPct" min="1" max="99" step="1" inputmode="numeric" placeholder="20" aria-label="Porcentaje de descuento para profesionales" oninput="dscPintar('svcDsp')"> % de descuento
+            </div>
+            <small class="com-resumen" id="svcDspRes"></small>
           </div>
           <!-- Comisión por referidos -->
           <div class="com-box" id="svcComBox">
@@ -1860,7 +1875,7 @@ async function responderChat() {
 
 function logout() {
   clearInterval(CHAT_TIMER); CHATS = []; CHAT_ID = ''; _chatBadge(0);
-  IPR = null; cerrarIpr(); document.getElementById('iprMias').innerHTML = ''; document.getElementById('iprLista').innerHTML = '';
+  IPR = null; cerrarIpr(); document.getElementById('iprMias').innerHTML = ''; document.getElementById('iprLista').innerHTML = ''; document.getElementById('iprSvcs').innerHTML = ''; IPR_SVC = null;
   SESSION = null; SLOTS = []; MEDIA = []; SERVICES = []; SEDES = [];
   document.getElementById('loginScreen').style.display = 'flex';
   document.getElementById('dashboard').style.display   = 'none';
@@ -2725,7 +2740,7 @@ function renderServices() {
       + (dom  ? '<span class="svc-price">' + dom  + '</span>' : '')
       + vir
       + antBadge
-      + dscBadge(s.descUsuarios)
+      + dscBadge(s.descUsuarios) + dscBadge(s.descProfesionales, true)
       + (s.academia ? ' <span class="svc-dsc-badge">🎓 En Academia</span> ' : '')
       + comBadge(s.comision)
       + (s.reserva && ((s.reserva.horas && s.reserva.horas.max > 1) || (s.reserva.personas && s.reserva.personas.max > 1) || s.reserva.dur > 1)
@@ -2769,7 +2784,7 @@ function showServiceForm(row) {
       document.getElementById('svcDescripcion').value = s.descripcion || '';
       document.getElementById('svcAcademia').checked  = !!s.academia;
       _acaTocado = true;
-      dscSet('svcDsc', s.descUsuarios || 0);
+      dscSet('svcDsc', s.descUsuarios || 0); dscSet('svcDsp', s.descProfesionales || 0);
     }
     title.textContent = 'Editar servicio';
   } else {
@@ -2786,7 +2801,7 @@ function showServiceForm(row) {
     document.getElementById('svcDescripcion').value = '';
     document.getElementById('svcAcademia').checked  = false;
     _acaTocado = false;
-    dscSet('svcDsc', 0);
+    dscSet('svcDsc', 0); dscSet('svcDsp', 0);
     title.textContent = 'Nuevo servicio';
   }
   document.getElementById('serviceFormWrap').classList.remove('hidden');
@@ -3001,7 +3016,9 @@ function saveService() {
   if (!precioSede && !precioDom && !virtual.precio) { toast('Escribe al menos un precio: sede, domicilio o virtual', 'err'); return; }
   const descUsuarios = dscGet('svcDsc');
   if (descUsuarios === null) return;
-  const extra = { descUsuarios: descUsuarios, academia: document.getElementById('svcAcademia').checked,
+  const descProfesionales = dscGet('svcDsp');
+  if (descProfesionales === null) return;
+  const extra = { descUsuarios: descUsuarios, descProfesionales: descProfesionales, academia: document.getElementById('svcAcademia').checked,
                   descripcion: document.getElementById('svcDescripcion').value.trim() };
 
   showLoading();
@@ -3853,7 +3870,7 @@ function confirmarEliminarTaller(row, nombre) {
 let _acaTocado = false;
 function _dscTipo(P) { return (document.querySelector('input[name="' + P + 'Tipo"]:checked') || {}).value || 'no'; }
 function _dscPrecios(P) {
-  if (P !== 'svcDsc') {
+  if (P.indexOf('svc') !== 0) {
     const out = [{ l: _tallerFormato === 'Ambas' ? 'presencial' : '', v: _tallerPrecioNum() }];
     if (_tallerFormato === 'Ambas') out.push({ l: 'virtual', v: parseInt(String(document.getElementById('tallerPrecioVir').value).replace(/[^\d]/g, ''), 10) || 0 });
     return out.filter(function(x) { return x.v > 0; });
@@ -3864,9 +3881,10 @@ function dscPintar(P) {
   const tipo = _dscTipo(P), res = document.getElementById(P + 'Res');
   document.getElementById(P + 'PctRow').classList.toggle('hidden', tipo !== 'pct');
   if (tipo === 'no') { res.textContent = ''; return; }
-  const pr = _dscPrecios(P), prof = P === 'talDsp';
-  if (!pr.length) { res.textContent = P !== 'svcDsc' ? 'El evento ya es gratuito para todos.' : 'Escribe el precio del servicio para ver cuánto pagaría.'; return; }
-  if (tipo === 'gratis') { res.textContent = (prof ? 'Los profesionales de Koneksi' : 'Los usuarios registrados') + ' no pagan. No recibes dinero ni se cobra comisión por esas reservas.'; return; }
+  const pr = _dscPrecios(P), prof = P.slice(-3) === 'Dsp', evento = P.indexOf('tal') === 0;
+  if (!pr.length) { res.textContent = evento ? 'El evento ya es gratuito para todos.' : 'Escribe el precio del servicio para ver cuánto pagaría.'; return; }
+  if (tipo === 'gratis') { res.textContent = (prof ? 'Los profesionales de Koneksi' : 'Los usuarios registrados') + (evento ? ' se inscriben' : ' reservan') + ' sin pagar. Como no hay pago, esa ' + (evento ? 'inscripción' : 'reserva') + ' gratis no te genera ingreso ni comisión para nadie. '
+      + 'Las comisiones por referidos no se pierden: si las activas, quien comparta su link personal sigue ganando por cada persona que ' + (evento ? 'se inscriba' : 'reserve') + ' con él y pague, aunque ' + (prof ? 'ese profesional' : 'esa persona') + (evento ? ' se haya inscrito gratis.' : ' haya reservado gratis.'); return; }
   const pct = parseInt(document.getElementById(P + 'Pct').value, 10) || 0;
   if (!(pct >= 1 && pct <= 99)) { res.textContent = 'Escribe un porcentaje entre 1 y 99.'; return; }
   res.textContent = (prof ? 'El profesional de Koneksi paga ' : 'El usuario registrado paga ') + pr.map(function(x) {
@@ -3885,7 +3903,7 @@ function dscGet(P) {
   if (tipo === 'no') return 0;
   if (tipo === 'gratis') return 100;
   const pct = Number(document.getElementById(P + 'Pct').value);
-  if (!(pct >= 1 && pct <= 99) || pct !== Math.round(pct)) { toast('Escribe el descuento para ' + (P === 'talDsp' ? 'profesionales' : 'usuarios registrados') + ': un número entero entre 1 y 99', 'err'); return null; }
+  if (!(pct >= 1 && pct <= 99) || pct !== Math.round(pct)) { toast('Escribe el descuento para ' + (P.slice(-3) === 'Dsp' ? 'profesionales' : 'usuarios registrados') + ': un número entero entre 1 y 99', 'err'); return null; }
   const bajo = _dscPrecios(P).find(function(x) { return Math.round(x.v * (100 - pct) / 100) < 3000; });
   if (bajo) { toast('Con ese descuento el precio queda por debajo de $3.000, el mínimo para cobrar en línea. Baja el descuento o elige «Totalmente gratis».', 'err'); return null; }
   return pct;
@@ -3895,7 +3913,7 @@ function dscBadge(v, prof) {
 }
 document.addEventListener('input', function(e) {
   const id = e.target && e.target.id;
-  if (['svcPrecioSede', 'svcPrecioDom', 'svcPrecioVir'].indexOf(id) >= 0) dscPintar('svcDsc');
+  if (['svcPrecioSede', 'svcPrecioDom', 'svcPrecioVir'].indexOf(id) >= 0) { dscPintar('svcDsc'); dscPintar('svcDsp'); }
   if (id === 'tallerPrecio' || id === 'tallerPrecioVir') { dscPintar('talDsc'); dscPintar('talDsp'); }
   // Servicio nuevo con nombre de curso → se propone publicarlo en la Academia
   if (id === 'svcNombre' && !_acaTocado) document.getElementById('svcAcademia').checked =
@@ -3907,7 +3925,7 @@ document.addEventListener('input', function(e) {
 //  Habla con el script de reservas (v17.2), que calcula el precio y verifica la cuenta
 // ════════════════════════════════════════════════════════════
 const RESERVAS_URL = 'https://script.google.com/macros/s/AKfycbwHOZmVPMlUmY97GaU7CMoDC9hejIJcLsPGTisk-fAfGxXBfIXoHt1rWd1IX_eWhUSJ/exec';
-let IPR = null, _iprEv = null, _iprAsis = 'Presencial', _iprEnviando = false;
+let IPR_SVC = null, IPR = null, _iprEv = null, _iprAsis = 'Presencial', _iprEnviando = false;
 function _iprApi(datos) {
   return fetch(RESERVAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' },
     body: JSON.stringify(Object.assign({ profCorreo: SESSION.correo, profClave: SESSION.clave }, datos)) })
@@ -3916,6 +3934,7 @@ function _iprApi(datos) {
 function loadInscribirme() {
   const ses = SESSION, L = document.getElementById('iprLista');
   L.innerHTML = '<div class="com-empty">Cargando…</div>';
+  _iprServicios(ses);
   return _iprApi({ action: 'eventosParaProf' }).then(function(r) {
     if (SESSION !== ses) return;                    // cerró sesión mientras cargaba
     if (!r || !r.ok) throw new Error(r && r.eventos === undefined && r.error ? r.error : 'No se pudo cargar');
@@ -3924,6 +3943,35 @@ function loadInscribirme() {
     if (SESSION !== ses) return;
     L.innerHTML = '<div class="com-empty">' + esc(/^No p/.test(e.message) ? e.message : 'No pudimos cargar los eventos.') + ' Toca «Actualizar» para intentarlo de nuevo.</div>';
   });
+}
+/** Servicios de otros profesionales con descuento para profesionales. Se reservan en la página, con un pase temporal (nunca con la clave) */
+function _iprServicios(ses) {
+  const S = document.getElementById('iprSvcs'), tit = '<p class="section-title">Servicios con descuento para ti</p>';
+  _iprApi({ action: 'serviciosParaProf' }).then(function(r) {
+    if (SESSION !== ses) return;
+    if (!r || !r.ok || !r.servicios) throw new Error();
+    IPR_SVC = r;
+    S.innerHTML = tit + (!r.servicios.length ? '<div class="com-empty">Por ahora ningún colega tiene un servicio con descuento para profesionales. Los demás servicios los reservas en <a href="https://koneksiapp.com/#reservar" target="_blank" rel="noopener">koneksiapp.com</a> al precio normal.</div>'
+      : r.servicios.map(function(s, i) {
+        const pr = [['📍 En sede: ', s.precioSede], ['🚗 A domicilio: ', s.precioDom], ['💻 Virtual: ', s.precioVirtual]].filter(function(x) { return x[1] > 0; });
+        return '<div class="taller-list-item"><div class="taller-list-header"><div class="taller-list-title">' + esc(s.servicio) + '</div>'
+          + '<span class="svc-dsc-badge">🎁 ' + (s.descProfesionales >= 100 ? 'Gratis' : s.descProfesionales + ' % menos') + ' por ser profesional</span></div>'
+          + '<div class="taller-list-meta"><span>👤 ' + esc(s.colaborador) + '</span>' + (s.ciudad ? '<span>🏙️ ' + esc(s.ciudad) + '</span>' : '') + '</div>'
+          + (s.descripcion ? '<div class="taller-list-desc">' + esc(s.descripcion) + '</div>' : '')
+          + pr.map(function(x) { return '<div class="ipr-precio">' + x[0] + _iprPrecioHtml({ lista: x[1], pct: s.descProfesionales, precio: s.descProfesionales >= 100 ? 0 : Math.round(x[1] * (100 - s.descProfesionales) / 100) }) + '</div>'; }).join('')
+          + '<button class="btn btn-primary btn-sm" onclick="reservarSvcProf(' + i + ')">📅 Reservar</button></div>';
+      }).join(''));
+  }).catch(function() {
+    if (SESSION === ses) S.innerHTML = tit + '<div class="com-empty">No pudimos cargar los servicios. Toca «Actualizar» para intentarlo de nuevo.</div>';
+  });
+}
+/** Abre la reserva de koneksiapp.com en otra pestaña. El pase se entrega por el navegador, no por la dirección */
+function reservarSvcProf(i) {
+  const s = IPR_SVC.servicios[i], desc = {};
+  IPR_SVC.servicios.forEach(function(x) { desc[x.codigo + '|' + x.servicio] = x.descProfesionales; });
+  try { localStorage.setItem('ks_prof_pase', JSON.stringify({ t: Date.now(), pase: IPR_SVC.pase, yo: IPR_SVC.yo, desc: desc })); }
+  catch (e) { toast('Tu navegador no permite abrir la reserva con tu descuento. Desactiva el modo privado e inténtalo de nuevo.', 'err', 6000); return; }
+  window.open('/?book=' + encodeURIComponent(s.codigo) + '&svc=' + encodeURIComponent(s.servicio), '_blank');
 }
 /** Precio, descuento y cupos según cómo asiste */
 function _iprOpc(ev, asis) {

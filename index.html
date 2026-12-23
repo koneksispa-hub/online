@@ -1779,7 +1779,7 @@ async function loadTeam(){
     if(window._bookToOpen){
       const bname=window._bookToOpen.toLowerCase();
       window._bookToOpen=null;
-      const found=_buscarProf(bname);
+      const found=KXU.pro?null:_buscarProf(bname);      // con precio de profesional se abre desde el catálogo
       if(found){
         const _bPresel={profesional:found.name,codigo:found.codigo||'',svcs:found.svcs||''};
         // Abrir wizard de inmediato (el usuario ve En sede/A domicilio mientras carga extras)
@@ -2668,14 +2668,35 @@ setTimeout(()=>{
    Muestra el descuento que habilitó el profesional. El precio que se cobra
    lo decide siempre el servidor con la sesión del usuario.
 ====================================================== */
-const KXU={tok:'',u:null,listo:Promise.resolve()};
+const KXU={tok:'',_u:null,pro:null,listo:Promise.resolve(),
+  // pro = profesional que llega desde su portal: mientras reserva, reemplaza a la cuenta de usuario
+  get u(){return this.pro?this.pro.u:this._u;},set u(v){this._u=v;}};
+(function(){
+  try{
+    const o=JSON.parse(localStorage.getItem('ks_prof_pase')||'null');localStorage.removeItem('ks_prof_pase');
+    if(!o||!o.pase||Date.now()-o.t>120000||!/[?&]book=/.test(location.search))return;
+    const d={};Object.keys(o.desc||{}).forEach(k=>{d[_proK(k)]=Number(o.desc[k])||0;});
+    KXU.pro={pase:o.pase,desc:d,u:{nombre:o.yo.nombre,correo:o.yo.correo,telefono:o.yo.telefono}};
+  }catch(e){}
+})();
+function _proK(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();}
+/** Descuento que aplica a un servicio: el de profesionales si viene de su portal; si no, el de usuarios registrados */
+function _kxuDe(s){return KXU.pro?(KXU.pro.desc[_proK(s.codigo+'|'+s.servicio)]||0):(s.descUsuarios||0);}
+function _kxuPor(){return KXU.pro?'profesional de Koneksi':'usuario registrado';}
+/** Deja el precio de profesional y vuelve a los precios de la página */
+function _proSalir(){
+  KXU.pro=null;
+  const s=((_catData&&_catData.servicios)||[]).find(x=>_proK(x.codigo)===_proK(bwS._profCodigo)&&_proK(x.servicio)===_proK(bwS.servicio));
+  if(bwS._svcDesc)bwS._svcDesc=s?Number(s.descUsuarios)||0:0;
+  (bwS._extraServices||[]).forEach(e=>{const y=((_catData&&_catData.servicios)||[]).find(x=>_proK(x.codigo)===_proK(bwS._profCodigo)&&_proK(x.servicio)===_proK(e.servicio));e.descUsuarios=y?y.descUsuarios||0:0;});
+}
 function _kxuApi(fn,args){return fetch(PORTAL_API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:fn,args:args||[]})}).then(r=>r.json());}
 function _kxuPct(d){return KXU.u&&d>0?Math.min(100,Number(d)):0;}
 function _kxuDesc(v,pct){return pct>=100?0:Math.round(v*(100-pct)/100);}
 function _kxuFinal(v,pct){const x=_kxuDesc(v,pct);return x>0?_cop(x):'Gratis';}
 /** Precio: con sesión y descuento muestra el normal tachado y el del usuario */
 function _kxuPrecio(v,d){const p=_kxuPct(d);return p?'<span class="kxu-p"><s>'+_cop(v)+'</s> <b>'+_kxuFinal(v,p)+'</b></span>':_cop(v);}
-function _kxuBadge(d){return '<span class="kxu-b">🎁 '+(d>=100?'Gratis':d+' % menos')+(KXU.u?' con tu cuenta':' para usuarios registrados')+'</span>';}
+function _kxuBadge(d){return '<span class="kxu-b">🎁 '+(d>=100?'Gratis':d+' % menos')+(KXU.pro?' por ser profesional':KXU.u?' con tu cuenta':' para usuarios registrados')+'</span>';}
 /** Invitación a ingresar o registrarse (sin sesión). volver = a dónde regresa después de crear la cuenta */
 function _kxuInvita(d,lista,volver,horario){
   return `<div class="kxu-box">🎁 <b>${d>=100?'Gratis para usuarios registrados':'Usuarios registrados pagan '+_kxuFinal(lista,d)}</b> (precio normal ${_cop(lista)}).
@@ -2699,9 +2720,9 @@ async function kxuEntrar(e){
   KXU.tok=r.token;KXU.u=r.usuario;try{localStorage.setItem('ks_usu_tok',r.token);}catch(x){}
   _kxuCambio();
 }
-function kxuCerrar(repintar){KXU.tok='';KXU.u=null;_kxuNav();try{localStorage.removeItem('ks_usu_tok');}catch(e){}if(repintar)_kxuCambio();}
+function kxuCerrar(repintar){if(KXU.pro){_proSalir();if(repintar)_kxuCambio();return;}KXU.tok='';KXU.u=null;_kxuNav();try{localStorage.removeItem('ks_usu_tok');}catch(e){}if(repintar)_kxuCambio();}
 /** Muestra «Salir» en el menú solo cuando hay una sesión abierta */
-function _kxuNav(){const n=document.getElementById('navUsu');if(!n)return;n.hidden=!KXU.u;document.getElementById('navUsuNom').textContent=KXU.u?'👤 '+String(KXU.u.nombre||'').trim().split(' ')[0]:'';}
+function _kxuNav(){const n=document.getElementById('navUsu');if(!n)return;n.hidden=!KXU.u||!!KXU.pro;document.getElementById('navUsuNom').textContent=KXU.u?'👤 '+String(KXU.u.nombre||'').trim().split(' ')[0]:'';}
 /** Cierra la sesión aquí y en el servidor (también queda cerrada en Academia y Gana comisiones) */
 function kxuSalir(){const t=KXU.tok;kxuCerrar(true);if(t)_kxuApi('usuarioSalir',[t]).catch(()=>{});}
 /** La sesión cambió: repintar lo que muestra precios, sin perder lo escrito */
@@ -2715,9 +2736,10 @@ function _kxuCambio(){
 }
 /** Con descuento va por POST con la sesión (la sesión nunca viaja en la dirección); sin descuento, igual que siempre */
 function _kxuEnviar(params,pct){
-  if(!(pct>0&&KXU.tok))return fetch(GAS_CONTACT+'?'+params.toString()).then(r=>r.json());
+  if(!(pct>0&&(KXU.tok||KXU.pro)))return fetch(GAS_CONTACT+'?'+params.toString()).then(r=>r.json());
   const o={};params.forEach((v,k)=>{o[k]=v;});
-  o.tokenUsuario=KXU.tok;o.descVisto=String(pct);
+  if(KXU.pro)o.profPase=KXU.pro.pase;else o.tokenUsuario=KXU.tok;
+  o.descVisto=String(pct);
   return fetch(GAS_CONTACT+'?action='+encodeURIComponent(o.action),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(o)}).then(r=>r.json());
 }
 function _kxuToast(m){const t=document.createElement('div');t.className='bw-pay-toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),7000);}
@@ -2758,6 +2780,7 @@ function openBookingWizard(presel){
   bwRender();
 }
 function closeBookingWizard(){
+  if(KXU.pro){_proSalir();_kxuNav();}
   document.getElementById('bookingWizard').hidden=true;
   document.body.style.overflow='';
 }
@@ -2874,7 +2897,7 @@ function _catItems(){
   const P=(_catData&&_catData.profesionales)||{};
   ((_catData&&_catData.servicios)||[]).forEach((s,j)=>{
     const p=P[_catNs(s.codigo)];if(!p)return;
-    out.push({k:'p'+j,tipo:'prof',j,nombre:s.servicio,dim:s.dimension||_CAT_OTROS,sede:s.precioSede||0,dom:s.precioDom||0,vir:s.precioVirtual||0,desc:s.descUsuarios||0,
+    out.push({k:'p'+j,tipo:'prof',j,nombre:s.servicio,dim:s.dimension||_CAT_OTROS,sede:s.precioSede||0,dom:s.precioDom||0,vir:s.precioVirtual||0,desc:_kxuDe(s),
       quien:_nomVer(p.nombre),ciudad:p.ciudad||'',pais:p.pais||'',foto:typeof _fotoUrl==='function'?_fotoUrl(p.foto):'',
       meta:_bwCfgTxt(s.config).replace(/^ · /,''),codigo:p.codigo});
   });
@@ -3007,7 +3030,7 @@ function bwCatPick(k){
   }else{
     const s=_catData.servicios[x.j],p=_catData.profesionales[_catNs(s.codigo)];
     const extra=_catData.servicios.filter(y=>_catNs(y.codigo)===_catNs(s.codigo))
-      .map(y=>({servicio:y.servicio,precioSede:y.precioSede,precioDom:y.precioDom,precioVirtual:y.precioVirtual||0,anticipoPct:y.anticipoPct,config:y.config,descUsuarios:y.descUsuarios||0}));
+      .map(y=>({servicio:y.servicio,precioSede:y.precioSede,precioDom:y.precioDom,precioVirtual:y.precioVirtual||0,anticipoPct:y.anticipoPct,config:y.config,descUsuarios:_kxuDe(y)}));
     Object.assign(bwS,{profesional:p.nombre,_profCodigo:p.codigo,_profSvcs:p.svcs||'—',_extraServices:extra,
       _profDirSede:p.dirSede||'',_trabajaEnKoneksi:p.trabajaEnKoneksi!==false,_svcPrefer:s.servicio,_koneksiIdx:null,
       _catSel:{nombre:s.servicio,quien:_nomVer(p.nombre),ciudad:p.ciudad||'',pais:p.pais||''}});
@@ -3177,7 +3200,7 @@ function _bwQtyHtml(){
     ${dur>1?`<div class="bw-qty-row"><div><b>⏱ Duración</b><small>Precio por el servicio completo${mp>1?' de cada persona':''}</small></div><b>${dur} horas</b></div>`:''}
     ${promo?`<div class="bw-qty-nota">🏷️ ${promo}</div>`:''}
     <div class="bw-qty-total"><span>Total${x.horasAgenda>1?' · '+x.horasAgenda+' h en agenda':''}</span><span>${x.descuento?'<s>$'+x.lista.toLocaleString('es-CO')+'</s>':''}<strong>$${x.total.toLocaleString('es-CO')}</strong></span></div>
-    ${bwS._svcDesc>0?`<div class="bw-qty-nota">🎁 ${KXU.u?'Tu precio de usuario':'Usuarios registrados'}: <b>${_kxuFinal(x.total,bwS._svcDesc)}</b></div>`:''}
+    ${bwS._svcDesc>0?`<div class="bw-qty-nota">🎁 ${KXU.pro?'Tu precio de profesional':KXU.u?'Tu precio de usuario':'Usuarios registrados'}: <b>${_kxuFinal(x.total,bwS._svcDesc)}</b></div>`:''}
   </div>`;
 }
 /* Beneficio de usuario registrado en la reserva: valor antes del descuento */
@@ -3186,7 +3209,7 @@ function _bwPct(){return bwS._isExtraSvc&&_bwLista()>0?_kxuPct(bwS._svcDesc):0;}
 function _bwKxuHtml(){
   const d=bwS._svcDesc,lista=_bwLista();
   if(!bwS._isExtraSvc||!(d>0)||!(lista>0))return '';
-  if(KXU.u)return `<div class="kxu-box ok">🎁 <b>${_catEsc(KXU.u.nombre)}, ${d>=100?'este servicio es gratis para ti':'pagas '+_kxuFinal(lista,d)+' en vez de '+_cop(lista)}</b> por ser usuario registrado.${d>=100?'<small>Un servicio gratis se puede tener reservado una sola vez a la vez.</small>':''}<small><button type="button" class="kxu-lnk" onclick="kxuCerrar(true)">Salir de mi cuenta</button></small></div>`;
+  if(KXU.u)return `<div class="kxu-box ok">🎁 <b>${_catEsc(KXU.u.nombre)}, ${d>=100?'este servicio es gratis para ti':'pagas '+_kxuFinal(lista,d)+' en vez de '+_cop(lista)}</b> por ser ${_kxuPor()}.${d>=100?'<small>Un servicio gratis se puede tener reservado una sola vez a la vez.</small>':''}<small><button type="button" class="kxu-lnk" onclick="kxuCerrar(true)">${KXU.pro?'Reservar a precio normal':'Salir de mi cuenta'}</button></small></div>`;
   return _kxuInvita(d,lista,'/?book='+encodeURIComponent(bwS._profCodigo||String(bwS.profesional||'').replace(/ /g,'_'))+'&svc='+encodeURIComponent(bwS.servicio||''),true);
 }
 function _bwGuardarCampos(){
@@ -3330,7 +3353,7 @@ function bwStep3(c){
     ${_bwCalc()?(()=>{const x=_bwCalc();return `<div class="bw-summary-item"><b>Reserva</b><span>${x.personas} ${x.personas===1?'persona':'personas'} · ${x.duracion} ${x.duracion===1?'hora':'horas'}${bwS.slot&&bwS.slot.ts?' (hasta '+_bwHoraFin(bwS.slot.ts,x.horasAgenda)+')':''}</span></div>
     <div class="bw-summary-item"><b>Total</b><span>${x.descuento?'<s style="opacity:.6">$'+x.lista.toLocaleString('es-CO')+'</s> ':''}<strong>$${x.total.toLocaleString('es-CO')}</strong></span></div>`;})():''}
     ${bwS._svcDesc>0&&!_bwCalc()&&_bwLista()>0?`<div class="bw-summary-item"><b>Precio</b><span>${_cop(_bwLista())}</span></div>`:''}
-    ${_bwPct()>0?`<div class="bw-summary-item"><b>Tu precio</b><span><strong>${_kxuFinal(_bwLista(),_bwPct())}</strong> <span class="kxu-b">🎁 ${_bwPct()>=100?'usuario registrado':_bwPct()+' % menos'}</span></span></div>`:''}
+    ${_bwPct()>0?`<div class="bw-summary-item"><b>Tu precio</b><span><strong>${_kxuFinal(_bwLista(),_bwPct())}</strong> <span class="kxu-b">🎁 ${_bwPct()>=100?_kxuPor():_bwPct()+' % menos'}</span></span></div>`:''}
     ${bwS.slot&&bwS.slot.colaborador?`<div class="bw-summary-item"><b>Profesional</b><span>${_nomVer(bwS.slot.colaborador)}</span></div>`:''}
     ${bwS.modalidad==='Sede'&&((bwS._catSel&&bwS._catSel.ciudad)||(bwS.slot&&bwS.slot.ciudad))?`<div class="bw-summary-item"><b>Ciudad</b><span>${_catEsc((bwS._catSel&&bwS._catSel.ciudad)||bwS.slot.ciudad)}${bwS._catSel&&bwS._catSel.pais?', '+_catEsc(bwS._catSel.pais):''}</span></div>`:''}
   </div>
@@ -3338,9 +3361,9 @@ function bwStep3(c){
   ${bwS.modalidad==='Virtual'?'<div class="bw-vir-info">💻 <b>Sesión en línea.</b> '+(_bwPct()>=100?'Te':'Cuando se confirme tu pago te')+' enviamos a tu correo el enlace para conectarte (Meet, Zoom u otra plataforma).</div>':''}
   ${_bwKxuHtml()}
   <form class="bw-form" onsubmit="bwSubmit(event)">
-    <div class="fg"><label>Nombre completo *</label><input id="bwNombre" class="inp" placeholder="Tu nombre" required value="${_catEsc(bwS.nombre)}"></div>
+    <div class="fg"><label>Nombre completo *</label><input id="bwNombre" class="inp" placeholder="Tu nombre" required ${_bwPct()>0&&KXU.pro?'readonly':''} value="${_catEsc(bwS.nombre)}"></div>
     <div class="fg"><label>Teléfono / WhatsApp *</label><input id="bwTelefono" class="inp" type="tel" placeholder="Ej. 300 123 4567" required value="${_catEsc(bwS.telefono)}"></div>
-    <div class="fg"><label>Correo electrónico${bwS.modalidad==='Virtual'?' * <small style="font-weight:400;color:var(--text-muted)">(ahí te llega el enlace)</small>':''}</label><input id="bwEmail" class="inp" type="email" placeholder="tu@correo.com" ${bwS.modalidad==='Virtual'?'required':''} value="${_catEsc(bwS.email)}"></div>
+    <div class="fg"><label>Correo electrónico${bwS.modalidad==='Virtual'?' * <small style="font-weight:400;color:var(--text-muted)">(ahí te llega el enlace)</small>':''}</label><input id="bwEmail" class="inp" type="email" placeholder="tu@correo.com" ${_bwPct()>0&&KXU.pro?'readonly':''} ${bwS.modalidad==='Virtual'?'required':''} value="${_catEsc(bwS.email)}"></div>
     ${bwS.modalidad==='Domicilio'?`<div class="fg"><label>Dirección de servicio *</label><input id="bwDireccion" class="inp" placeholder="Calle, número, barrio" required value="${_catEsc(bwS.direccion||'')}"></div>
     <div class="bw-2col">
       <div class="fg"><label>Ciudad *</label><input id="bwCiudadCli" class="inp" list="dlCiudad" placeholder="Ej. Cali" required autocomplete="address-level2" value="${_catEsc(bwS.ciudadCli||(bwS._catSel&&bwS._catSel.ciudad)||(bwS.slot&&bwS.slot.ciudad)||'')}"></div>
@@ -3442,7 +3465,7 @@ function bwStep4(c){
       <span class="bw-pay-label">${pctAnt===100?'Pago total requerido (100&nbsp;%)':'Anticipo requerido (50&nbsp;%)'}</span>
       <span class="bw-pay-value">${anticipoFmt}</span>
     </div>
-    ${bwS._descSrv>0?`<div class="kxu-box ok" style="margin:.8rem 0">🎁 Precio de usuario registrado: <b>${_cop(bwS._valorSrv)}</b> en vez de ${_cop(bwS._listaSrv)}</div>`:''}
+    ${bwS._descSrv>0?`<div class="kxu-box ok" style="margin:.8rem 0">🎁 Precio de ${_kxuPor()}: <b>${_cop(bwS._valorSrv)}</b> en vez de ${_cop(bwS._listaSrv)}</div>`:''}
     <div class="bw-pay-policy">
       <p>Para consolidar tu reserva debes realizar el pago del <strong>${pctAnt===100?'100 % (valor total)':'50 % del valor total'}</strong> del servicio.</p>
       <p><strong>Con 24 horas o más</strong> de anticipación puedes reprogramar una vez sin costo o pedir la devolución del anticipo menos el <strong>10 % del valor total del servicio</strong>. Escríbenos al WhatsApp <strong>318 809 7131</strong>.</p>
@@ -3516,7 +3539,7 @@ function bwStep5(c){
   c.innerHTML=`<div class="bw-ok">
     <div class="bw-ok-icon">✅</div>
     <h3>¡Reserva confirmada!</h3>
-    <p>Hola <strong>${_catEsc(bwS.nombre)}</strong>, tu cita de <strong>${_catEsc(bwS.servicio)}</strong>${_bwCalc()?' ('+_bwCalc().personas+(_bwCalc().personas===1?' persona':' personas')+' · '+_bwCalc().duracion+(_bwCalc().duracion===1?' hora':' horas')+')':''} ha sido reservada para el <strong>${bwFmtSlot()}</strong>.<br><br>${bwS._gratis?'🎁 Es gratis por ser usuario registrado: no tienes que pagar nada.'+(bwS.email?' Te enviamos la confirmación a '+_catEsc(bwS.email)+'.':'')+'<br><br>':''}Te contactaremos al ${_catEsc(bwS.telefono)} para confirmarte los detalles. 🌿</p>
+    <p>Hola <strong>${_catEsc(bwS.nombre)}</strong>, tu cita de <strong>${_catEsc(bwS.servicio)}</strong>${_bwCalc()?' ('+_bwCalc().personas+(_bwCalc().personas===1?' persona':' personas')+' · '+_bwCalc().duracion+(_bwCalc().duracion===1?' hora':' horas')+')':''} ha sido reservada para el <strong>${bwFmtSlot()}</strong>.<br><br>${bwS._gratis?'🎁 Es gratis por ser '+_kxuPor()+': no tienes que pagar nada.'+(bwS.email?' Te enviamos la confirmación a '+_catEsc(bwS.email)+'.':'')+'<br><br>':''}Te contactaremos al ${_catEsc(bwS.telefono)} para confirmarte los detalles. 🌿</p>
     <button class="bw-ok-close" onclick="closeBookingWizard()">Cerrar</button>
   </div>`;
 }
