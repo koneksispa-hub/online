@@ -136,6 +136,15 @@ button{cursor:pointer;border:none;background:none;font-family:inherit}
 .nav-mobile.open{display:flex}
 .nav-mobile a{font-size:.95rem;padding:.6rem 0;border-bottom:1px solid var(--border);color:var(--text-mid)}
 @media(max-width:768px){.nav-links{display:none}.nav-ham{display:flex}}
+.nav-usu{display:flex;align-items:center;gap:.55rem;margin-left:1rem;font-size:.8rem;color:#fff;white-space:nowrap}
+.nav-usu[hidden]{display:none}
+.nav-usu span{max-width:9rem;overflow:hidden;text-overflow:ellipsis}
+.nav-usu button{padding:.35rem .85rem;border-radius:50px;border:1.5px solid currentColor;background:none;color:inherit;font:inherit;cursor:pointer}
+.nav-usu button:hover{border-color:var(--caramel);color:var(--caramel)}
+#navbar.scrolled .nav-usu{color:var(--text-mid)}
+@media(max-width:1240px){.nav-usu{margin-left:auto;margin-right:.6rem}}
+@media(min-width:1241px) and (max-width:1750px){.nav-usu span{display:none}}
+@media(min-width:1241px) and (max-width:1340px){.nav-usu:not([hidden]){margin-left:.6rem}.nav-inner:has(.nav-usu:not([hidden])) .nav-links{gap:.65rem}}
 .nav-links a{white-space:nowrap}
 @media(max-width:1600px){.nav-links{gap:1rem}.nav-links a{font-size:.8rem!important;letter-spacing:.01em!important}}
 @media(max-width:1240px){.nav-links{display:none}.nav-ham{display:flex}}
@@ -909,6 +918,7 @@ footer{background:var(--espresso);color:rgba(255,255,255,.65);padding-block:3.5r
       <a href="https://koneksiapp.com/koneksi-portal" target="_blank" rel="noopener" style="font-size:.88rem;letter-spacing:.05em">Portal Profesionales</a>
       <button class="btn-nav" onclick="openBookingWizard()">Reservar</button>
     </div>
+    <div class="nav-usu" id="navUsu" hidden><span id="navUsuNom"></span><button type="button" onclick="kxuSalir()" title="Cerrar mi sesión de usuario registrado">Salir</button></div>
     <button class="nav-ham" id="navHam" aria-label="Abrir menú" aria-expanded="false">
       <span></span><span></span><span></span>
     </button>
@@ -2689,9 +2699,14 @@ async function kxuEntrar(e){
   KXU.tok=r.token;KXU.u=r.usuario;try{localStorage.setItem('ks_usu_tok',r.token);}catch(x){}
   _kxuCambio();
 }
-function kxuCerrar(repintar){KXU.tok='';KXU.u=null;try{localStorage.removeItem('ks_usu_tok');}catch(e){}if(repintar)_kxuCambio();}
+function kxuCerrar(repintar){KXU.tok='';KXU.u=null;_kxuNav();try{localStorage.removeItem('ks_usu_tok');}catch(e){}if(repintar)_kxuCambio();}
+/** Muestra «Salir» en el menú solo cuando hay una sesión abierta */
+function _kxuNav(){const n=document.getElementById('navUsu');if(!n)return;n.hidden=!KXU.u;document.getElementById('navUsuNom').textContent=KXU.u?'👤 '+String(KXU.u.nombre||'').trim().split(' ')[0]:'';}
+/** Cierra la sesión aquí y en el servidor (también queda cerrada en Academia y Gana comisiones) */
+function kxuSalir(){const t=KXU.tok;kxuCerrar(true);if(t)_kxuApi('usuarioSalir',[t]).catch(()=>{});}
 /** La sesión cambió: repintar lo que muestra precios, sin perder lo escrito */
 function _kxuCambio(){
+  _kxuNav();
   if(!document.getElementById('bookingWizard').hidden){
     if(bwS.step===3)_bwGuardarCampos();
     if(bwS.step===-1)_catPintar();else if(bwS.step===1||bwS.step===3||(bwS.step===2&&bwS._cachedSlots))bwRender();

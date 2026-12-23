@@ -473,6 +473,12 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
 .dsc-pct input{width:84px!important;padding:6px 8px;border:1.5px solid var(--border);border-radius:8px;font:inherit;background:var(--bg);color:var(--text)}
 .aca-chk{display:flex;gap:8px;align-items:flex-start;font-size:.8rem;cursor:pointer;margin:0 0 14px}
 .aca-chk input{width:17px;height:17px;margin-top:1px;accent-color:#3a6855;flex-shrink:0}
+.ipr-precio{font-size:.86rem;margin:2px 0 10px}.ipr-precio s{color:var(--text3)}.ipr-precio b{color:var(--ok)}.ipr-precio span.n{font-weight:700}
+.ipr-est{display:inline-block;padding:3px 9px;border-radius:20px;font-size:.74rem;font-weight:700;background:#e3f4ec;color:#1f5e45;white-space:nowrap}
+.ipr-est.pend{background:#fff3e0;color:#8a5a0a}.ipr-est.mal{background:#fce8e8;color:#7a1a1a}
+.ipr-consent{display:flex;gap:8px;align-items:flex-start;font-size:.78rem;line-height:1.45;color:var(--text2);margin:0 0 10px;cursor:pointer}
+.ipr-consent input{width:17px;height:17px;margin-top:1px;flex-shrink:0;accent-color:var(--rose)}
+.ipr-msg{font-size:.84rem;color:var(--danger);margin:8px 0 0;line-height:1.45}
 .svc-dsc-badge{display:inline-block;padding:2px 7px;border-radius:20px;background:#F6E9D6;color:#7A4E1B;font-size:.72rem;font-weight:700;white-space:nowrap}
 /* ── COMISIONES POR REFERIDOS ── */
 .rsv-box{border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;margin:4px 0 14px;background:var(--surface)}
@@ -690,6 +696,11 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
   </div>
 </div>
 
+<!-- v16.1: inscribirme a un evento de otro profesional -->
+<div class="modal-backdrop hidden" id="iprModal" onclick="if(event.target===this)cerrarIpr()">
+  <div class="modal-box" style="max-width:520px;max-height:90vh;overflow:auto" id="iprBox" role="dialog" aria-modal="true" aria-label="Inscribirme al evento"></div>
+</div>
+
 <!-- Informe de inscritos a un evento -->
 <div class="modal-backdrop hidden" id="inscritosModal" onclick="if(event.target===this)cerrarInscritos()">
   <div class="modal-box" style="max-width:760px;max-height:90vh;overflow:auto">
@@ -771,6 +782,7 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
   <!-- Tabs -->
   <nav class="app-tabs">
     <button class="app-tab active" onclick="showTab('agenda',this)">📅 Agenda</button>
+    <button class="app-tab" onclick="showTab('inscribirme',this)">✍️ Inscribirme</button>
     <button class="app-tab" onclick="showTab('servicios',this)">🛠️ Servicios</button>
     <button class="app-tab" onclick="showTab('perfil',this)">👤 Perfil</button>
     <button class="app-tab" onclick="showTab('fotos',this)">📷 Fotos</button>
@@ -1018,6 +1030,20 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
             </div>
             <small class="com-resumen" id="talDscRes"></small>
           </div>
+          <!-- v16.1: descuento para profesionales de Koneksi -->
+          <div class="dsc-box" id="talDspBox">
+            <b>🧑‍⚕️ Descuento para profesionales de Koneksi <small>(opcional)</small></b>
+            <small class="com-help">Es independiente del anterior. Solo lo reciben otros profesionales que se inscriban desde su portal, en la pestaña <b>✍️ Inscribirme</b>. Si no pones ninguno, pagan el precio normal.</small>
+            <div class="dsc-ops" role="radiogroup" aria-label="Descuento para profesionales de Koneksi">
+              <label><input type="radio" name="talDspTipo" value="no" checked onchange="dscPintar('talDsp')"> Sin descuento</label>
+              <label><input type="radio" name="talDspTipo" value="pct" onchange="dscPintar('talDsp')"> Porcentaje</label>
+              <label><input type="radio" name="talDspTipo" value="gratis" onchange="dscPintar('talDsp')"> Totalmente gratis</label>
+            </div>
+            <div class="dsc-pct hidden" id="talDspPctRow">
+              <input type="number" id="talDspPct" min="1" max="99" step="1" inputmode="numeric" placeholder="20" aria-label="Porcentaje de descuento para profesionales" oninput="dscPintar('talDsp')"> % de descuento
+            </div>
+            <small class="com-resumen" id="talDspRes"></small>
+          </div>
           <!-- Comisión por referidos -->
           <div class="com-box" id="talComBox">
             <label class="com-switch"><input type="checkbox" id="talComActiva" onchange="comToggle('talCom')"> <b>🤝 Comisión por referidos</b></label>
@@ -1067,6 +1093,15 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
       </div>
 
     </div><!-- /tabAgenda -->
+
+    <!-- ══ TAB: INSCRIBIRME (v16.1) ══ -->
+    <div class="tab-panel hidden" id="tabInscribirme">
+      <p class="section-title">✍️ Cursos y talleres de otros profesionales</p>
+      <p style="font-size:.82rem;color:var(--text2);line-height:1.55;margin:0 0 12px">Inscríbete a los eventos que organizan tus colegas. Si el organizador dio un descuento o entrada gratis para profesionales, aquí ya ves tu precio.</p>
+      <div id="iprMias"></div>
+      <div id="iprLista"><div class="com-empty">Cargando…</div></div>
+      <div style="text-align:center;margin:14px 0"><button class="btn btn-secondary btn-sm" onclick="loadInscribirme()">🔄 Actualizar</button></div>
+    </div><!-- /tabInscribirme -->
 
     <!-- ── SERVICIOS TAB ─────────────────────────────────── -->
     <div class="tab-panel hidden" id="tabServicios">
@@ -1498,6 +1533,7 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
   </main>
 </div><!-- /dashboard -->
 
+<script src="/kx-legal.js"></script>
 <script>
 // ════════════════════════════════════════════════════════════
 //  CONFIGURACIÓN — reemplaza con la URL de tu despliegue GAS
@@ -1824,6 +1860,7 @@ async function responderChat() {
 
 function logout() {
   clearInterval(CHAT_TIMER); CHATS = []; CHAT_ID = ''; _chatBadge(0);
+  IPR = null; cerrarIpr(); document.getElementById('iprMias').innerHTML = ''; document.getElementById('iprLista').innerHTML = '';
   SESSION = null; SLOTS = []; MEDIA = []; SERVICES = []; SEDES = [];
   document.getElementById('loginScreen').style.display = 'flex';
   document.getElementById('dashboard').style.display   = 'none';
@@ -1844,6 +1881,7 @@ function showTab(tab, btn) {
   if (tab === 'servicios' && !SERVICES.length) loadServices();
   if (tab === 'ingresos') initIngresoTab();
   if (tab === 'comisiones') loadComisiones();
+  if (tab === 'inscribirme') loadInscribirme();
   if (tab === 'mensajes') cargarChats();
 }
 
@@ -3380,6 +3418,7 @@ function editarTaller(idx) {
   setTallerPago(t.precio || 0, t.anticipoPct || 50);
   comSet('talCom', t.comision || null);
   dscSet('talDsc', t.descUsuarios || 0);
+  dscSet('talDsp', t.descProfesionales || 0);
 
   // Fecha: convertir dd/MM/yyyy → yyyy-MM-dd para el input date
   if (t.fecha) {
@@ -3437,7 +3476,7 @@ function cancelarEdicionTaller() {
   setTallerFormato('Presencial');
   setTallerPago(0, 50);
   comSet('talCom', null);
-  dscSet('talDsc', 0);
+  dscSet('talDsc', 0); dscSet('talDsp', 0);
 
   var btnCrear = document.querySelector('#addTaller .btn.btn-primary');
   if (btnCrear) {
@@ -3474,6 +3513,8 @@ function updateTallerEvento() {
   if (!comision) return;
   const descUsuarios = dscGet('talDsc');
   if (descUsuarios === null) return;
+  const descProfesionales = dscGet('talDsp');
+  if (descProfesionales === null) return;
 
   const [y, m, d] = fecha.split('-');
   const fechaFmt  = d + '/' + m + '/' + y;
@@ -3492,7 +3533,7 @@ function updateTallerEvento() {
     anticipoPct: pago.anticipoPct,
     codigo:      profCodigo,
     formato: tv.formato, enlaceVirtual: tv.enlaceVirtual, precioVirtual: tv.precioVirtual, cupoVirtual: tv.cupoVirtual,
-    descUsuarios: descUsuarios
+    descUsuarios: descUsuarios, descProfesionales: descProfesionales
   };
 
   showLoading();
@@ -3526,6 +3567,8 @@ function addTallerEvento() {
   if (!comision) return;
   const descUsuarios = dscGet('talDsc');
   if (descUsuarios === null) return;
+  const descProfesionales = dscGet('talDsp');
+  if (descProfesionales === null) return;
 
   const [y, m, d] = fecha.split('-');
   const fechaFmt  = d + '/' + m + '/' + y;
@@ -3546,7 +3589,7 @@ function addTallerEvento() {
     anticipoPct: pago.anticipoPct,
     codigo:    profCodigo,
     formato: tv.formato, enlaceVirtual: tv.enlaceVirtual, precioVirtual: tv.precioVirtual, cupoVirtual: tv.cupoVirtual,
-    descUsuarios: descUsuarios
+    descUsuarios: descUsuarios, descProfesionales: descProfesionales
   };
 
   showLoading();
@@ -3564,7 +3607,7 @@ function addTallerEvento() {
     setTallerFormato('Presencial');
     setTallerPago(0, 50);
     comSet('talCom', null);
-    dscSet('talDsc', 0);
+    dscSet('talDsc', 0); dscSet('talDsp', 0);
     // Ir a la vista de talleres
     var subTabs = document.querySelectorAll('.sub-tab');
     showSubTab('verTalleres', subTabs[2]);
@@ -3682,7 +3725,7 @@ function renderTalleres() {
       + '<span>💳 ' + (parseInt(t.precio || 0, 10) > 0
           ? '$' + parseInt(t.precio, 10).toLocaleString('es-CO') + ' · cobra ' + (parseInt(t.anticipoPct, 10) === 100 ? '100 %' : '50 % anticipo')
           : 'Gratuito') + '</span>'
-      + dscBadge(t.descUsuarios)
+      + dscBadge(t.descUsuarios) + dscBadge(t.descProfesionales, true)
       + (t.comision ? comBadge(t.comision) : '')
       + '</div>'
       + (t.descripcion ? '<div class="taller-list-desc">' + esc(t.descripcion) + '</div>' : '')
@@ -3760,7 +3803,7 @@ function pintarInscritos() {
       + (p.asistencia === 'Virtual' ? '<span class="taller-fmt-badge">💻 Asiste en línea</span>' : '')
       + '<span>🏠 ' + esc((p.direccion || '—') + (p.ciudad ? ', ' + p.ciudad : '')) + '</span>'
       + (p.valor ? '<span>💳 Pagado ' + _cop(p.pagado) + ' de ' + _cop(p.valor) + (p.saldo ? ' · saldo ' + _cop(p.saldo) : '') + '</span>' : '')
-      + dscBadge(p.descUsuarios)
+      + (p.esProf ? '<span><span class="svc-dsc-badge">🧑‍⚕️ Profesional de Koneksi' + (p.descUsuarios >= 100 ? ' · gratis' : p.descUsuarios ? ' · ' + p.descUsuarios + ' % menos' : '') + '</span></span>' : dscBadge(p.descUsuarios))
       + (p.fechaInscripcion ? '<span>🕒 Inscrito: ' + esc(p.fechaInscripcion) + '</span>' : '')
       + '</div></div>';
   }).join('');
@@ -3769,11 +3812,11 @@ function pintarInscritos() {
 function descargarInscritosCSV() {
   if (!_insData) return;
   const ev = _insData.evento;
-  const cols = ['Nombre','Tipo doc','Documento','Teléfono','Correo','Dirección','Ciudad','Valor','Pagado','Saldo','Estado','Fecha inscripción','Asistencia','Descuento usuario %'];
+  const cols = ['Nombre','Tipo doc','Documento','Teléfono','Correo','Dirección','Ciudad','Valor','Pagado','Saldo','Estado','Fecha inscripción','Asistencia','Descuento %','Tipo de inscrito'];
   const q = function(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
   const filas = _insData.inscritos.map(function(p) {
     return [p.nombre, p.tipoDoc, p.documento, p.telefono, p.email, p.direccion, p.ciudad,
-            p.valor, p.pagado, p.saldo, p.estado, p.fechaInscripcion, p.asistencia || 'Presencial', p.descUsuarios || 0].map(q).join(';');
+            p.valor, p.pagado, p.saldo, p.estado, p.fechaInscripcion, p.asistencia || 'Presencial', p.descUsuarios || 0, p.esProf ? 'Profesional de Koneksi' : p.descUsuarios ? 'Usuario registrado' : ''].map(q).join(';');
   });
   const csv = '\ufeff' + cols.map(q).join(';') + '\n' + filas.join('\n');
   const a = document.createElement('a');
@@ -3810,7 +3853,7 @@ function confirmarEliminarTaller(row, nombre) {
 let _acaTocado = false;
 function _dscTipo(P) { return (document.querySelector('input[name="' + P + 'Tipo"]:checked') || {}).value || 'no'; }
 function _dscPrecios(P) {
-  if (P === 'talDsc') {
+  if (P !== 'svcDsc') {
     const out = [{ l: _tallerFormato === 'Ambas' ? 'presencial' : '', v: _tallerPrecioNum() }];
     if (_tallerFormato === 'Ambas') out.push({ l: 'virtual', v: parseInt(String(document.getElementById('tallerPrecioVir').value).replace(/[^\d]/g, ''), 10) || 0 });
     return out.filter(function(x) { return x.v > 0; });
@@ -3821,12 +3864,12 @@ function dscPintar(P) {
   const tipo = _dscTipo(P), res = document.getElementById(P + 'Res');
   document.getElementById(P + 'PctRow').classList.toggle('hidden', tipo !== 'pct');
   if (tipo === 'no') { res.textContent = ''; return; }
-  const pr = _dscPrecios(P);
-  if (!pr.length) { res.textContent = P === 'talDsc' ? 'El evento ya es gratuito para todos.' : 'Escribe el precio del servicio para ver cuánto pagaría.'; return; }
-  if (tipo === 'gratis') { res.textContent = 'Los usuarios registrados no pagan. No recibes dinero ni se cobra comisión por esas reservas.'; return; }
+  const pr = _dscPrecios(P), prof = P === 'talDsp';
+  if (!pr.length) { res.textContent = P !== 'svcDsc' ? 'El evento ya es gratuito para todos.' : 'Escribe el precio del servicio para ver cuánto pagaría.'; return; }
+  if (tipo === 'gratis') { res.textContent = (prof ? 'Los profesionales de Koneksi' : 'Los usuarios registrados') + ' no pagan. No recibes dinero ni se cobra comisión por esas reservas.'; return; }
   const pct = parseInt(document.getElementById(P + 'Pct').value, 10) || 0;
   if (!(pct >= 1 && pct <= 99)) { res.textContent = 'Escribe un porcentaje entre 1 y 99.'; return; }
-  res.textContent = 'El usuario registrado paga ' + pr.map(function(x) {
+  res.textContent = (prof ? 'El profesional de Koneksi paga ' : 'El usuario registrado paga ') + pr.map(function(x) {
     return '$' + Math.round(x.v * (100 - pct) / 100).toLocaleString('es-CO') + ' en vez de $' + x.v.toLocaleString('es-CO') + (x.l ? ' ' + x.l : '');
   }).join(' · ') + '. La comisión de Koneksi y la de referidos se calculan sobre lo que paga.';
 }
@@ -3842,22 +3885,140 @@ function dscGet(P) {
   if (tipo === 'no') return 0;
   if (tipo === 'gratis') return 100;
   const pct = Number(document.getElementById(P + 'Pct').value);
-  if (!(pct >= 1 && pct <= 99) || pct !== Math.round(pct)) { toast('Escribe el descuento para usuarios registrados: un número entero entre 1 y 99', 'err'); return null; }
+  if (!(pct >= 1 && pct <= 99) || pct !== Math.round(pct)) { toast('Escribe el descuento para ' + (P === 'talDsp' ? 'profesionales' : 'usuarios registrados') + ': un número entero entre 1 y 99', 'err'); return null; }
   const bajo = _dscPrecios(P).find(function(x) { return Math.round(x.v * (100 - pct) / 100) < 3000; });
   if (bajo) { toast('Con ese descuento el precio queda por debajo de $3.000, el mínimo para cobrar en línea. Baja el descuento o elige «Totalmente gratis».', 'err'); return null; }
   return pct;
 }
-function dscBadge(v) {
-  return v > 0 ? ' <span class="svc-dsc-badge" title="Beneficio para usuarios registrados">🎁 ' + (v >= 100 ? 'Gratis' : v + ' % menos') + ' a usuarios registrados</span> ' : '';
+function dscBadge(v, prof) {
+  return v > 0 ? ' <span class="svc-dsc-badge">' + (prof ? '🧑‍⚕️ ' : '🎁 ') + (v >= 100 ? 'Gratis' : v + ' % menos') + (prof ? ' a profesionales' : ' a usuarios registrados') + '</span> ' : '';
 }
 document.addEventListener('input', function(e) {
   const id = e.target && e.target.id;
   if (['svcPrecioSede', 'svcPrecioDom', 'svcPrecioVir'].indexOf(id) >= 0) dscPintar('svcDsc');
-  if (id === 'tallerPrecio' || id === 'tallerPrecioVir') dscPintar('talDsc');
+  if (id === 'tallerPrecio' || id === 'tallerPrecioVir') { dscPintar('talDsc'); dscPintar('talDsp'); }
   // Servicio nuevo con nombre de curso → se propone publicarlo en la Academia
   if (id === 'svcNombre' && !_acaTocado) document.getElementById('svcAcademia').checked =
     /\b(capacitacion|curso|taller|clases?|seminario|diplomado|formacion|workshop|masterclass)\b/.test(e.target.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
 });
+
+// ════════════════════════════════════════════════════════════
+//  INSCRIBIRME A EVENTOS DE OTROS PROFESIONALES (v16.1)
+//  Habla con el script de reservas (v17.2), que calcula el precio y verifica la cuenta
+// ════════════════════════════════════════════════════════════
+const RESERVAS_URL = 'https://script.google.com/macros/s/AKfycbwHOZmVPMlUmY97GaU7CMoDC9hejIJcLsPGTisk-fAfGxXBfIXoHt1rWd1IX_eWhUSJ/exec';
+let IPR = null, _iprEv = null, _iprAsis = 'Presencial', _iprEnviando = false;
+function _iprApi(datos) {
+  return fetch(RESERVAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify(Object.assign({ profCorreo: SESSION.correo, profClave: SESSION.clave }, datos)) })
+    .then(function(r) { return r.json(); });
+}
+function loadInscribirme() {
+  const ses = SESSION, L = document.getElementById('iprLista');
+  L.innerHTML = '<div class="com-empty">Cargando…</div>';
+  return _iprApi({ action: 'eventosParaProf' }).then(function(r) {
+    if (SESSION !== ses) return;                    // cerró sesión mientras cargaba
+    if (!r || !r.ok) throw new Error(r && r.eventos === undefined && r.error ? r.error : 'No se pudo cargar');
+    IPR = r; _iprPintar();
+  }).catch(function(e) {
+    if (SESSION !== ses) return;
+    L.innerHTML = '<div class="com-empty">' + esc(/^No p/.test(e.message) ? e.message : 'No pudimos cargar los eventos.') + ' Toca «Actualizar» para intentarlo de nuevo.</div>';
+  });
+}
+/** Precio, descuento y cupos según cómo asiste */
+function _iprOpc(ev, asis) {
+  const vir = ev.formato === 'virtual' || (ev.formato === 'ambas' && asis === 'Virtual'), aparte = vir && ev.formato === 'ambas';
+  const lista = (aparte ? ev.precioVirtual : ev.precio) || 0, pct = lista > 0 ? (ev.descProfesionales || 0) : 0;
+  const precio = pct >= 100 ? 0 : Math.round(lista * (100 - pct) / 100);
+  const max = aparte ? ev.cupoVirtual : ev.cupoMax, ins = aparte ? ev.inscritosVirtual : ev.inscritos;
+  return { vir: vir, lista: lista, pct: pct, precio: precio, pagar: Math.round(precio * (ev.anticipoPct || 100) / 100),
+           libres: max > 0 ? Math.max(0, max - ins) : (aparte ? 0 : null) };
+}
+function _iprPrecioHtml(o) {
+  if (!o.lista) return '<b>Gratis</b>';
+  return o.pct ? '<s>' + _copR(o.lista) + '</s> <b>' + (o.precio ? _copR(o.precio) : 'Gratis para ti') + '</b>' : '<span class="n">' + _copR(o.lista) + '</span>';
+}
+function _iprPintar() {
+  const mias = {}, M = document.getElementById('iprMias');
+  IPR.mias.forEach(function(m) { mias[m.id] = m; });
+  M.innerHTML = !IPR.mias.length ? '' : '<p class="section-title" style="padding-top:4px">Mis inscripciones</p>' + IPR.mias.map(function(m) {
+    const est = m.estado === 'confirmada' ? '<span class="ipr-est">✅ Inscrito</span>'
+      : m.estado === 'pendiente' ? '<span class="ipr-est pend">⏳ Falta el pago</span>'
+      : m.estado === 'vencida' ? '<span class="ipr-est pend">Tiempo de pago vencido</span>' : '<span class="ipr-est mal">Evento cancelado</span>';
+    return '<div class="taller-list-item"><div class="taller-list-header"><div class="taller-list-title">' + esc(m.nombre) + '</div>' + est + '</div>'
+      + '<div class="taller-list-meta"><span>📅 ' + esc(m.fecha) + '</span><span>🕐 ' + esc(m.hora) + '</span><span>👤 ' + esc(m.colaborador) + '</span><span>' + (m.asistencia === 'Virtual' ? '💻 Virtual' : '📍 Presencial') + '</span>'
+      + (m.valor ? '<span>💳 Pagado ' + _copR(m.pagado) + ' de ' + _copR(m.valor) + '</span>' : '') + '</div>'
+      + (m.direccion ? '<div class="taller-list-dir">📍 ' + esc(m.direccion) + '</div>' : '')
+      + (m.estado === 'confirmada' && m.asistencia === 'Virtual' ? '<div class="taller-list-dir">💻 El enlace de conexión te llega al correo.</div>' : '')
+      + (m.estado === 'vencida' ? '<div class="taller-list-dir">En unos minutos se libera el cupo y podrás inscribirte de nuevo.</div>' : '')
+      + (m.pagoUrl ? '<a class="btn btn-primary btn-sm" style="margin-top:8px;display:inline-block;text-decoration:none" href="' + esc(m.pagoUrl) + '">💳 Pagar ' + _copR(m.montoPagar) + (m.limiteTexto ? ' · hasta las ' + esc(m.limiteTexto) : '') + '</a>' : '')
+      + '</div>';
+  }).join('');
+  document.getElementById('iprLista').innerHTML = (IPR.mias.length ? '<p class="section-title">Próximos eventos</p>' : '')
+    + (!IPR.eventos.length ? '<div class="com-empty">Por ahora no hay eventos próximos de otros profesionales. Vuelve a mirar en unos días.</div>'
+    : IPR.eventos.map(function(ev, i) {
+    const op = [_iprOpc(ev, 'Presencial')]; if (ev.formato === 'ambas') op.push(_iprOpc(ev, 'Virtual'));
+    const lleno = op.every(function(o) { return o.libres === 0; });
+    return '<div class="taller-list-item"><div class="taller-list-header"><div class="taller-list-title">' + esc(ev.nombre) + '</div>'
+      + (ev.descProfesionales ? '<span class="svc-dsc-badge">🎁 ' + (ev.descProfesionales >= 100 ? 'Gratis' : ev.descProfesionales + ' % menos') + ' por ser profesional</span>' : '') + '</div>'
+      + '<div class="taller-list-meta"><span>🏷️ ' + esc(ev.tipo) + '</span><span>📅 ' + esc(ev.fecha) + '</span><span>🕐 ' + esc(ev.hora) + '</span><span>👤 ' + esc(ev.colaborador) + '</span></div>'
+      + (ev.descripcion ? '<div class="taller-list-desc">' + esc(ev.descripcion) + '</div>' : '')
+      + (ev.formato !== 'virtual' && ev.direccion ? '<div class="taller-list-dir" style="margin-bottom:6px">📍 ' + esc(ev.direccion) + '</div>' : '')
+      + op.map(function(o) { return '<div class="ipr-precio">' + (o.vir ? '💻 Virtual: ' : ev.formato === 'ambas' ? '📍 Presencial: ' : '💳 ') + _iprPrecioHtml(o)
+          + (o.libres === null ? '' : ' · ' + (o.libres ? o.libres + (o.libres === 1 ? ' cupo libre' : ' cupos libres') : 'sin cupos')) + '</div>'; }).join('')
+      + (mias[ev.id] ? '<span class="ipr-est' + (mias[ev.id].estado === 'confirmada' ? '' : ' pend') + '">' + (mias[ev.id].estado === 'confirmada' ? '✅ Ya estás inscrito' : '⏳ Cupo apartado: mira «Mis inscripciones»') + '</span>'
+        : lleno ? '<span class="ipr-est mal">🔒 Cupo lleno</span>'
+        : '<button class="btn btn-primary btn-sm" onclick="abrirIpr(' + i + ')">✍️ Inscribirme</button>')
+      + '</div>';
+  }).join(''));
+}
+function abrirIpr(i) {
+  const ev = _iprEv = IPR.eventos[i], yo = IPR.yo;
+  _iprAsis = ev.formato === 'virtual' || (ev.formato === 'ambas' && _iprOpc(ev, 'Presencial').libres === 0) ? 'Virtual' : 'Presencial';
+  const campo = function(id, l, v, x) { return '<div class="field"><label for="' + id + '">' + l + '</label><input id="' + id + '" value="' + esc(v) + '" ' + (x || '') + '></div>'; };
+  document.getElementById('iprBox').innerHTML = '<div class="client-modal-header"><div><div class="client-modal-title">' + esc(ev.nombre) + '</div>'
+    + '<div class="client-modal-sub">' + esc(ev.fecha) + ' · ' + esc(ev.hora) + ' · ' + esc(ev.colaborador) + '</div></div>'
+    + '<button class="btn btn-secondary btn-sm btn-icon" aria-label="Cerrar" onclick="cerrarIpr()">✕</button></div>'
+    + '<form onsubmit="enviarIpr(event)">'
+    + (ev.formato === 'ambas' ? '<div class="field"><label>¿Cómo vas a asistir?</label><div class="dsc-ops">' + ['Presencial', 'Virtual'].map(function(a) {
+        const o = _iprOpc(ev, a);
+        return '<label style="text-transform:none;letter-spacing:0"><input type="radio" style="width:auto" name="iprAsis" value="' + a + '"' + (a === _iprAsis ? ' checked' : '') + (o.libres === 0 ? ' disabled' : '') + ' onchange="_iprAsis=this.value;_iprPago()"> ' + a + (o.libres === 0 ? ' (sin cupos)' : '') + '</label>'; }).join('') + '</div></div>' : '')
+    + '<p style="font-size:.84rem;margin-bottom:12px">Te inscribes como <b>' + esc(yo.nombre) + '</b> · ' + esc(yo.correo) + '</p>'
+    + '<div class="time-row"><div class="field"><label for="iprTipo">Tipo de documento</label><select id="iprTipo">' + [['CC','Cédula'],['CE','Cédula de extranjería'],['NIT','NIT'],['PAS','Pasaporte'],['PPT','PPT']].map(function(d) {
+        return '<option value="' + d[0] + '"' + (yo.tipoDoc === d[0] ? ' selected' : '') + '>' + d[1] + '</option>'; }).join('') + '</select></div>'
+    + campo('iprDoc', 'Número', yo.documento, 'required minlength="5" autocomplete="off"') + '</div>'
+    + '<div class="time-row">' + campo('iprTel', 'Teléfono', yo.telefono, 'required type="tel" autocomplete="tel"') + campo('iprCiu', 'Ciudad', yo.ciudad || 'Cali', 'required') + '</div>'
+    + campo('iprDir', 'Tu dirección (para la factura)', yo.direccion, 'required minlength="5" autocomplete="street-address"')
+    + '<label class="ipr-consent"><input type="checkbox" id="iprTerm" required><span>He leído y acepto los <a href="https://koneksiapp.com/terminos" target="_blank" rel="noopener">Términos y Condiciones</a> y la política de cancelación y reembolso.</span></label>'
+    + '<label class="ipr-consent"><input type="checkbox" id="iprDatos" required><span>Autorizo a Alexander Franco Ávila (Koneksi) y al organizador a tratar mis datos personales para gestionar mi inscripción y facturación, según la <a href="https://koneksiapp.com/politica-privacidad" target="_blank" rel="noopener">Política de Tratamiento de Datos</a> (Ley 1581 de 2012).</span></label>'
+    + '<div id="iprPago" class="ipr-precio"></div><button class="btn btn-primary" id="iprBtn" style="width:100%"></button><div class="ipr-msg" id="iprMsg" role="alert"></div></form>';
+  _iprPago();
+  document.getElementById('iprModal').classList.remove('hidden');
+}
+function cerrarIpr() { if (_iprEnviando) return; document.getElementById('iprModal').classList.add('hidden'); _iprEv = null; }
+function _iprPago() {
+  const o = _iprOpc(_iprEv, _iprAsis);
+  document.getElementById('iprPago').innerHTML = '💳 Precio: ' + _iprPrecioHtml(o)
+    + (o.precio && o.pagar < o.precio ? ' · hoy pagas el anticipo de ' + _copR(o.pagar) + ' y el saldo el día del evento' : '');
+  document.getElementById('iprBtn').textContent = o.precio ? 'Continuar al pago ' + _copR(o.pagar) : 'Confirmar inscripción';
+}
+function enviarIpr(e) {
+  e.preventDefault();
+  if (_iprEnviando || !_iprEv) return;
+  const ev = _iprEv, o = _iprOpc(ev, _iprAsis), val = function(i) { return document.getElementById(i).value.trim(); };
+  const btn = document.getElementById('iprBtn'), msg = document.getElementById('iprMsg'), L = window.KX_LEGAL || {};
+  msg.textContent = ''; btn.disabled = true; btn.textContent = 'Enviando…'; _iprEnviando = true;
+  const fin = function(t) { _iprEnviando = false; btn.disabled = false; _iprPago(); if (t) msg.textContent = t; };
+  _iprApi({ action: 'inscribirTaller', row: String(ev.row), codigo: ev.codigo || '', asistencia: o.vir ? 'Virtual' : 'Presencial', descVisto: String(ev.descProfesionales || 0),
+    telefono: val('iprTel'), tipoDoc: val('iprTipo'), documento: val('iprDoc'), direccion: val('iprDir'), ciudad: val('iprCiu'), acepta: '1',
+    consentimiento: JSON.stringify({ terminos: document.getElementById('iprTerm').checked, datos: document.getElementById('iprDatos').checked, sensibles: false, publicidad: false,
+      versionTerminos: L.versionTerminos || 'T-1.0', versionPolitica: L.versionPolitica || 'P-2.2', fechaCliente: new Date().toISOString(), navegador: String(navigator.userAgent || '').slice(0, 200) })
+  }).then(function(r) {
+    if (!r.ok) { fin(r.error || 'No se pudo completar. Inténtalo de nuevo.'); return; }
+    if (r.pagoUrl) { btn.textContent = 'Abriendo el pago…'; window.location.href = r.pagoUrl; setTimeout(function() { fin(); }, 6000); return; }
+    fin(); cerrarIpr(); toast('¡Quedaste inscrito! Te enviamos los datos al correo.', 'ok', 6000); loadInscribirme();
+  }).catch(function() { fin('No pudimos conectar. Revisa tu internet y toca «Actualizar» antes de repetir, por si ya quedaste inscrito.'); });
+}
 
 // ════════════════════════════════════════════════════════════
 //  COMISIONES POR REFERIDOS
