@@ -205,7 +205,7 @@ footer .legal-id{display:flex;flex-direction:column;gap:.15rem;margin-top:.6rem;
   <div class="steps-inner">
     <div class="step-item"><span class="step-num">1</span><span class="step-label">Datos personales</span></div>
     <div class="step-sep"></div>
-    <div class="step-item"><span class="step-num">2</span><span class="step-label">Sede y negocio</span></div>
+    <div class="step-item"><span class="step-num">2</span><span class="step-label">Tu negocio</span></div>
     <div class="step-sep"></div>
     <div class="step-item"><span class="step-num">3</span><span class="step-label">Servicios y precios</span></div>
     <div class="step-sep"></div>
@@ -278,38 +278,13 @@ footer .legal-id{display:flex;flex-direction:column;gap:.15rem;margin-top:.6rem;
       </div>
     </div>
 
-    <!-- ═══ SECCIÓN 2 — Sede y negocio ═══ -->
+    <!-- ═══ SECCIÓN 2 — Negocio ═══ -->
     <div class="form-section">
       <div class="form-section-hdr">
         <div class="fs-icon">🏠</div>
         <div>
-          <div class="fs-title">Sede y negocio</div>
-          <div class="fs-sub">Información sobre tu espacio de trabajo</div>
-        </div>
-      </div>
-
-      <div class="fg">
-        <label>¿Tienes sede propia? <span class="req">*</span></label>
-        <div class="radio-group">
-          <div class="radio-opt">
-            <input type="radio" id="sedeNo" name="tieneSede" value="no" checked>
-            <label for="sedeNo">No, trabajo a domicilio</label>
-          </div>
-          <div class="radio-opt">
-            <input type="radio" id="sedeSi" name="tieneSede" value="si">
-            <label for="sedeSi">Sí, tengo sede propia</label>
-          </div>
-          <div class="radio-opt">
-            <input type="radio" id="sedeAmbas" name="tieneSede" value="ambas">
-            <label for="sedeAmbas">Ambas modalidades</label>
-          </div>
-        </div>
-      </div>
-
-      <div id="sedeFields" hidden>
-        <div class="fg">
-          <label for="dirSede">Dirección de la sede <span class="req" id="dirSedeReq">*</span></label>
-          <input type="text" id="dirSede" name="dirSede" placeholder="Ej: Calle 15 # 25-30, Barrio Centenario, Cali" autocomplete="street-address">
+          <div class="fs-title">Tu negocio</div>
+          <div class="fs-sub">Llénalo solo si tienes un negocio registrado o con nombre propio</div>
         </div>
       </div>
 
@@ -325,7 +300,7 @@ footer .legal-id{display:flex;flex-direction:column;gap:.15rem;margin-top:.6rem;
         </div>
         <div class="fg">
           <label for="dirNegocio">Dirección del negocio</label>
-          <input type="text" id="dirNegocio" name="dirNegocio" placeholder="Si es diferente a la sede">
+          <input type="text" id="dirNegocio" name="dirNegocio" placeholder="Ej: Carrera 10 # 5-20, Cali">
         </div>
       </div>
     </div>
@@ -376,6 +351,12 @@ footer .legal-id{display:flex;flex-direction:column;gap:.15rem;margin-top:.6rem;
 
       <div id="svcList"></div>
       <button type="button" id="addSvcBtn" class="file-drop-btn" style="margin-top:0"><span>+</span> Agregar otro servicio</button>
+
+      <div id="sedeFields" class="fg" style="margin-top:1.2rem" hidden>
+        <label for="dirSede">Dirección de tu sede <span class="req">*</span></label>
+        <input type="text" id="dirSede" name="dirSede" maxlength="200" placeholder="Ej: Calle 15 # 25-30, Barrio Centenario, Cali" autocomplete="street-address">
+        <span class="fg-hint">La pedimos porque pusiste precio en sede. Si eres aceptado, saldrá en tu perfil público.</span>
+      </div>
 
       <div class="cobro" id="cobro">
         <h3>Cómo recibes tu dinero</h3>
@@ -482,21 +463,11 @@ footer .legal-id{display:flex;flex-direction:column;gap:.15rem;margin-top:.6rem;
 
 <footer>
   <p>© 2026 Koneksi · Cali, Valle del Cauca &nbsp;·&nbsp; <a href="https://koneksiapp.com/">koneksiapp.com</a></p>
-  <div class="legal-id" data-kx-legal><span>Alexander Franco Ávila — Koneksi · NIT 94.531.114-1 · Calle 51 # 15A-13, Chapinero, Cali · Tel. 318 809 7131</span></div>
+  <div class="legal-id" data-kx-legal><span>Alexander Franco Ávila — Koneksi · Cali, Colombia · Tel. 318 809 7131</span></div>
 </footer>
 
 <script>
 const GAS_URL = 'https://script.google.com/macros/s/AKfycbwHOZmVPMlUmY97GaU7CMoDC9hejIJcLsPGTisk-fAfGxXBfIXoHt1rWd1IX_eWhUSJ/exec';
-
-/* ── SEDE TOGGLE ── */
-document.querySelectorAll('input[name=tieneSede]').forEach(r => {
-  r.addEventListener('change', () => {
-    const show = r.value === 'si' || r.value === 'ambas';
-    document.getElementById('sedeFields').hidden = !show;
-    document.getElementById('dirSede').required = show;
-    pintarModalidades();
-  });
-});
 
 /* ── TIPO DE DOCUMENTO ── */
 const tipoDocEl = document.getElementById('tipoDocumento');
@@ -522,7 +493,11 @@ let INFO = null;                 // comisión, IVA, áreas y ciudades que llegan
 const cop = n => '$' + Math.round(n).toLocaleString('es-CO');
 const aNum = s => parseInt(String(s).replace(/\D/g, ''), 10) || 0;
 const pctTxt = p => (Math.round(p * 1000) / 10).toLocaleString('es-CO') + '\u00a0%';
-const modalidad = () => document.querySelector('input[name=tieneSede]:checked').value;
+/** Dónde atiende, según los precios que escribió: si (sede) · ambas (sede y domicilio) · no (domicilio) · virtual (solo en línea). */
+const modalidad = () => {
+  const l = svcCards().map(leerSvc), sede = l.some(s => s.precioSede), dom = l.some(s => s.precioDom);
+  return sede ? (dom ? 'ambas' : 'si') : (dom || !l.some(s => s.precioVirtual) ? 'no' : 'virtual');
+};
 const svcCards = () => Array.from(document.querySelectorAll('.svc-card'));
 
 let svcSeq = 0;
@@ -535,12 +510,13 @@ function addSvc() {
     '<div class="svc-top"><b></b><button type="button" class="svc-rm">Quitar</button></div>' +
     '<div class="fg-row cols-2"><div class="fg"><label for="sv_n' + n + '">Nombre del servicio <span class="req">*</span></label><input type="text" id="sv_n' + n + '" data-k="nombre" maxlength="80" placeholder="Ej: Masaje relajante" autocomplete="off"></div>' +
     '<div class="fg svc-area" hidden><label for="sv_a' + n + '">Área de bienestar</label><select id="sv_a' + n + '" data-k="area"></select></div></div>' +
-    '<div class="svc-prices">' + precio('precioSede', 'Precio en tu sede') + precio('precioDom', 'Precio a domicilio') + precio('precioVirtual', 'Precio virtual (si aplica)') + '</div>' +
+    '<div class="svc-prices">' + precio('precioSede', 'Precio en sede') + precio('precioDom', 'Precio a domicilio') + precio('precioVirtual', 'Precio virtual') + '</div>' +
+    '<span class="fg-hint" style="display:block;margin:-.4rem 0 1rem">Escribe el precio solo donde ofreces este servicio y deja en blanco lo demás.</span>' +
     '<div class="fg"><label for="sv_d' + n + '">Descripción <span class="req">*</span></label><textarea id="sv_d' + n + '" data-k="descripcion" maxlength="500" rows="3" style="min-height:80px" placeholder="Qué incluye, cuánto dura y para quién es."></textarea></div>';
   document.getElementById('svcList').appendChild(c);
-  c.querySelector('.svc-rm').addEventListener('click', () => { c.remove(); numerarSvc(); pintarEjemplo(); });
+  c.querySelector('.svc-rm').addEventListener('click', () => { c.remove(); numerarSvc(); pintarModalidades(); });
   c.querySelectorAll('.svc-precio').forEach(i => i.addEventListener('input', () => {
-    const v = aNum(i.value); i.value = v ? cop(v) : ''; pintarEjemplo();
+    const v = aNum(i.value); i.value = v ? cop(v) : ''; pintarModalidades();
   }));
   pintarAreas(c); numerarSvc(); pintarModalidades();
 }
@@ -549,11 +525,9 @@ function numerarSvc() {
   l.forEach((c, i) => { c.querySelector('.svc-top b').textContent = 'Servicio ' + (i + 1); c.querySelector('.svc-rm').hidden = l.length === 1; });
   document.getElementById('addSvcBtn').hidden = l.length >= MAX_SVC;
 }
-/** Muestra solo los precios que aplican: sede, domicilio o ambos. El virtual siempre es opcional. */
+/** La dirección de la sede se pide solo si algún servicio tiene precio en sede. */
 function pintarModalidades() {
-  const m = modalidad();
-  document.querySelectorAll('[data-mod=precioSede]').forEach(e => e.hidden = m === 'no');
-  document.querySelectorAll('[data-mod=precioDom]').forEach(e => e.hidden = m === 'si');
+  document.getElementById('sedeFields').hidden = !svcCards().some(c => leerSvc(c).precioSede);
   pintarEjemplo();
 }
 function pintarAreas(c) {
@@ -566,8 +540,8 @@ function pintarAreas(c) {
 function leerSvc(c) {
   const s = {};
   c.querySelectorAll('[data-k]').forEach(e => {
-    const k = e.dataset.k, oculto = e.closest('.fg').hidden;
-    s[k] = k.indexOf('precio') === 0 ? (oculto ? 0 : aNum(e.value)) : e.value.trim();
+    const k = e.dataset.k;
+    s[k] = k.indexOf('precio') === 0 ? aNum(e.value) : e.value.trim();
   });
   return s;
 }
@@ -580,7 +554,7 @@ function validarSvcs() {
     const ps = [['precioSede', s.precioSede], ['precioDom', s.precioDom], ['precioVirtual', s.precioVirtual]];
     const bajo = ps.find(p => p[1] > 0 && p[1] < PRECIO_MIN);
     if (bajo) return { error: t + 'el precio mínimo es ' + cop(PRECIO_MIN) + '.', campo: campo(bajo[0]) };
-    if (!ps.some(p => p[1])) return { error: t + 'escribe al menos un precio sugerido.', campo: campo(modalidad() === 'no' ? 'precioDom' : 'precioSede') };
+    if (!ps.some(p => p[1])) return { error: t + 'escribe al menos un precio: en sede, a domicilio o virtual.', campo: campo('precioSede') };
     if (!s.descripcion) return { error: t + 'escribe una descripción corta.', campo: campo('descripcion') };
     lista.push(s);
   }
@@ -798,7 +772,7 @@ document.getElementById('joinForm').addEventListener('submit', async function(e)
   const email  = document.getElementById('email').value.trim();
   const tel    = document.getElementById('telefono').value.trim();
   const ciudad = document.getElementById('ciudad').value.trim();
-  const tieneSede = document.querySelector('input[name=tieneSede]:checked').value;
+  const tieneSede = modalidad();
 
   const tipoDoc = document.getElementById('tipoDocumento').value;
   const numDoc  = document.getElementById('numDocumento').value.trim();
@@ -840,7 +814,8 @@ document.getElementById('joinForm').addEventListener('submit', async function(e)
   }
   const dirSede = document.getElementById('dirSede').value.trim();
   if ((tieneSede === 'si' || tieneSede === 'ambas') && !dirSede) {
-    showMsg('Por favor ingresa la dirección de tu sede.', 'err');
+    showMsg('Pusiste precio en sede: escribe la dirección de tu sede.', 'err');
+    document.getElementById('dirSede').focus();
     return;
   }
 
@@ -888,7 +863,7 @@ document.getElementById('joinForm').addEventListener('submit', async function(e)
     telefono:         tel,
     ciudad,
     tieneSede,
-    dirSede:          dirSede || '',
+    dirSede:          tieneSede === 'si' || tieneSede === 'ambas' ? dirSede : '',
     nombreNegocio:    document.getElementById('nombreNegocio').value.trim(),
     telefonoNegocio:  document.getElementById('telefonoNegocio').value.trim(),
     dirNegocio:       document.getElementById('dirNegocio').value.trim(),

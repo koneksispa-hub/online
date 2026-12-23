@@ -1015,7 +1015,7 @@ function openSol(id) {
     + '<div><b>Documento:</b> ' + esc(x.tipoDoc + ' ' + x.doc) + '</div>'
     + '<div><b>Certificados:</b> ' + (x.certificados.map((u, i) => '<a href="' + esc(u) + '" target="_blank" rel="noopener">archivo ' + (i + 1) + '</a>').join(', ') || 'no adjuntó') + '</div>'
     + '<div><b>Tarjeta profesional o ReTHUS:</b> ' + esc(x.tarjeta || 'no indicó') + '</div>'
-    + '<div><b>Atiende:</b> ' + ({ si: 'en su sede', ambas: 'en su sede y a domicilio', no: 'a domicilio' }[norm(x.tieneSede)] || '—') + (x.negocio ? ' · ' + esc(x.negocio) : '') + '</div>'
+    + '<div><b>Atiende:</b> ' + ({ si: 'en su sede', ambas: 'en su sede y a domicilio', no: 'a domicilio', virtual: 'solo en línea' }[norm(x.tieneSede)] || '—') + (x.negocio ? ' · ' + esc(x.negocio) : '') + '</div>'
     + (x.redes ? '<div><b>Redes:</b> ' + esc(x.redes) + '</div>' : '')
     + (x.comisionInformada ? '<div><b>Se le informó:</b> ' + esc(x.comisionInformada) + '</div>' : '')
     + (x.observaciones ? '<div><b>Observaciones:</b> ' + esc(x.observaciones) + '</div>' : '') + '</div></div>'

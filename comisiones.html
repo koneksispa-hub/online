@@ -398,7 +398,7 @@ footer a{color:inherit}
   </div>
 </div>
 
-<footer>© Koneksi · <a href="https://koneksiapp.com/">koneksiapp.com</a> · <a href="https://koneksiapp.com/terminos-comisiones">Términos del programa</a> · <a href="https://koneksiapp.com/politica-privacidad#comisiones">Privacidad</a> · <a href="https://koneksiapp.com/quejas">Quejas y reclamos</a><br><span style="font-size:.72rem">Alexander Franco Ávila — Koneksi · NIT 94.531.114-1 · Calle 51 # 15A-13, Chapinero, Cali · Tel. 318 809 7131</span></footer>
+<footer>© Koneksi · <a href="https://koneksiapp.com/">koneksiapp.com</a> · <a href="https://koneksiapp.com/terminos-comisiones">Términos del programa</a> · <a href="https://koneksiapp.com/politica-privacidad#comisiones">Privacidad</a> · <a href="https://koneksiapp.com/quejas">Quejas y reclamos</a><br><span style="font-size:.72rem">Alexander Franco Ávila — Koneksi · Cali, Colombia · Tel. 318 809 7131</span></footer>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -667,7 +667,7 @@ function tarjeta(p, i) {
     + (pf.perfilUrl ? '<p><a href="' + esc(pf.perfilUrl) + '" target="_blank" rel="noopener">Ver su perfil completo en Koneksi ↗</a></p>' : '') + '</div>'
     + '<div class="p-body"><div>'
     + '<div class="p-tit"><div class="pct">' + p.pct + '%</div><div><span class="tag">' + (p.tipo === 'taller' ? esc(p.tipoEvento || 'Evento') : 'Servicio') + '</span><h3>' + esc(p.nombre) + '</h3></div></div>'
-    + '<div class="meta">' + (p.tipo === 'taller' ? '📅 <b>' + esc(p.fecha) + ' · ' + esc(p.hora) + '</b>' + (p.direccion ? ' · 📍 ' + esc(p.direccion) : '') + '<br>' : '')
+    + '<div class="meta">' + (p.tipo === 'taller' ? '📅 <b>' + esc(p.fecha) + ' · ' + esc(p.hora) + '</b>' + '' + '<br>' : '')
     + (p.virtual ? '💻 <b>Virtual</b> · aplica en cualquier ciudad<br>' : (p.ciudades && p.ciudades.length ? '📍 ' + esc(p.ciudades.join(', ')) + (p.enMiCiudad === false ? ' <span style="color:#8a5a0a">(fuera de tu ciudad)</span>' : '') + '<br>' : ''))
     + '💳 ' + valor + '<br>⏳ Vigencia: ' + esc(p.vigencia) + empieza + '</div>'
     + '<div class="gana">💰 ' + gana + '</div>'
