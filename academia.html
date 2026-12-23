@@ -157,6 +157,10 @@ footer a{color:inherit}
 .prof h2{font-family:var(--fd);font-size:1.4rem;font-weight:600}
 .prof p{font-size:.88rem;color:var(--text-mid);max-width:560px}
 .cerrar{float:right;border:none;background:none;color:var(--text-muted);font-size:1.2rem;padding:.2rem .5rem}
+.aula{display:flex;align-items:center;justify-content:space-between;gap:1rem 1.5rem;flex-wrap:wrap;background:var(--surface);border:1.5px solid var(--caramel);border-radius:18px;padding:1.2rem 1.4rem;margin-bottom:1.6rem;box-shadow:var(--sh-sm)}
+.aula h2{font-family:var(--fd);font-size:1.5rem;font-weight:600;line-height:1.2}
+.aula p{font-size:.88rem;color:var(--text-mid);max-width:620px;margin-top:.2rem}
+@media(max-width:560px){.aula .btn{width:100%}}
 footer span{display:block;margin:.15rem 0}
 .btn:focus-visible,.pill:focus-visible,.app-tabs a:focus-visible,.link-btn:focus-visible{outline:3px solid var(--caramel-lt);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -202,6 +206,11 @@ footer span{display:block;margin:.15rem 0}
 </nav>
 
 <main>
+  <section class="aula" aria-labelledby="aulaTit">
+    <div><h2 id="aulaTit">💻 Aula virtual de Koneksi Academia</h2>
+      <p>Mira los cursos en línea o, si ya estás inscrito, entra a tus clases. El aula tiene su propio usuario y contraseña.</p></div>
+    <a class="btn" href="https://moodle-moodle.8jwsm6.easypanel.host/?redirect=0" target="_blank" rel="noopener">Entrar al aula virtual ↗</a>
+  </section>
   <div class="toolbar">
     <label class="search"><span aria-hidden="true">🔎</span><input id="q" type="search" placeholder="Buscar curso, tema o profesional" aria-label="Buscar curso, tema o profesional" oninput="pintar()"></label>
     <button class="pill on" data-f="todo" onclick="filtro(this)">Todo</button>
@@ -213,8 +222,8 @@ footer span{display:block;margin:.15rem 0}
 
   <section class="prof">
     <div><h2>¿Eres profesional del bienestar?</h2>
-      <p>Tus eventos y cursos activos aparecen aquí automáticamente. Desde tu portal decides si das un descuento a los usuarios registrados.</p></div>
-    <div style="display:flex;gap:.6rem;flex-wrap:wrap"><a class="btn btn-sm" href="/koneksi-portal">Ir a mi portal</a><a class="btn btn-sm btn-out" href="/unirse">Unirme al equipo</a></div>
+      <p>Tus eventos y cursos activos aparecen aquí automáticamente. Desde tu portal decides si das un descuento a los usuarios registrados. Si quieres, también puedes montar tu curso en línea en el aula virtual.</p></div>
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap"><a class="btn btn-sm" href="/koneksi-portal">Ir a mi portal</a><a class="btn btn-sm btn-out" href="https://moodle-moodle.8jwsm6.easypanel.host/?redirect=0" target="_blank" rel="noopener">Montar mi curso en el aula ↗</a><a class="btn btn-sm btn-out" href="/unirse">Unirme al equipo</a></div>
   </section>
 </main>
 
