@@ -20,7 +20,7 @@
 <meta property="og:image" content="https://koneksiapp.com/img/equipo.jpg">
 <meta property="og:locale" content="es_CO">
 <meta property="og:site_name" content="Koneksi">
-<meta property="business:contact_data:street_address" content="Calle 51 #15A-15, Piso 2">
+<meta property="business:contact_data:street_address" content="Calle 51 # 15A-13, Piso 2">
 <meta property="business:contact_data:locality" content="Cali">
 <meta property="business:contact_data:region" content="Valle del Cauca">
 <meta property="business:contact_data:country_name" content="Colombia">
@@ -41,7 +41,7 @@
       "telephone":"+573202561705",
       "email":"koneksispa@gmail.com",
       "image":"https://koneksiapp.com/img/equipo.jpg",
-      "address":{"@type":"PostalAddress","streetAddress":"Calle 51 #15A-15, Barrio Chapinero, Piso 2","addressLocality":"Cali","addressRegion":"Valle del Cauca","addressCountry":"CO"},
+      "address":{"@type":"PostalAddress","streetAddress":"Calle 51 # 15A-13, Barrio Chapinero, Piso 2","addressLocality":"Cali","addressRegion":"Valle del Cauca","addressCountry":"CO"},
       "geo":{"@type":"GeoCoordinates","latitude":3.4516,"longitude":-76.5320},
       "openingHoursSpecification":[
         {"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"09:00","closes":"18:00"},
@@ -69,7 +69,7 @@
     {
       "@type":"FAQPage",
       "mainEntity":[
-        {"@type":"Question","name":"¿Dónde está ubicado Koneksi?","acceptedAnswer":{"@type":"Answer","text":"Estamos en Calle 51 #15A-15, Barrio Chapinero, Piso 2, Cali, Valle del Cauca, Colombia."}},
+        {"@type":"Question","name":"¿Dónde está ubicado Koneksi?","acceptedAnswer":{"@type":"Answer","text":"Estamos en Calle 51 # 15A-13, Barrio Chapinero, Piso 2, Cali, Valle del Cauca, Colombia."}},
         {"@type":"Question","name":"¿Hacen atención a domicilio?","acceptedAnswer":{"@type":"Answer","text":"Sí, ofrecemos atención a domicilio en Cali. El precio de domicilio varía según el servicio. Contáctanos por WhatsApp al +57 320 256 1705 para más información."}},
         {"@type":"Question","name":"¿Cómo puedo reservar una cita?","acceptedAnswer":{"@type":"Answer","text":"Puedes reservar tu cita a través de nuestro formulario de reservas en línea o escribiéndonos directamente por WhatsApp al +57 320 256 1705."}},
         {"@type":"Question","name":"¿Cuál es el horario de atención?","acceptedAnswer":{"@type":"Answer","text":"Atendemos de lunes a viernes de 9:00 am a 6:00 pm, y los sábados de 9:00 am a 2:00 pm."}},
@@ -138,8 +138,8 @@ button{cursor:pointer;border:none;background:none;font-family:inherit}
 .nav-mobile a{font-size:.95rem;padding:.6rem 0;border-bottom:1px solid var(--border);color:var(--text-mid)}
 @media(max-width:768px){.nav-links{display:none}.nav-ham{display:flex}}
 .nav-links a{white-space:nowrap}
-@media(max-width:1280px){.nav-links{gap:1.15rem}.nav-links a{font-size:.82rem!important}}
-@media(max-width:1100px){.nav-links{display:none}.nav-ham{display:flex}}
+@media(max-width:1600px){.nav-links{gap:1rem}.nav-links a{font-size:.8rem!important;letter-spacing:.01em!important}}
+@media(max-width:1240px){.nav-links{display:none}.nav-ham{display:flex}}
 
 /* HERO */
 .hero{position:relative;min-height:100svh;display:flex;align-items:center;overflow:hidden}
@@ -327,6 +327,22 @@ button{cursor:pointer;border:none;background:none;font-family:inherit}
 .btn-inscribirse{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem 1.1rem;border-radius:50px;background:var(--caramel);color:#fff;font-size:.82rem;font-weight:500;border:none;cursor:pointer;font-family:inherit;transition:background .18s,transform .12s;box-shadow:0 2px 8px rgba(191,155,111,.35)}
 .btn-inscribirse:hover{background:var(--caramel-dk);transform:translateY(-1px)}
 .btn-inscribirse:disabled{background:var(--text-muted);cursor:not-allowed;transform:none;box-shadow:none}
+/* Beneficio para usuarios registrados */
+.kxu-b{display:inline-block;padding:.12rem .55rem;border-radius:50px;background:#F6E9D6;color:#7A4E1B;font-size:.72rem;font-weight:600;line-height:1.5;font-style:normal}
+.kxu-p s{opacity:.6;font-weight:400}.kxu-p b{color:#2e7d32}
+.kxu-box{border:1.5px dashed var(--caramel);background:var(--surface-el);border-radius:12px;padding:.85rem 1rem;margin:0 0 1rem;font-size:.86rem;line-height:1.5;color:var(--text)}
+.kxu-box.ok{border-style:solid;border-color:#2e7d32}
+.kxu-acts{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.65rem}
+.kxu-btn{display:inline-flex;align-items:center;justify-content:center;padding:.5rem 1rem;border-radius:50px;background:var(--caramel);color:#fff;font-size:.82rem;font-weight:500;border:1.5px solid var(--caramel);cursor:pointer;font-family:inherit}
+.kxu-btn.out{background:transparent;color:var(--text)}
+.kxu-btn:disabled{opacity:.6}
+.kxu-lnk{background:none;border:none;padding:0;color:var(--caramel-dk);font-size:.78rem;text-decoration:underline;cursor:pointer;font-family:inherit}
+.kxu-login{display:grid;gap:.5rem;margin-top:.7rem}
+.kxu-login input{width:100%;padding:.6rem .8rem;border:1px solid var(--border-s);border-radius:8px;background:var(--bg);color:var(--text);font:inherit;font-size:.88rem}
+.kxu-err{color:#c0392b;font-size:.8rem}
+.kxu-box small{color:var(--text-muted);display:block;margin-top:.4rem;font-size:.76rem}
+.tmod-extra-svc{flex-wrap:wrap}.tmod-svc-desc{flex-basis:100%;font-size:.78rem;color:var(--text-muted);line-height:1.45}
+@media(prefers-color-scheme:dark){.kxu-p b{color:#8fd19e}}
 .pago-limite{background:#fff3e0;color:#8a5a0a;border-radius:10px;padding:.7rem .9rem;font-size:.82rem;line-height:1.5;margin:.8rem 0;text-align:left}
 .pago-limite-reloj{display:block;font-weight:700;margin-top:.2rem}
 .tmod-taller-precio{font-size:.82rem;color:var(--text-mid);margin:-.3rem 0 .7rem}
@@ -884,6 +900,7 @@ footer{background:var(--espresso);color:rgba(255,255,255,.65);padding-block:3.5r
     <div class="nav-links">
       <a href="#servicios">Servicios</a>
       <a href="#equipo">Equipo</a>
+      <a href="/academia">🎓 Academia</a>
       <a href="#contacto">Contacto</a>
       <a href="#profesionales">Profesionales</a>
       <a href="podcast.html">🎙️ Podcast</a>
@@ -900,6 +917,7 @@ footer{background:var(--espresso);color:rgba(255,255,255,.65);padding-block:3.5r
   <div class="nav-mobile" id="navMobile" role="menu">
     <a href="#servicios" role="menuitem">Servicios</a>
     <a href="#equipo" role="menuitem">Equipo</a>
+    <a href="/academia" role="menuitem" style="color:var(--caramel);font-weight:500">🎓 Koneksi Academia</a>
     <a href="#contacto" role="menuitem">Contacto</a>
     <a href="#profesionales" role="menuitem">Profesionales</a>
     <a href="podcast.html" role="menuitem">🎙️ Podcast</a>
@@ -1063,7 +1081,7 @@ footer{background:var(--espresso);color:rgba(255,255,255,.65);padding-block:3.5r
               <div class="ci-icon" aria-hidden="true">📍</div>
               <div class="ci-text">
                 <span class="ci-label">Dirección</span>
-                <span class="ci-val"><a href="https://maps.app.goo.gl/ViWiFEu3CG1KQFFXA" target="_blank" rel="noopener">Calle 51 #15A-15, Piso 2<br>Barrio Chapinero, Cali</a></span>
+                <span class="ci-val"><a href="https://maps.app.goo.gl/ViWiFEu3CG1KQFFXA" target="_blank" rel="noopener">Calle 51 # 15A-13, Piso 2<br>Barrio Chapinero, Cali</a></span>
               </div>
             </div>
             <div class="ci">
@@ -1253,6 +1271,7 @@ footer{background:var(--espresso);color:rgba(255,255,255,.65);padding-block:3.5r
         <li><a href="https://koneksiapp.com/politica-privacidad">Política de Tratamiento de Datos</a></li>
         <li><a href="https://koneksiapp.com/quejas">Quejas y reclamos</a></li>
         <li><a href="#" onclick="if(window.kxCookies)kxCookies();return false">Preferencias de cookies</a></li>
+        <li><a href="/academia" style="color:var(--caramel)">Koneksi Academia: cursos y talleres</a></li>
         <li><a href="https://koneksiapp.com/comisiones" style="color:var(--caramel)">Gana comisiones recomendando</a></li>
         <li><a href="https://koneksiapp.com/unirse" style="color:var(--caramel)">Únete al equipo</a></li>
       </ul>
@@ -1621,11 +1640,11 @@ function renderTeamCards(){
     const podChip=hasPod?'<span class="team-pod-chip'+(ph?'':' team-pod-chip--inline')+'"><b><svg width="8" height="8" viewBox="0 0 24 24" fill="#fff"><path d="M6 4l15 8-15 8z"/></svg></b>Mira su podcast</span>':'';
     let banner=ph?'<div class="team-card-banner"><img src="'+ph+'" alt="'+_nomVer(t.name)+'" loading="lazy" referrerpolicy="no-referrer" onerror="_fotoFallback(this)">'+podChip+'</div>':'';
     let sched='';
-    if(t.sched)sched+='<div class="team-sched">&#x23F0; '+t.sched+'</div>';
-    if(t.days)sched+='<div class="team-sched">&#x1F4C5; '+t.days+'</div>';
+    if(t.sched)sched+='<div class="team-sched">&#x23F0; '+_esc(t.sched)+'</div>';
+    if(t.days)sched+='<div class="team-sched">&#x1F4C5; '+_esc(t.days)+'</div>';
     const rHtml=t.rating>0?'<div class="team-rating">'+starsHtml(t.rating)+'<span class="team-rating-val">'+t.rating.toFixed(1)+'</span></div>':'';
     const vBadge=(t.version==='PRO'||t.version==='PLUS')?'<span class="version-badge version-badge--'+t.version.toLowerCase()+'">'+t.version+'</span>':'';
-    card.innerHTML=banner+'<div class="team-card-body">'+(ph?'':podChip)+vBadge+'<div class="team-name">'+_nomVer(t.name)+'</div>'+rHtml+'<div class="team-svcs">'+t.svcs+'</div>'+sched+'<div class="team-cta">Ver perfil &#x2192;</div></div>';
+    card.innerHTML=banner+'<div class="team-card-body">'+(ph?'':podChip)+vBadge+'<div class="team-name">'+_nomVer(t.name)+'</div>'+rHtml+'<div class="team-svcs">'+_esc(t.svcs)+'</div>'+sched+'<div class="team-cta">Ver perfil &#x2192;</div></div>';
     card.addEventListener('click',()=>openTeamModal(t,ph));
     teamGrid.appendChild(card);
   });
@@ -1762,6 +1781,8 @@ async function loadTeam(){
         fetch(GAS_CONTACT+'?profesional='+encodeURIComponent(found.name)+(found.codigo?'&codigo='+encodeURIComponent(found.codigo):'')+  '&action=getProfServices')
           .then(r=>r.json()).then(d=>{
             if(d&&d.ok&&d.services&&d.services.length){
+              // si la respuesta llega antes de abrir la reserva, que no se pierda
+              Object.assign(_bPresel,{extraServices:d.services,dirSede:d.dirSede||'',trabajaEnKoneksi:d.trabajaEnKoneksi!==false});
               bwS._extraServices=d.services;
               if(d.dirSede)bwS._profDirSede=d.dirSede;
               if(d.trabajaEnKoneksi!==undefined)bwS._trabajaEnKoneksi=d.trabajaEnKoneksi!==false;
@@ -1827,8 +1848,8 @@ function openTeamModal(t,ph){
   document.getElementById('tmodName').textContent=_nomVer(t.name);
   document.getElementById('tmodSvcs').textContent=t.svcs;
   let sched='';
-  if(t.sched)sched+='<div>&#x23F0; '+t.sched+'</div>';
-  if(t.days)sched+='<div>&#x1F4C5; '+t.days+'</div>';
+  if(t.sched)sched+='<div>&#x23F0; '+_esc(t.sched)+'</div>';
+  if(t.days)sched+='<div>&#x1F4C5; '+_esc(t.days)+'</div>';
   document.getElementById('tmodSched').innerHTML=sched;
   document.getElementById('tmodBio').textContent=t.bio||'';
   document.getElementById('tmodBio').hidden=!t.bio;
@@ -1950,15 +1971,16 @@ async function _loadProfExtras(profName,codigo){
         }
         let html='<p class="tmod-section-title">Servicios propios</p>';
         if(d.dirSede){
-          html+=`<div class="tmod-prof-sede">📍 Sede propia: ${d.dirSede}</div>`;
+          html+=`<div class="tmod-prof-sede">📍 Sede propia: ${_esc(d.dirSede)}</div>`;
         }
         d.services.forEach(s=>{
-          const sede=s.precioSede?'Sede: $'+Number(s.precioSede).toLocaleString('es-CO'):'';
-          const dom=s.precioDom?'Dom: $'+Number(s.precioDom).toLocaleString('es-CO'):'';
-          const vir=s.precioVirtual?'💻 Virtual: $'+Number(s.precioVirtual).toLocaleString('es-CO'):'';
+          const sede=s.precioSede?'Sede: '+_kxuPrecio(s.precioSede,s.descUsuarios):'';
+          const dom=s.precioDom?'Dom: '+_kxuPrecio(s.precioDom,s.descUsuarios):'';
+          const vir=s.precioVirtual?'💻 Virtual: '+_kxuPrecio(s.precioVirtual,s.descUsuarios):'';
           html+=`<div class="tmod-extra-svc">
-            <span class="tmod-extra-svc-name">${s.servicio}</span>
+            <span class="tmod-extra-svc-name">${_esc(s.servicio)}${s.descUsuarios>0?' '+_kxuBadge(s.descUsuarios):''}</span>
             <span class="tmod-extra-svc-prices">${sede?'<span>'+sede+'</span>':''}${dom?'<span>'+dom+'</span>':''}${vir?'<span>'+vir+'</span>':''}</span>
+            ${s.descripcion?`<span class="tmod-svc-desc">${_esc(s.descripcion)}</span>`:''}
           </div>`;
         });
         el.innerHTML=html;
@@ -2012,9 +2034,9 @@ async function _loadProfExtras(profName,codigo){
               ${ev.direccion&&ev.formato!=='virtual'?`<span>📍 ${_esc(ev.direccion)}</span>`:ev.formato==='virtual'?'<span>💻 En línea</span>':''}
               <span class="tmod-taller-cupo ${cupoClass}">${cupoTxt}</span>
             </div>
-            <div class="tmod-taller-precio">${_tallerPrecioTxt(ev)}${ev.formato==='ambas'?' <span style="opacity:.8">· en línea: '+(ev.precioVirtual>0?_cop(ev.precioVirtual):'gratis')+'</span>':''}</div>
-            <button class="btn-inscribirse" ${lleno?'disabled':''} onclick="abrirInscripcionTaller(${JSON.stringify(ev).replace(/"/g,'&quot;')})">
-              ${lleno?'Sin cupos disponibles':(ev.montoPagar>0?'Inscribirse y pagar →':'Inscribirse →')}
+            <div class="tmod-taller-precio">${_tallerPrecioTxt(ev)}${ev.formato==='ambas'?' <span style="opacity:.8">· en línea: '+(ev.precioVirtual>0?_kxuPrecio(ev.precioVirtual,ev.descUsuarios):'gratis')+'</span>':''}${ev.descUsuarios>0?'<br>'+_kxuBadge(ev.descUsuarios):''}</div>
+            <button class="btn-inscribirse" ${lleno?'disabled':''} onclick="abrirInscripcionTaller(${_esc(JSON.stringify(ev))})">
+              ${lleno?'Sin cupos disponibles':(_insOpc(ev,'Presencial').montoPagar>0?'Inscribirse y pagar →':'Inscribirse →')}
             </button>
           </div>`;
         });
@@ -2118,22 +2140,26 @@ function _esc(str){
 function _cop(n){return '$'+Number(n||0).toLocaleString('es-CO');}
 function _tallerPrecioTxt(ev){
   if(!(ev.precio>0))return '🎁 <strong>Gratuito</strong>';
+  const o=_insOpc(ev,'Presencial'),pr='<strong>'+_kxuPrecio(ev.precio,ev.descUsuarios)+'</strong>';
+  if(!(o.precio>0))return '💳 '+pr;
   return ev.anticipoPct===100
-    ? '💳 <strong>'+_cop(ev.precio)+'</strong> · pago total al inscribirte'
-    : '💳 <strong>'+_cop(ev.precio)+'</strong> · anticipo '+_cop(ev.montoPagar)+' (50 %) al inscribirte';
+    ? '💳 '+pr+' · pago total al inscribirte'
+    : '💳 '+pr+' · anticipo '+_cop(o.montoPagar)+' (50 %) al inscribirte';
 }
 /* ── v15: eventos presenciales, virtuales o ambos ── */
 function _insOpc(ev,asis){
   const v=ev.formato==='virtual'||(ev.formato==='ambas'&&asis==='Virtual');
   const aparte=v&&ev.formato==='ambas';
-  return {virtual:v,asis:v?'Virtual':'Presencial',
-    precio:aparte?(ev.precioVirtual||0):ev.precio,montoPagar:aparte?(ev.montoPagarVirtual||0):ev.montoPagar,
+  // Usuario registrado: precio con el descuento del profesional (el servidor lo vuelve a calcular)
+  const lista=(aparte?ev.precioVirtual:ev.precio)||0,pct=lista>0?_insPct(ev):0,precio=pct?_kxuDesc(lista,pct):lista;
+  return {virtual:v,asis:v?'Virtual':'Presencial',lista,pct,precio,
+    montoPagar:pct?Math.round(precio*(ev.anticipoPct||100)/100):(aparte?(ev.montoPagarVirtual||0):ev.montoPagar),
     libres:aparte?(ev.cupoVirtual||0)-(ev.inscritosVirtual||0):ev.cupoMax-ev.inscritos};
 }
 function _tallerHayCupo(ev){return _insOpc(ev,'Presencial').libres>0||(ev.formato==='ambas'&&_insOpc(ev,'Virtual').libres>0);}
 function _insPagoHtml(o,ev){
   return o.montoPagar>0?`<div class="tmod-ins-pago">
-        <div><span>Valor del evento${ev.formato==='ambas'?(o.virtual?' (virtual)':' (presencial)'):''}</span><strong>${_cop(o.precio)}</strong></div>
+        <div><span>Valor del evento${ev.formato==='ambas'?(o.virtual?' (virtual)':' (presencial)'):''}</span><strong class="kxu-p">${o.pct?'<s>'+_cop(o.lista)+'</s> ':''}${_cop(o.precio)}</strong></div>
         <div><span>${ev.anticipoPct===100?'Pagas hoy (100 %)':'Pagas hoy (anticipo 50 %)'}</span><strong>${_cop(o.montoPagar)}</strong></div>
         ${ev.anticipoPct===100?'':`<div><span>Saldo el día del evento</span><strong>${_cop(o.precio-o.montoPagar)}</strong></div>`}
         <p>Tu cupo queda apartado por <strong>45 minutos</strong> y te llevamos a la pasarela segura de <strong>Wompi</strong> para pagar. Si no se registra el pago en ese tiempo, el cupo se libera automáticamente.</p>
@@ -2148,11 +2174,34 @@ function insElegir(asis){
   document.querySelectorAll('.ins-asis-btn').forEach(b=>b.classList.toggle('active',b.dataset.a===_insAsis));
   const pb=document.getElementById('insPagoBox');if(pb)pb.innerHTML=_insPagoHtml(o,_insEvento);
   const vi=document.getElementById('insVirInfo');if(vi)vi.hidden=!o.virtual;
-  const bt=document.getElementById('insSubmitBtn');if(bt)bt.textContent=o.montoPagar>0?'Continuar al pago '+_cop(o.montoPagar)+' →':'Confirmar inscripción →';
+  const bt=document.getElementById('insSubmitBtn');if(bt)bt.textContent=_insBtnTxt();
+  const bx=document.getElementById('insKxu');if(bx)bx.innerHTML=_insKxuHtml();
 }
-let _insEvento=null;
-function abrirInscripcionTaller(ev){
-  _insEvento=ev;
+let _insEvento=null,_insNormal=false;     // _insNormal: el usuario prefiere inscribir a otra persona sin su descuento
+function _insPct(ev){return _insNormal?0:_kxuPct(ev.descUsuarios);}
+function _insBtnTxt(){const o=_insOpc(_insEvento,_insAsis);return o.montoPagar>0?'Continuar al pago '+_cop(o.montoPagar)+' →':'Confirmar inscripción →';}
+/* Aviso del beneficio dentro del formulario de inscripción */
+function _insKxuHtml(){
+  const ev=_insEvento;if(!ev||!(ev.descUsuarios>0))return '';
+  const o=_insOpc(ev,_insAsis);if(!(o.lista>0))return '';
+  if(KXU.u&&_insNormal)return `<div class="kxu-box">Vas a inscribir a otra persona a precio normal. <button type="button" class="kxu-lnk" onclick="insUsarDescuento(true)">Usar mi descuento</button></div>`;
+  if(KXU.u)return `<div class="kxu-box ok">🎁 <b>${_esc(KXU.u.nombre)}, ${o.precio>0?'pagas '+_cop(o.precio)+' en vez de '+_cop(o.lista):'tu inscripción es gratis'}</b> por ser usuario registrado.<small>El beneficio es personal: la inscripción va con tu documento. <button type="button" class="kxu-lnk" onclick="insUsarDescuento(false)">Inscribir a otra persona a precio normal</button></small></div>`;
+  return _kxuInvita(ev.descUsuarios,o.lista,'/?prof='+encodeURIComponent(ev.codigo||String(ev.colaborador||'').replace(/ /g,'_'))+'&ev='+encodeURIComponent(ev.id||'')+'&desde=academia');
+}
+function insUsarDescuento(si){_insNormal=!si;_insRepintar(['insDireccion','insCiudad']);}
+/* Vuelve a pintar el formulario conservando lo escrito (o solo los campos indicados) */
+function _insRepintar(solo){
+  const ev=_insEvento;if(!ev)return;
+  const ids=solo||['insNombre','insTipoDoc','insDocumento','insTelefono','insEmail','insDireccion','insCiudad'],v={},as=_insAsis;
+  ids.forEach(i=>{v[i]=document.getElementById(i).value;});
+  const ck=['insTerm','insAcepta'].map(i=>document.getElementById(i).checked);
+  abrirInscripcionTaller(ev,_insNormal);
+  if(ev.formato==='ambas')insElegir(as);
+  ids.forEach(i=>{const e=document.getElementById(i);if(v[i]&&!e.dataset.fijo)e.value=v[i];});
+  ['insTerm','insAcepta'].forEach((i,k)=>{document.getElementById(i).checked=ck[k];});
+}
+function abrirInscripcionTaller(ev,normal){
+  _insEvento=ev;_insNormal=normal===true;
   const _oP=_insOpc(ev,'Presencial'),_oV=_insOpc(ev,'Virtual');
   _insAsis=ev.formato==='virtual'?'Virtual':(ev.formato==='ambas'&&_oP.libres<=0?'Virtual':'Presencial');
   const _o0=_insOpc(ev,_insAsis);
@@ -2169,10 +2218,11 @@ function abrirInscripcionTaller(ev){
     <div class="tmod-ins-titulo">Inscribirse</div>
     <div class="tmod-ins-subtitulo">${_esc(ev.tipo||'Evento')}: <strong>${_esc(ev.nombre)}</strong><br>📅 ${_esc(ev.fecha)} &nbsp;🕐 ${_esc(ev.hora)}${ev.formato==='virtual'?' &nbsp;💻 Virtual':''}</div>
     ${ev.formato==='ambas'?`<div class="ins-asis"><span>¿Cómo vas a asistir?</span>
-      <button type="button" class="ins-asis-btn${_insAsis==='Presencial'?' active':''}" data-a="Presencial" ${_oP.libres>0?'onclick="insElegir(\'Presencial\')"':'disabled'}>📍 Presencial<small>${_oP.libres>0?_oP.libres+' cupos · '+(_oP.precio>0?_cop(_oP.precio):'gratis'):'sin cupos'}</small></button>
-      <button type="button" class="ins-asis-btn${_insAsis==='Virtual'?' active':''}" data-a="Virtual" ${_oV.libres>0?'onclick="insElegir(\'Virtual\')"':'disabled'}>💻 Virtual<small>${_oV.libres>0?_oV.libres+' cupos · '+(_oV.precio>0?_cop(_oV.precio):'gratis'):'sin cupos'}</small></button>
+      <button type="button" class="ins-asis-btn${_insAsis==='Presencial'?' active':''}" data-a="Presencial" ${_oP.libres>0?'onclick="insElegir(\'Presencial\')"':'disabled'}>📍 Presencial<small>${_oP.libres>0?_oP.libres+' cupos · '+(_oP.lista>0?_kxuPrecio(_oP.lista,_oP.pct):'gratis'):'sin cupos'}</small></button>
+      <button type="button" class="ins-asis-btn${_insAsis==='Virtual'?' active':''}" data-a="Virtual" ${_oV.libres>0?'onclick="insElegir(\'Virtual\')"':'disabled'}>💻 Virtual<small>${_oV.libres>0?_oV.libres+' cupos · '+(_oV.lista>0?_kxuPrecio(_oV.lista,_oV.pct):'gratis'):'sin cupos'}</small></button>
     </div>`:''}
     <div class="ins-vir-info" id="insVirInfo" ${_o0.virtual?'':'hidden'}>💻 Asistes en línea: el enlace para conectarte te llega al correo${_o0.montoPagar>0||ev.formato==='ambas'?' cuando se confirme tu pago (o de inmediato si es gratis)':''}.</div>
+    <div id="insKxu"></div>
     <form id="insForm" onsubmit="enviarInscripcion(event)">
       <div class="tmod-ins-field">
         <label for="insNombre">Nombre completo *</label>
@@ -2218,13 +2268,21 @@ function abrirInscripcionTaller(ev){
         <span>Autorizo a Alexander Franco Ávila (Koneksi) y al profesional a tratar mis datos personales para gestionar mi inscripción y facturación, según la <a href="https://koneksiapp.com/politica-privacidad" target="_blank" rel="noopener">Política de Tratamiento de Datos</a> (Ley 1581 de 2012).</span>
       </label>
       <div id="insPagoBox">${_insPagoHtml(_o0,ev)}</div>
-      <button class="tmod-ins-submit" id="insSubmitBtn" type="submit">${_o0.montoPagar>0?'Continuar al pago '+_cop(_o0.montoPagar)+' →':'Confirmar inscripción →'}</button>
+      <button class="tmod-ins-submit" id="insSubmitBtn" type="submit">${_insBtnTxt()}</button>
     </form>
     <div class="tmod-ins-msg" id="insMsg"></div>
   </div>`;
   ol.style.display='flex';
   document.body.style.overflow='hidden';
-  ol.addEventListener('click',function(e){if(e.target===ol)cerrarInscripcionTaller();});
+  ol.onclick=function(e){if(e.target===ol)cerrarInscripcionTaller();};
+  document.getElementById('insKxu').innerHTML=_insKxuHtml();
+  // Usuario registrado: sus datos ya escritos (con descuento, el documento queda fijo)
+  if(KXU.u&&!_insNormal){
+    const u=KXU.u,pon=(i,x)=>{const e=document.getElementById(i);if(e&&x)e.value=x;return e;};
+    pon('insNombre',(u.nombre+' '+(u.apellidos||'')).trim());pon('insTelefono',u.telefono);pon('insEmail',u.correo);pon('insCiudad',u.ciudad);
+    const td=pon('insTipoDoc',u.tipoDoc==='PASAPORTE'?'PAS':u.tipoDoc),dc=pon('insDocumento',u.documento);
+    if(_insPct(ev)>0&&u.documento){dc.readOnly=true;dc.style.opacity='.75';dc.dataset.fijo='1';td.dataset.fijo='1';td.onchange=()=>{td.value=u.tipoDoc==='PASAPORTE'?'PAS':u.tipoDoc;};}
+  }
   document.getElementById('insNombre').focus();
 }
 function cerrarInscripcionTaller(){
@@ -2270,8 +2328,9 @@ async function enviarInscripcion(e){
       asistencia:_insAsis,
       ref:_getRef()
     });
-    const r=await fetch(GAS_CONTACT+'?'+params.toString());
-    const d=await r.json();
+    const _pct=_insOpc(_insEvento,_insAsis).pct;
+    const d=await _kxuEnviar(params,_pct);
+    if(d&&d.sesion===false){kxuCerrar();_insRepintar();document.getElementById('insMsg').innerHTML='<span style="color:#c0392b">'+_esc(d.error)+'</span>';return;}
     if(d.ok&&d.pagoUrl){
       const box=document.querySelector('#tallerInsOverlay .tmod-ins-box');
       if(box)box.innerHTML=`<div class="tmod-ins-ok">
@@ -2290,11 +2349,11 @@ async function enviarInscripcion(e){
         <div class="tmod-ins-ok">
           <div class="ins-check">🎉</div>
           <div class="tmod-ins-titulo">¡Inscripción confirmada!</div>
-          <p>${_esc(nombre)}, tu lugar en <strong>${_esc(_insEvento.nombre)}</strong> el <strong>${_esc(_insEvento.fecha)}</strong> a las <strong>${_esc(_insEvento.hora)}</strong> está reservado.<br><br>El profesional se pondrá en contacto contigo pronto.</p>
+          <p>${_esc(nombre)}, tu lugar en <strong>${_esc(_insEvento.nombre)}</strong> el <strong>${_esc(_insEvento.fecha)}</strong> a las <strong>${_esc(_insEvento.hora)}</strong> está reservado.${d.descUsuarios>0?' 🎁 Es gratis por ser usuario registrado.':''}<br><br>El profesional se pondrá en contacto contigo pronto.</p>
         </div>`;
     }else{
       msg.innerHTML=`<span style="color:#c0392b">${d.error||'Error al inscribirse. Intenta de nuevo.'}</span>`;
-      btn.disabled=false;btn.textContent=_insEvento&&_insEvento.montoPagar>0?'Continuar al pago →':'Confirmar inscripción →';
+      btn.disabled=false;btn.textContent=_insBtnTxt();
     }
   }catch(err){
     msg.innerHTML='<span style="color:#c0392b">No se pudo conectar. Intenta más tarde.</span>';
@@ -2597,14 +2656,77 @@ setTimeout(()=>{
 },1500);
 
 /* =====================================================
+   USUARIOS REGISTRADOS (misma cuenta de /comisiones y /academia)
+   Muestra el descuento que habilitó el profesional. El precio que se cobra
+   lo decide siempre el servidor con la sesión del usuario.
+====================================================== */
+const KXU={tok:'',u:null,listo:Promise.resolve()};
+function _kxuApi(fn,args){return fetch(PORTAL_API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:fn,args:args||[]})}).then(r=>r.json());}
+function _kxuPct(d){return KXU.u&&d>0?Math.min(100,Number(d)):0;}
+function _kxuDesc(v,pct){return pct>=100?0:Math.round(v*(100-pct)/100);}
+function _kxuFinal(v,pct){const x=_kxuDesc(v,pct);return x>0?_cop(x):'Gratis';}
+/** Precio: con sesión y descuento muestra el normal tachado y el del usuario */
+function _kxuPrecio(v,d){const p=_kxuPct(d);return p?'<span class="kxu-p"><s>'+_cop(v)+'</s> <b>'+_kxuFinal(v,p)+'</b></span>':_cop(v);}
+function _kxuBadge(d){return '<span class="kxu-b">🎁 '+(d>=100?'Gratis':d+' % menos')+(KXU.u?' con tu cuenta':' para usuarios registrados')+'</span>';}
+/** Invitación a ingresar o registrarse (sin sesión). volver = a dónde regresa después de crear la cuenta */
+function _kxuInvita(d,lista,volver,horario){
+  return `<div class="kxu-box">🎁 <b>${d>=100?'Gratis para usuarios registrados':'Usuarios registrados pagan '+_kxuFinal(lista,d)}</b> (precio normal ${_cop(lista)}).
+    <div class="kxu-acts"><button type="button" class="kxu-btn" onclick="this.closest('.kxu-box').querySelector('.kxu-login').hidden=false;this.closest('.kxu-box').querySelector('.kxu-login input').focus()">Ya tengo cuenta</button>
+      <a class="kxu-btn out" href="/comisiones?registro&volver=${encodeURIComponent(volver)}">Registrarme gratis</a></div>
+    <form class="kxu-login" hidden onsubmit="kxuEntrar(event)">
+      <input type="email" autocomplete="email" placeholder="Correo de tu cuenta" aria-label="Correo de tu cuenta" required>
+      <input type="password" autocomplete="current-password" placeholder="Contraseña" aria-label="Contraseña" required>
+      <div class="kxu-err" role="alert"></div>
+      <button class="kxu-btn">Ingresar y usar mi descuento</button>
+    </form>
+    <small>${horario?'Si te registras ahora, vuelves a este servicio y eliges de nuevo el horario. ':''}También puedes seguir sin cuenta a precio normal.</small></div>`;
+}
+async function kxuEntrar(e){
+  e.preventDefault();
+  const f=e.target,[c,p]=f.querySelectorAll('input'),b=f.querySelector('button'),er=f.querySelector('.kxu-err'),t=b.textContent;
+  er.textContent='';b.disabled=true;b.textContent='Ingresando…';
+  let r;try{r=await _kxuApi('usuarioLogin',[c.value.trim(),p.value]);}catch(x){r={error:'No pudimos conectar. Inténtalo de nuevo.'};}
+  b.disabled=false;b.textContent=t;
+  if(!r.ok||!r.token){er.textContent=r.error||'No pudimos ingresar.';return;}
+  KXU.tok=r.token;KXU.u=r.usuario;try{localStorage.setItem('ks_usu_tok',r.token);}catch(x){}
+  _kxuCambio();
+}
+function kxuCerrar(repintar){KXU.tok='';KXU.u=null;try{localStorage.removeItem('ks_usu_tok');}catch(e){}if(repintar)_kxuCambio();}
+/** La sesión cambió: repintar lo que muestra precios, sin perder lo escrito */
+function _kxuCambio(){
+  if(!document.getElementById('bookingWizard').hidden){
+    if(bwS.step===3)_bwGuardarCampos();
+    if(bwS.step===-1)_catPintar();else if(bwS.step===1||bwS.step===3||(bwS.step===2&&bwS._cachedSlots))bwRender();
+  }
+  if(_insEvento&&document.getElementById('insForm'))_insRepintar();
+}
+/** Con descuento va por POST con la sesión (la sesión nunca viaja en la dirección); sin descuento, igual que siempre */
+function _kxuEnviar(params,pct){
+  if(!(pct>0&&KXU.tok))return fetch(GAS_CONTACT+'?'+params.toString()).then(r=>r.json());
+  const o={};params.forEach((v,k)=>{o[k]=v;});
+  o.tokenUsuario=KXU.tok;o.descVisto=String(pct);
+  return fetch(GAS_CONTACT+'?action='+encodeURIComponent(o.action),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(o)}).then(r=>r.json());
+}
+function _kxuToast(m){const t=document.createElement('div');t.className='bw-pay-toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),7000);}
+(function(){
+  try{KXU.tok=localStorage.getItem('ks_usu_tok')||'';}catch(e){}
+  if(!KXU.tok)return;
+  const t=KXU.tok;
+  KXU.listo=Promise.resolve().then(()=>_kxuApi('usuarioBasico',[t])).then(r=>{
+    if(KXU.tok!==t)return;
+    if(r.ok){KXU.u=r.usuario;_kxuCambio();}else if(r.sesion===false)kxuCerrar();
+  }).catch(()=>{});
+})();
+
+/* =====================================================
    BOOKING WIZARD — lógica
 ====================================================== */
-const bwS={step:0,modalidad:null,servicio:null,profesional:null,slot:null,nombre:'',telefono:'',email:'',notas:'',_svcDur:60,_slotPage:0,_cachedSlots:null,_profSvcs:null,_profFilter:null,_extraServices:null,_isExtraSvc:false,_extraSvcPrice:null,ck:{t:false,d:false,s:false,p:false}};
+const bwS={step:0,modalidad:null,servicio:null,profesional:null,slot:null,nombre:'',telefono:'',email:'',notas:'',_svcDur:60,_slotPage:0,_cachedSlots:null,_profSvcs:null,_profFilter:null,_extraServices:null,_isExtraSvc:false,_extraSvcPrice:null,_svcDesc:0,ck:{t:false,d:false,s:false,p:false}};
 const BW_STEPS=['Modalidad','Servicio','Horario','Datos','Pago','Confirmación'];
 const BW_ICONS={Sede:'🏢',Domicilio:'🚗'};
 
 function openBookingWizard(presel){
-  Object.assign(bwS,{step:0,modalidad:null,servicio:null,slot:null,nombre:'',telefono:'',notas:'',_svcDur:60,_slotPage:0,_cachedSlots:null,_profFilter:null,_isExtraSvc:false,_extraSvcPrice:null,_profDirSede:'',_trabajaEnKoneksi:true,ck:{t:false,d:false,s:false,p:false}});
+  Object.assign(bwS,{step:0,modalidad:null,servicio:null,slot:null,nombre:'',telefono:'',notas:'',_svcDur:60,_slotPage:0,_cachedSlots:null,_profFilter:null,_isExtraSvc:false,_extraSvcPrice:null,_svcDesc:0,_gratis:false,_profDirSede:'',_trabajaEnKoneksi:true,ck:{t:false,d:false,s:false,p:false}});
   if(presel&&presel.profesional){bwS.profesional=presel.profesional;}else{bwS.profesional=null;}
   if(presel&&presel.codigo!==undefined){bwS._profCodigo=presel.codigo||'';}else{bwS._profCodigo='';}
   if(presel&&presel.svcs!==undefined){bwS._profSvcs=presel.svcs||null;}else{bwS._profSvcs=null;}
@@ -2739,7 +2861,7 @@ function _catItems(){
   const P=(_catData&&_catData.profesionales)||{};
   ((_catData&&_catData.servicios)||[]).forEach((s,j)=>{
     const p=P[_catNs(s.codigo)];if(!p)return;
-    out.push({k:'p'+j,tipo:'prof',j,nombre:s.servicio,dim:s.dimension||_CAT_OTROS,sede:s.precioSede||0,dom:s.precioDom||0,vir:s.precioVirtual||0,
+    out.push({k:'p'+j,tipo:'prof',j,nombre:s.servicio,dim:s.dimension||_CAT_OTROS,sede:s.precioSede||0,dom:s.precioDom||0,vir:s.precioVirtual||0,desc:s.descUsuarios||0,
       quien:_nomVer(p.nombre),ciudad:p.ciudad||'',pais:p.pais||'',foto:typeof _fotoUrl==='function'?_fotoUrl(p.foto):'',
       meta:_bwCfgTxt(s.config).replace(/^ · /,''),codigo:p.codigo});
   });
@@ -2814,7 +2936,8 @@ function _catPintar(){
           ${av}<span class="cat-body">
             <span class="cat-name">${_catEsc(x.nombre)}</span>
             <span class="cat-who">${x.tipo==='koneksi'?'Koneksi Spa':'con '+_catEsc(x.quien)}${x.ciudad?' · 📍 '+_catEsc(x.ciudad):''}</span>
-            <span class="cat-price">desde $${min.toLocaleString('es-CO')}${x.meta?' · '+_catEsc(x.meta):''}</span>
+            <span class="cat-price">desde ${_kxuPrecio(min,x.desc)}${x.meta?' · '+_catEsc(x.meta):''}</span>
+            ${x.desc>0?`<span>${_kxuBadge(x.desc)}</span>`:''}
             <span class="cat-mods">${x.sede?'<i>🏢 Sede</i>':''}${x.dom?'<i>🚗 Domicilio</i>':''}${x.vir?'<i class="cat-vir">💻 Virtual</i>':''}</span>
           </span></button>`;
       }).join('')+'</div></div>';
@@ -2864,14 +2987,14 @@ function bwCatLimpiar(){bwS._catQ='';bwS._catCiudad='';bwS._catDim='';bwRender()
 function bwCatSinCatalogo(){bwS._fromCat=false;bwS.step=0;bwRender();}
 function bwCatPick(k){
   const x=_catItems().find(y=>y.k===k);if(!x)return;
-  Object.assign(bwS,{servicio:null,slot:null,_cachedSlots:null,_slotPage:0,_profFilter:null,_isExtraSvc:false,_extraSvcPrice:null,_cfg:null,_qtyH:1,_qtyP:1});
+  Object.assign(bwS,{servicio:null,slot:null,_cachedSlots:null,_slotPage:0,_profFilter:null,_isExtraSvc:false,_extraSvcPrice:null,_svcDesc:0,_gratis:false,_cfg:null,_qtyH:1,_qtyP:1});
   if(x.tipo==='koneksi'){
     Object.assign(bwS,{profesional:null,_profCodigo:'',_profSvcs:null,_extraServices:null,_profDirSede:'',_trabajaEnKoneksi:true,
       _svcPrefer:null,_koneksiIdx:x.i,_catSel:{nombre:x.nombre,quien:'Koneksi Spa',ciudad:x.ciudad,pais:x.pais}});
   }else{
     const s=_catData.servicios[x.j],p=_catData.profesionales[_catNs(s.codigo)];
     const extra=_catData.servicios.filter(y=>_catNs(y.codigo)===_catNs(s.codigo))
-      .map(y=>({servicio:y.servicio,precioSede:y.precioSede,precioDom:y.precioDom,precioVirtual:y.precioVirtual||0,anticipoPct:y.anticipoPct,config:y.config}));
+      .map(y=>({servicio:y.servicio,precioSede:y.precioSede,precioDom:y.precioDom,precioVirtual:y.precioVirtual||0,anticipoPct:y.anticipoPct,config:y.config,descUsuarios:y.descUsuarios||0}));
     Object.assign(bwS,{profesional:p.nombre,_profCodigo:p.codigo,_profSvcs:p.svcs||'—',_extraServices:extra,
       _profDirSede:p.dirSede||'',_trabajaEnKoneksi:p.trabajaEnKoneksi!==false,_svcPrefer:s.servicio,_koneksiIdx:null,
       _catSel:{nombre:s.servicio,quien:_nomVer(p.nombre),ciudad:p.ciudad||'',pais:p.pais||''}});
@@ -2912,13 +3035,13 @@ function bwStep1(c){
     bwS._extraServices.forEach((s,i)=>{
       const pv=_bwPrecio(s,bwS.modalidad,true);
       if(!pv){extraRows+=`<button class="bw-svc-btn" disabled>
-        <div class="bw-svc-btn-name">${s.servicio}</div>
+        <div class="bw-svc-btn-name">${_catEsc(s.servicio)}</div>
         <div class="bw-svc-btn-meta"><span class="bw-no">No disponible ${_bwModTxt(bwS.modalidad)}</span></div>
       </button>`;return;}
-      const precio=`$${pv.toLocaleString('es-CO')}`;
+      const precio=_kxuPrecio(pv,s.descUsuarios);
       extraRows+=`<button class="bw-svc-btn${bwS._isExtraSvc&&bwS.servicio===s.servicio?' active':''}" onclick="bwPickExtraSvc(${i})">
-        <div class="bw-svc-btn-name">${s.servicio}</div>
-        <div class="bw-svc-btn-meta">${precio}${_bwCfgTxt(s.config)}</div>
+        <div class="bw-svc-btn-name">${_catEsc(s.servicio)}</div>
+        <div class="bw-svc-btn-meta">${precio}${_bwCfgTxt(s.config)}${s.descUsuarios>0?' '+_kxuBadge(s.descUsuarios):''}</div>
       </button>`;
     });
     extraRows+='</div>';
@@ -2942,7 +3065,7 @@ function bwPickSvc(i){
   bwS._cfg=null;bwS._qtyH=1;bwS._qtyP=1;
   bwS.servicio=s.name||s.nombre||'';
   bwS._svcDur=parseInt(s.duration||s.duracion||'60')||60;
-  bwS._isExtraSvc=false;bwS._extraSvcPrice=null;
+  bwS._isExtraSvc=false;bwS._extraSvcPrice=null;bwS._svcDesc=0;
   bwS._cachedSlots=null;bwS._slotPage=0;
   bwS.step=2;bwRender();
 }
@@ -2951,7 +3074,7 @@ function bwPickExtraSvc(i){
   if(!_bwPrecio(s,bwS.modalidad,true))return;
   bwS.servicio=s.servicio;
   bwS._svcDur=60;
-  bwS._isExtraSvc=true;
+  bwS._isExtraSvc=true;bwS._svcDesc=Number(s.descUsuarios)||0;
   bwS._cfg=_bwCfgActiva(s.config);bwS._qtyH=1;bwS._qtyP=1;
   bwS._extraSvcPrice={sede:s.precioSede||0,dom:s.precioDom||0,vir:s.precioVirtual||0,pct:s.anticipoPct===100?100:50};
   bwS._cachedSlots=null;bwS._slotPage=0;
@@ -3041,7 +3164,21 @@ function _bwQtyHtml(){
     ${dur>1?`<div class="bw-qty-row"><div><b>⏱ Duración</b><small>Precio por el servicio completo${mp>1?' de cada persona':''}</small></div><b>${dur} horas</b></div>`:''}
     ${promo?`<div class="bw-qty-nota">🏷️ ${promo}</div>`:''}
     <div class="bw-qty-total"><span>Total${x.horasAgenda>1?' · '+x.horasAgenda+' h en agenda':''}</span><span>${x.descuento?'<s>$'+x.lista.toLocaleString('es-CO')+'</s>':''}<strong>$${x.total.toLocaleString('es-CO')}</strong></span></div>
+    ${bwS._svcDesc>0?`<div class="bw-qty-nota">🎁 ${KXU.u?'Tu precio de usuario':'Usuarios registrados'}: <b>${_kxuFinal(x.total,bwS._svcDesc)}</b></div>`:''}
   </div>`;
+}
+/* Beneficio de usuario registrado en la reserva: valor antes del descuento */
+function _bwLista(){const x=_bwCalc();return x?x.total:(Number(_bwExtraPrecio())||0);}
+function _bwPct(){return bwS._isExtraSvc&&_bwLista()>0?_kxuPct(bwS._svcDesc):0;}
+function _bwKxuHtml(){
+  const d=bwS._svcDesc,lista=_bwLista();
+  if(!bwS._isExtraSvc||!(d>0)||!(lista>0))return '';
+  if(KXU.u)return `<div class="kxu-box ok">🎁 <b>${_catEsc(KXU.u.nombre)}, ${d>=100?'este servicio es gratis para ti':'pagas '+_kxuFinal(lista,d)+' en vez de '+_cop(lista)}</b> por ser usuario registrado.${d>=100?'<small>Un servicio gratis se puede tener reservado una sola vez a la vez.</small>':''}<small><button type="button" class="kxu-lnk" onclick="kxuCerrar(true)">Salir de mi cuenta</button></small></div>`;
+  return _kxuInvita(d,lista,'/?book='+encodeURIComponent(bwS._profCodigo||String(bwS.profesional||'').replace(/ /g,'_'))+'&svc='+encodeURIComponent(bwS.servicio||''),true);
+}
+function _bwGuardarCampos(){
+  const g=(i,k)=>{const e=document.getElementById(i);if(e)bwS[k]=e.value;};
+  g('bwNombre','nombre');g('bwTelefono','telefono');g('bwEmail','email');g('bwNotas','notas');g('bwDireccion','direccion');g('bwCiudadCli','ciudadCli');g('bwPaisCli','paisCli');
 }
 function bwQty(k,d){
   const c=bwS._cfg;if(!c)return;
@@ -3159,6 +3296,7 @@ function bwPickSlot(s){bwS.slot=s;bwS.step=3;bwRender();}
 
 /* PASO 3 — Datos personales */
 function bwStep3(c){
+  if(KXU.u){const u=KXU.u;if(!bwS.nombre)bwS.nombre=(u.nombre+' '+(u.apellidos||'')).trim();if(!bwS.telefono)bwS.telefono=u.telefono||'';if(!bwS.email)bwS.email=u.correo||'';}
   // Determinar dirección de sede para mostrar en el resumen
   let _bwSedeHtml='';
   if(bwS.modalidad==='Sede'){
@@ -3174,25 +3312,28 @@ function bwStep3(c){
   <p class="bw-label">Tus datos</p>
   <div class="bw-summary" style="margin-bottom:1rem">
     <div class="bw-summary-item"><b>Modalidad</b><span>${bwS.modalidad==='Virtual'?'💻 Virtual (en línea)':bwS.modalidad}</span></div>
-    <div class="bw-summary-item"><b>Servicio</b><span>${bwS.servicio}</span></div>
+    <div class="bw-summary-item"><b>Servicio</b><span>${_catEsc(bwS.servicio)}</span></div>
     <div class="bw-summary-item"><b>Fecha</b><span>${bwFmtSlot()}</span></div>
     ${_bwCalc()?(()=>{const x=_bwCalc();return `<div class="bw-summary-item"><b>Reserva</b><span>${x.personas} ${x.personas===1?'persona':'personas'} · ${x.duracion} ${x.duracion===1?'hora':'horas'}${bwS.slot&&bwS.slot.ts?' (hasta '+_bwHoraFin(bwS.slot.ts,x.horasAgenda)+')':''}</span></div>
     <div class="bw-summary-item"><b>Total</b><span>${x.descuento?'<s style="opacity:.6">$'+x.lista.toLocaleString('es-CO')+'</s> ':''}<strong>$${x.total.toLocaleString('es-CO')}</strong></span></div>`;})():''}
+    ${bwS._svcDesc>0&&!_bwCalc()&&_bwLista()>0?`<div class="bw-summary-item"><b>Precio</b><span>${_cop(_bwLista())}</span></div>`:''}
+    ${_bwPct()>0?`<div class="bw-summary-item"><b>Tu precio</b><span><strong>${_kxuFinal(_bwLista(),_bwPct())}</strong> <span class="kxu-b">🎁 ${_bwPct()>=100?'usuario registrado':_bwPct()+' % menos'}</span></span></div>`:''}
     ${bwS.slot&&bwS.slot.colaborador?`<div class="bw-summary-item"><b>Profesional</b><span>${_nomVer(bwS.slot.colaborador)}</span></div>`:''}
     ${bwS.modalidad==='Sede'&&((bwS._catSel&&bwS._catSel.ciudad)||(bwS.slot&&bwS.slot.ciudad))?`<div class="bw-summary-item"><b>Ciudad</b><span>${_catEsc((bwS._catSel&&bwS._catSel.ciudad)||bwS.slot.ciudad)}${bwS._catSel&&bwS._catSel.pais?', '+_catEsc(bwS._catSel.pais):''}</span></div>`:''}
   </div>
   ${_bwSedeHtml}
-  ${bwS.modalidad==='Virtual'?'<div class="bw-vir-info">💻 <b>Sesión en línea.</b> Cuando se confirme tu pago te enviamos a tu correo el enlace para conectarte (Meet, Zoom u otra plataforma).</div>':''}
+  ${bwS.modalidad==='Virtual'?'<div class="bw-vir-info">💻 <b>Sesión en línea.</b> '+(_bwPct()>=100?'Te':'Cuando se confirme tu pago te')+' enviamos a tu correo el enlace para conectarte (Meet, Zoom u otra plataforma).</div>':''}
+  ${_bwKxuHtml()}
   <form class="bw-form" onsubmit="bwSubmit(event)">
-    <div class="fg"><label>Nombre completo *</label><input id="bwNombre" class="inp" placeholder="Tu nombre" required value="${bwS.nombre}"></div>
-    <div class="fg"><label>Teléfono / WhatsApp *</label><input id="bwTelefono" class="inp" type="tel" placeholder="Ej. 300 123 4567" required value="${bwS.telefono}"></div>
-    <div class="fg"><label>Correo electrónico${bwS.modalidad==='Virtual'?' * <small style="font-weight:400;color:var(--text-muted)">(ahí te llega el enlace)</small>':''}</label><input id="bwEmail" class="inp" type="email" placeholder="tu@correo.com" ${bwS.modalidad==='Virtual'?'required':''} value="${bwS.email}"></div>
-    ${bwS.modalidad==='Domicilio'?`<div class="fg"><label>Dirección de servicio *</label><input id="bwDireccion" class="inp" placeholder="Calle, número, barrio" required value="${bwS.direccion||''}"></div>
+    <div class="fg"><label>Nombre completo *</label><input id="bwNombre" class="inp" placeholder="Tu nombre" required value="${_catEsc(bwS.nombre)}"></div>
+    <div class="fg"><label>Teléfono / WhatsApp *</label><input id="bwTelefono" class="inp" type="tel" placeholder="Ej. 300 123 4567" required value="${_catEsc(bwS.telefono)}"></div>
+    <div class="fg"><label>Correo electrónico${bwS.modalidad==='Virtual'?' * <small style="font-weight:400;color:var(--text-muted)">(ahí te llega el enlace)</small>':''}</label><input id="bwEmail" class="inp" type="email" placeholder="tu@correo.com" ${bwS.modalidad==='Virtual'?'required':''} value="${_catEsc(bwS.email)}"></div>
+    ${bwS.modalidad==='Domicilio'?`<div class="fg"><label>Dirección de servicio *</label><input id="bwDireccion" class="inp" placeholder="Calle, número, barrio" required value="${_catEsc(bwS.direccion||'')}"></div>
     <div class="bw-2col">
       <div class="fg"><label>Ciudad *</label><input id="bwCiudadCli" class="inp" list="dlCiudad" placeholder="Ej. Cali" required autocomplete="address-level2" value="${_catEsc(bwS.ciudadCli||(bwS._catSel&&bwS._catSel.ciudad)||(bwS.slot&&bwS.slot.ciudad)||'')}"></div>
       <div class="fg"><label>País *</label><input id="bwPaisCli" class="inp" list="dlPais" placeholder="Ej. Colombia" required autocomplete="country-name" value="${_catEsc(bwS.paisCli||(bwS._catSel&&bwS._catSel.pais)||'Colombia')}"></div>
     </div>`:''}
-    <div class="fg"><label>Notas adicionales</label><textarea id="bwNotas" class="inp" rows="2" placeholder="Preferencias de horario, cómo llegar o acceder a tu domicilio u otras indicaciones">${bwS.notas}</textarea>
+    <div class="fg"><label>Notas adicionales</label><textarea id="bwNotas" class="inp" rows="2" placeholder="Preferencias de horario, cómo llegar o acceder a tu domicilio u otras indicaciones">${_catEsc(bwS.notas)}</textarea>
       <small style="display:block;font-size:.74rem;line-height:1.4;margin-top:.35rem;color:var(--text-muted)">No escribas aquí información de salud salvo que sea necesaria para atenderte con seguridad y marques la casilla de autorización.</small></div>
     ${_kxConsentHtml()}
     <div id="bwFormMsg"></div>
@@ -3252,9 +3393,11 @@ async function bwSubmit(e){
       dirSede:_dirSedeToBook,
       ref:_getRef()
     });
-    const r=await fetch(GAS_CONTACT+'?'+params.toString());
-    const data=await r.json();
-    if(data.ok){bwS._bookedRow=bwS.slot.row;bwS._anticipoSrv=data.anticipo||0;bwS._valorSrv=data.valor||0;bwS._limitePago=data.limitePago||'';bwS._limiteTexto=data.limiteTexto||'';bwS._minPago=data.minutosPago||45;bwS.step=4;bwRender();}
+    const data=await _kxuEnviar(params,_bwPct());
+    if(data.sesion===false){kxuCerrar();bwRender();document.getElementById('bwFormMsg').innerHTML=`<div class="bw-msg err">${_catEsc(data.error)}</div>`;return;}
+    bwS._gratis=!!(data.ok&&data.gratis);bwS._listaSrv=data.precioLista||0;bwS._descSrv=data.descUsuarios||0;
+    if(bwS._gratis){bwS.step=5;bwRender();}
+    else if(data.ok){bwS._bookedRow=bwS.slot.row;bwS._anticipoSrv=data.anticipo||0;bwS._valorSrv=data.valor||0;bwS._limitePago=data.limitePago||'';bwS._limiteTexto=data.limiteTexto||'';bwS._minPago=data.minutosPago||45;bwS.step=4;bwRender();}
     else{
       msg.innerHTML=`<div class="bw-msg err">${data.error||'Ocurrió un error. Intenta de nuevo.'}</div>`;
       btn.disabled=false;btn.textContent='Confirmar reserva';
@@ -3286,6 +3429,7 @@ function bwStep4(c){
       <span class="bw-pay-label">${pctAnt===100?'Pago total requerido (100&nbsp;%)':'Anticipo requerido (50&nbsp;%)'}</span>
       <span class="bw-pay-value">${anticipoFmt}</span>
     </div>
+    ${bwS._descSrv>0?`<div class="kxu-box ok" style="margin:.8rem 0">🎁 Precio de usuario registrado: <b>${_cop(bwS._valorSrv)}</b> en vez de ${_cop(bwS._listaSrv)}</div>`:''}
     <div class="bw-pay-policy">
       <p>Para consolidar tu reserva debes realizar el pago del <strong>${pctAnt===100?'100 % (valor total)':'50 % del valor total'}</strong> del servicio.</p>
       <p><strong>Con 24 horas o más</strong> de anticipación puedes reprogramar una vez sin costo o pedir la devolución del anticipo menos el <strong>10 % del valor total del servicio</strong>. Escríbenos al WhatsApp <strong>318 809 7131</strong>.</p>
@@ -3359,7 +3503,7 @@ function bwStep5(c){
   c.innerHTML=`<div class="bw-ok">
     <div class="bw-ok-icon">✅</div>
     <h3>¡Reserva confirmada!</h3>
-    <p>Hola <strong>${bwS.nombre}</strong>, tu cita de <strong>${bwS.servicio}</strong>${_bwCalc()?' ('+_bwCalc().personas+(_bwCalc().personas===1?' persona':' personas')+' · '+_bwCalc().duracion+(_bwCalc().duracion===1?' hora':' horas')+')':''} ha sido reservada para el <strong>${bwFmtSlot()}</strong>.<br><br>Te contactaremos al ${bwS.telefono} para confirmarte los detalles. 🌿</p>
+    <p>Hola <strong>${_catEsc(bwS.nombre)}</strong>, tu cita de <strong>${_catEsc(bwS.servicio)}</strong>${_bwCalc()?' ('+_bwCalc().personas+(_bwCalc().personas===1?' persona':' personas')+' · '+_bwCalc().duracion+(_bwCalc().duracion===1?' hora':' horas')+')':''} ha sido reservada para el <strong>${bwFmtSlot()}</strong>.<br><br>${bwS._gratis?'🎁 Es gratis por ser usuario registrado: no tienes que pagar nada.'+(bwS.email?' Te enviamos la confirmación a '+_catEsc(bwS.email)+'.':'')+'<br><br>':''}Te contactaremos al ${_catEsc(bwS.telefono)} para confirmarte los detalles. 🌿</p>
     <button class="bw-ok-close" onclick="closeBookingWizard()">Cerrar</button>
   </div>`;
 }
@@ -3382,7 +3526,12 @@ function _getRef(){
   const ref=(sp.get('ref')||'').trim().toLowerCase().replace(/[^a-z0-9]/g,'');
   if(ref&&ref.length<=12){try{localStorage.setItem(_REF_KEY,JSON.stringify({c:ref,t:Date.now()}));}catch(e){}}
   const ev=(sp.get('ev')||'').trim();
-  if(ev)window._evToOpen=ev;
+  // Desde Koneksi Academia: abrir la inscripción sin pasar por el perfil del profesional
+  if(ev&&sp.get('desde')==='academia'&&sp.get('prof')){
+    const p=sp.get('prof');
+    window.addEventListener('load',()=>_abrirEventoDirecto(p,ev,true));
+    ['prof','desde'].forEach(k=>sp.delete(k));
+  }else if(ev)window._evToOpen=ev;
   const svc=(sp.get('svc')||'').trim();
   if(svc)window._svcToPick=svc;
   if(ref||ev||svc){
@@ -3403,13 +3552,15 @@ function _abrirServicioDirecto(clave,svc){
     if(svc){const it=_catItems().find(x=>x.tipo==='prof'&&_catNs(x.codigo)===_catNs(p.codigo)&&_catNs(x.nombre)===_catNs(svc));if(it)bwCatPick(it.k);}
   }).catch(()=>openBookingWizard());
 }
-function _abrirEventoDirecto(clave,evId){
+function _abrirEventoDirecto(clave,evId,avisar){
+  const aviso=m=>{if(avisar)_kxuToast(m);};
   fetch(GAS_CONTACT+'?codigo='+encodeURIComponent(clave)+'&profesional='+encodeURIComponent(String(clave).replace(/_/g,' '))+'&action=getTalleresPublicos')
     .then(r=>r.json()).then(d=>{
       const ev=d&&d.ok&&(d.talleres||[]).find(x=>x.id===evId);
-      if(ev&&_tallerHayCupo(ev))abrirInscripcionTaller(ev);
-      else if(ev&&typeof toast==='function')toast('Este evento ya no tiene cupos disponibles.');
-    }).catch(()=>{});
+      if(ev&&_tallerHayCupo(ev))KXU.listo.then(()=>abrirInscripcionTaller(ev));
+      else if(ev)_kxuToast('Este evento ya no tiene cupos disponibles.');
+      else aviso('Este evento ya no está disponible.');
+    }).catch(()=>aviso('No pudimos abrir el evento. Revisa tu internet e inténtalo de nuevo.'));
 }
 /* Busca un profesional por código (k01), nombre exacto o parte del nombre */
 function _buscarProf(q){
@@ -4083,7 +4234,7 @@ document.getElementById('ks-input').addEventListener('input', function() {
 <script src="kx-legal.js"></script>
 <script>
 /* Cumplimiento legal: casillas de aceptación (clickwrap) y prueba del consentimiento */
-function _kxVer(){const L=window.KX_LEGAL||{};return{t:L.versionTerminos||'T-1.0',p:L.versionPolitica||'P-2.0'};}
+function _kxVer(){const L=window.KX_LEGAL||{};return{t:L.versionTerminos||'T-1.0',p:L.versionPolitica||'P-2.2'};}
 function _kxConsentHtml(){
   const c=bwS.ck,ch=v=>v?'checked':'';
   return `<div class="kx-consent">

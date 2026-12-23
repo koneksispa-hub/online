@@ -113,6 +113,23 @@ main{padding:24px 0 60px}
 .bienv-box{background:var(--ok-lt,#e8f5e9);border:1px solid #b7dfbf;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:.86rem}
 .bienv-box small{display:block;color:var(--muted);margin-top:4px;font-size:.78rem}
 .link-btn{background:none;border:0;padding:0;color:var(--caramel-dk,#8a6a40);text-decoration:underline;cursor:pointer;font:inherit}
+/* v8: solicitudes */
+.sol{padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.sol-i{flex:1;min-width:240px}
+.sol-i b{font-size:1rem}
+.sol-i p{font-size:.84rem;color:var(--text-mid);margin-top:3px}
+.sol-i .sol-b{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+.sol-a{display:flex;gap:8px;flex-wrap:wrap}
+.b-warn{background:var(--warn-lt);color:var(--warn)}
+.sol-top{display:grid;grid-template-columns:170px 1fr;gap:18px;margin-bottom:16px}
+@media(max-width:620px){.sol-top{grid-template-columns:1fr}}
+.sol-foto{width:170px;height:200px;border-radius:12px;background:var(--bg-alt);object-fit:cover;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.8rem;color:var(--muted);padding:10px}
+img.sol-foto{padding:0}
+.sol-docs{font-size:.86rem;line-height:1.7}
+.sol-svc{border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px}
+.sol-svc .field{margin-bottom:10px}
+.sol-ops{display:flex;flex-direction:column;gap:6px;font-size:.88rem}
+.sol-ops input{margin-right:6px}
 /* TABLA */
 .tbl-wrap{overflow-x:auto;border-radius:var(--r)}
 table.t{width:100%;border-collapse:collapse;font-size:.84rem}
@@ -228,6 +245,7 @@ select.ver{padding:5px 8px;border-radius:8px;border:1.5px solid var(--border);ba
   <nav class="tabs" aria-label="Secciones">
     <div class="wrap tabs-in">
       <button class="tab active" data-v="resumen">📊 Resumen</button>
+      <button class="tab" data-v="solicitudes">🆕 Solicitudes <span class="pend-badge" id="solBadge" hidden></span></button>
       <button class="tab" data-v="profesionales">👥 Profesionales</button>
       <button class="tab" data-v="informe">💰 Informe de ingresos</button>
       <button class="tab" data-v="comisiones">🤝 Comisiones del mes</button>
@@ -245,6 +263,16 @@ select.ver{padding:5px 8px;border-radius:8px;border:1.5px solid var(--border);ba
       <div class="sec-h"><div><h2>Resumen</h2><p id="resPeriodo"></p></div></div>
       <div class="kpis" id="resKpis"></div>
       <div class="grid-cards" id="resCards"></div>
+    </section>
+
+    <!-- SOLICITUDES (v8) -->
+    <section class="view" id="v-solicitudes" hidden>
+      <div class="sec-h">
+        <div><h2>Solicitudes de profesionales</h2><p>Lo que llega desde koneksiapp.com/unirse. Nada se publica hasta que tú lo aceptes.</p></div>
+        <div class="toolbar" style="margin:0"><select class="inp" id="solFiltro" style="width:auto" aria-label="Mostrar"><option value="pendiente">Pendientes</option><option value="publicada">Publicadas</option><option value="descartada">No aceptadas</option></select>
+        <button class="btn btn-o btn-sm" onclick="loadSolicitudes()">🔄 Actualizar</button></div>
+      </div>
+      <div id="solArea"><p class="empty">Cargando…</p></div>
     </section>
 
     <!-- PROFESIONALES -->
@@ -365,6 +393,15 @@ select.ver{padding:5px 8px;border-radius:8px;border:1.5px solid var(--border);ba
   </div>
 </div>
 
+<!-- MODAL SOLICITUD (v8) -->
+<div class="modal-bg" id="solModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="smTitle">
+    <div class="modal-h"><h3 id="smTitle">Solicitud</h3><button class="x" onclick="closeSol()" aria-label="Cerrar">✕</button></div>
+    <div class="modal-b" id="smBody"></div>
+    <div class="modal-f"><span id="smMsg" style="flex:1"></span><button class="btn btn-o" onclick="closeSol()">Cancelar</button><button class="btn btn-g" id="smPub" onclick="publicarSol()">✅ Aceptar y publicar</button></div>
+  </div>
+</div>
+
 <div id="toast" hidden></div>
 
 <script>
@@ -436,7 +473,7 @@ $('loginForm').addEventListener('submit', async e => {
 });
 function logout() {
   try { sessionStorage.removeItem('kx_admin'); } catch (_) {}
-  SES = null; D = null; REP = null; COMM = null; PEND = null;
+  SES = null; D = null; REP = null; COMM = null; PEND = null; SOLI = null; closeSol();
   $('app').hidden = true; $('login').hidden = false; $('lgClave').value = ''; $('lgClave').type = 'password'; $('lgEye').querySelector('.eye-on').hidden = false; $('lgEye').querySelector('.eye-off').hidden = true;
 }
 (function restore() {
@@ -451,6 +488,7 @@ function showView(v) {
   if (v === 'informe' && !REP) loadReport();
   if (v === 'comisiones' && !COMM) loadComMes();
   if (v === 'pendientes' && !PEND) loadPendientes();
+  if (v === 'solicitudes' && !SOLI) loadSolicitudes();
 }
 
 async function startApp() {
@@ -465,6 +503,7 @@ async function startApp() {
     renderProfOptions(); renderResumen(); renderProfTable(); renderValoraciones(); renderConfig();
     setRapido('ayer');
     showView(document.querySelector('.tab.active').dataset.v);
+    if (!SOLI) loadSolicitudes();
   } catch (err) {
     $('globalLoading').innerHTML = '<div class="msg err">' + esc(err.message) + '</div>';
   }
@@ -927,6 +966,136 @@ async function pendEmail() {
   try { const r = await api('sendMensajesPendientes'); toast('Informe enviado (' + r.total + ' pendientes) a ' + r.enviadoA.join(', '), 'ok'); }
   catch (err) { toast(err.message, 'err'); }
   finally { b.disabled = false; b.textContent = '✉️ Enviar por correo'; }
+}
+
+/* ═════════════ SOLICITUDES DE PROFESIONALES (v8) ═════════════ */
+var SOLI = null, solAct = null, solFoto = null;      // var: startApp puede usarlas antes de llegar aquí
+const KX_CONTRATO = 'https://koneksiapp.com/contrato';
+async function loadSolicitudes() {
+  $('solArea').innerHTML = '<div class="loading"><div class="spin"></div>Cargando solicitudes…</div>';
+  try { SOLI = await api('getSolicitudes'); renderSolicitudes(); }
+  catch (err) { $('solArea').innerHTML = '<div class="msg err">' + esc(err.message) + '</div>'; }
+}
+$('solFiltro').addEventListener('change', () => { if (SOLI) renderSolicitudes(); });
+const solPrecios = s => [s.precioSede ? 'sede ' + cop(s.precioSede) : '', s.precioDom ? 'domicilio ' + cop(s.precioDom) : '', s.precioVirtual ? 'virtual ' + cop(s.precioVirtual) : ''].filter(Boolean).join(', ') || 'sin precio';
+const solSinPrecio = x => x.servicios.some(s => !s.precioSede && !s.precioDom && !s.precioVirtual);
+function renderSolicitudes() {
+  const b = $('solBadge'), f = $('solFiltro').value, L = SOLI.solicitudes.filter(x => x.fase === f);
+  b.textContent = SOLI.pendientes || ''; b.hidden = !SOLI.pendientes;
+  if (!L.length) { $('solArea').innerHTML = '<div class="card empty">' + (f === 'pendiente' ? 'No hay solicitudes pendientes.' : 'No hay solicitudes en este grupo.') + '</div>'; return; }
+  const bd = (ok, si, no) => '<span class="badge ' + (ok ? 'b-on' : 'b-warn') + '">' + (ok ? si : no) + '</span>';
+  $('solArea').innerHTML = L.map(x => '<div class="card sol"><div class="sol-i"><b>' + esc(x.nombre) + '</b>'
+    + '<p>' + esc(x.ciudad) + ' · ' + esc(x.fecha) + (x.codigo ? ' · código ' + esc(x.codigo) : '') + '</p>'
+    + '<p>' + x.servicios.map(s => esc(s.nombre) + ' <span style="color:var(--muted)">(' + solPrecios(s) + ')</span>').join('<br>') + '</p>'
+    + (f === 'pendiente' ? '<div class="sol-b">' + (x.sinTerminar ? '<span class="badge b-off">Quedó a medias</span>' : '') + bd(x.contrato, 'Contrato firmado', 'Sin contrato firmado') + bd(x.tieneFoto, 'Con foto', 'Sin foto') + bd(!solSinPrecio(x), 'Con precios', 'Faltan precios') + '</div>' : '<p>' + esc(x.estado) + '</p>') + '</div>'
+    + '<div class="sol-a">' + (f === 'pendiente' ? '<button class="btn btn-p" onclick="openSol(\'' + x.id + '\')">Revisar</button>' + (x.sinTerminar ? '' : '<button class="btn btn-o" onclick="descartarSol(\'' + x.id + '\',false)">No aceptar</button>')
+      : f === 'descartada' ? '<button class="btn btn-o" onclick="descartarSol(\'' + x.id + '\',true)">Volver a pendientes</button>' : '') + '</div></div>').join('');
+}
+async function descartarSol(id, volver) {
+  const x = SOLI.solicitudes.find(s => s.id === id);
+  if (!volver && !confirm('¿Marcar la solicitud de ' + x.nombre + ' como no aceptada? No se le envía ningún mensaje.')) return;
+  try { await api('estadoSolicitud', id, !!volver); toast(volver ? 'Volvió a pendientes' : 'Marcada como no aceptada', 'ok'); loadSolicitudes(); }
+  catch (err) { toast(err.message, 'err'); }
+}
+function openSol(id) {
+  const x = solAct = SOLI.solicitudes.find(s => s.id === id); solFoto = null;
+  const f = (k, l, v, extra) => '<div class="field"><label for="so_' + k + '">' + l + '</label><input class="inp" id="so_' + k + '" value="' + esc(v) + '"' + (extra || '') + '></div>';
+  const ciu = [...new Set(D.listas.ciudades.map(c => c.ciudad))], enc = D.listas.ciudades.find(c => norm(c.ciudad) === norm(x.ciudad));
+  const opts = (l, v) => (v && !l.some(o => norm(o) === norm(v)) ? [v, ...l] : l).map(o => '<option' + (norm(o) === norm(v) ? ' selected' : '') + '>' + esc(o) + '</option>').join('');
+  const nomSug = x.nombrePublico || x.nombre.split(/\s+/).slice(0, 2).join(' ');
+  const tel = x.telefono.replace(/\D/g, ''), wa = tel.length === 10 ? '57' + tel : tel;
+  const msj = 'Hola, ' + nomSug + '. Revisamos tu solicitud para unirte a Koneksi y queremos continuar. Para activar tu perfil, lee y firma el acuerdo aquí: ' + KX_CONTRATO + '\nUsa el mismo número de documento y correo de tu solicitud.';
+  $('smTitle').textContent = x.nombre;
+  $('smMsg').textContent = '';
+  $('smBody').innerHTML = '<div class="sol-top"><div><div id="soFoto"><div class="sol-foto">' + (x.tieneFoto ? 'Cargando foto…' : 'Sin foto') + '</div></div>'
+    + '<label class="link-btn" style="display:inline-block;margin-top:8px;font-size:.84rem">' + (x.tieneFoto ? 'Usar otra foto' : 'Agregar foto') + '<input type="file" accept="image/*" id="soFotoInp" hidden></label></div>'
+    + '<div class="sol-docs">'
+    + '<div><b>Contrato:</b> ' + (x.contrato ? 'firmado' + (x.contrato.pdf ? ' · <a href="' + esc(x.contrato.pdf) + '" target="_blank" rel="noopener">ver PDF</a>' : '')
+        : '<span style="color:var(--warn)">no aparece firmado</span> · pídelo por <a href="mailto:' + esc(x.correo) + '?subject=' + encodeURIComponent('Koneksi: firma tu acuerdo') + '&body=' + encodeURIComponent(msj) + '">correo</a>' + (wa.length >= 10 ? ' o <a href="https://wa.me/' + wa + '?text=' + encodeURIComponent(msj) + '" target="_blank" rel="noopener">WhatsApp</a>' : '')) + '</div>'
+    + '<div><b>Documento:</b> ' + esc(x.tipoDoc + ' ' + x.doc) + '</div>'
+    + '<div><b>Certificados:</b> ' + (x.certificados.map((u, i) => '<a href="' + esc(u) + '" target="_blank" rel="noopener">archivo ' + (i + 1) + '</a>').join(', ') || 'no adjuntó') + '</div>'
+    + '<div><b>Tarjeta profesional o ReTHUS:</b> ' + esc(x.tarjeta || 'no indicó') + '</div>'
+    + '<div><b>Atiende:</b> ' + ({ si: 'en su sede', ambas: 'en su sede y a domicilio', no: 'a domicilio' }[norm(x.tieneSede)] || '—') + (x.negocio ? ' · ' + esc(x.negocio) : '') + '</div>'
+    + (x.redes ? '<div><b>Redes:</b> ' + esc(x.redes) + '</div>' : '')
+    + (x.comisionInformada ? '<div><b>Se le informó:</b> ' + esc(x.comisionInformada) + '</div>' : '')
+    + (x.observaciones ? '<div><b>Observaciones:</b> ' + esc(x.observaciones) + '</div>' : '') + '</div></div>'
+    + (x.sinTerminar ? '<div class="msg warn" style="margin-bottom:14px">La publicación quedó a medias. La ficha ya existe con el código ' + esc(x.codigo) + ': al publicar se completan servicios y foto. Los demás datos se cambian en Profesionales.</div>' : '')
+    + '<div class="fgroup"><h4>Perfil público</h4><div class="fgrid">' + f('nombre', 'Nombre en la página *', nomSug) 
+    + '<div class="field"><label for="so_ciudad">Ciudad *</label><select class="inp" id="so_ciudad">' + opts(ciu, x.ciudad) + '</select></div>'
+    + '<div class="field"><label for="so_pais">País</label><select class="inp" id="so_pais">' + opts(D.listas.paises, enc ? enc.pais : 'Colombia') + '</select></div>'
+    + f('dirSede', 'Dirección de su sede', x.dirSede)
+    + '<div class="field full"><label for="so_presentacion">Presentación</label><textarea class="inp" id="so_presentacion" rows="4" maxlength="1200">' + esc(x.presentacion) + '</textarea></div></div></div>'
+    + '<div class="fgroup"><h4>Contacto (no se publica)</h4><div class="fgrid">' + f('correo', 'Correo para entrar al portal *', x.correo, ' type="email"') + f('telefono', 'Teléfono', x.telefono) + '</div></div>'
+    + '<div class="fgroup"><h4>Servicios</h4><div id="soSvcs"></div><button class="btn btn-o btn-sm" onclick="addSolSvc()">➕ Agregar servicio</button></div>'
+    + '<div class="fgroup"><h4>Al publicar</h4><div class="sol-ops">'
+    + '<label><input type="checkbox" id="soVisible" checked>Mostrarlo ya en la página</label>'
+    + '<label><input type="checkbox" id="soBienv" checked>Enviarle la bienvenida con su clave temporal y su enlace</label>'
+    + '<label><input type="checkbox" id="soTrabaja">También atiende en la sede de Koneksi</label></div></div>';
+  x.servicios.forEach(addSolSvc);
+  $('soFotoInp').addEventListener('change', async e => {
+    const a = e.target.files[0]; if (!a) return;
+    try { solFoto = await reducirFoto(a); ponerFotoSol('data:image/jpeg;base64,' + solFoto.b64); } catch (_) { toast('No se pudo abrir esa imagen. Usa JPG o PNG.', 'err'); }
+  });
+  $('smPub').disabled = false;
+  $('solModal').hidden = false;
+  if (x.tieneFoto) api('getFotoSolicitud', id).then(r => { if (solAct === x && !solFoto) ponerFotoSol(r.dataUrl); })
+    .catch(err => { if (solAct === x && !solFoto) $('soFoto').innerHTML = '<div class="sol-foto">No se pudo mostrar la foto: ' + esc(err.message) + '</div>'; });
+}
+function ponerFotoSol(src) { const i = new Image(); i.className = 'sol-foto'; i.alt = 'Foto de perfil'; i.src = src; $('soFoto').replaceChildren(i); }
+function reducirFoto(file) {
+  return new Promise((ok, no) => {
+    const u = URL.createObjectURL(file), i = new Image();
+    i.onerror = () => { URL.revokeObjectURL(u); no(new Error('imagen')); };
+    i.onload = () => {
+      const k = Math.min(1, 1400 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(i, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u); ok({ mime: 'image/jpeg', b64: c.toDataURL('image/jpeg', .88).split(',')[1] });
+    };
+    i.src = u;
+  });
+}
+/** Área sugerida según las categorías de LISTAS cuando la persona no la eligió. */
+function areaSugerida(nombre) {
+  const d = D.listas.dimensiones.find(d => String(d.categorias || '').split(/[,;]+/).some(c => c.trim() && norm(c) === norm(nombre)));
+  return d ? d.dimension : '';
+}
+function addSolSvc(s) {
+  s = s && s.nombre ? s : { nombre: '', area: '', descripcion: '' };
+  const a = s.area || areaSugerida(s.nombre), dims = D.listas.dimensiones.map(d => d.dimension), c = document.createElement('div');
+  c.className = 'sol-svc';
+  const n = 'ss' + Math.random().toString(36).slice(2, 8), p = (k, l) => '<div class="field"><label for="' + n + k + '">' + l + '</label><input class="inp" id="' + n + k + '" data-k="' + k + '" inputmode="numeric" value="' + (s[k] ? cop(s[k]) : '') + '" placeholder="No ofrece"></div>';
+  c.innerHTML = '<div class="fgrid"><div class="field"><label for="' + n + 'n">Servicio *</label><input class="inp" id="' + n + 'n" data-k="nombre" maxlength="80" value="' + esc(s.nombre) + '"></div>'
+    + '<div class="field"><label for="' + n + 'a">Área de bienestar</label><select class="inp" id="' + n + 'a" data-k="area"><option value="">Sin área</option>' + (a && !dims.some(d => norm(d) === norm(a)) ? [a, ...dims] : dims).map(d => '<option' + (norm(d) === norm(a) ? ' selected' : '') + '>' + esc(d) + '</option>').join('') + '</select></div>'
+    + p('precioSede', 'Precio en sede') + p('precioDom', 'Precio a domicilio') + p('precioVirtual', 'Precio virtual')
+    + '<div class="field full"><label for="' + n + 'd">Descripción</label><textarea class="inp" id="' + n + 'd" data-k="descripcion" rows="2" maxlength="500">' + esc(s.descripcion) + '</textarea></div></div>'
+    + '<button class="link-btn" style="font-size:.82rem">Quitar servicio</button>';
+  c.querySelector('.link-btn').addEventListener('click', () => c.remove());
+  $('soSvcs').appendChild(c);
+}
+function closeSol() { $('solModal').hidden = true; solAct = null; solFoto = null; }
+async function publicarSol() {
+  const x = solAct, v = k => $('so_' + k).value.trim(), num = t => parseInt(String(t).replace(/\D/g, ''), 10) || 0;
+  const servicios = [...document.querySelectorAll('.sol-svc')].map(c => { const s = {}; c.querySelectorAll('[data-k]').forEach(e => s[e.dataset.k] = e.dataset.k.indexOf('precio') === 0 ? num(e.value) : e.value.trim()); return s; });
+  const err = t => { $('smMsg').innerHTML = '<span style="color:var(--err)">' + esc(t) + '</span>'; };
+  if (!v('nombre') || !v('correo') || !v('ciudad')) return err('Completa nombre, ciudad y correo.');
+  if (!servicios.length) return err('Agrega al menos un servicio.');
+  const malo = servicios.find(s => !s.nombre || !(s.precioSede || s.precioDom || s.precioVirtual));
+  if (malo) return err(malo.nombre ? 'Falta el precio de «' + malo.nombre + '».' : 'Hay un servicio sin nombre.');
+  const visible = $('soVisible').checked, falta = [];
+  if (!x.contrato) falta.push('No aparece el contrato firmado. Ahí están la autorización para publicar su imagen y sus datos bancarios.');
+  if (!x.tieneFoto && !solFoto) falta.push('No tiene foto de perfil.');
+  if (falta.length && !confirm('Antes de continuar con ' + v('nombre') + ':\n\n• ' + falta.join('\n• ') + '\n\n¿Quieres ' + (visible ? 'publicarlo' : 'crearlo oculto') + ' de todas formas?')) return;
+  const b = $('smPub'); b.disabled = true; b.textContent = 'Publicando…'; $('smMsg').textContent = '';
+  try {
+    const r = await api('publicarSolicitud', x.id, { nombre: v('nombre'), correo: v('correo'), telefono: v('telefono'), ciudad: v('ciudad'), pais: v('pais'), dirSede: v('dirSede'),
+      presentacion: v('presentacion'), trabajaEnKoneksi: $('soTrabaja').checked, servicios, fotoNueva: solFoto }, { visible, bienvenida: $('soBienv').checked, sinContrato: !x.contrato });
+    closeSol();
+    toast(r.nombre + (r.visible ? ' quedó publicado' : ' quedó creado y oculto') + ' con el código ' + r.codigo + (r.bienvenida ? '. Se le envió la bienvenida' : ''), 'ok');
+    if (r.avisos.length) alert('Quedó listo, con estos pendientes:\n\n• ' + r.avisos.join('\n• '));
+    loadSolicitudes(); reloadDashboard().catch(e => toast(e.message, 'err'));
+  } catch (e) { err(e.message); loadSolicitudes(); }
+  finally { b.disabled = false; b.textContent = '✅ Aceptar y publicar'; }
 }
 
 /* ═════════════ VALORACIONES ═════════════ */

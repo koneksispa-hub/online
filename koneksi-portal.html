@@ -464,6 +464,16 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
 }
 .svc-ant-badge{display:inline-block;padding:2px 7px;border-radius:20px;background:#FFF3E0;color:#B26A00;font-size:.72rem;font-weight:600;white-space:nowrap}
 .svc-ant-badge.full{background:#E3F2FD;color:#1565C0}
+/* ── v16: descuento para usuarios registrados y Academia ── */
+.dsc-box{border:1.5px dashed #BF9B6F;border-radius:10px;padding:12px 14px;margin:4px 0 14px;background:var(--surface)}
+.dsc-box > b{font-size:.88rem}.dsc-box > b small{font-weight:400;color:var(--text2)}
+.dsc-ops{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px;font-size:.84rem}
+.dsc-ops label{display:flex;align-items:center;gap:6px;cursor:pointer;min-height:28px}
+.dsc-pct{margin-top:10px;font-size:.84rem}.dsc-pct.hidden{display:none}
+.dsc-pct input{width:84px!important;padding:6px 8px;border:1.5px solid var(--border);border-radius:8px;font:inherit;background:var(--bg);color:var(--text)}
+.aca-chk{display:flex;gap:8px;align-items:flex-start;font-size:.8rem;cursor:pointer;margin:0 0 14px}
+.aca-chk input{width:17px;height:17px;margin-top:1px;accent-color:#3a6855;flex-shrink:0}
+.svc-dsc-badge{display:inline-block;padding:2px 7px;border-radius:20px;background:#F6E9D6;color:#7A4E1B;font-size:.72rem;font-weight:700;white-space:nowrap}
 /* ── COMISIONES POR REFERIDOS ── */
 .rsv-box{border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;margin:4px 0 14px;background:var(--surface)}
 .rsv-box > b{display:block;font-size:.86rem;margin-bottom:2px}
@@ -994,6 +1004,20 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
             <small id="tallerPagoResumen">El evento es gratuito: las personas se inscriben sin pagar.</small>
           </div>
 
+          <!-- v16: descuento para usuarios registrados -->
+          <div class="dsc-box" id="talDscBox">
+            <b>🎁 Descuento para usuarios registrados <small>(opcional)</small></b>
+            <small class="com-help">Solo lo reciben quienes ingresan con su cuenta de Koneksi. Los demás pagan el precio normal. Se muestra en <b>Koneksi Academia</b> y en la página de reservas.</small>
+            <div class="dsc-ops" role="radiogroup" aria-label="Descuento para usuarios registrados">
+              <label><input type="radio" name="talDscTipo" value="no" checked onchange="dscPintar('talDsc')"> Sin descuento</label>
+              <label><input type="radio" name="talDscTipo" value="pct" onchange="dscPintar('talDsc')"> Porcentaje</label>
+              <label><input type="radio" name="talDscTipo" value="gratis" onchange="dscPintar('talDsc')"> Totalmente gratis</label>
+            </div>
+            <div class="dsc-pct hidden" id="talDscPctRow">
+              <input type="number" id="talDscPct" min="1" max="99" step="1" inputmode="numeric" placeholder="20" aria-label="Porcentaje de descuento" oninput="dscPintar('talDsc')"> % de descuento
+            </div>
+            <small class="com-resumen" id="talDscRes"></small>
+          </div>
           <!-- Comisión por referidos -->
           <div class="com-box" id="talComBox">
             <label class="com-switch"><input type="checkbox" id="talComActiva" onchange="comToggle('talCom')"> <b>🤝 Comisión por referidos</b></label>
@@ -1141,6 +1165,26 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
           <div class="field">
             <label>Observación (recomendaciones para el cliente)</label>
             <textarea id="svcObservacion" rows="3" placeholder="Ej: Recuerda llegar 15 min antes, traer ropa cómoda..." style="width:100%;resize:vertical;padding:8px;border:1.5px solid var(--border);border-radius:8px;font-size:.88rem;font-family:inherit;background:var(--surface);color:var(--text1)"></textarea>
+          </div>
+          <!-- v16: Koneksi Academia -->
+          <div class="field">
+            <label for="svcDescripcion">Descripción del servicio (la ven los clientes)</label>
+            <textarea id="svcDescripcion" rows="3" maxlength="600" placeholder="Ej.: Aprende paso a paso a dar un masaje relajante. No necesitas experiencia; incluye materiales." style="width:100%;resize:vertical;padding:8px;border:1.5px solid var(--border);border-radius:8px;font-size:.88rem;font-family:inherit;background:var(--surface);color:var(--text1)"></textarea>
+          </div>
+          <label class="com-chk2 aca-chk"><input type="checkbox" id="svcAcademia" onchange="_acaTocado=true"><span>🎓 <b>Es un curso o capacitación: publicarlo en Koneksi Academia.</b> Aparece como «siempre abierto» y se agenda en tus horarios. Los eventos con fecha (talleres, seminarios, clases) se publican solos.</span></label>
+          <!-- v16: descuento para usuarios registrados -->
+          <div class="dsc-box" id="svcDscBox">
+            <b>🎁 Descuento para usuarios registrados <small>(opcional)</small></b>
+            <small class="com-help">Solo lo reciben quienes ingresan con su cuenta de Koneksi. Los demás pagan el precio normal. Se muestra en <b>Koneksi Academia</b> y en la página de reservas.</small>
+            <div class="dsc-ops" role="radiogroup" aria-label="Descuento para usuarios registrados">
+              <label><input type="radio" name="svcDscTipo" value="no" checked onchange="dscPintar('svcDsc')"> Sin descuento</label>
+              <label><input type="radio" name="svcDscTipo" value="pct" onchange="dscPintar('svcDsc')"> Porcentaje</label>
+              <label><input type="radio" name="svcDscTipo" value="gratis" onchange="dscPintar('svcDsc')"> Totalmente gratis</label>
+            </div>
+            <div class="dsc-pct hidden" id="svcDscPctRow">
+              <input type="number" id="svcDscPct" min="1" max="99" step="1" inputmode="numeric" placeholder="20" aria-label="Porcentaje de descuento" oninput="dscPintar('svcDsc')"> % de descuento
+            </div>
+            <small class="com-resumen" id="svcDscRes"></small>
           </div>
           <!-- Comisión por referidos -->
           <div class="com-box" id="svcComBox">
@@ -2633,6 +2677,7 @@ function renderServices() {
     var antBadge = s.anticipoPct === 100
       ? '<span class="svc-ant-badge full" title="El cliente paga el 100 % al reservar">💳 Pago 100 %</span>'
       : '<span class="svc-ant-badge" title="El cliente paga el 50 % al reservar">💳 Anticipo 50 %</span>';
+    var descTxt  = s.descripcion ? '<div class="svc-obs">' + esc(s.descripcion) + '</div>' : '';
     var obsTxt   = s.observacion ? '<div class="svc-obs">📝 ' + esc(s.observacion) + '</div>' : '';
     return '<div class="svc-row">'
       + '<div class="svc-info">'
@@ -2642,6 +2687,8 @@ function renderServices() {
       + (dom  ? '<span class="svc-price">' + dom  + '</span>' : '')
       + vir
       + antBadge
+      + dscBadge(s.descUsuarios)
+      + (s.academia ? ' <span class="svc-dsc-badge">🎓 En Academia</span> ' : '')
       + comBadge(s.comision)
       + (s.reserva && ((s.reserva.horas && s.reserva.horas.max > 1) || (s.reserva.personas && s.reserva.personas.max > 1) || s.reserva.dur > 1)
           ? ' <span class="svc-usu-badge" title="Duración, horas o personas">'
@@ -2651,7 +2698,7 @@ function renderServices() {
             + (s.reserva.personas && s.reserva.personas.max > 1 ? '👥 hasta ' + s.reserva.personas.max : '') + '</span>' : '')
       + dimBadge
       + '</div>'
-      + obsTxt
+      + descTxt + obsTxt
       + '</div>'
       + '<div class="svc-actions">'
       + '<button class="btn btn-secondary btn-sm" title="Link para que reserven este servicio directamente" onclick="verLinkDirecto(\'svc\',' + s.row + ',this)">🔗 Link</button>'
@@ -2681,6 +2728,10 @@ function showServiceForm(row) {
       _setAnticipoRadio(s.anticipoPct === 100 ? 100 : 50);
       comSet('svcCom', s.comision || null);
       rsvSet(s.reserva || null);
+      document.getElementById('svcDescripcion').value = s.descripcion || '';
+      document.getElementById('svcAcademia').checked  = !!s.academia;
+      _acaTocado = true;
+      dscSet('svcDsc', s.descUsuarios || 0);
     }
     title.textContent = 'Editar servicio';
   } else {
@@ -2694,6 +2745,10 @@ function showServiceForm(row) {
     _setAnticipoRadio(50);
     comSet('svcCom', null);
     rsvSet(null);
+    document.getElementById('svcDescripcion').value = '';
+    document.getElementById('svcAcademia').checked  = false;
+    _acaTocado = false;
+    dscSet('svcDsc', 0);
     title.textContent = 'Nuevo servicio';
   }
   document.getElementById('serviceFormWrap').classList.remove('hidden');
@@ -2906,10 +2961,14 @@ function saveService() {
   if (enlaceVir && !/^https:\/\/\S{4,}$/i.test(enlaceVir)) { toast('El enlace de la sesión debe empezar por https://', 'err'); return; }
   const virtual = { precio: document.getElementById('svcPrecioVir').value.trim(), enlace: enlaceVir };
   if (!precioSede && !precioDom && !virtual.precio) { toast('Escribe al menos un precio: sede, domicilio o virtual', 'err'); return; }
+  const descUsuarios = dscGet('svcDsc');
+  if (descUsuarios === null) return;
+  const extra = { descUsuarios: descUsuarios, academia: document.getElementById('svcAcademia').checked,
+                  descripcion: document.getElementById('svcDescripcion').value.trim() };
 
   showLoading();
   if (_editingSvcRow) {
-    runGAS('updateService', [SESSION.correo, SESSION.clave, _editingSvcRow, nombre, precioSede, precioDom, observacion, dimension, anticipoPct, comision, reserva, virtual], function(r) {
+    runGAS('updateService', [SESSION.correo, SESSION.clave, _editingSvcRow, nombre, precioSede, precioDom, observacion, dimension, anticipoPct, comision, reserva, virtual, extra], function(r) {
       hideLoading();
       if (!r) return;
       toast(r.msg || 'Servicio actualizado', 'ok', r.avisados ? 7000 : 3500);
@@ -2917,7 +2976,7 @@ function saveService() {
       loadServices();
     });
   } else {
-    runGAS('addService', [SESSION.correo, SESSION.clave, nombre, precioSede, precioDom, (SESSION.codigo||''), observacion, dimension, anticipoPct, comision, reserva, virtual], function(r) {
+    runGAS('addService', [SESSION.correo, SESSION.clave, nombre, precioSede, precioDom, (SESSION.codigo||''), observacion, dimension, anticipoPct, comision, reserva, virtual, extra], function(r) {
       hideLoading();
       if (!r) return;
       toast(r.msg || 'Servicio agregado', 'ok', r.avisados ? 7000 : 3500);
@@ -3320,6 +3379,7 @@ function editarTaller(idx) {
   setTallerFormato(t.formato || 'Presencial');
   setTallerPago(t.precio || 0, t.anticipoPct || 50);
   comSet('talCom', t.comision || null);
+  dscSet('talDsc', t.descUsuarios || 0);
 
   // Fecha: convertir dd/MM/yyyy → yyyy-MM-dd para el input date
   if (t.fecha) {
@@ -3377,6 +3437,7 @@ function cancelarEdicionTaller() {
   setTallerFormato('Presencial');
   setTallerPago(0, 50);
   comSet('talCom', null);
+  dscSet('talDsc', 0);
 
   var btnCrear = document.querySelector('#addTaller .btn.btn-primary');
   if (btnCrear) {
@@ -3411,6 +3472,8 @@ function updateTallerEvento() {
   if (!pago) return;
   const comision = comGet('talCom', fecha);
   if (!comision) return;
+  const descUsuarios = dscGet('talDsc');
+  if (descUsuarios === null) return;
 
   const [y, m, d] = fecha.split('-');
   const fechaFmt  = d + '/' + m + '/' + y;
@@ -3428,7 +3491,8 @@ function updateTallerEvento() {
     precio:      pago.precio,
     anticipoPct: pago.anticipoPct,
     codigo:      profCodigo,
-    formato: tv.formato, enlaceVirtual: tv.enlaceVirtual, precioVirtual: tv.precioVirtual, cupoVirtual: tv.cupoVirtual
+    formato: tv.formato, enlaceVirtual: tv.enlaceVirtual, precioVirtual: tv.precioVirtual, cupoVirtual: tv.cupoVirtual,
+    descUsuarios: descUsuarios
   };
 
   showLoading();
@@ -3460,6 +3524,8 @@ function addTallerEvento() {
   if (!pago) return;
   const comision = comGet('talCom', fecha);
   if (!comision) return;
+  const descUsuarios = dscGet('talDsc');
+  if (descUsuarios === null) return;
 
   const [y, m, d] = fecha.split('-');
   const fechaFmt  = d + '/' + m + '/' + y;
@@ -3479,7 +3545,8 @@ function addTallerEvento() {
     precio:      pago.precio,
     anticipoPct: pago.anticipoPct,
     codigo:    profCodigo,
-    formato: tv.formato, enlaceVirtual: tv.enlaceVirtual, precioVirtual: tv.precioVirtual, cupoVirtual: tv.cupoVirtual
+    formato: tv.formato, enlaceVirtual: tv.enlaceVirtual, precioVirtual: tv.precioVirtual, cupoVirtual: tv.cupoVirtual,
+    descUsuarios: descUsuarios
   };
 
   showLoading();
@@ -3497,6 +3564,7 @@ function addTallerEvento() {
     setTallerFormato('Presencial');
     setTallerPago(0, 50);
     comSet('talCom', null);
+    dscSet('talDsc', 0);
     // Ir a la vista de talleres
     var subTabs = document.querySelectorAll('.sub-tab');
     showSubTab('verTalleres', subTabs[2]);
@@ -3614,6 +3682,7 @@ function renderTalleres() {
       + '<span>💳 ' + (parseInt(t.precio || 0, 10) > 0
           ? '$' + parseInt(t.precio, 10).toLocaleString('es-CO') + ' · cobra ' + (parseInt(t.anticipoPct, 10) === 100 ? '100 %' : '50 % anticipo')
           : 'Gratuito') + '</span>'
+      + dscBadge(t.descUsuarios)
       + (t.comision ? comBadge(t.comision) : '')
       + '</div>'
       + (t.descripcion ? '<div class="taller-list-desc">' + esc(t.descripcion) + '</div>' : '')
@@ -3691,6 +3760,7 @@ function pintarInscritos() {
       + (p.asistencia === 'Virtual' ? '<span class="taller-fmt-badge">💻 Asiste en línea</span>' : '')
       + '<span>🏠 ' + esc((p.direccion || '—') + (p.ciudad ? ', ' + p.ciudad : '')) + '</span>'
       + (p.valor ? '<span>💳 Pagado ' + _cop(p.pagado) + ' de ' + _cop(p.valor) + (p.saldo ? ' · saldo ' + _cop(p.saldo) : '') + '</span>' : '')
+      + dscBadge(p.descUsuarios)
       + (p.fechaInscripcion ? '<span>🕒 Inscrito: ' + esc(p.fechaInscripcion) + '</span>' : '')
       + '</div></div>';
   }).join('');
@@ -3699,11 +3769,11 @@ function pintarInscritos() {
 function descargarInscritosCSV() {
   if (!_insData) return;
   const ev = _insData.evento;
-  const cols = ['Nombre','Tipo doc','Documento','Teléfono','Correo','Dirección','Ciudad','Valor','Pagado','Saldo','Estado','Fecha inscripción','Asistencia'];
+  const cols = ['Nombre','Tipo doc','Documento','Teléfono','Correo','Dirección','Ciudad','Valor','Pagado','Saldo','Estado','Fecha inscripción','Asistencia','Descuento usuario %'];
   const q = function(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
   const filas = _insData.inscritos.map(function(p) {
     return [p.nombre, p.tipoDoc, p.documento, p.telefono, p.email, p.direccion, p.ciudad,
-            p.valor, p.pagado, p.saldo, p.estado, p.fechaInscripcion, p.asistencia || 'Presencial'].map(q).join(';');
+            p.valor, p.pagado, p.saldo, p.estado, p.fechaInscripcion, p.asistencia || 'Presencial', p.descUsuarios || 0].map(q).join(';');
   });
   const csv = '\ufeff' + cols.map(q).join(';') + '\n' + filas.join('\n');
   const a = document.createElement('a');
@@ -3733,6 +3803,62 @@ function confirmarEliminarTaller(row, nombre) {
 // ════════════════════════════════════════════════════════════
 //  HTML ESCAPE
 // ════════════════════════════════════════════════════════════
+// ════════════════════════════════════════════════════════════
+//  DESCUENTO PARA USUARIOS REGISTRADOS (v16)
+//  Prefijos: svcDsc (servicio) · talDsc (evento). Valor: 0 = no · 1-99 = % · 100 = gratis
+// ════════════════════════════════════════════════════════════
+let _acaTocado = false;
+function _dscTipo(P) { return (document.querySelector('input[name="' + P + 'Tipo"]:checked') || {}).value || 'no'; }
+function _dscPrecios(P) {
+  if (P === 'talDsc') {
+    const out = [{ l: _tallerFormato === 'Ambas' ? 'presencial' : '', v: _tallerPrecioNum() }];
+    if (_tallerFormato === 'Ambas') out.push({ l: 'virtual', v: parseInt(String(document.getElementById('tallerPrecioVir').value).replace(/[^\d]/g, ''), 10) || 0 });
+    return out.filter(function(x) { return x.v > 0; });
+  }
+  return _comPrecios('svcCom');
+}
+function dscPintar(P) {
+  const tipo = _dscTipo(P), res = document.getElementById(P + 'Res');
+  document.getElementById(P + 'PctRow').classList.toggle('hidden', tipo !== 'pct');
+  if (tipo === 'no') { res.textContent = ''; return; }
+  const pr = _dscPrecios(P);
+  if (!pr.length) { res.textContent = P === 'talDsc' ? 'El evento ya es gratuito para todos.' : 'Escribe el precio del servicio para ver cuánto pagaría.'; return; }
+  if (tipo === 'gratis') { res.textContent = 'Los usuarios registrados no pagan. No recibes dinero ni se cobra comisión por esas reservas.'; return; }
+  const pct = parseInt(document.getElementById(P + 'Pct').value, 10) || 0;
+  if (!(pct >= 1 && pct <= 99)) { res.textContent = 'Escribe un porcentaje entre 1 y 99.'; return; }
+  res.textContent = 'El usuario registrado paga ' + pr.map(function(x) {
+    return '$' + Math.round(x.v * (100 - pct) / 100).toLocaleString('es-CO') + ' en vez de $' + x.v.toLocaleString('es-CO') + (x.l ? ' ' + x.l : '');
+  }).join(' · ') + '. La comisión de Koneksi y la de referidos se calculan sobre lo que paga.';
+}
+function dscSet(P, v) {
+  const tipo = v >= 100 ? 'gratis' : v > 0 ? 'pct' : 'no';
+  document.querySelectorAll('input[name="' + P + 'Tipo"]').forEach(function(r) { r.checked = r.value === tipo; });
+  document.getElementById(P + 'Pct').value = tipo === 'pct' ? v : '';
+  dscPintar(P);
+}
+/** 0-100, o null si hay un error (se muestra). */
+function dscGet(P) {
+  const tipo = _dscTipo(P);
+  if (tipo === 'no') return 0;
+  if (tipo === 'gratis') return 100;
+  const pct = Number(document.getElementById(P + 'Pct').value);
+  if (!(pct >= 1 && pct <= 99) || pct !== Math.round(pct)) { toast('Escribe el descuento para usuarios registrados: un número entero entre 1 y 99', 'err'); return null; }
+  const bajo = _dscPrecios(P).find(function(x) { return Math.round(x.v * (100 - pct) / 100) < 3000; });
+  if (bajo) { toast('Con ese descuento el precio queda por debajo de $3.000, el mínimo para cobrar en línea. Baja el descuento o elige «Totalmente gratis».', 'err'); return null; }
+  return pct;
+}
+function dscBadge(v) {
+  return v > 0 ? ' <span class="svc-dsc-badge" title="Beneficio para usuarios registrados">🎁 ' + (v >= 100 ? 'Gratis' : v + ' % menos') + ' a usuarios registrados</span> ' : '';
+}
+document.addEventListener('input', function(e) {
+  const id = e.target && e.target.id;
+  if (['svcPrecioSede', 'svcPrecioDom', 'svcPrecioVir'].indexOf(id) >= 0) dscPintar('svcDsc');
+  if (id === 'tallerPrecio' || id === 'tallerPrecioVir') dscPintar('talDsc');
+  // Servicio nuevo con nombre de curso → se propone publicarlo en la Academia
+  if (id === 'svcNombre' && !_acaTocado) document.getElementById('svcAcademia').checked =
+    /\b(capacitacion|curso|taller|clases?|seminario|diplomado|formacion|workshop|masterclass)\b/.test(e.target.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+});
+
 // ════════════════════════════════════════════════════════════
 //  COMISIONES POR REFERIDOS
 //  Prefijos de formulario: svcCom (servicio) · talCom (taller/evento)

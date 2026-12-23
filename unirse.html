@@ -132,6 +132,19 @@ button{cursor:pointer;border:none;background:none;font-family:inherit}
 .notice-box-text{font-size:.87rem;color:var(--text-mid);line-height:1.6}
 .notice-box-text strong{color:var(--text)}
 
+/* SERVICIOS Y COBRO */
+.svc-card{border:1px solid var(--border-s);border-radius:12px;padding:1.1rem;margin-bottom:1rem;background:var(--surface)}
+.svc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem}
+.svc-top b{font-family:var(--fd);font-size:1.1rem;font-weight:600}
+.svc-rm{font-size:.82rem;color:var(--text-muted);text-decoration:underline;padding:.35rem}
+.svc-prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;margin-bottom:1rem}
+.svc-prices .fg{margin-bottom:0}
+.cobro{background:var(--surface-el);border:1px solid var(--border-s);border-radius:12px;padding:1.2rem 1.3rem;margin-top:1.5rem;color:var(--text-mid);font-size:.92rem;line-height:1.65}
+.cobro h3{font-family:var(--fd);font-size:1.25rem;font-weight:600;color:var(--text);margin-bottom:.4rem}
+.cobro p+p{margin-top:.6rem}
+.cobro strong{color:var(--text)}
+.cobro-ej{border-top:1px solid var(--border-s);padding-top:.7rem;font-variant-numeric:tabular-nums}
+
 /* SUBMIT */
 .submit-wrap{text-align:center;padding-top:.5rem}
 .btn-submit{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;padding:.9rem 2.75rem;border-radius:50px;background:linear-gradient(135deg,var(--espresso),var(--brown));color:var(--caramel-lt);font-size:.95rem;letter-spacing:.03em;font-weight:500;border:none;cursor:pointer;font-family:inherit;box-shadow:0 4px 20px rgba(45,26,16,.25);transition:opacity .2s,transform .15s;min-width:220px}
@@ -194,9 +207,9 @@ footer .legal-id{display:flex;flex-direction:column;gap:.15rem;margin-top:.6rem;
     <div class="step-sep"></div>
     <div class="step-item"><span class="step-num">2</span><span class="step-label">Sede y negocio</span></div>
     <div class="step-sep"></div>
-    <div class="step-item"><span class="step-num">3</span><span class="step-label">Perfil profesional</span></div>
+    <div class="step-item"><span class="step-num">3</span><span class="step-label">Servicios y precios</span></div>
     <div class="step-sep"></div>
-    <div class="step-item"><span class="step-num">4</span><span class="step-label">Certificados</span></div>
+    <div class="step-item"><span class="step-num">4</span><span class="step-label">Foto y certificados</span></div>
   </div>
 </div>
 
@@ -260,7 +273,8 @@ footer .legal-id{display:flex;flex-direction:column;gap:.15rem;margin-top:.6rem;
 
       <div class="fg">
         <label for="ciudad">Ciudad donde atiende <span class="req">*</span></label>
-        <input type="text" id="ciudad" name="ciudad" placeholder="Ej: Cali, Palmira, Jamundí..." required autocomplete="address-level2">
+        <input type="text" id="ciudad" name="ciudad" placeholder="Ej: Cali, Palmira, Jamundí..." required autocomplete="address-level2" list="ciudadesList">
+        <datalist id="ciudadesList"></datalist>
       </div>
     </div>
 
@@ -322,14 +336,18 @@ footer .legal-id{display:flex;flex-direction:column;gap:.15rem;margin-top:.6rem;
         <div class="fs-icon">💆</div>
         <div>
           <div class="fs-title">Perfil profesional</div>
-          <div class="fs-sub">Cuéntanos sobre tu experiencia y servicios</div>
+          <div class="fs-sub">Así te conocerán tus clientes</div>
         </div>
       </div>
 
       <div class="fg">
-        <label for="procedimientos">Procedimientos / servicios que realizas <span class="req">*</span></label>
-        <textarea id="procedimientos" name="procedimientos" placeholder="Ej: Masaje relajante sueco, chocoterapia, reflexología podal, masaje descontracturante, piedras calientes..." required rows="4"></textarea>
-        <span class="fg-hint">Lista todos los procedimientos que ofreces, separados por coma.</span>
+        <label for="nombrePublico">¿Con qué nombre quieres aparecer en la página? <span class="req">*</span></label>
+        <input type="text" id="nombrePublico" name="nombrePublico" maxlength="60" placeholder="Ej: María Alejandra" required autocomplete="off">
+      </div>
+      <div class="fg">
+        <label for="presentacion">Preséntate a tus clientes <span class="req">*</span></label>
+        <textarea id="presentacion" name="presentacion" maxlength="1200" rows="4" required placeholder="Ej: Soy terapeuta de masajes con 6 años de experiencia. Acompaño a personas con estrés y dolor de espalda..."></textarea>
+        <span class="fg-hint">Si eres aceptado, este texto saldrá en tu perfil.</span>
       </div>
       <div class="fg">
         <label for="tarjetaProf">Tarjeta profesional o registro ReTHUS <span style="font-weight:400;color:var(--text-muted,#9A7060)">(obligatorio si eres psicólogo, enfermero u otro profesional de la salud)</span></label>
@@ -346,12 +364,34 @@ footer .legal-id{display:flex;flex-direction:column;gap:.15rem;margin-top:.6rem;
       </div>
     </div>
 
+    <!-- ═══ SECCIÓN 3a — Servicios y precios ═══ -->
+    <div class="form-section">
+      <div class="form-section-hdr">
+        <div class="fs-icon">🛎️</div>
+        <div>
+          <div class="fs-title">Tus servicios y precios</div>
+          <div class="fs-sub">Agrega cada servicio con su precio sugerido. Después podrás cambiarlos desde tu portal.</div>
+        </div>
+      </div>
+
+      <div id="svcList"></div>
+      <button type="button" id="addSvcBtn" class="file-drop-btn" style="margin-top:0"><span>+</span> Agregar otro servicio</button>
+
+      <div class="cobro" id="cobro">
+        <h3>Cómo recibes tu dinero</h3>
+        <p>Tus clientes reservan en koneksiapp.com y pagan por <strong>Wompi</strong>, una pasarela de pagos segura. Al reservar pagan la mitad o el total, según lo que tú configures. Si queda un saldo, te lo pagan a ti el día del servicio.</p>
+        <p id="cobroTxt">Koneksi descuenta una comisión sobre el valor de cada servicio, más el IVA de esa comisión. Consultando los porcentajes vigentes…</p>
+        <p>Lo que queda de lo pagado en línea te lo transferimos el día hábil siguiente al servicio. Si atiendes en una sede de Koneksi se aplica otra distribución, que verás en el acuerdo antes de firmarlo.</p>
+        <p class="cobro-ej" id="cobroEj" hidden></p>
+      </div>
+    </div>
+
     <!-- ═══ SECCIÓN 3b — Foto de perfil ═══ -->
     <div class="form-section">
       <div class="form-section-hdr">
         <div class="fs-icon">📸</div>
         <div>
-          <div class="fs-title">Foto de perfil</div>
+          <div class="fs-title">Foto de perfil <span class="req" style="color:var(--caramel)">*</span></div>
           <div class="fs-sub">Foto del profesional o imagen del negocio</div>
         </div>
       </div>
@@ -454,6 +494,7 @@ document.querySelectorAll('input[name=tieneSede]').forEach(r => {
     const show = r.value === 'si' || r.value === 'ambas';
     document.getElementById('sedeFields').hidden = !show;
     document.getElementById('dirSede').required = show;
+    pintarModalidades();
   });
 });
 
@@ -474,6 +515,116 @@ numDocEl.addEventListener('input', () => {
     ? numDocEl.value.toUpperCase().replace(/[^A-Z0-9]/g, '')
     : numDocEl.value.replace(/\D/g, '');
 });
+
+/* ── SERVICIOS ── */
+const MAX_SVC = 15, PRECIO_MIN = 3000;
+let INFO = null;                 // comisión, IVA, áreas y ciudades que llegan de la hoja de cálculo
+const cop = n => '$' + Math.round(n).toLocaleString('es-CO');
+const aNum = s => parseInt(String(s).replace(/\D/g, ''), 10) || 0;
+const pctTxt = p => (Math.round(p * 1000) / 10).toLocaleString('es-CO') + '\u00a0%';
+const modalidad = () => document.querySelector('input[name=tieneSede]:checked').value;
+const svcCards = () => Array.from(document.querySelectorAll('.svc-card'));
+
+let svcSeq = 0;
+function addSvc() {
+  if (svcCards().length >= MAX_SVC) return;
+  const n = ++svcSeq, c = document.createElement('div');
+  c.className = 'svc-card';
+  const precio = (k, l) => '<div class="fg" data-mod="' + k + '"><label for="sv_' + k + n + '">' + l + '</label><input type="text" inputmode="numeric" id="sv_' + k + n + '" data-k="' + k + '" class="svc-precio" placeholder="$" maxlength="13" autocomplete="off"></div>';
+  c.innerHTML =
+    '<div class="svc-top"><b></b><button type="button" class="svc-rm">Quitar</button></div>' +
+    '<div class="fg-row cols-2"><div class="fg"><label for="sv_n' + n + '">Nombre del servicio <span class="req">*</span></label><input type="text" id="sv_n' + n + '" data-k="nombre" maxlength="80" placeholder="Ej: Masaje relajante" autocomplete="off"></div>' +
+    '<div class="fg svc-area" hidden><label for="sv_a' + n + '">Área de bienestar</label><select id="sv_a' + n + '" data-k="area"></select></div></div>' +
+    '<div class="svc-prices">' + precio('precioSede', 'Precio en tu sede') + precio('precioDom', 'Precio a domicilio') + precio('precioVirtual', 'Precio virtual (si aplica)') + '</div>' +
+    '<div class="fg"><label for="sv_d' + n + '">Descripción <span class="req">*</span></label><textarea id="sv_d' + n + '" data-k="descripcion" maxlength="500" rows="3" style="min-height:80px" placeholder="Qué incluye, cuánto dura y para quién es."></textarea></div>';
+  document.getElementById('svcList').appendChild(c);
+  c.querySelector('.svc-rm').addEventListener('click', () => { c.remove(); numerarSvc(); pintarEjemplo(); });
+  c.querySelectorAll('.svc-precio').forEach(i => i.addEventListener('input', () => {
+    const v = aNum(i.value); i.value = v ? cop(v) : ''; pintarEjemplo();
+  }));
+  pintarAreas(c); numerarSvc(); pintarModalidades();
+}
+function numerarSvc() {
+  const l = svcCards();
+  l.forEach((c, i) => { c.querySelector('.svc-top b').textContent = 'Servicio ' + (i + 1); c.querySelector('.svc-rm').hidden = l.length === 1; });
+  document.getElementById('addSvcBtn').hidden = l.length >= MAX_SVC;
+}
+/** Muestra solo los precios que aplican: sede, domicilio o ambos. El virtual siempre es opcional. */
+function pintarModalidades() {
+  const m = modalidad();
+  document.querySelectorAll('[data-mod=precioSede]').forEach(e => e.hidden = m === 'no');
+  document.querySelectorAll('[data-mod=precioDom]').forEach(e => e.hidden = m === 'si');
+  pintarEjemplo();
+}
+function pintarAreas(c) {
+  if (!INFO || !(INFO.areas || []).length) return;
+  const s = c.querySelector('[data-k=area]'), v = s.value;
+  s.innerHTML = '<option value="">No estoy seguro</option>';
+  INFO.areas.forEach(a => { const o = document.createElement('option'); o.value = o.textContent = a; s.appendChild(o); });
+  s.value = v; c.querySelector('.svc-area').hidden = false;
+}
+function leerSvc(c) {
+  const s = {};
+  c.querySelectorAll('[data-k]').forEach(e => {
+    const k = e.dataset.k, oculto = e.closest('.fg').hidden;
+    s[k] = k.indexOf('precio') === 0 ? (oculto ? 0 : aNum(e.value)) : e.value.trim();
+  });
+  return s;
+}
+/** Revisa los servicios. Devuelve { lista } o { error, campo }. */
+function validarSvcs() {
+  const lista = [];
+  for (const [i, c] of svcCards().entries()) {
+    const s = leerSvc(c), t = 'Servicio ' + (i + 1) + ': ', campo = k => c.querySelector('[data-k=' + k + ']');
+    if (!s.nombre) return { error: t + 'escribe el nombre.', campo: campo('nombre') };
+    const ps = [['precioSede', s.precioSede], ['precioDom', s.precioDom], ['precioVirtual', s.precioVirtual]];
+    const bajo = ps.find(p => p[1] > 0 && p[1] < PRECIO_MIN);
+    if (bajo) return { error: t + 'el precio mínimo es ' + cop(PRECIO_MIN) + '.', campo: campo(bajo[0]) };
+    if (!ps.some(p => p[1])) return { error: t + 'escribe al menos un precio sugerido.', campo: campo(modalidad() === 'no' ? 'precioDom' : 'precioSede') };
+    if (!s.descripcion) return { error: t + 'escribe una descripción corta.', campo: campo('descripcion') };
+    lista.push(s);
+  }
+  return { lista };
+}
+
+/* ── COMISIÓN VIGENTE (hoja LISTAS, a través del script de reservas) ── */
+const comisionLista = () => INFO && typeof INFO.comGen === 'number' && typeof INFO.iva === 'number';
+function pintarCobro() {
+  const p = document.getElementById('cobroTxt');
+  if (!comisionLista()) {
+    p.textContent = 'Koneksi descuenta una comisión sobre el valor de cada servicio, más el IVA de esa comisión. No pudimos consultar los porcentajes en este momento; te los confirmaremos antes de que firmes el acuerdo.';
+    return;
+  }
+  p.innerHTML = 'Koneksi descuenta una comisión del <strong>' + pctTxt(INFO.comGen) + '</strong> sobre el valor del servicio, más el IVA del <strong>' + pctTxt(INFO.iva) + '</strong>, que se calcula solo sobre esa comisión.' +
+    (typeof INFO.comTal === 'number' ? ' En talleres y eventos grupales la comisión es del <strong>' + pctTxt(INFO.comTal) + '</strong>, más IVA.' : '');
+  pintarEjemplo();
+}
+function pintarEjemplo() {
+  const el = document.getElementById('cobroEj');
+  if (!comisionLista()) { el.hidden = true; return; }
+  let valor = 100000, nombre = 'un servicio';
+  for (const c of svcCards()) {
+    const s = leerSvc(c), v = s.precioSede || s.precioDom || s.precioVirtual;
+    if (v >= PRECIO_MIN) { valor = v; nombre = s.nombre ? '«' + s.nombre + '»' : 'tu servicio'; break; }
+  }
+  const com = Math.round(valor * INFO.comGen), iva = Math.round(com * INFO.iva);
+  el.textContent = 'Ejemplo: por ' + nombre + ' de ' + cop(valor) + ', la comisión es ' + cop(com) + ' y su IVA ' + cop(iva) + '. Te quedan ' + cop(valor - com - iva) + '.';
+  el.hidden = false;
+}
+(async function cargarInfo() {
+  try {
+    const ctrl = new AbortController(); setTimeout(() => ctrl.abort(), 20000);
+    const j = await (await fetch(GAS_URL + '?action=infoUnirse', { signal: ctrl.signal })).json();
+    if (j && j.ok) INFO = j;
+  } catch (e) { /* sin conexión con la hoja: se explica sin porcentajes */ }
+  if (INFO) {
+    svcCards().forEach(pintarAreas);
+    (INFO.ciudades || []).forEach(x => { const o = document.createElement('option'); o.value = x; document.getElementById('ciudadesList').appendChild(o); });
+  }
+  pintarCobro();
+})();
+document.getElementById('addSvcBtn').addEventListener('click', () => { addSvc(); svcCards().pop().querySelector('input').focus(); });
+addSvc();
 
 /* ── SOCIAL ROWS ── */
 const REDES = ['Instagram','Facebook','TikTok','YouTube','LinkedIn','Twitter / X','Otra'];
@@ -623,6 +774,20 @@ function readFileB64(file) {
   });
 }
 
+/** Reduce la foto a máximo 1400 px y la convierte a JPG, lista para publicarse. */
+async function fotoLista(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+    const k = Math.min(1, 1400 / Math.max(img.naturalWidth, img.naturalHeight));
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+    const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
+    cx.drawImage(img, 0, 0, cv.width, cv.height);
+    return { name: file.name.replace(/\.[^.]+$/, '') + '.jpg', b64: cv.toDataURL('image/jpeg', .88).split(',')[1], mimeType: 'image/jpeg' };
+  } finally { URL.revokeObjectURL(url); }
+}
+
 /* ── SUBMIT ── */
 document.getElementById('joinForm').addEventListener('submit', async function(e) {
   e.preventDefault();
@@ -633,13 +798,12 @@ document.getElementById('joinForm').addEventListener('submit', async function(e)
   const email  = document.getElementById('email').value.trim();
   const tel    = document.getElementById('telefono').value.trim();
   const ciudad = document.getElementById('ciudad').value.trim();
-  const proced = document.getElementById('procedimientos').value.trim();
   const tieneSede = document.querySelector('input[name=tieneSede]:checked').value;
 
   const tipoDoc = document.getElementById('tipoDocumento').value;
   const numDoc  = document.getElementById('numDocumento').value.trim();
 
-  if (!nombre || !tipoDoc || !numDoc || !email || !tel || !ciudad || !proced) {
+  if (!nombre || !tipoDoc || !numDoc || !email || !tel || !ciudad) {
     showMsg('Por favor completa todos los campos obligatorios (*), incluido el tipo y número de documento.', 'err');
     return;
   }
@@ -655,6 +819,16 @@ document.getElementById('joinForm').addEventListener('submit', async function(e)
     showMsg('Para enviar la solicitud debes declarar que eres mayor de edad y autorizar el tratamiento de tus datos.', 'err');
     return;
   }
+  const nomPub = document.getElementById('nombrePublico').value.trim(), present = document.getElementById('presentacion').value.trim();
+  if (!nomPub || !present) {
+    showMsg('Escribe el nombre con el que quieres aparecer y una corta presentación.', 'err');
+    document.getElementById(nomPub ? 'presentacion' : 'nombrePublico').focus();
+    return;
+  }
+  const svc = validarSvcs();
+  if (svc.error) { showMsg(svc.error, 'err'); svc.campo.focus(); return; }
+  const proced = svc.lista.map(s => s.nombre).join(', ');
+  if (!fotoFile) { showMsg('Agrega tu foto de perfil. La necesitamos para poder publicar tu perfil.', 'err'); return; }
   if (/psic|enferm|fisioter|nutric|médic|medic|odont|fonoaud|terapeuta ocupacional/i.test(proced) && !document.getElementById('tarjetaProf').value.trim()) {
     showMsg('Por los servicios que indicas, escribe tu número de tarjeta profesional o registro ReTHUS.', 'err');
     document.getElementById('tarjetaProf').focus();
@@ -682,10 +856,9 @@ document.getElementById('joinForm').addEventListener('submit', async function(e)
   let fotoPayload = null;
   if (fotoFile) {
     try {
-      const fb = await readFileB64(fotoFile);
-      fotoPayload = { name: fotoFile.name, b64: fb.b64, mimeType: fotoFile.type };
+      fotoPayload = await fotoLista(fotoFile);
     } catch (err) {
-      showMsg('Error al leer la foto. Intenta de nuevo.', 'err');
+      showMsg('No pudimos abrir la foto. Prueba con una imagen JPG o PNG.', 'err');
       return;
     }
   }
@@ -720,6 +893,10 @@ document.getElementById('joinForm').addEventListener('submit', async function(e)
     telefonoNegocio:  document.getElementById('telefonoNegocio').value.trim(),
     dirNegocio:       document.getElementById('dirNegocio').value.trim(),
     procedimientos:   proced,
+    nombrePublico:    nomPub,
+    presentacion:     present,
+    servicios:        svc.lista,
+    comisionVista:    comisionLista() ? { comGen: INFO.comGen, comTal: INFO.comTal, iva: INFO.iva } : null,
     sociales,
     observaciones:    document.getElementById('observaciones').value.trim(),
     certificados:     certs,
@@ -727,7 +904,7 @@ document.getElementById('joinForm').addEventListener('submit', async function(e)
     fechaEnvio:       new Date().toLocaleString('es-CO', { timeZone: 'America/Bogota' }),
     tarjetaProfesional: document.getElementById('tarjetaProf').value.trim(),
     mayorEdad:        true,
-    consentimiento:   { datos: true, mayorEdad: true, versionPolitica: (window.KX_LEGAL || {}).versionPolitica || 'P-2.0',
+    consentimiento:   { datos: true, mayorEdad: true, versionPolitica: (window.KX_LEGAL || {}).versionPolitica || 'P-2.2',
                         fechaCliente: new Date().toISOString(), navegador: String(navigator.userAgent || '').slice(0, 200) }
   };
 
@@ -736,8 +913,14 @@ document.getElementById('joinForm').addEventListener('submit', async function(e)
   btn.innerHTML = '<span class="spinner"></span> Enviando…';
 
   try {
-    await fetch(GAS_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) });
-    /* no-cors no devuelve status — asumimos éxito si no hubo excepción */
+    const resp = await fetch(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+    let j = null;
+    try { j = JSON.parse(await resp.text()); } catch (_) { /* el script anterior responde solo «ok» */ }
+    if (!resp.ok || (j && j.ok === false)) {
+      showMsg((j && j.error) || 'No pudimos guardar tu solicitud. Intenta de nuevo en unos minutos.', 'err');
+      btn.disabled = false; btn.textContent = 'Enviar solicitud de vinculación';
+      return;
+    }
     document.getElementById('joinForm').hidden = true;
     document.getElementById('successPanel').style.display = 'block';
     window.scrollTo({ top: 0, behavior: 'smooth' });

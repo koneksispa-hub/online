@@ -14,7 +14,7 @@ window.KX_LEGAL = {
   correo:      'koneksispa@gmail.com',
   web:         'https://koneksiapp.com',
   versionTerminos: 'T-1.0',                    // súbela cuando cambien los Términos
-  versionPolitica: 'P-2.0'                     // súbela cuando cambie la Política
+  versionPolitica: 'P-2.2'                     // súbela cuando cambie la Política
 };
 
 /** Rellena cualquier elemento con data-kx-legal con el bloque de identificación legal. */

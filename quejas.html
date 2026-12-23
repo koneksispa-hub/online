@@ -120,7 +120,7 @@ $q('pqrForm').addEventListener('submit', async ev => {
   const L = window.KX_LEGAL || {};
   const p = new URLSearchParams({ action: 'pqr', tipo: v('qTipo'), nombre: v('qNombre'), documento: v('qDoc'), correo: v('qCorreo'),
     telefono: v('qTel'), reserva: v('qReserva'), texto: v('qTexto'),
-    consentimiento: JSON.stringify({ datos: true, versionPolitica: L.versionPolitica || 'P-2.0', fechaCliente: new Date().toISOString(), navegador: navigator.userAgent.slice(0, 200) }) });
+    consentimiento: JSON.stringify({ datos: true, versionPolitica: L.versionPolitica || 'P-2.2', fechaCliente: new Date().toISOString(), navegador: navigator.userAgent.slice(0, 200) }) });
   $q('qBtn').disabled = true; $q('qBtn').textContent = 'Radicando…';
   try {
     const r = await (await fetch(GAS_PQR + '?' + p.toString())).json();

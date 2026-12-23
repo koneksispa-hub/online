@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Koneksi Academia: cursos, talleres y seminarios de bienestar</title>
+<meta name="description" content="Cursos, talleres, seminarios y clases de los profesionales de Koneksi. Regístrate gratis y recibe descuentos en formación y servicios de bienestar.">
+<link rel="canonical" href="https://koneksiapp.com/academia">
+<meta property="og:title" content="Koneksi Academia">
+<meta property="og:description" content="Cursos, talleres y seminarios de profesionales del bienestar, con descuentos para usuarios registrados.">
+<meta property="og:url" content="https://koneksiapp.com/academia">
+<meta property="og:image" content="https://koneksiapp.com/img/equipo.jpg">
+<meta name="robots" content="index,follow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garant:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap">
+<style>
+:root{
+  --bg:#FAF4EC;--bg-alt:#EDE0CC;--surface:#FFFFFF;--surface-el:#FFF8F2;
+  --espresso:#2D1A10;--brown:#6B3D2E;--caramel:#BF9B6F;--caramel-dk:#A07845;--caramel-lt:#E8D5BB;
+  --text:#1A0F08;--text-mid:#5C3A2A;--text-muted:#9A7060;--ok:#2e7d32;--err:#c62828;--sage:#3a6855;--sage-lt:#ddeee6;
+  --border:rgba(191,155,111,.28);--sh-sm:0 2px 8px rgba(45,26,16,.07);--sh-md:0 4px 20px rgba(45,26,16,.11);--sh-lg:0 8px 40px rgba(45,26,16,.16);
+  --fd:'Cormorant Garant',Georgia,serif;--fb:'DM Sans',system-ui,sans-serif;color-scheme:light;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#1A0F08;--bg-alt:#261710;--surface:#2D1A10;--surface-el:#3D2415;--caramel-lt:#4D3020;
+  --text:#F5EBE0;--text-mid:#C4A08A;--text-muted:#8A6355;--border:rgba(191,155,111,.18);--sage-lt:#1f3a2f;color-scheme:dark}}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--text);font-family:var(--fb);line-height:1.55;-webkit-font-smoothing:antialiased;min-height:100vh}
+a{color:var(--caramel-dk)}
+@media(prefers-color-scheme:dark){a{color:#d9b98f}}
+button{font-family:inherit;cursor:pointer}
+
+.top{position:sticky;top:0;z-index:30;background:var(--espresso);color:#fff}
+.top-in{max-width:1120px;margin:0 auto;padding:.8rem 1.2rem;display:flex;align-items:center;justify-content:space-between;gap:.8rem}
+.logo{font-family:var(--fd);font-size:1.55rem;font-weight:600;text-decoration:none;color:#fff}
+.top-r{display:flex;gap:.9rem;align-items:center;font-size:.82rem}
+.top-r a{color:#E8D5BB;text-decoration:none}
+.top-r a:hover{color:#fff}
+.who{color:#E8D5BB}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;padding:.7rem 1.4rem;border-radius:50px;background:var(--caramel);color:#fff!important;font-size:.9rem;font-weight:500;text-decoration:none;border:none;transition:background .2s,transform .15s}
+.btn:hover{background:var(--caramel-dk);transform:translateY(-1px)}
+.btn:disabled{opacity:.6;cursor:wait;transform:none}
+.btn-sm{padding:.45rem .9rem;font-size:.8rem}
+.btn-out{background:transparent;border:1.5px solid var(--caramel);color:var(--caramel-dk)!important}
+.btn-out:hover{background:var(--caramel);color:#fff!important}
+@media(prefers-color-scheme:dark){.btn-out{color:#E8D5BB!important}}
+.btn-wa{background:#25D366}.btn-wa:hover{background:#1da851}
+.btn-danger{background:var(--err)}.btn-danger:hover{background:#a51d1d}
+.btn-ghost{background:transparent;color:#E8D5BB!important;border:1px solid rgba(232,213,187,.4);padding:.35rem .8rem;font-size:.78rem}
+
+/* Hero + auth */
+.hero{background:linear-gradient(160deg,var(--espresso),#4a2c1c);color:#fff;padding:2.8rem 1.2rem 4.5rem}
+.hero-in{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:1.1fr 1fr;gap:2.5rem;align-items:start}
+@media(max-width:860px){.hero-in{grid-template-columns:1fr}}
+.eyebrow{display:inline-block;font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;color:var(--caramel);margin-bottom:.6rem}
+.hero h1{font-family:var(--fd);font-weight:500;font-size:clamp(2.1rem,4.6vw,3.2rem);line-height:1.08;margin-bottom:1rem;text-wrap:balance}
+.hero p.lead{color:#eadccb;font-weight:300;max-width:520px}
+.steps{list-style:none;margin:1.6rem 0 0;display:grid;gap:.8rem;max-width:520px}
+.steps li{display:flex;gap:.8rem;align-items:flex-start;font-size:.92rem;color:#f2e7da}
+.steps b{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:28px;height:28px;border-radius:50%;background:var(--caramel);color:#fff;font-size:.82rem}
+.panel{background:var(--surface);color:var(--text);border-radius:18px;box-shadow:var(--sh-lg);padding:1.4rem 1.4rem 1.6rem}
+.tabs{display:flex;background:var(--bg-alt);border-radius:50px;padding:4px;margin-bottom:1.2rem}
+.tabs button{flex:1;border:none;background:transparent;padding:.6rem .5rem;border-radius:50px;font-size:.88rem;color:var(--text-mid);font-weight:500}
+.tabs button.on{background:var(--surface);color:var(--text);box-shadow:var(--sh-sm)}
+.f{margin-bottom:.85rem}
+.f label{display:block;font-size:.78rem;font-weight:600;color:var(--text-mid);margin-bottom:.3rem}
+.f input,.f select,.f textarea{width:100%;padding:.68rem .85rem;border:1.5px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font:inherit;font-size:.92rem;outline:none;transition:border-color .15s}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--caramel)}
+.f input[readonly]{opacity:.75}
+.f small{display:block;font-size:.72rem;color:var(--text-muted);margin-top:.25rem}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+@media(max-width:480px){.row2{grid-template-columns:1fr}}
+.pw{position:relative}
+.pw input{padding-right:2.8rem}
+.eye{position:absolute;right:.45rem;top:50%;transform:translateY(-50%);background:none;border:none;padding:.35rem;color:var(--text-muted);display:flex}
+.eye:hover{color:var(--caramel-dk)}
+.sec-t{font-family:var(--fd);font-size:1.25rem;font-weight:600;margin:1.1rem 0 .5rem;color:var(--text)}
+.chk{display:flex;gap:.6rem;align-items:flex-start;font-size:.84rem;margin:.55rem 0;color:var(--text-mid)}
+.chk input{width:18px;height:18px;margin-top:2px;accent-color:var(--caramel-dk);flex-shrink:0}
+.note{font-size:.78rem;color:var(--text-mid);background:var(--bg-alt);border-radius:10px;padding:.7rem .85rem;margin:.6rem 0;line-height:1.5}
+.note.ok{background:var(--sage-lt);color:var(--sage)}
+.note.warn{background:#fff3e0;color:#8a5a0a}
+@media(prefers-color-scheme:dark){.note.warn{background:#3d2a10;color:#f0c890}}
+details.bank{border:1.5px dashed var(--border);border-radius:12px;padding:.7rem .9rem;margin:.6rem 0}
+details.bank summary{cursor:pointer;font-size:.86rem;font-weight:600;color:var(--text-mid)}
+.link-btn{background:none;border:none;color:var(--caramel-dk);font-size:.82rem;text-decoration:underline;padding:0}
+.msg{font-size:.84rem;margin:.5rem 0;min-height:1em}
+.msg.err{color:var(--err)}.msg.ok{color:var(--ok)}
+.full{width:100%}
+
+/* App */
+.app-bar{background:var(--espresso);color:#fff;padding:1.6rem 1.2rem 3.4rem}
+.app-bar-in{max-width:1120px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;align-items:flex-end}
+.app-bar h1{font-family:var(--fd);font-weight:500;font-size:clamp(1.8rem,4vw,2.5rem);line-height:1.1}
+.app-bar p{color:#eadccb;font-size:.9rem}
+.code-chip{background:rgba(255,255,255,.08);border:1px solid rgba(191,155,111,.45);border-radius:14px;padding:.6rem 1rem;font-size:.8rem;color:#E8D5BB}
+.code-chip b{display:block;font-size:1.3rem;color:#fff;letter-spacing:.08em}
+.app-tabs{max-width:1120px;margin:-1.9rem auto 0;padding:0 1.2rem;display:flex;gap:.5rem;flex-wrap:wrap;position:relative;z-index:2}
+.app-tabs a{border:none;background:var(--surface);color:var(--text-mid);padding:.7rem 1.2rem;border-radius:50px;font-size:.88rem;font-weight:500;box-shadow:var(--sh-sm)}
+.app-tabs a.on{background:var(--caramel);color:#fff}
+main{max-width:1120px;margin:0 auto;padding:1.4rem 1.2rem 3rem}
+.toolbar{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-bottom:1.1rem}
+.search{flex:1;min-width:220px;display:flex;align-items:center;gap:.5rem;background:var(--surface);border:1px solid var(--border);border-radius:50px;padding:.6rem 1rem}
+.search input{flex:1;border:none;outline:none;background:transparent;font:inherit;color:var(--text)}
+.pill{border:1.5px solid var(--border);background:var(--surface);color:var(--text-mid);padding:.45rem .9rem;border-radius:50px;font-size:.8rem}
+.pill.on{border-color:var(--caramel);background:var(--caramel);color:#fff}
+.empty{text-align:center;padding:2.5rem 1rem;color:var(--text-muted);background:var(--surface);border:1px dashed var(--border);border-radius:16px}
+.modal{position:fixed;inset:0;background:rgba(26,15,8,.6);display:flex;align-items:center;justify-content:center;z-index:60;padding:1rem}
+.modal .panel{max-width:470px;width:100%;max-height:92vh;overflow:auto}
+.toast{position:fixed;left:50%;bottom:1.3rem;transform:translateX(-50%) translateY(20px);background:var(--espresso);color:#fff;padding:.65rem 1.2rem;border-radius:50px;font-size:.86rem;opacity:0;visibility:hidden;transition:all .25s;z-index:80;max-width:92vw;text-align:center}
+.toast.show{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
+.toast.err{background:var(--err)}
+.load{display:flex;justify-content:center;padding:2rem}
+.spin{width:34px;height:34px;border:3px solid var(--caramel-lt);border-top-color:var(--caramel);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+footer{text-align:center;font-size:.76rem;color:var(--text-muted);padding:1rem 1rem 2rem}
+footer a{color:inherit}
+
+/* Academia */
+.hero{padding-bottom:3rem}.hero-in{max-width:1080px}
+.app-tabs a{text-decoration:none}
+.app-tabs{margin-top:-1.4rem}
+.ben h2{font-family:var(--fd);font-size:1.55rem;font-weight:600;line-height:1.15;margin-bottom:.5rem}
+.ben p{font-size:.9rem;color:var(--text-mid);margin-bottom:1rem}
+.ben .acts{display:flex;flex-wrap:wrap;gap:.6rem}
+.ben small{display:block;margin-top:.8rem;font-size:.78rem;color:var(--text-mid)}
+.pill{min-height:36px}
+.sec{margin:1.8rem 0 .9rem}
+.sec h2{font-family:var(--fd);font-size:1.75rem;font-weight:600;line-height:1.15}
+.sec p{font-size:.88rem;color:var(--text-mid);max-width:640px}
+.ev{display:grid;grid-template-columns:86px 1fr auto;gap:1.2rem;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.1rem 1.2rem;margin-bottom:.9rem;box-shadow:var(--sh-sm)}
+.fecha{text-align:center;border-right:1px solid var(--border);padding-right:1rem;line-height:1.1}
+.fecha b{display:block;font-family:var(--fd);font-size:2.5rem;font-weight:600;color:var(--caramel-dk);line-height:1}
+.fecha span{font-size:.78rem;color:var(--text-mid);text-transform:capitalize}
+.tag{font-size:.76rem;font-weight:600;color:var(--caramel-dk)}
+@media(prefers-color-scheme:dark){.tag,.fecha b{color:#d9b98f}}
+.ev h3,.cu h3{font-family:var(--fd);font-size:1.35rem;font-weight:600;line-height:1.15;margin:.1rem 0 .3rem;overflow-wrap:anywhere}
+.inf{font-size:.84rem;color:var(--text-mid);line-height:1.6}
+.dsc{font-size:.84rem;color:var(--text-mid);margin:.35rem 0;white-space:pre-line;overflow-wrap:anywhere}
+.dsc.corta{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pr{text-align:right;min-width:170px}
+.pr .btn{margin-top:.6rem}
+.pre{font-size:.86rem;color:var(--text-mid);line-height:1.6}
+.pre b{font-size:1.15rem;color:var(--text);font-variant-numeric:tabular-nums}
+.pre s{opacity:.7}.pre b.mio{color:var(--sage)}
+@media(prefers-color-scheme:dark){.pre b.mio{color:#8fd19e}}
+.ben-b{display:inline-block;padding:.18rem .65rem;border-radius:50px;background:#F6E9D6;color:#7A4E1B;font-size:.76rem;font-weight:600;margin-top:.35rem}
+.cus{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:1rem}
+.cu{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.1rem 1.2rem;box-shadow:var(--sh-sm)}
+.cu .pie{margin-top:auto;padding-top:.8rem}
+.cu .btn{width:100%;margin-top:.7rem}
+.qui{display:flex;align-items:center;gap:.6rem;font-size:.84rem;color:var(--text-mid);margin:.3rem 0}
+.qui img,.qui i{width:34px;height:34px;border-radius:50%;object-fit:cover;flex-shrink:0;background:var(--caramel);color:#fff;font-style:normal;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:1.1rem}
+.prof{margin-top:2.4rem;background:var(--bg-alt);border-radius:16px;padding:1.4rem 1.5rem;display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between}
+.prof h2{font-family:var(--fd);font-size:1.4rem;font-weight:600}
+.prof p{font-size:.88rem;color:var(--text-mid);max-width:560px}
+.cerrar{float:right;border:none;background:none;color:var(--text-muted);font-size:1.2rem;padding:.2rem .5rem}
+footer span{display:block;margin:.15rem 0}
+.btn:focus-visible,.pill:focus-visible,.app-tabs a:focus-visible,.link-btn:focus-visible{outline:3px solid var(--caramel-lt);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:720px){
+  .ev{grid-template-columns:64px 1fr;gap:.9rem;align-items:start}
+  .fecha{padding-right:.7rem}.fecha b{font-size:2rem}
+  .pr{grid-column:1/-1;text-align:left;border-top:1px solid var(--border);padding-top:.8rem}
+  .pr .btn{width:100%}
+}
+@media(max-width:560px){.top-r .hs,.who{display:none}.app-tabs a{padding:.6rem .9rem;font-size:.82rem}.hero{padding-top:2rem}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="/">Koneksi</a>
+    <div class="top-r">
+      <a class="hs" href="/">Inicio</a>
+      <a href="/comisiones">🤝 Gana comisiones</a>
+      <span class="who" id="topWho" hidden></span>
+      <button class="btn btn-ghost" id="btnEntrar" onclick="abrirLogin()">Ingresar</button>
+      <button class="btn btn-ghost" id="btnSalir" hidden onclick="salir()">Salir</button>
+    </div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-in">
+    <div>
+      <h1>Koneksi Academia</h1>
+      <p class="lead">Cursos, talleres, seminarios y clases que dictan los profesionales de Koneksi. Elige una fecha o empieza cuando quieras.</p>
+    </div>
+    <div class="panel ben" id="ben"></div>
+  </div>
+</div>
+
+<nav class="app-tabs" id="tabs" aria-label="Tu cuenta" hidden>
+  <a class="on" href="/academia" aria-current="page">🎓 Academia</a>
+  <a href="/comisiones?tab=p">🤝 Promociones</a>
+  <a href="/comisiones?tab=c">💰 Mis comisiones</a>
+  <a href="/comisiones?tab=d">👤 Mis datos</a>
+</nav>
+
+<main>
+  <div class="toolbar">
+    <label class="search"><span aria-hidden="true">🔎</span><input id="q" type="search" placeholder="Buscar curso, tema o profesional" aria-label="Buscar curso, tema o profesional" oninput="pintar()"></label>
+    <button class="pill on" data-f="todo" onclick="filtro(this)">Todo</button>
+    <button class="pill" data-f="fecha" onclick="filtro(this)">Con fecha</button>
+    <button class="pill" data-f="abierto" onclick="filtro(this)">Siempre abiertos</button>
+    <button class="pill" data-f="desc" onclick="filtro(this)">🎁 Con beneficio</button>
+  </div>
+  <div id="lista" aria-live="polite"><div class="load"><div class="spin"></div></div></div>
+
+  <section class="prof">
+    <div><h2>¿Eres profesional del bienestar?</h2>
+      <p>Tus eventos y cursos activos aparecen aquí automáticamente. Desde tu portal decides si das un descuento a los usuarios registrados.</p></div>
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap"><a class="btn btn-sm" href="/koneksi-portal">Ir a mi portal</a><a class="btn btn-sm btn-out" href="/unirse">Unirme al equipo</a></div>
+  </section>
+</main>
+
+<div class="modal" id="mLogin" hidden role="dialog" aria-modal="true" aria-labelledby="mTit" onclick="if(event.target===this)cerrarLogin()">
+  <div class="panel">
+    <button class="cerrar" onclick="cerrarLogin()" aria-label="Cerrar">✕</button>
+    <h2 id="mTit" style="font-family:var(--fd);font-size:1.6rem;margin-bottom:.3rem">Ingresa a tu cuenta</h2>
+    <p style="font-size:.86rem;color:var(--text-mid);margin-bottom:.9rem">Es el mismo usuario y contraseña de Gana comisiones.</p>
+    <form onsubmit="ingresar(event)">
+      <div class="f"><label for="inCorreo">Correo electrónico</label><input id="inCorreo" type="email" autocomplete="email" required></div>
+      <div class="f"><label for="inClave">Contraseña</label>
+        <div class="pw"><input id="inClave" type="password" autocomplete="current-password" required><button type="button" class="eye" id="ojo" aria-label="Mostrar contraseña">👁</button></div></div>
+      <div class="msg" id="inMsg" role="alert"></div>
+      <button class="btn full" id="inBtn">Ingresar</button>
+    </form>
+    <p style="text-align:center;margin-top:.9rem;font-size:.86rem">¿No tienes cuenta? <a href="/comisiones?registro&amp;volver=/academia">Regístrate gratis</a><br>
+      <a href="/comisiones?olvide&amp;volver=/academia" style="font-size:.8rem">Olvidé mi contraseña</a></p>
+  </div>
+</div>
+
+<footer data-kx-legal>© Koneksi · <a href="/">koneksiapp.com</a></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="kx-legal.js"></script>
+<script>
+const RESERVAS_API = 'https://script.google.com/macros/s/AKfycbwHOZmVPMlUmY97GaU7CMoDC9hejIJcLsPGTisk-fAfGxXBfIXoHt1rWd1IX_eWhUSJ/exec';
+const PORTAL_API   = 'https://script.google.com/macros/s/AKfycbzTn4ZG-xqdhCMLcT7VtSPxNHqaRLYBoPDYKcgIPMSPlDuYFoqCl3V903I4o_8J2l12/exec';
+const TOK_KEY = 'ks_usu_tok';            // la misma sesión de /comisiones
+let USU = null, DATOS = null, FILTRO = 'todo';
+
+/* ── utilidades ─────────────────────────────────────────── */
+const $ = id => document.getElementById(id);
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+function cop(n) { return '$' + Math.round(n || 0).toLocaleString('es-CO'); }
+function sinT(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+function nombreDe(n) { return String(n || '').replace(/_/g, ' ').trim(); }
+function tok() { try { return localStorage.getItem(TOK_KEY) || ''; } catch (e) { return ''; } }
+function guardarTok(t) { try { t ? localStorage.setItem(TOK_KEY, t) : localStorage.removeItem(TOK_KEY); } catch (e) {} }
+function toast(m) { const t = $('toast'); t.textContent = m; t.className = 'toast show'; clearTimeout(toast._t); toast._t = setTimeout(() => t.className = 'toast', 4000); }
+async function portal(fn, args) {
+  try {
+    const r = await fetch(PORTAL_API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: fn, args: args || [] }) });
+    return await r.json();
+  } catch (e) { return { ok: false, error: 'No pudimos conectar. Revisa tu internet e inténtalo de nuevo.' }; }
+}
+function fotoUrl(v) {
+  const f = String(v || '').trim();
+  if (!/^https?:\/\//i.test(f)) return '';
+  if (f.includes('github.com') && f.includes('/blob/')) return f.replace('https://github.com/', 'https://raw.githubusercontent.com/').replace('/blob/', '/');
+  const m = /drive\.google\.com|docs\.google\.com|googleusercontent\.com/.test(f) && (f.match(/\/d\/([\w-]{20,})/) || f.match(/[?&]id=([\w-]{20,})/));
+  return m ? 'https://lh3.googleusercontent.com/d/' + m[1] + '=w200' : f;
+}
+
+/* ── precios y beneficio ────────────────────────────────── */
+function conDesc(v, pct) { return pct >= 100 ? 0 : Math.round(v * (100 - pct) / 100); }
+function precio(v, pct, etiqueta) {
+  const e = etiqueta ? ' ' + etiqueta : '';
+  if (!(v > 0)) return '<b>Gratis</b>' + e;
+  if (!(pct > 0 && USU)) return '<b>' + cop(v) + '</b>' + e;
+  const f = conDesc(v, pct);
+  return '<s>' + cop(v) + '</s> <b class="mio">' + (f > 0 ? cop(f) : 'Gratis') + '</b>' + e;
+}
+function beneficio(pct) {
+  if (!(pct > 0)) return '';
+  return '<span class="ben-b">🎁 ' + (pct >= 100 ? 'Gratis' : pct + ' % menos') + (USU ? ' con tu cuenta' : ' para usuarios registrados') + '</span>';
+}
+
+/* ── tarjetas ───────────────────────────────────────────── */
+function profDe(cod) { return (DATOS.profesionales || {})[sinT(cod).trim()] || null; }
+function quien(cod, nombre) {
+  const p = profDe(cod), n = nombreDe(p ? p.nombre : nombre);
+  if (!n) return '';
+  const f = p ? fotoUrl(p.foto) : '', ini = esc(n.charAt(0));
+  return '<div class="qui">' + (f ? '<img src="' + esc(f) + '" alt="" loading="lazy" referrerpolicy="no-referrer" data-ini="' + ini + '">' : '<i>' + ini + '</i>')
+    + '<span>Con ' + esc(n) + (p && p.ciudad ? ' · ' + esc(p.ciudad) : '') + '</span></div>';
+}
+function descripcion(t, k) {
+  if (!t) return '';
+  const larga = t.length > 170;
+  return '<p class="dsc' + (larga ? ' corta' : '') + '" id="' + k + '">' + esc(t) + '</p>'
+    + (larga ? '<button class="link-btn" data-mas="' + k + '" aria-expanded="false">Leer más</button>' : '');
+}
+function tarjetaEvento(e, i) {
+  const d = new Date(e.ts), f = o => d.toLocaleDateString('es-CO', Object.assign({ timeZone: 'America/Bogota' }, o));
+  const ambas = e.formato === 'ambas', virtual = e.formato === 'virtual';
+  const libres = e.cupoMax - e.inscritos, libresV = ambas ? (e.cupoVirtual || 0) - (e.inscritosVirtual || 0) : 0;
+  const hay = libres > 0 || libresV > 0;
+  const cupos = !hay ? 'Sin cupos' : ambas ? (libres > 0 ? libres : 'sin') + ' cupos presenciales y ' + (libresV > 0 ? libresV : 'sin') + ' en línea' : libres + (libres === 1 ? ' cupo libre' : ' cupos libres');
+  const link = '/?prof=' + encodeURIComponent(e.codigo || String(e.colaborador || '').replace(/ /g, '_')) + '&ev=' + encodeURIComponent(e.id || '') + '&desde=academia';
+  return '<article class="ev"><div class="fecha"><span>' + esc(f({ month: 'short' }).replace('.', '')) + '</span><b>' + f({ day: 'numeric' }) + '</b><span>' + f({ year: 'numeric' }) + '</span></div>'
+    + '<div><span class="tag">' + esc(e.tipo || 'Evento') + '</span><h3>' + esc(e.nombre) + '</h3>'
+    + '<div class="inf">' + esc(e.fecha) + ', ' + esc(e.hora) + '<br>' + (virtual ? '💻 Virtual' : (ambas ? '📍 Presencial y 💻 virtual' : '📍 Presencial') + (e.direccion ? ', ' + esc(e.direccion) : '')) + '<br>' + cupos + '</div>'
+    + quien(e.codigo, e.colaborador) + descripcion(e.descripcion, 'e' + i) + '</div>'
+    + '<div class="pr"><div class="pre">' + precio(e.precio, e.descUsuarios, ambas ? 'presencial' : '') + (ambas ? '<br>' + precio(e.precioVirtual, e.descUsuarios, 'en línea') : '') + '</div>' + beneficio(e.descUsuarios)
+    + '<div>' + (hay ? '<a class="btn btn-sm" href="' + esc(link) + '">Inscribirme</a>' : '<button class="btn btn-sm" disabled>Sin cupos</button>') + '</div></div></article>';
+}
+function duracion(c) {
+  const h = parseInt(c && c.dur, 10);
+  return h > 1 ? 'Duración: ' + h + ' horas' : '';
+}
+function tarjetaServicio(s, k, curso) {
+  const pr = [[s.precioSede, 'en sede'], [s.precioVirtual, 'virtual'], [s.precioDom, 'a domicilio']].filter(x => x[0] > 0);
+  const link = '/?book=' + encodeURIComponent(s.codigo) + '&svc=' + encodeURIComponent(s.servicio);
+  return '<article class="cu"><span class="tag">' + (curso ? 'Siempre abierto' : 'Servicio') + '</span><h3>' + esc(s.servicio) + '</h3>'
+    + (duracion(s.config) ? '<div class="inf">' + duracion(s.config) + '</div>' : '') + quien(s.codigo, '') + descripcion(s.descripcion, k)
+    + '<div class="pie"><div class="pre">' + pr.map(x => precio(x[0], s.descUsuarios, x[1])).join('<br>') + '</div>' + beneficio(s.descUsuarios)
+    + '<a class="btn btn-sm" href="' + esc(link) + '">' + (curso ? 'Elegir fecha y horario' : 'Reservar') + '</a></div></article>';
+}
+
+function pintar() {
+  if (!DATOS) return;
+  const q = sinT($('q').value.trim());
+  const pasa = (campos, cod, d) => (FILTRO !== 'desc' || d > 0) && (!q || sinT(campos.concat((profDe(cod) || {}).nombre, (profDe(cod) || {}).ciudad).map(nombreDe).join(' ')).includes(q));
+  const ev = FILTRO === 'abierto' ? [] : DATOS.eventos.filter(e => pasa([e.tipo, e.nombre, e.descripcion, e.colaborador], e.codigo, e.descUsuarios));
+  const cu = FILTRO === 'fecha' ? [] : DATOS.cursos.filter(s => pasa([s.servicio, s.descripcion, s.dimension], s.codigo, s.descUsuarios));
+  const be = FILTRO === 'fecha' || FILTRO === 'abierto' ? [] : DATOS.beneficios.filter(s => pasa([s.servicio, s.descripcion, s.dimension], s.codigo, s.descUsuarios));
+  let h = '';
+  if (ev.length) h += '<div class="sec"><h2>Próximas fechas</h2></div>' + ev.map(tarjetaEvento).join('');
+  if (cu.length) h += '<div class="sec"><h2>Siempre abiertos</h2><p>Tú eliges el día y la hora según la agenda del profesional.</p></div><div class="cus">' + cu.map((s, i) => tarjetaServicio(s, 'c' + i, true)).join('') + '</div>';
+  if (be.length) h += '<div class="sec"><h2>Servicios con beneficio</h2><p>Otros servicios de bienestar con precio especial para usuarios registrados.</p></div><div class="cus">' + be.map((s, i) => tarjetaServicio(s, 'b' + i, false)).join('') + '</div>';
+  const nada = !DATOS.eventos.length && !DATOS.cursos.length && !DATOS.beneficios.length;
+  $('lista').innerHTML = h || '<div class="empty">' + (nada ? 'Por ahora no hay cursos ni talleres programados. Vuelve pronto.'
+    : FILTRO === 'desc' && !q ? 'Por ahora ningún profesional tiene un beneficio activo para usuarios registrados.'
+    : 'No encontramos nada con ese filtro. <button class="link-btn" onclick="limpiar()">Ver todo</button>') + '</div>';
+  document.querySelectorAll('#lista img[data-ini]').forEach(im => im.onerror = () => { const i = document.createElement('i'); i.textContent = im.dataset.ini; im.replaceWith(i); });
+}
+$('lista').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-mas]'); if (!b) return;
+  const corta = $(b.dataset.mas).classList.toggle('corta');
+  b.textContent = corta ? 'Leer más' : 'Leer menos'; b.setAttribute('aria-expanded', !corta);
+});
+function filtro(b) { FILTRO = b.dataset.f; document.querySelectorAll('.pill').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); pintar(); }
+function limpiar() { $('q').value = ''; filtro(document.querySelector('.pill[data-f=todo]')); }
+
+async function cargar() {
+  $('lista').innerHTML = '<div class="load"><div class="spin"></div></div>';
+  try {
+    const d = await (await fetch(RESERVAS_API + '?action=getAcademia')).json();
+    if (!d.ok || !d.eventos) throw new Error(d.error || '');
+    DATOS = d; pintar(); pintarBeneficio();
+  } catch (e) { $('lista').innerHTML = '<div class="empty">No pudimos cargar la Academia en este momento. <button class="link-btn" onclick="cargar()">Intentar de nuevo</button></div>'; }
+}
+
+/* ── cuenta ─────────────────────────────────────────────── */
+function pintarBeneficio() {
+  const n = DATOS ? DATOS.eventos.concat(DATOS.cursos, DATOS.beneficios).filter(x => x.descUsuarios > 0).length : 0;
+  $('ben').innerHTML = USU
+    ? '<h2>Hola, ' + esc(USU.nombre) + '</h2><p>' + (n ? 'Tienes ' + n + (n === 1 ? ' beneficio activo' : ' beneficios activos') + '. El precio con tu descuento ya aparece en cada curso y servicio.'
+        : 'Cuando un profesional ofrezca un descuento para usuarios registrados, lo verás aquí con tu precio.') + '</p>'
+      + (n ? '<div class="acts"><button class="btn btn-sm" onclick="filtro(document.querySelector(\'.pill[data-f=desc]\'));$(\'lista\').scrollIntoView({block:\'center\'})">Ver mis beneficios</button></div>' : '')
+    : '<h2>Regístrate gratis y paga menos</h2><p>Los usuarios registrados reciben los descuentos que cada profesional ofrece en sus cursos, talleres y servicios. Algunos pueden ser totalmente gratis.</p>'
+      + '<div class="acts"><a class="btn" href="/comisiones?registro&amp;volver=/academia">Crear mi cuenta</a><button class="btn btn-out" onclick="abrirLogin()">Ya tengo cuenta</button></div>'
+      + '<small>Con la misma cuenta también puedes ganar comisiones al recomendar. Solo mayores de 18 años.</small>';
+  $('tabs').hidden = !USU; $('btnSalir').hidden = !USU; $('btnEntrar').hidden = !!USU;
+  $('topWho').hidden = !USU; $('topWho').textContent = USU ? USU.nombre : '';
+}
+function sesion(u) { USU = u; pintarBeneficio(); pintar(); }
+let _antes = null;
+function abrirLogin() { _antes = document.activeElement; $('inMsg').textContent = ''; $('mLogin').hidden = false; $('inCorreo').focus(); }
+function cerrarLogin() { $('mLogin').hidden = true; if (_antes && _antes.isConnected) _antes.focus(); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('mLogin').hidden) cerrarLogin(); });
+$('ojo').onclick = function () { const i = $('inClave'), ver = i.type === 'password'; i.type = ver ? 'text' : 'password'; this.setAttribute('aria-label', ver ? 'Ocultar contraseña' : 'Mostrar contraseña'); };
+async function ingresar(ev) {
+  ev.preventDefault();
+  const b = $('inBtn'), m = $('inMsg'); m.textContent = ''; b.disabled = true; b.textContent = 'Ingresando…';
+  const r = await portal('usuarioLogin', [$('inCorreo').value.trim(), $('inClave').value]);
+  b.disabled = false; b.textContent = 'Ingresar';
+  if (!r.ok || !r.token) { m.textContent = r.error || 'No pudimos ingresar.'; m.className = 'msg err'; return; }
+  guardarTok(r.token); $('inClave').value = ''; cerrarLogin(); sesion(r.usuario); toast('Hola, ' + r.usuario.nombre);
+}
+function salir() { const t = tok(); guardarTok(''); sesion(null); if (t) portal('usuarioSalir', [t]); }
+
+/* ── arranque ───────────────────────────────────────────── */
+pintarBeneficio();
+cargar();
+(async function () {
+  const t = tok(); if (!t) return;
+  const r = await portal('usuarioBasico', [t]);
+  if (tok() !== t) return;
+  if (r.ok) sesion(r.usuario); else if (r.sesion === false) guardarTok('');
+})();
+</script>
+<!-- Píxel de Meta con aviso de cookies (debe ir al final, sin async ni defer) -->
+<script src="/kx-pixel.js" charset="utf-8"></script>
+</body>
+</html>

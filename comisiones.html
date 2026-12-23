@@ -98,7 +98,8 @@ details.bank summary{cursor:pointer;font-size:.86rem;font-weight:600;color:var(-
 .code-chip{background:rgba(255,255,255,.08);border:1px solid rgba(191,155,111,.45);border-radius:14px;padding:.6rem 1rem;font-size:.8rem;color:#E8D5BB}
 .code-chip b{display:block;font-size:1.3rem;color:#fff;letter-spacing:.08em}
 .app-tabs{max-width:1120px;margin:-1.9rem auto 0;padding:0 1.2rem;display:flex;gap:.5rem;flex-wrap:wrap;position:relative;z-index:2}
-.app-tabs button{border:none;background:var(--surface);color:var(--text-mid);padding:.7rem 1.2rem;border-radius:50px;font-size:.88rem;font-weight:500;box-shadow:var(--sh-sm)}
+.app-tabs a{text-decoration:none}
+.app-tabs button,.app-tabs a{border:none;background:var(--surface);color:var(--text-mid);padding:.7rem 1.2rem;border-radius:50px;font-size:.88rem;font-weight:500;box-shadow:var(--sh-sm)}
 .app-tabs button.on{background:var(--caramel);color:#fff}
 main{max-width:1120px;margin:0 auto;padding:1.4rem 1.2rem 3rem}
 .toolbar{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-bottom:1.1rem}
@@ -169,7 +170,7 @@ footer{text-align:center;font-size:.76rem;color:var(--text-muted);padding:1rem 1
   .p-head{flex-wrap:wrap}
   .p-foto,.p-ini{width:54px;height:54px;font-size:1.4rem}
   .p-head>.btn{width:100%}
-  .app-tabs button{padding:.6rem .9rem;font-size:.82rem}
+  .app-tabs button,.app-tabs a{padding:.6rem .9rem;font-size:.82rem}
   .app-bar-in{align-items:flex-start}
 }
 footer a{color:inherit}
@@ -188,6 +189,7 @@ footer a{color:inherit}
     <a class="logo" href="https://koneksiapp.com/">Koneksi</a>
     <div class="top-r">
       <a class="hs" href="https://koneksiapp.com/">Inicio</a>
+      <a href="/academia">🎓 Academia</a>
       <a class="hs" href="https://koneksiapp.com/terminos-comisiones" target="_blank" rel="noopener">Términos</a>
       <span class="who" id="topWho" hidden></span>
       <button class="btn btn-ghost" id="btnSalir" hidden onclick="salir()">Salir</button>
@@ -200,14 +202,15 @@ footer a{color:inherit}
   <div class="hero">
     <div class="hero-in">
       <div>
-        <span class="eyebrow">Programa de comisiones</span>
-        <h1>Recomienda bienestar y gana por cada reserva</h1>
-        <p class="lead">Comparte en tus estados y redes los servicios y eventos de los profesionales de Koneksi con tu link personal. Cuando alguien reserve y pague con tu link, ganas la comisión que ofrece el profesional.</p>
+        <span class="eyebrow" id="hEye">Programa de comisiones</span>
+        <h1 id="hTit">Recomienda bienestar y gana por cada reserva</h1>
+        <p class="lead" id="hLead">Comparte en tus estados y redes los servicios y eventos de los profesionales de Koneksi con tu link personal. Cuando alguien reserve y pague con tu link, ganas la comisión que ofrece el profesional.</p>
         <ol class="steps">
           <li><b>1</b><span>Regístrate gratis (solo mayores de 18 años).</span></li>
           <li><b>2</b><span>Elige una promoción: verás el perfil y la valoración del profesional, el mensaje y su comercial (video o imagen).</span></li>
           <li><b>3</b><span>Copia tu link o comparte por WhatsApp con el comercial descargado. Cada promoción nueva también te llega por correo.</span></li>
           <li><b>4</b><span>Por cada reserva pagada con tu link, Koneksi te transfiere tu comisión.</span></li>
+          <li><b>🎓</b><span>Con la misma cuenta tienes descuentos en los servicios y cursos de <a href="/academia" style="color:#E8D5BB">Koneksi Academia</a> donde el profesional los ofrezca.</span></li>
         </ol>
       </div>
 
@@ -305,6 +308,7 @@ footer a{color:inherit}
   </div></div>
   <nav class="app-tabs">
     <button id="tbP" class="on" onclick="verTab('p')">🤝 Promociones</button>
+    <a id="tbA" href="/academia">🎓 Academia</a>
     <button id="tbC" onclick="verTab('c')">💰 Mis comisiones</button>
     <button id="tbD" onclick="verTab('d')">👤 Mis datos</button>
   </nav>
@@ -365,6 +369,7 @@ footer a{color:inherit}
             <p style="font-size:.86rem;color:var(--text-mid);margin-bottom:.6rem">Si ya no quieres participar:</p>
             <ul style="font-size:.84rem;color:var(--text-mid);margin:0 0 .8rem 1.1rem;line-height:1.6">
               <li>Tu código y tus links dejan de generar comisiones <b>de inmediato</b> y tu cuenta se cierra.</li>
+              <li>Pierdes también los descuentos para usuarios registrados en servicios y cursos de Koneksi Academia: es la misma cuenta.</li>
               <li>Te pagamos las comisiones ya causadas (reservas pagadas) en la próxima liquidación.</li>
               <li>Borramos tu contraseña y datos de contacto ya; tus datos bancarios y de identificación se eliminan en máximo 30 días, cuando terminemos de pagarte.</li>
               <li>También puedes pedirlo por correo a <a href="mailto:koneksispa@gmail.com?subject=Desvinculaci%C3%B3n%20programa%20de%20comisiones">koneksispa@gmail.com</a>.</li>
@@ -400,6 +405,14 @@ footer a{color:inherit}
 const GAS_URL = 'https://script.google.com/macros/s/AKfycbzTn4ZG-xqdhCMLcT7VtSPxNHqaRLYBoPDYKcgIPMSPlDuYFoqCl3V903I4o_8J2l12/exec';
 const TOK_KEY = 'ks_usu_tok';
 let TOKEN = '', USU = null, PROMOS = [], FILTRO = 'todo', RESET = null, ALCANCE = 'mia', PAISES = null;
+/* A dónde volver después de ingresar (?volver=/academia). Solo rutas de este mismo sitio. */
+const VOLVER = (function () {
+  const v = new URLSearchParams(location.search).get('volver') || '';
+  if (!/^\/(?![\/\\])/.test(v)) return '';
+  try { const u = new URL(v, location.origin); return u.origin === location.origin && !/^\/comisiones/.test(u.pathname) ? u.pathname + u.search + u.hash : ''; } catch (e) { return ''; }
+})();
+let TAB0 = new URLSearchParams(location.search).get('tab');
+if (!/^[pcd]$/.test(TAB0 || '')) TAB0 = 'p';
 
 /* ── utilidades ─────────────────────────────────────────── */
 const $ = id => document.getElementById(id);
@@ -574,11 +587,12 @@ async function salir() { const t = TOKEN; guardarTok(''); USU = null; mostrar('a
 
 function entrar(r) {
   guardarTok(r.token || TOKEN); USU = r.usuario;
+  if (VOLVER && !RESET && leerTok()) { location.replace(VOLVER); return; }
   $('hola').textContent = 'Hola, ' + USU.nombre;
   $('topWho').textContent = USU.nombre;
   $('miCodigo').textContent = USU.codigo.toUpperCase();
   pintarAvisos();
-  mostrar('app'); verTab('p'); cargarPromos();
+  mostrar('app'); verTab(TAB0); TAB0 = 'p'; cargarPromos();
 }
 
 function pintarAvisos() {
@@ -803,10 +817,16 @@ async function retirarme() {
 
 /* ── arranque ───────────────────────────────────────────── */
 cargarCiudades();
+if (VOLVER) {   // viene de Koneksi Academia o de una reserva
+  $('hEye').textContent = 'Usuarios Koneksi';
+  $('hTit').textContent = 'Regístrate gratis y paga menos';
+  $('hLead').textContent = 'Con tu cuenta recibes los descuentos que ofrecen los profesionales en sus servicios, cursos y talleres. La misma cuenta te sirve para ganar comisiones cuando recomiendas. Al terminar te devolvemos a donde estabas.';
+}
 (async function () {
   const sp = new URLSearchParams(location.search);
   if (sp.get('reset') && sp.get('u')) { RESET = { t: sp.get('reset'), u: sp.get('u') }; mostrar('reset'); return; }
   if (sp.get('registro') !== null) { mostrar('auth'); verAuth('reg'); }
+  if (sp.get('olvide') !== null) { mostrar('auth'); verOlvide(true); }
   if (sp.get('baja')) {
     const [c, f] = String(sp.get('baja')).split('.');
     gas('usuarioBajaAvisos', [c, f]).then(r => { toast(r.ok ? r.msg : (r.error || 'No se pudo procesar'), !r.ok); if (r.ok && USU) { USU.avisos = false; pintarDatos(); } });
