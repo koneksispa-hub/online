@@ -643,7 +643,7 @@ function tarjeta(p, i) {
     gana = 'Ganas ' + [p.precioSede ? cop(p.ganaSede) + ' (sede)' : '', p.precioDom ? cop(p.ganaDom) + ' (domicilio)' : ''].filter(Boolean).join(' · ') + ' por reserva pagada';
   }
   const _L = (p.videos && p.videos.length) ? p.videos : (p.video ? [p.video] : []);
-  const _sh = function(v) { return '<button class="btn btn-sm btn-share" onclick="compartirComercial(this,\'' + esc(v.id) + '\',textoCompartir(PROMOS[' + i + ']))">📲 Compartir en WhatsApp, Instagram o TikTok</button>'; };
+  const _sh = function(v) { return '<button class="btn btn-sm btn-share" onclick="compartirComercial(this,\'' + esc(v.id) + '\',_txtCompartir(PROMOS[' + i + ']))">📲 Compartir en WhatsApp, Instagram o TikTok</button>'; };
   const _uno = function(v) {
     return v.tipo === 'imagen'
     ? '<a class="vid" style="display:block;background:#f6efe6" href="' + esc(v.ver) + '" target="_blank" rel="noopener" aria-label="Ver imagen comercial"><img src="' + esc(v.thumb) + '" alt="Imagen comercial" loading="lazy" style="opacity:1;object-fit:contain;background:#f6efe6" onerror="this.style.visibility=\'hidden\'"></a>'
@@ -692,10 +692,14 @@ function wa(p) { return 'https://wa.me/?text=' + encodeURIComponent(textoCompart
 function copiar(i, conMensaje) {
   const p = PROMOS[i]; if (!p) return;
   const t = conMensaje ? textoCompartir(p) : p.link;
+  _COPIADO[p.link] = conMensaje ? 'mensaje' : 'link';
   const ok = () => toast(conMensaje ? 'Mensaje y link copiados' : 'Link copiado');
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok).catch(() => { fb(t); ok(); });
   else { fb(t); ok(); }
 }
+/** Lo que la persona eligió copiar de cada promoción (link → 'link' | 'mensaje'). Al compartir la imagen se copia eso mismo. */
+const _COPIADO = {};
+function _txtCompartir(p) { return !p ? '' : _COPIADO[p.link] === 'link' ? p.link : textoCompartir(p); }
 /* ═════════ v14: compartir comerciales directo en Instagram / TikTok (hoja de compartir del celular) ═════════ */
 const _KXS = {};                                    // id del comercial → archivo ya preparado
 function _kxsMovil() { return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)); }
@@ -723,7 +727,7 @@ async function _kxsBajar(id, prog) {
   if (ext && !/\.\w{2,4}$/.test(nombre)) nombre += ext;
   return new File(partes, nombre, { type: d.mime });
 }
-/** Botón «📲 Compartir»: copia mensaje + link y abre la hoja de compartir con el video o la imagen. */
+/** Botón «📲 Compartir»: copia el texto (solo el link, si eso fue lo último que copió) y abre la hoja de compartir con el video o la imagen. */
 async function compartirComercial(btn, id, texto) {
   if (btn.dataset.busy) return;
   if (!_kxsMovil() || !_kxsSoporta()) {
@@ -752,7 +756,8 @@ async function compartirComercial(btn, id, texto) {
     }
     toast('No se pudo compartir: ' + e.message);
   }
-  if (texto) toast('El mensaje y tu link quedaron copiados: pégalos en la descripción o en un sticker de enlace.');
+  if (texto) toast(/^https?:\S+$/.test(texto) ? 'Tu link quedó copiado: pégalo en la descripción o en un sticker de enlace.'
+    : 'El mensaje y tu link quedaron copiados: pégalos en la descripción o en un sticker de enlace.');
 }
 
 function fb(t) { const a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) {} a.remove(); }
