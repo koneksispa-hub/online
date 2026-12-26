@@ -203,13 +203,13 @@ footer a{color:inherit}
     <div class="hero-in">
       <div>
         <span class="eyebrow" id="hEye">Programa de comisiones</span>
-        <h1 id="hTit">Recomienda bienestar y gana por cada reserva</h1>
-        <p class="lead" id="hLead">Comparte en tus estados y redes los servicios y eventos de los profesionales de Koneksi con tu link personal. Cuando alguien reserve y pague con tu link, ganas la comisión que ofrece el profesional.</p>
+        <h1 id="hTit">Recomienda bienestar y gana por cada reserva o compra</h1>
+        <p class="lead" id="hLead">Comparte en tus estados y redes los servicios, eventos y productos de los profesionales de Koneksi con tu link personal. Cuando alguien reserve o compre con tu link, ganas la comisión que ofrece el profesional.</p>
         <ol class="steps">
           <li><b>1</b><span>Regístrate gratis (solo mayores de 18 años).</span></li>
           <li><b>2</b><span>Elige una promoción: verás el perfil y la valoración del profesional, el mensaje y su comercial (video o imagen).</span></li>
           <li><b>3</b><span>Copia tu link o comparte por WhatsApp con el comercial descargado. Cada promoción nueva también te llega por correo.</span></li>
-          <li><b>4</b><span>Por cada reserva pagada con tu link, Koneksi te transfiere tu comisión.</span></li>
+          <li><b>4</b><span>Por cada reserva o compra pagada con tu link, Koneksi te transfiere tu comisión. Las compras de la tienda se confirman 5 días hábiles después de la entrega.</span></li>
           <li><b>🎓</b><span>Con la misma cuenta tienes descuentos en los servicios y cursos de <a href="/academia" style="color:#E8D5BB">Koneksi Academia</a> donde el profesional los ofrezca.</span></li>
         </ol>
       </div>
@@ -303,7 +303,7 @@ footer a{color:inherit}
 <!-- ═════════════ PORTAL DEL USUARIO ═════════════ -->
 <section id="vApp" hidden>
   <div class="app-bar"><div class="app-bar-in">
-    <div><h1 id="hola">Hola</h1><p>Elige una promoción, compártela con tu link y gana por cada reserva pagada.</p></div>
+    <div><h1 id="hola">Hola</h1><p>Elige una promoción, compártela con tu link y gana por cada reserva o compra pagada.</p></div>
     <div class="code-chip">Tu código<b id="miCodigo">—</b></div>
   </div></div>
   <nav class="app-tabs">
@@ -316,10 +316,11 @@ footer a{color:inherit}
     <div id="tabP">
       <div id="avisoBanco"></div>
       <div class="toolbar">
-        <label class="search"><span aria-hidden="true">🔎</span><input id="q" type="search" placeholder="Buscar profesional, servicio o evento…" oninput="pintarPromos()"></label>
+        <label class="search"><span aria-hidden="true">🔎</span><input id="q" type="search" placeholder="Buscar profesional, servicio, evento o producto…" oninput="pintarPromos()"></label>
         <button class="pill on" data-f="todo" onclick="filtro(this)">Todo</button>
         <button class="pill" data-f="servicio" onclick="filtro(this)">Servicios</button>
         <button class="pill" data-f="taller" onclick="filtro(this)">Eventos</button>
+        <button class="pill" data-f="producto" onclick="filtro(this)">Productos</button>
       </div>
       <div class="toolbar" id="alcanceBar" hidden>
         <button class="pill pill-c on" data-c="mia" onclick="alcance(this)" id="pillMia">📍 Mi ciudad + virtuales</button>
@@ -331,7 +332,7 @@ footer a{color:inherit}
     <div id="tabC" hidden>
       <div class="kpis" id="kpis"></div>
       <div id="comLista"><div class="load"><div class="spin"></div></div></div>
-      <p class="note" style="margin-top:1rem">Una comisión cuenta cuando el cliente <b>paga</b> su reserva hecha con tu link mientras la promoción está vigente. Koneksi te la transfiere en la liquidación a la cuenta que registraste en "Mis datos".</p>
+      <p class="note" style="margin-top:1rem">Una comisión cuenta cuando el cliente <b>paga</b> su reserva hecha con tu link mientras la promoción está vigente. En los productos de la tienda se confirma 5 días hábiles después de la entrega y no aplica si la compra se devuelve. Koneksi te la transfiere en la liquidación a la cuenta que registraste en "Mis datos".</p>
     </div>
 
     <div id="tabD" hidden>
@@ -618,7 +619,7 @@ function pintarPromos() {
   const q = sinT($('q').value.trim());
   const lista = PROMOS.filter(p => (FILTRO === 'todo' || p.tipo === FILTRO)
     && (ALCANCE === 'todas' || !USU || !USU.ciudad || p.enMiCiudad !== false)
-    && (!q || sinT([p.nombre, p.dueno, p.perfil && p.perfil.servicios, p.tipoEvento].join(' ')).includes(q)));
+    && (!q || sinT([p.nombre, p.categoria, p.dueno, p.perfil && p.perfil.servicios, p.tipoEvento].join(' ')).includes(q)));
   if (!PROMOS.length) { $('promos').innerHTML = '<div class="empty">Por ahora no hay promociones abiertas a usuarios. Vuelve pronto: los profesionales publican nuevas con frecuencia. 🌿</div>'; return; }
   if (!lista.length) { $('promos').innerHTML = '<div class="empty">' + (ALCANCE === 'mia' && USU && USU.ciudad && PROMOS.some(p => p.enMiCiudad === false)
       ? 'Por ahora no hay promociones en ' + esc(USU.ciudad) + ' ni virtuales con ese filtro. Mira <button class="link-btn" onclick="alcance(document.querySelector(\'.pill-c[data-c=todas]\'))">todas las ciudades</button>.'
@@ -638,6 +639,9 @@ function tarjeta(p, i) {
   if (p.tipo === 'taller') {
     valor = cop(p.precio) + ' por persona' + (p.cuposLibres != null ? ' · ' + p.cuposLibres + ' cupos libres' : '');
     gana = 'Ganas ' + cop(p.gana) + ' por cada inscripción pagada';
+  } else if (p.tipo === 'producto') {
+    valor = cop(p.precio) + ' por unidad, más el envío';
+    gana = 'Ganas ' + cop(p.gana) + ' por cada unidad vendida';
   } else {
     valor = [p.precioSede ? 'En sede ' + cop(p.precioSede) : '', p.precioDom ? 'A domicilio ' + cop(p.precioDom) : ''].filter(Boolean).join(' · ') || '—';
     gana = 'Ganas ' + [p.precioSede ? cop(p.ganaSede) + ' (sede)' : '', p.precioDom ? cop(p.ganaDom) + ' (domicilio)' : ''].filter(Boolean).join(' · ') + ' por reserva pagada';
@@ -666,9 +670,9 @@ function tarjeta(p, i) {
     + (revs ? '<p><b>Lo que dicen sus clientes:</b></p>' + revs : '')
     + (pf.perfilUrl ? '<p><a href="' + esc(pf.perfilUrl) + '" target="_blank" rel="noopener">Ver su perfil completo en Koneksi ↗</a></p>' : '') + '</div>'
     + '<div class="p-body"><div>'
-    + '<div class="p-tit"><div class="pct">' + p.pct + '%</div><div><span class="tag">' + (p.tipo === 'taller' ? esc(p.tipoEvento || 'Evento') : 'Servicio') + '</span><h3>' + esc(p.nombre) + '</h3></div></div>'
+    + '<div class="p-tit"><div class="pct">' + p.pct + '%</div><div><span class="tag">' + (p.tipo === 'taller' ? esc(p.tipoEvento || 'Evento') : p.tipo === 'producto' ? 'Producto' : 'Servicio') + '</span><h3>' + esc(p.nombre) + '</h3></div></div>'
     + '<div class="meta">' + (p.tipo === 'taller' ? '📅 <b>' + esc(p.fecha) + ' · ' + esc(p.hora) + '</b>' + '' + '<br>' : '')
-    + (p.virtual ? '💻 <b>Virtual</b> · aplica en cualquier ciudad<br>' : (p.ciudades && p.ciudades.length ? '📍 ' + esc(p.ciudades.join(', ')) + (p.enMiCiudad === false ? ' <span style="color:#8a5a0a">(fuera de tu ciudad)</span>' : '') + '<br>' : ''))
+    + (p.virtual ? (p.tipo === 'producto' ? '🚚 <b>Envía a todo el país</b><br>' : '💻 <b>Virtual</b> · aplica en cualquier ciudad<br>') : (p.ciudades && p.ciudades.length ? '📍 ' + esc(p.ciudades.join(', ')) + (p.enMiCiudad === false ? ' <span style="color:#8a5a0a">(fuera de tu ciudad)</span>' : '') + '<br>' : ''))
     + '💳 ' + valor + '<br>⏳ Vigencia: ' + esc(p.vigencia) + empieza + '</div>'
     + '<div class="gana">💰 ' + gana + '</div>'
     + (p.mensaje ? '<div style="font-size:.78rem;font-weight:600;color:var(--text-mid);margin-top:.7rem">Mensaje para publicar</div><div class="promsg">' + esc(p.mensaje) + '</div>' : '')
@@ -684,9 +688,10 @@ function verVideo(el) { if (!el.dataset.src) return; el.innerHTML = '<iframe src
 function textoCompartir(p) {
   const base = p.mensaje || (p.tipo === 'taller'
     ? '🎓 ' + (p.tipoEvento || 'Evento') + ' *' + p.nombre + '* con ' + String(p.dueno).replace(/_/g, ' ') + ' — ' + p.fecha + ' ' + p.hora + '.'
+    : p.tipo === 'producto' ? '🛍️ Te recomiendo *' + p.nombre + '* de ' + String(p.dueno).replace(/_/g, ' ') + ' en la Tienda Koneksi.'
     : '🌿 Te recomiendo *' + p.nombre + '* con ' + String(p.dueno).replace(/_/g, ' ') + ' en Koneksi.');
-  return base + '\n\n👉 ' + (p.tipo === 'taller' ? 'Inscríbete aquí: ' : 'Reserva aquí: ') + p.link
-    + '\n\n#Publicidad · Recibo una comisión si reservas con mi enlace.';   // Guía SIC de influenciadores
+  return base + '\n\n👉 ' + (p.tipo === 'taller' ? 'Inscríbete aquí: ' : p.tipo === 'producto' ? 'Cómpralo aquí: ' : 'Reserva aquí: ') + p.link
+    + '\n\n#Publicidad · Recibo una comisión si ' + (p.tipo === 'producto' ? 'compras' : 'reservas') + ' con mi enlace.';   // Guía SIC de influenciadores
 }
 function wa(p) { return 'https://wa.me/?text=' + encodeURIComponent(textoCompartir(p)); }
 function copiar(i, conMensaje) {
@@ -768,14 +773,14 @@ async function cargarComisiones() {
   const r = await gas('usuarioMisComisiones', [TOKEN]);
   if (!r.ok) { $('comLista').innerHTML = '<div class="empty">' + esc(r.error) + '</div>'; return; }
   const t = r.totales || {};
-  $('kpis').innerHTML = '<div class="kpi"><b>' + cop(t.ganadoPagado) + '</b><span>Ganado (reservas pagadas)</span></div>'
-    + '<div class="kpi"><b>' + cop(t.ganadoPendiente) + '</b><span>En espera de pago del cliente</span></div>'
-    + '<div class="kpi"><b>' + (r.ganadas || []).length + '</b><span>Reservas con tu link</span></div>';
+  $('kpis').innerHTML = '<div class="kpi"><b>' + cop(t.ganadoPagado) + '</b><span>Ganado y confirmado</span></div>'
+    + '<div class="kpi"><b>' + cop(t.ganadoPendiente) + '</b><span>En espera de pago o de entrega</span></div>'
+    + '<div class="kpi"><b>' + (r.ganadas || []).length + '</b><span>Reservas y compras con tu link</span></div>';
   const L = r.ganadas || [];
   $('comLista').innerHTML = L.length ? L.map(x => '<div class="crow"><div><b>' + esc(x.servicio) + '</b> <small>(' + x.tipo + ' de ' + esc(String(x.dueno).replace(/_/g, ' ')) + ')</small><br>'
       + '<small>📅 ' + esc(x.fecha) + ' ' + esc(x.hora) + ' · Cliente: ' + esc(x.cliente) + ' · ' + cop(x.valor) + ' × ' + x.pct + ' %</small></div>'
-      + '<div style="text-align:right;white-space:nowrap"><b>' + cop(x.comision) + '</b><br><span class="st ' + (x.pagada ? 'ok' : 'p') + '">' + (x.pagada ? 'Cliente pagó' : 'Cliente aún no paga') + '</span></div></div>').join('')
-    : '<div class="empty">Aún no tienes reservas con tu link. Comparte una promoción para empezar a ganar. 🌿</div>';
+      + '<div style="text-align:right;white-space:nowrap"><b>' + cop(x.comision) + '</b><br><span class="st ' + (x.pagada ? 'ok' : 'p') + '">' + (x.estadoTxt ? esc(x.estadoTxt) : x.pagada ? 'Cliente pagó' : 'Cliente aún no paga') + '</span></div></div>').join('')
+    : '<div class="empty">Aún no tienes reservas ni compras con tu link. Comparte una promoción para empezar a ganar. 🌿</div>';
 }
 
 /* ── mis datos ──────────────────────────────────────────── */

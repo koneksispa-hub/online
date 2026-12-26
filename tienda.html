@@ -214,6 +214,10 @@ const CIUDADES = { 'Cali': 'Valle del Cauca', 'Palmira': 'Valle del Cauca', 'Jam
   'Pasto': 'Nariño', 'Ipiales': 'Nariño', 'Villavicencio': 'Meta', 'Yopal': 'Casanare', 'Florencia': 'Caquetá', 'Mocoa': 'Putumayo', 'Quibdó': 'Chocó', 'Arauca': 'Arauca', 'San Andrés': 'San Andrés y Providencia', 'Leticia': 'Amazonas' };
 
 const SP = new URLSearchParams(location.search);
+/* Quien recomendó (?ref=k03): se guarda 7 días y viaja con el pedido. La misma clave que usa el inicio, así un solo link sirve para reservas y compras. */
+const REF_KEY = 'ks_ref_v1', REF_DIAS = 7;
+(() => { const r = (SP.get('ref') || '').trim().toLowerCase().replace(/[^a-z0-9]/g, ''); if (r && r.length <= 12) try { localStorage.setItem(REF_KEY, JSON.stringify({ c: r, t: Date.now() })); } catch (e) {} })();
+function leerRef() { try { const o = JSON.parse(localStorage.getItem(REF_KEY)); return o && o.c && Date.now() - o.t < REF_DIAS * 86400000 ? o.c : ''; } catch (e) { return ''; } }
 let PRO = [], VEND = {}, MIN = 45, CARGADO = false, CAR = leerCarrito(), PASO = 'carrito', FOTO = 0, CANT = 1, ACT = null, ERR = '', ENVIANDO = false;
 let DAT = { nombre: '', documento: '', correo: '', telefono: '', ciudad: '', departamento: '', direccion: '', notas: '' };
 
@@ -406,7 +410,7 @@ async function pagar(e) {
   ENVIANDO = true; $('cErr').textContent = ''; pieDatos(c);
   let r;
   try {
-    r = await (await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({}, DAT, { action: 'crearPedido', items: CAR, totalVisto: c.sub + c.envio,
+    r = await (await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({}, DAT, { action: 'crearPedido', items: CAR, ref: leerRef(), totalVisto: c.sub + c.envio,
       consentimiento: JSON.stringify({ terminos: $('kTer').checked, versionTerminos: TERMINOS_TIENDA, datos: $('kDat').checked, versionPolitica: L.versionPolitica || '', mayorEdad: $('kTer').checked, fechaCliente: new Date().toString(), navegador: navigator.userAgent }) })) })).json();
   } catch (x) { r = { ok: false, error: 'No pudimos conectar. Revisa tu internet e inténtalo de nuevo.' }; }
   if (r.ok && r.url) { location.href = r.url; return; }
