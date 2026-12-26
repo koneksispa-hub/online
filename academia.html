@@ -208,8 +208,9 @@ footer span{display:block;margin:.15rem 0}
 <main>
   <section class="aula" aria-labelledby="aulaTit">
     <div><h2 id="aulaTit">💻 Aula virtual de Koneksi Academia</h2>
-      <p>Mira los cursos en línea o, si ya estás inscrito, entra a tus clases. El aula tiene su propio usuario y contraseña.</p></div>
-    <a class="btn" href="https://moodle-moodle.8jwsm6.easypanel.host/?redirect=0" target="_blank" rel="noopener">Entrar al aula virtual ↗</a>
+      <p>Mira los cursos en línea o, si ya estás inscrito, entra a tus clases con tu cuenta de Koneksi.</p></div>
+    <div style="text-align:center"><button class="btn" id="aulaBtn" onclick="entrarAula()">Entrar con mi cuenta de Koneksi ↗</button>
+      <p style="font-size:.8rem;margin-top:.5rem"><a href="https://moodle-moodle.8jwsm6.easypanel.host/?redirect=0" target="_blank" rel="noopener">Ver el aula o entrar con otra clave ↗</a></p></div>
   </section>
   <div class="toolbar">
     <label class="search"><span aria-hidden="true">🔎</span><input id="q" type="search" placeholder="Buscar curso, tema o profesional" aria-label="Buscar curso, tema o profesional" oninput="pintar()"></label>
@@ -223,7 +224,7 @@ footer span{display:block;margin:.15rem 0}
   <section class="prof">
     <div><h2>¿Eres profesional del bienestar?</h2>
       <p>Tus eventos y cursos activos aparecen aquí automáticamente. Desde tu portal decides si das un descuento a los usuarios registrados. Si quieres, también puedes montar tu curso en línea en el aula virtual.</p></div>
-    <div style="display:flex;gap:.6rem;flex-wrap:wrap"><a class="btn btn-sm" href="/koneksi-portal">Ir a mi portal</a><a class="btn btn-sm btn-out" href="https://moodle-moodle.8jwsm6.easypanel.host/?redirect=0" target="_blank" rel="noopener">Montar mi curso en el aula ↗</a><a class="btn btn-sm btn-out" href="/unirse">Unirme al equipo</a></div>
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap"><a class="btn btn-sm" href="/koneksi-portal">Ir a mi portal</a><a class="btn btn-sm btn-out" href="/koneksi-portal?tab=aula">Montar mi curso en el aula</a><a class="btn btn-sm btn-out" href="/unirse">Unirme al equipo</a></div>
   </section>
 </main>
 
@@ -241,6 +242,20 @@ footer span{display:block;margin:.15rem 0}
     </form>
     <p style="text-align:center;margin-top:.9rem;font-size:.86rem">¿No tienes cuenta? <a href="/comisiones?registro&amp;volver=/academia">Regístrate gratis</a><br>
       <a href="/comisiones?olvide&amp;volver=/academia" style="font-size:.8rem">Olvidé mi contraseña</a></p>
+    <p id="mProf" hidden style="text-align:center;font-size:.8rem;color:var(--text-mid)">¿Eres profesional de Koneksi? Entra al aula desde <a href="/koneksi-portal?tab=aula">tu portal</a>.</p>
+  </div>
+</div>
+
+<div class="modal" id="mCod" hidden role="dialog" aria-modal="true" aria-labelledby="cTit" onclick="if(event.target===this)cerrarCod()">
+  <div class="panel">
+    <button class="cerrar" onclick="cerrarCod()" aria-label="Cerrar">✕</button>
+    <h2 id="cTit" style="font-family:var(--fd);font-size:1.6rem;margin-bottom:.3rem">Confirma tu correo</h2>
+    <p style="font-size:.86rem;color:var(--text-mid);margin-bottom:.9rem">Te enviamos un código de 6 números a <b id="cCorreo"></b>. Revisa también la carpeta de spam. Solo se pide esta vez.</p>
+    <form onsubmit="event.preventDefault();entrarAula($('cNum').value)">
+      <div class="f"><label for="cNum">Código</label><input id="cNum" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required></div>
+      <div class="msg err" id="cMsg" role="alert"></div>
+      <button class="btn full" id="cBtn">Entrar al aula</button>
+    </form>
   </div>
 </div>
 
@@ -382,9 +397,10 @@ function pintarBeneficio() {
 }
 function sesion(u) { USU = u; pintarBeneficio(); pintar(); }
 let _antes = null;
-function abrirLogin() { _antes = document.activeElement; $('inMsg').textContent = ''; $('mLogin').hidden = false; $('inCorreo').focus(); }
+let _irAula = false;                       // pidió el aula antes de ingresar
+function abrirLogin() { _irAula = false; $('mProf').hidden = true; _antes = document.activeElement; $('inMsg').textContent = ''; $('mLogin').hidden = false; $('inCorreo').focus(); }
 function cerrarLogin() { $('mLogin').hidden = true; if (_antes && _antes.isConnected) _antes.focus(); }
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('mLogin').hidden) cerrarLogin(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('mLogin').hidden) cerrarLogin(); else if (e.key === 'Escape' && !$('mCod').hidden) cerrarCod(); });
 $('ojo').onclick = function () { const i = $('inClave'), ver = i.type === 'password'; i.type = ver ? 'text' : 'password'; this.setAttribute('aria-label', ver ? 'Ocultar contraseña' : 'Mostrar contraseña'); };
 async function ingresar(ev) {
   ev.preventDefault();
@@ -393,6 +409,33 @@ async function ingresar(ev) {
   b.disabled = false; b.textContent = 'Ingresar';
   if (!r.ok || !r.token) { m.textContent = r.error || 'No pudimos ingresar.'; m.className = 'msg err'; return; }
   guardarTok(r.token); $('inClave').value = ''; cerrarLogin(); sesion(r.usuario); toast('Hola, ' + r.usuario.nombre);
+  if (_irAula) { _irAula = false; toast('Listo, ' + r.usuario.nombre + '. Pulsa de nuevo «Entrar con mi cuenta de Koneksi».'); $('aulaBtn').focus(); }
+}
+
+/* ── aula virtual con la cuenta de Koneksi ──────────────── */
+function cerrarCod() { $('mCod').hidden = true; $('aulaBtn').focus(); }
+async function entrarAula(codigo) {
+  const t = tok();
+  if (!t) { abrirLogin(); _irAula = true; $('mProf').hidden = false; return; }
+  const w = window.open('', '_blank');     // en el mismo clic; si no, el navegador la bloquea
+  if (w) w.document.write('<p style="font-family:sans-serif;padding:24px">Abriendo el aula…</p>');
+  const b = codigo ? $('cBtn') : $('aulaBtn'); b.disabled = true; $('cMsg').textContent = '';
+  const r = await portal('aulaUsuarioEntrar', [t, codigo || '']);
+  b.disabled = false;
+  if (r.ok && r.url) {
+    $('mCod').hidden = true;
+    if (r.admin) toast('Tu cuenta administra Moodle: por seguridad, entra allá con tu clave de Moodle.');
+    if (w) { w.opener = null; w.location.replace(r.url); } else location.href = r.url;
+    return;
+  }
+  if (w) w.close();
+  if (r.confirmar) {
+    $('cCorreo').textContent = r.correo; $('cNum').value = ''; $('mCod').hidden = false; $('cNum').focus();
+    if (r.vencido) { $('cMsg').textContent = 'Ese código ya venció. Te enviamos otro.'; portal('aulaUsuarioEntrar', [t, '']); }
+    return;
+  }
+  if (r.sesion === false) { guardarTok(''); sesion(null); cerrarCod(); abrirLogin(); _irAula = true; $('mProf').hidden = false; $('inMsg').textContent = r.error; return; }
+  if (codigo) $('cMsg').textContent = r.error || 'No pudimos entrar.'; else toast(r.error || 'No pudimos abrir el aula.');
 }
 function salir() { const t = tok(); guardarTok(''); sesion(null); if (t) portal('usuarioSalir', [t]); }
 

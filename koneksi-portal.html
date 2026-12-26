@@ -799,7 +799,7 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
     <button class="app-tab active" onclick="showTab('agenda',this)">📅 Agenda</button>
     <button class="app-tab" onclick="showTab('inscribirme',this)">✍️ Inscribirme</button>
     <button class="app-tab" onclick="showTab('servicios',this)">🛠️ Servicios</button>
-    <button class="app-tab" onclick="showTab('aula',this)">🎓 Aula virtual</button>
+    <button class="app-tab" id="tabBtnAula" onclick="showTab('aula',this)">🎓 Aula virtual</button>
     <button class="app-tab" onclick="showTab('perfil',this)">👤 Perfil</button>
     <button class="app-tab" onclick="showTab('fotos',this)">📷 Fotos</button>
     <button class="app-tab" onclick="showTab('ingresos',this)">💰 Ingresos</button>
@@ -1843,6 +1843,10 @@ function enterDashboard() {
     showTab('mensajes', document.getElementById('tabBtnMensajes'));
     history.replaceState(null, '', location.pathname);
   } else cargarChats(true);
+  if (sp.get('tab') === 'aula') {                    // enlace desde Academia y desde el correo del aula
+    showTab('aula', document.getElementById('tabBtnAula'));
+    history.replaceState(null, '', location.pathname);
+  }
   clearInterval(CHAT_TIMER);
   CHAT_TIMER = setInterval(function() { if (SESSION && !document.hidden) cargarChats(true); }, 60000);
 }
@@ -4203,20 +4207,22 @@ function aulaHtml(r) {
   const caja = function(t, h) { return '<div class="perfil-section"><h3>' + t + '</h3>' + h + '</div>'; };
   const p = function(t) { return '<p style="font-size:.85rem;color:var(--text2);line-height:1.55;margin:0 0 12px">' + t + '</p>'; };
   if (r.bloqueado) return caja('Aula virtual no disponible', p('Tu acceso al aula virtual no está habilitado en este momento. Escríbele a Koneksi para revisarlo.'));
-  if (!r.derecho) return caja('Crea tus propios cursos en línea', p('El aula virtual está incluida en los planes <b>PRO</b> y <b>PLUS</b>. Escríbele a Koneksi si quieres tenerla.'));
+  const entrar = function(txt, d, cls) { return '<button class="btn ' + (cls || 'btn-primary') + ' btn-sm" onclick="entrarAula(this,' + esc(JSON.stringify(d || {})) + ')">' + txt + '</button>'; };
+  if (!r.derecho) return (r.cuenta ? caja('Tu cuenta en el aula', p('Ya no puedes crear ni editar cursos, pero sigues pudiendo entrar.') + entrar('Entrar al aula ↗')) : '')
+    + caja('Crea tus propios cursos en línea', p('El aula virtual está incluida en los planes <b>PRO</b> y <b>PLUS</b>. Escríbele a Koneksi si quieres tenerla.'));
   if (!r.conectada) return caja('Muy pronto', p('Tienes acceso al aula virtual. La estamos terminando de conectar.'));
-  if (!r.activa) return caja('Activa tu aula', p('Tendrás un espacio propio en Koneksi Academia para montar tus cursos e inscribir a tus alumnos. Te enviaremos los datos de ingreso a <b>' + esc(r.correo) + '</b>.')
+  if (!r.activa) return caja('Activa tu aula', p('Tendrás un espacio propio en Koneksi Academia para montar tus cursos e inscribir a tus alumnos. Entrarás desde aquí, con tu misma clave de Koneksi.')
     + '<button class="btn btn-primary" id="aulaBtn" onclick="activarAula()">Activar mi aula</button>');
   const cursos = r.cursos.length
     ? r.cursos.map(function(c) {
         return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)">'
           + '<span style="font-size:.88rem"><b>' + esc(c.name) + '</b><br><small style="color:var(--text2)">' + c.students + (c.students === 1 ? ' alumno' : ' alumnos') + (c.visible ? '' : ' · oculto') + '</small></span>'
-          + '<a class="btn btn-secondary btn-sm" href="' + esc(r.url) + '/course/view.php?id=' + c.id + '" target="_blank" rel="noopener">Abrir ↗</a></div>';
+          + entrar('Abrir ↗', { curso: c.id }, 'btn-secondary') + '</div>';
       }).join('')
     : p('Todavía no tienes cursos. Crea el primero y vuelve aquí para inscribir a tus alumnos.');
-  let h = caja('Mis cursos', cursos + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><a class="btn btn-primary btn-sm" href="' + esc(r.crear) + '" target="_blank" rel="noopener">Crear un curso ↗</a>'
+  let h = caja('Mis cursos', cursos + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">' + entrar('Entrar a mi aula ↗') + entrar('Crear un curso ↗', { nuevo: true }, 'btn-secondary')
     + '<button class="btn btn-secondary btn-sm" onclick="cargarAula()">🔄 Actualizar</button></div>'
-    + '<small class="com-help">El aula tiene su propia clave, distinta de la de este portal.</small>');
+    + '<small class="com-help">Entras con tu cuenta de Koneksi: no necesitas otra clave.</small>');
   if (r.cursos.length) h += caja('Inscribir a un alumno', '<form onsubmit="inscribirAlumno(event)">'
     + '<div class="field"><label for="aulaCurso">Curso</label><select id="aulaCurso">' + r.cursos.map(function(c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }).join('') + '</select></div>'
     + '<div class="field"><label for="aulaNom">Nombre</label><input id="aulaNom" maxlength="90" required></div>'
@@ -4228,12 +4234,25 @@ function aulaHtml(r) {
   return h;
 }
 
+/* La pestaña se abre en el mismo clic (si no, el navegador la bloquea) y luego recibe el enlace de un solo uso. */
+function entrarAula(btn, d) {
+  const w = window.open('', '_blank');
+  if (w) w.document.write('<p style="font-family:sans-serif;padding:24px">Abriendo tu aula…</p>');
+  btn.disabled = true;
+  runGAS('aulaEntrar', [SESSION.correo, SESSION.clave, d], function(r) {
+    btn.disabled = false;
+    if (!r) { if (w) w.close(); return; }
+    if (r.admin) toast('Tu cuenta administra Moodle: por seguridad, entra allá con tu clave de Moodle', 'info', 7000);
+    if (w) { w.opener = null; w.location.replace(r.url); } else location.href = r.url;
+  });
+}
+
 function activarAula() {
   const b = document.getElementById('aulaBtn');
   b.disabled = true; b.textContent = 'Activando…';
   runGAS('aulaActivar', [SESSION.correo, SESSION.clave], function(r) {
     if (!r) { b.disabled = false; b.textContent = 'Activar mi aula'; return; }
-    toast('Tu aula está lista. Revisa tu correo: ' + r.correo, 'ok', 6000);
+    toast('Tu aula está lista. Ya puedes entrar.', 'ok', 5000);
     cargarAula();
   });
 }
