@@ -278,7 +278,7 @@ select.ver{padding:5px 8px;border-radius:8px;border:1.5px solid var(--border);ba
     <!-- PROFESIONALES -->
     <section class="view" id="v-profesionales" hidden>
       <div class="sec-h">
-        <div><h2>Profesionales</h2><p>Activa o desactiva su visibilidad en la página principal, cambia la versión y edita sus datos.</p></div>
+        <div><h2>Profesionales</h2><p>Activa o desactiva su visibilidad en la página principal, cambia la versión, decide quién entra a Moodle y edita sus datos.</p></div>
         <button class="btn btn-p" onclick="openProfModal(null)">➕ Nuevo profesional</button>
       </div>
       <div class="toolbar"><input class="inp" id="profSearch" placeholder="Buscar por nombre, correo, código o ciudad…" style="max-width:360px"></div>
@@ -410,7 +410,11 @@ select.ver{padding:5px 8px;border-radius:8px;border:1.5px solid var(--border);ba
    ═════════════════════════════════════════════════════════════ */
 const ADMIN_API = 'https://script.google.com/macros/s/AKfycbzcxsyf-wOP9d7bDxBIKe3FTrJUjOfofXpf4EGSjLLRKdjRhvvbcGuq8ulRapnxWQ/exec';
 
+/* La misma URL /exec del Apps Script "Koneksi Portal Profesionales" (const GAS_URL en koneksi-portal.html): maneja Moodle */
+const PORTAL_API = 'https://script.google.com/macros/s/AKfycbzTn4ZG-xqdhCMLcT7VtSPxNHqaRLYBoPDYKcgIPMSPlDuYFoqCl3V903I4o_8J2l12/exec';
+
 /* ── Estado ── */
+let AULA = null;         // estado en Moodle por código, o null si no se pudo consultar
 let SES = null;          // { correo, clave, nombre }
 let D = null;            // dashboard
 let REP = null;          // último informe
@@ -473,7 +477,7 @@ $('loginForm').addEventListener('submit', async e => {
 });
 function logout() {
   try { sessionStorage.removeItem('kx_admin'); } catch (_) {}
-  SES = null; D = null; REP = null; COMM = null; PEND = null; SOLI = null; closeSol();
+  SES = null; D = null; AULA = null; REP = null; COMM = null; PEND = null; SOLI = null; closeSol();
   $('app').hidden = true; $('login').hidden = false; $('lgClave').value = ''; $('lgClave').type = 'password'; $('lgEye').querySelector('.eye-on').hidden = false; $('lgEye').querySelector('.eye-off').hidden = true;
 }
 (function restore() {
@@ -486,6 +490,7 @@ function showView(v) {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.v === v));
   document.querySelectorAll('.view').forEach(s => s.hidden = s.id !== 'v-' + v);
   if (v === 'informe' && !REP) loadReport();
+  if (v === 'profesionales' && !AULA) aplicarAula();
   if (v === 'comisiones' && !COMM) loadComMes();
   if (v === 'pendientes' && !PEND) loadPendientes();
   if (v === 'solicitudes' && !SOLI) loadSolicitudes();
@@ -554,7 +559,7 @@ function renderProfTable() {
   const list = D.profesionales.filter(p => !q || norm(['colaborador', 'correo', 'codigo', 'ciudad'].map(k => val(p, k)).join(' ')).includes(q));
   const sw = (p, key, label) => H[norm(key)] == null ? '' :
     '<label class="sw-lbl"><span class="sw"><input type="checkbox" ' + (isSi(val(p, key)) ? 'checked' : '') + ' onchange="toggleSiNo(' + p.row + ',\'' + key + '\',this)"><span></span></span>' + label + '</label>';
-  $('profTable').innerHTML = '<thead><tr><th>Profesional</th><th>Ciudad</th><th>Visible en la web</th><th>Versión</th><th>Pasarela propia</th><th>Super usuario</th><th></th></tr></thead><tbody>'
+  $('profTable').innerHTML = '<thead><tr><th>Profesional</th><th>Ciudad</th><th>Visible en la web</th><th>Versión</th><th>Pasarela propia</th>' + (H['acceso moodle'] == null ? '' : '<th>Moodle</th>') + '<th>Super usuario</th><th></th></tr></thead><tbody>'
     + list.map(p => {
       const v = norm(val(p, 'version'));
       return '<tr><td><b>' + esc(val(p, 'colaborador')) + '</b><br><small style="color:var(--muted)">' + esc(val(p, 'codigo')) + ' · ' + esc(val(p, 'correo')) + '</small></td>'
@@ -565,11 +570,45 @@ function renderProfTable() {
         + '<option value="PRO"' + (v === 'pro' ? ' selected' : '') + '>PRO</option>'
         + '<option value="PLUS"' + (v === 'plus' ? ' selected' : '') + '>PLUS</option></select></td>'
         + '<td>' + sw(p, 'pasarela propia', isSi(val(p, 'pasarela propia')) ? 'Sí' : 'No') + '</td>'
+        + (H['acceso moodle'] == null ? '' : '<td><select class="ver" aria-label="Acceso a Moodle" onchange="setMoodle(' + p.row + ',this)">' + moodleOpts(val(p, 'acceso moodle')) + '</select>'
+          + '<br><small data-aula="' + esc(norm(val(p, 'codigo'))) + '" style="color:var(--muted)">' + aulaTxt(p) + '</small></td>')
         + '<td>' + sw(p, 'super usuario', isSi(val(p, 'super usuario')) ? 'Sí' : 'No') + '</td>'
         + '<td style="white-space:nowrap"><button class="btn btn-o btn-sm" onclick="openProfModal(' + p.row + ')">✏️ Editar</button> '
         + '<button class="btn btn-o btn-sm" onclick="reenviarBienvenida(' + p.row + ')" title="Enviar el correo de bienvenida con su acceso">✉️ Bienvenida</button></td></tr>';
     }).join('') + '</tbody>';
-  if (!list.length) $('profTable').innerHTML += '<tr><td colspan="7" class="empty">Sin resultados</td></tr>';
+  if (!list.length) $('profTable').innerHTML += '<tr><td colspan="8" class="empty">Sin resultados</td></tr>';
+}
+/* ── Moodle: ACCESO MOODLE = Sí (entra siempre) · No (bloqueado) · vacío (según el plan) ── */
+const moodleVal = v => isSi(v) ? 'Sí' : norm(v) === 'no' ? 'No' : '';
+const moodleOpts = v => [['', 'Según su plan'], ['Sí', 'Permitido'], ['No', 'Bloqueado']]
+  .map(([k, t]) => '<option value="' + k + '"' + (moodleVal(v) === k ? ' selected' : '') + '>' + t + '</option>').join('');
+const AULA_TXT = { 'Activo': '✅ Aula activa', 'Puede activar': '🟡 Puede activarla', 'Sin acceso': '— Sin acceso', 'Bloqueado': '⛔ Sin acceso' };
+const aulaTxt = p => (AULA && AULA_TXT[AULA[norm(val(p, 'codigo'))]]) || '';
+
+/** Aplica la hoja en Moodle de una vez y muestra cómo quedó cada uno. Devuelve '' o el motivo por el que no se pudo. */
+async function aplicarAula() {
+  if (H['acceso moodle'] == null) return '';
+  let error = '';
+  try {
+    const r = await (await fetch(PORTAL_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'aulaAdmin', args: [SES.correo, SES.clave] }) })).json();
+    if (!r.ok) throw new Error(r.error);
+    AULA = r.estados || null;
+    if (!r.conectada) error = 'Moodle todavía no está conectado';
+  } catch (e) { AULA = null; error = e.message; }
+  if (D) D.profesionales.forEach(p => { const el = document.querySelector('[data-aula="' + CSS.escape(norm(val(p, 'codigo'))) + '"]'); if (el) el.textContent = aulaTxt(p); });
+  return error;
+}
+async function setMoodle(row, sel) {
+  const p = profByRow(row), prev = moodleVal(val(p, 'acceso moodle'));
+  if (sel.value === 'No' && !confirm('¿Bloquear a ' + val(p, 'colaborador') + ' en Moodle? No podrá entrar, aunque sea PRO o PLUS. Sus cursos no se borran y sus alumnos siguen entrando.')) { sel.value = prev; return; }
+  sel.disabled = true;
+  try {
+    await updateCells(row, { [H['acceso moodle']]: sel.value });
+    const err = await aplicarAula();
+    toast(err ? 'Guardado, pero aún no se aplicó en Moodle: ' + err : 'Acceso a Moodle actualizado', err ? 'err' : 'ok');
+  } catch (err) { sel.value = prev; toast(err.message, 'err'); }
+  finally { sel.disabled = false; }
 }
 const profByRow = row => D.profesionales.find(p => p.row === row);
 
@@ -593,7 +632,7 @@ async function toggleSiNo(row, key, el) {
 async function setVersion(row, sel) {
   const prev = val(profByRow(row), 'version');
   sel.disabled = true;
-  try { await updateCells(row, { [H['version']]: sel.value }); toast('Versión actualizada a ' + verLabel(sel.value), 'ok'); renderResumen(); }
+  try { await updateCells(row, { [H['version']]: sel.value }); toast('Versión actualizada a ' + verLabel(sel.value), 'ok'); renderResumen(); aplicarAula(); }
   catch (err) { sel.value = verLabel(prev) === 'Estándar' ? 'No' : verLabel(prev); toast(err.message, 'err'); }
   finally { sel.disabled = false; }
 }
@@ -601,7 +640,7 @@ async function setVersion(row, sel) {
 /* Modal de edición / creación */
 const GRUPOS = [
   ['Acceso', ['colaborador', 'correo', 'clave acceso', 'codigo', 'super usuario']],
-  ['Configuración en Koneksi', ['visible', 'version', 'pasarela propia', 'trabaja en koneksi', 'valoracion', 'ultimo_acceso']],
+  ['Configuración en Koneksi', ['visible', 'version', 'acceso moodle', 'pasarela propia', 'trabaja en koneksi', 'valoracion', 'ultimo_acceso']],
   ['Identificación y contacto', ['doc identidad', 'telefono', 'telegram_id']],
   ['Ubicación', ['ciudad', 'pais', 'direccion sede']],
   ['Perfil público', ['descripcion', 'servicios', 'horarios', 'dias', 'foto perfil']],
@@ -617,6 +656,8 @@ function fieldHtml(i, header, value, isNew) {
   let inp;
   if (SINO.includes(k)) {
     inp = '<select class="inp" id="' + id + '"><option' + (isSi(value) ? ' selected' : '') + '>Sí</option><option' + (!isSi(value) ? ' selected' : '') + '>No</option></select>';
+  } else if (k === 'acceso moodle') {
+    inp = '<select class="inp" id="' + id + '">' + moodleOpts(value) + '</select>';
   } else if (k === 'version') {
     const v = norm(value);
     inp = '<select class="inp" id="' + id + '"><option value="No"' + (v !== 'pro' && v !== 'plus' ? ' selected' : '') + '>Estándar (No)</option><option value="PRO"' + (v === 'pro' ? ' selected' : '') + '>PRO</option><option value="PLUS"' + (v === 'plus' ? ' selected' : '') + '>PLUS</option></select>';
@@ -680,11 +721,11 @@ async function saveProf() {
       const r = await api('addProfesional', cambios, !!($('pmBienv') && $('pmBienv').checked));
       toast('Profesional creado con código ' + (r.codigo || '') + (r.bienvenida ? ' · bienvenida enviada a su correo' : r.errorBienvenida ? ' · no se pudo enviar la bienvenida: ' + r.errorBienvenida : ''), r.errorBienvenida ? 'err' : 'ok');
       closeProfModal();
-      await reloadDashboard();
+      await reloadDashboard(); aplicarAula();
     } else {
       await updateCells(editRow, cambios);
       toast('Datos actualizados', 'ok'); closeProfModal();
-      renderProfTable(); renderResumen(); renderProfOptions();
+      renderProfTable(); renderResumen(); renderProfOptions(); aplicarAula();
     }
   } catch (err) { $('pmMsg').innerHTML = '<span style="color:var(--err)">' + esc(err.message) + '</span>'; }
   finally { btn.disabled = false; btn.textContent = '💾 Guardar'; }
