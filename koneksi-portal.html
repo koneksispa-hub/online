@@ -587,6 +587,20 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
 .com-row small{color:var(--text2)}
 .com-estado{font-size:.7rem;font-weight:700;padding:1px 7px;border-radius:10px}
 .com-estado.ok{background:var(--sage-lt);color:#3a6855}.com-estado.pend{background:#fff3e0;color:#8a5a0a}
+.tda-it{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:14px 0;border-bottom:1px solid var(--border);font-size:.85rem;color:var(--text2);line-height:1.5}
+.tda-it:last-of-type{border-bottom:none}
+.tda-it img{width:64px;height:64px;border-radius:8px;object-fit:cover;background:var(--bg2)}
+.tda-it b{color:var(--text);font-size:.92rem;overflow-wrap:anywhere}
+.tda-ac{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tda-ped{padding:14px 0;border-bottom:1px solid var(--border);font-size:.85rem;color:var(--text2);line-height:1.55;overflow-wrap:anywhere}
+.tda-ped b{color:var(--text)}
+.tda-dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:420px){.tda-dos{grid-template-columns:1fr}}
+.tda-fotos{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.tda-fotos div{position:relative;width:84px;height:84px}
+.tda-fotos img,.tda-fotos span{width:84px;height:84px;border-radius:8px;object-fit:cover;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:.75rem;text-align:center;padding:4px}
+.tda-fotos img{padding:0}
+.tda-fotos button{position:absolute;top:-6px;right:-6px;width:28px;height:28px;border-radius:50%;border:none;background:var(--danger);color:#fff;cursor:pointer}
 .com-empty{padding:16px;text-align:center;color:var(--text3);font-size:.82rem;background:var(--card);border-radius:10px;border:1px dashed var(--border)}
 @media(max-width:480px){.com-kpis{grid-template-columns:1fr}}
 
@@ -800,6 +814,7 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
     <button class="app-tab" onclick="showTab('inscribirme',this)">✍️ Inscribirme</button>
     <button class="app-tab" onclick="showTab('servicios',this)">🛠️ Servicios</button>
     <button class="app-tab" id="tabBtnAula" onclick="showTab('aula',this)">🎓 Aula virtual</button>
+    <button class="app-tab" id="tabBtnTienda" onclick="showTab('tienda',this)">🛍️ Mi tienda<span class="tab-badge" id="tdaBadge" hidden></span></button>
     <button class="app-tab" onclick="showTab('perfil',this)">👤 Perfil</button>
     <button class="app-tab" onclick="showTab('fotos',this)">📷 Fotos</button>
     <button class="app-tab" onclick="showTab('ingresos',this)">💰 Ingresos</button>
@@ -1357,6 +1372,12 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
       <div id="aulaCont"><div class="com-empty">Cargando…</div></div>
     </div><!-- /tabAula -->
 
+    <!-- ══ TAB: MI TIENDA (v16.7) ══ -->
+    <div class="tab-panel hidden" id="tabTienda">
+      <p class="section-title">🛍️ Mi tienda</p>
+      <div id="tdaCont"><div class="com-empty">Cargando…</div></div>
+    </div><!-- /tabTienda -->
+
     <!-- ── PERFIL TAB ──────────────────────────────────────── -->
     <div class="tab-panel hidden" id="tabPerfil">
 
@@ -1847,6 +1868,10 @@ function enterDashboard() {
     showTab('aula', document.getElementById('tabBtnAula'));
     history.replaceState(null, '', location.pathname);
   }
+  if (sp.get('tab') === 'tienda') {                  // enlace de los correos y de la página de la tienda
+    showTab('tienda', document.getElementById('tabBtnTienda'));
+    history.replaceState(null, '', location.pathname);
+  }
   clearInterval(CHAT_TIMER);
   CHAT_TIMER = setInterval(function() { if (SESSION && !document.hidden) cargarChats(true); }, 60000);
 }
@@ -1943,6 +1968,7 @@ async function responderChat() {
 function logout() {
   clearInterval(CHAT_TIMER); CHATS = []; CHAT_ID = ''; _chatBadge(0);
   IPR = null; cerrarIpr(); document.getElementById('iprMias').innerHTML = ''; document.getElementById('iprLista').innerHTML = ''; document.getElementById('iprSvcs').innerHTML = ''; IPR_SVC = null;
+  TDA = null; TDA_FORM = null; document.getElementById('tdaCont').innerHTML = ''; document.getElementById('tdaBadge').hidden = true;
   SESSION = null; SLOTS = []; MEDIA = []; SERVICES = []; SEDES = [];
   document.getElementById('loginScreen').style.display = 'flex';
   document.getElementById('dashboard').style.display   = 'none';
@@ -1966,6 +1992,7 @@ function showTab(tab, btn) {
   if (tab === 'inscribirme') loadInscribirme();
   if (tab === 'mensajes') cargarChats();
   if (tab === 'aula') cargarAula();
+  if (tab === 'tienda' && !TDA_FORM) cargarTienda();
 }
 
 function showSubTab(id, btn) {
@@ -4267,6 +4294,202 @@ function inscribirAlumno(ev) {
     if (!r) return;
     toast(r.ya ? 'Ya estaba inscrito en «' + r.curso + '»' : 'Listo: quedó inscrito en «' + r.curso + '»', 'ok', 5000);
     if (!r.ya) cargarAula();
+  });
+}
+
+// ── Mi tienda (v16.7) ────────────────────────────────────────
+let TDA = null, TDA_FORM = null, TDA_SUBE = 0;       // TDA_FORM: producto que se está editando
+const TDA_WEB = 'https://koneksiapp.com/tienda';
+function _tdaV(id) { return document.getElementById(id).value.trim(); }
+function _tdaCop(n) { return '$' + Math.round(n || 0).toLocaleString('es-CO'); }
+function _tdaCaja(t, h) { return '<div class="perfil-section"><h3>' + t + '</h3>' + h + '</div>'; }
+function _tdaP(t) { return '<p style="font-size:.85rem;color:var(--text2);line-height:1.55;margin:0 0 12px">' + t + '</p>'; }
+
+function cargarTienda() {
+  const ses = SESSION, c = document.getElementById('tdaCont');
+  if (!TDA) c.innerHTML = '<div class="com-empty">Cargando…</div>';
+  runGAS('tiendaEstado', [ses.correo, ses.clave], function(r) {
+    if (SESSION !== ses || TDA_FORM) return;
+    if (!r) { if (!TDA) c.innerHTML = '<div class="com-empty">No pudimos abrir tu tienda. <button class="btn btn-secondary btn-sm" onclick="cargarTienda()">Reintentar</button></div>'; return; }
+    TDA = r; pintarTienda();
+  });
+}
+
+function pintarTienda() {
+  const r = TDA, c = document.getElementById('tdaCont'), porEnviar = r.pedidos.filter(function(p) { return p.estado === 'Pagado'; }).length;
+  const b = document.getElementById('tdaBadge'); b.hidden = !porEnviar; b.textContent = porEnviar;
+  let h = '';
+  if (r.bloqueado) h += _tdaCaja('Tienda no disponible', _tdaP('Tu tienda no está habilitada en este momento y tus productos no se muestran. Escríbele a Koneksi para revisarlo.'));
+  else if (!r.derecho) h += _tdaCaja('Vende tus productos en Koneksi', _tdaP('La tienda está incluida en el plan <b>PLUS</b>. Escríbele a Koneksi si quieres tenerla.'));
+  else if (!r.instalada) h += _tdaCaja('Muy pronto', _tdaP('Ya tienes acceso a la tienda. La estamos terminando de instalar.'));
+  if (r.instalada && r.pedidos.length) h += _tdaPedidos(r.pedidos);
+  if (r.instalada && r.derecho) h += _tdaProductos(r);
+  c.innerHTML = h;
+}
+
+function _tdaProductos(r) {
+  const pct = (Math.round(r.comision * 1000) / 10).toLocaleString('es-CO');
+  return _tdaCaja('Mis productos', (r.visible ? '' : _tdaP('⚠️ Tu perfil está oculto en Koneksi, así que tus productos tampoco se ven. Escríbele a Koneksi para activarlo.'))
+    + (r.productos.length ? r.productos.map(function(p) {
+      const est = p.bloqueado ? 'Retirado por Koneksi' : p.estado === 'Pausado' ? 'Pausado: no se ve en la tienda' : p.disponible === 0 ? 'Agotado' : 'A la venta';
+      return '<div class="tda-it"><img src="https://lh3.googleusercontent.com/d/' + esc(p.fotos[0] || '') + '=w200" alt=""><div><b>' + esc(p.nombre) + '</b><br>' + _tdaCop(p.precio) + ' · ' + est + '<br>'
+        + (p.disponible == null ? 'Sin límite de unidades' : 'Quedan ' + p.disponible) + ' · Vendidos: ' + p.vendido
+        + '<div class="tda-ac"><button class="btn btn-secondary btn-sm" onclick="editarProducto(\'' + esc(p.id) + '\')">Editar</button>'
+        + '<button class="btn btn-secondary btn-sm" onclick="estadoProducto(this,\'' + esc(p.id) + '\',\'' + (p.estado === 'Pausado' ? 'Activo' : 'Pausado') + '\')">' + (p.estado === 'Pausado' ? 'Volver a vender' : 'Pausar') + '</button>'
+        + '<button class="btn btn-secondary btn-sm" onclick="estadoProducto(this,\'' + esc(p.id) + '\',\'Eliminado\')">Eliminar</button></div></div></div>';
+    }).join('') : _tdaP('Todavía no tienes productos. Agrega el primero: en unos dos minutos aparece en la tienda.'))
+    + '<div class="tda-ac" style="margin-top:14px"><button class="btn btn-primary btn-sm" onclick="editarProducto(\'\')">➕ Agregar producto</button>'
+    + '<button class="btn btn-secondary btn-sm" onclick="copiarTienda()">🔗 Copiar enlace de mi tienda</button><button class="btn btn-secondary btn-sm" onclick="cargarTienda()">🔄 Actualizar</button></div>'
+    + '<small class="com-help">De cada venta, Koneksi descuenta ' + pct + ' % sobre los productos, más IVA de esa comisión. El envío es todo para ti. Koneksi te transfiere después de la entrega y del plazo de retracto del comprador (5 días hábiles).</small>');
+}
+
+function _tdaPedidos(L) {
+  const EST = { 'Pagado': '📦 Por enviar', 'Enviado': '🚚 Enviado', 'Entregado': '✅ Entregado', 'Por devolver': '↩️ Cancelado: Koneksi devolverá el dinero', 'Devuelto': '↩️ Dinero devuelto' };
+  const orden = { 'Pagado': 0, 'Enviado': 1 }, S = L.slice().sort(function(a, b) { return (a.estado in orden ? orden[a.estado] : 2) - (b.estado in orden ? orden[b.estado] : 2); });
+  return _tdaCaja('Mis pedidos', S.map(function(q) {
+    const id = esc(q.id), activo = q.estado === 'Pagado' || q.estado === 'Enviado';
+    return '<div class="tda-ped"><b>' + (EST[q.estado] || esc(q.estado)) + '</b> · ' + id + ' · ' + esc(q.fecha) + '<br><b>' + esc(q.productos) + '</b><br>'
+      + (activo ? 'Enviar a: ' + esc(q.comprador) + (q.documento ? ' (doc. ' + esc(q.documento) + ')' : '') + ', ' + esc(q.direccion) + ', ' + esc(q.ciudad) + ', ' + esc(q.departamento) + '. Tel. ' + esc(q.telefono) + (q.notas ? '<br>Notas: ' + esc(q.notas) : '') + '<br>' : 'Comprador: ' + esc(q.comprador) + ', ' + esc(q.ciudad) + '<br>')
+      + (q.transportadora ? esc(q.transportadora) + (q.guia ? ', guía ' + esc(q.guia) : '') + (q.enviado ? ', enviado el ' + esc(q.enviado) : '') + '<br>' : '')
+      + (/devolver|Devuelto/.test(q.estado) ? '' : 'Productos ' + _tdaCop(q.subtotal) + ' + envío ' + _tdaCop(q.envio) + ' − comisión e IVA ' + _tdaCop(q.comision + q.iva) + ' = <b>recibes ' + _tdaCop(q.neto) + '</b>' + (q.transferido ? ' · transferido el ' + esc(q.transferido) : ''))
+      + (activo ? '<div class="tda-ac"><button class="btn btn-' + (q.estado === 'Pagado' ? 'primary' : 'secondary') + ' btn-sm" onclick="tdaMostrar(\'env-' + id + '\')">' + (q.estado === 'Pagado' ? 'Ya lo envié' : 'Corregir guía') + '</button>'
+        + (q.estado === 'Enviado' ? '<button class="btn btn-primary btn-sm" onclick="accionPedido(this,\'' + id + '\',\'entregado\')">Ya lo recibieron</button>' : '<button class="btn btn-secondary btn-sm" onclick="tdaMostrar(\'can-' + id + '\')">No puedo enviarlo</button>') + '</div>'
+        + '<form id="env-' + id + '" hidden style="margin-top:10px" onsubmit="event.preventDefault();accionPedido(this.querySelector(\'button\'),\'' + id + '\',\'enviar\',{transportadora:this.t.value,guia:this.g.value})"><div class="tda-dos"><div class="field"><label>Transportadora<input name="t" maxlength="60" required placeholder="O escribe Entrega propia" value="' + esc(q.transportadora) + '"></label></div><div class="field"><label>Número de guía<input name="g" maxlength="60" value="' + esc(q.guia) + '"></label></div></div><button class="btn btn-primary btn-sm">Guardar y avisar al comprador</button></form>'
+        + '<form id="can-' + id + '" hidden style="margin-top:10px" onsubmit="event.preventDefault();accionPedido(this.querySelector(\'button\'),\'' + id + '\',\'cancelar\',{motivo:this.m.value})"><div class="field"><label>¿Por qué no puedes enviarlo?<input name="m" maxlength="200" minlength="5" required></label><small>Koneksi le devolverá el dinero al comprador. Si se te agotó, corrige también las unidades del producto.</small></div><button class="btn btn-danger btn-sm">Cancelar este pedido</button></form>' : '')
+      + '</div>';
+  }).join(''));
+}
+function tdaMostrar(id) { const f = document.getElementById(id); f.hidden = !f.hidden; if (!f.hidden) f.querySelector('input').focus(); }
+function accionPedido(btn, id, accion, d) {
+  btn.disabled = true;
+  runGAS('tiendaPedido', [SESSION.correo, SESSION.clave, id, accion, d || {}], function(r) {
+    btn.disabled = false;
+    if (!r) return;
+    TDA.pedidos = TDA.pedidos.map(function(q) { return q.id === id ? r.pedido : q; });
+    toast(accion === 'cancelar' ? 'Pedido cancelado. Koneksi hará la devolución.' : 'Guardado. Le avisamos al comprador por correo.', 'ok', 5000);
+    pintarTienda();
+  });
+}
+function estadoProducto(btn, id, estado) {
+  if (estado === 'Eliminado' && !confirm('¿Eliminar este producto de tu tienda? Los pedidos que ya te hicieron siguen igual.')) return;
+  btn.disabled = true;
+  runGAS('tiendaProducto', [SESSION.correo, SESSION.clave, id, estado], function(r) {
+    btn.disabled = false;
+    if (!r) return;
+    if (estado === 'Eliminado') TDA.productos = TDA.productos.filter(function(p) { return p.id !== id; });
+    else TDA.productos.find(function(p) { return p.id === id; }).estado = estado;
+    pintarTienda();
+  });
+}
+function copiarTienda() {
+  const u = TDA_WEB + '?prof=' + encodeURIComponent(TDA.codigo);
+  navigator.clipboard.writeText(u).then(function() { toast('Enlace copiado', 'ok'); }, function() { prompt('Copia este enlace:', u); });
+}
+
+function editarProducto(id) {
+  const p = TDA.productos.find(function(x) { return x.id === id; });
+  const f = TDA_FORM = p ? JSON.parse(JSON.stringify(p)) : { id: '', nombre: '', categoria: '', descripcion: '', precio: '', disponible: 1, opciones: '', envioLocal: null, envioNacional: null, envioUnidad: false, dias: 3, registro: '', fotos: [], video: '' };
+  const v = function(x) { return x == null ? '' : esc(x); }, num = ' type="number" inputmode="numeric" min="0" step="1"';
+  document.getElementById('tdaCont').innerHTML = _tdaCaja(p ? 'Editar producto' : 'Nuevo producto', '<form onsubmit="guardarProducto(event)">'
+    + '<div class="field"><label for="tdaNom">Nombre</label><input id="tdaNom" maxlength="90" required value="' + v(f.nombre) + '"></div>'
+    + '<div class="field"><label>Fotos y video</label><div class="tda-fotos" id="tdaFotos"></div>'
+    + '<div class="tda-ac"><label class="btn btn-secondary btn-sm">📷 Agregar fotos<input type="file" id="tdaInF" accept="image/*" multiple style="display:none" onchange="subirFotosTda(this)"></label>'
+    + '<label class="btn btn-secondary btn-sm">🎬 Agregar video<input type="file" id="tdaInV" accept="video/*" style="display:none" onchange="subirVideoTda(this)"></label></div>'
+    + '<small id="tdaProg">Hasta ' + TDA.fotosMax + ' fotos y un video de máximo 100 MB. La primera foto es la portada.</small></div>'
+    + '<div class="tda-dos"><div class="field"><label for="tdaPre">Precio</label><input id="tdaPre"' + num + ' required value="' + v(f.precio) + '" oninput="calcTda()"></div>'
+    + '<div class="field"><label for="tdaInv">Unidades disponibles</label><input id="tdaInv"' + num + ' value="' + v(f.disponible) + '"><small>Vacío = sin límite (lo haces por encargo)</small></div></div>'
+    + '<small class="com-help" id="tdaCalc" style="margin:-8px 0 14px"></small>'
+    + '<div class="field"><label for="tdaCat">Categoría</label><select id="tdaCat" required><option value="">Selecciona</option>' + TDA.categorias.map(function(c) { return '<option' + (c === f.categoria ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></div>'
+    + '<div class="field"><label for="tdaDes">Descripción</label><textarea id="tdaDes" maxlength="1500" required placeholder="Qué es, contenido o medidas, cómo se usa y precauciones">' + v(f.descripcion) + '</textarea></div>'
+    + '<div class="field"><label for="tdaOpc">Opciones para elegir (si aplica)</label><input id="tdaOpc" maxlength="300" value="' + v(f.opciones) + '" placeholder="Lavanda, Coco, Eucalipto"><small>Aroma, color o talla, separados por coma. Todas con el mismo precio.</small></div>'
+    + '<div class="tda-dos"><div class="field"><label for="tdaEL">Envío en ' + (TDA.ciudad ? esc(TDA.ciudad) : 'tu ciudad') + '</label><input id="tdaEL"' + num + ' value="' + v(f.envioLocal) + '"></div>'
+    + '<div class="field"><label for="tdaEN">Envío al resto del país</label><input id="tdaEN"' + num + ' value="' + v(f.envioNacional) + '"></div></div>'
+    + '<small class="com-help" style="margin:-8px 0 14px">0 = envío gratis. Vacío = no envías allá.</small>'
+    + '<div class="tda-dos"><div class="field"><label for="tdaEU">El envío se cobra</label><select id="tdaEU"><option value="">Una vez por pedido</option><option value="1"' + (f.envioUnidad ? ' selected' : '') + '>Por cada unidad</option></select></div>'
+    + '<div class="field"><label for="tdaDia">Días hábiles para despachar</label><input id="tdaDia" type="number" min="1" max="20" required value="' + v(f.dias) + '"></div></div>'
+    + '<div class="field"><label for="tdaReg">Registro o notificación INVIMA (si aplica)</label><input id="tdaReg" maxlength="60" value="' + v(f.registro) + '"><small>Lo necesitan cosméticos, alimentos, suplementos y medicamentos.</small></div>'
+    + '<label style="display:flex;gap:8px;align-items:flex-start;font-size:.8rem;margin-bottom:14px;cursor:pointer"><input type="checkbox" id="tdaDec" required style="width:18px;height:18px;flex-shrink:0"><span>Puedo vender este producto legalmente, tiene los permisos que exige la ley y respondo por su calidad, garantía y envío.</span></label>'
+    + '<div class="tda-ac"><button class="btn btn-primary" id="tdaBtn">' + (p ? 'Guardar cambios' : 'Publicar producto') + '</button><button type="button" class="btn btn-secondary" onclick="cerrarProducto()">Cancelar</button></div></form>');
+  pintarFotosTda(); calcTda(); window.scrollTo(0, 0);
+}
+function cerrarProducto() { TDA_FORM = null; pintarTienda(); }
+function calcTda() {
+  const n = Number(_tdaV('tdaPre')) || 0, com = Math.round(n * TDA.comision), iva = Math.round(com * TDA.iva);
+  document.getElementById('tdaCalc').textContent = n > 0 ? 'Por cada unidad recibes ' + _tdaCop(n - com - iva) + ', más el envío.' : '';
+}
+function pintarFotosTda() {
+  const f = TDA_FORM;
+  document.getElementById('tdaFotos').innerHTML = f.fotos.map(function(id, i) { return '<div><img src="https://lh3.googleusercontent.com/d/' + esc(id) + '=w200" alt="Foto ' + (i + 1) + '"><button type="button" aria-label="Quitar foto ' + (i + 1) + '" onclick="TDA_FORM.fotos.splice(' + i + ',1);pintarFotosTda()">✕</button></div>'; }).join('')
+    + (f.video ? '<div><span>🎬 Video listo</span><button type="button" aria-label="Quitar video" onclick="TDA_FORM.video=\'\';pintarFotosTda()">✕</button></div>' : '');
+}
+/* Reduce la foto a 1400 px: sube rápido con datos del celular y carga rápido en la tienda */
+function _achicarFoto(file) {
+  return new Promise(function(ok, mal) {
+    const im = new Image(), u = URL.createObjectURL(file);
+    im.onload = function() {
+      const k = Math.min(1, 1400 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u);
+      c.toBlob(function(b) { b ? ok(b) : mal(new Error('No pudimos leer la foto ' + file.name)); }, 'image/jpeg', .86);
+    };
+    im.onerror = function() { URL.revokeObjectURL(u); mal(new Error('No pudimos leer la foto ' + file.name + '. Usa JPG o PNG.')); };
+    im.src = u;
+  });
+}
+function _tdaGAS(fn, args) { return _chatGAS(fn, [SESSION.correo, SESSION.clave].concat(args)).then(function(r) { if (!r.ok) throw new Error(r.error); return r; }); }
+async function _subirTda(blob, nombre, avance) {
+  const s = await _tdaGAS('tiendaSubir', [nombre, blob.type, blob.size]);
+  for (let o = 0; o < blob.size; o += s.parte) {
+    avance(Math.round(o / blob.size * 100));
+    const b64 = await new Promise(function(ok, mal) { const l = new FileReader(); l.onload = function() { ok(l.result.split(',')[1]); }; l.onerror = mal; l.readAsDataURL(blob.slice(o, o + s.parte)); });
+    const r = await _tdaGAS('videoParte', [s.uploadId, o, b64]);
+    if (r.listo) return r.video.id;
+  }
+  throw new Error('La subida no terminó. Inténtalo de nuevo.');
+}
+async function _conSubida(input, fn) {
+  const f = TDA_FORM, P = document.getElementById('tdaProg'), antes = P.textContent, archivos = Array.from(input.files);
+  input.value = ''; TDA_SUBE++; document.getElementById('tdaBtn').disabled = true;
+  try { await fn(archivos, f, function(t) { P.textContent = t; }); } catch (e) { toast(e.message || 'No se pudo subir', 'err', 6000); }
+  TDA_SUBE--;
+  if (TDA_FORM !== f) return;
+  P.textContent = antes; pintarFotosTda();
+  if (!TDA_SUBE) document.getElementById('tdaBtn').disabled = false;
+}
+function subirFotosTda(input) {
+  return _conSubida(input, async function(L, f, decir) {
+    const caben = TDA.fotosMax - f.fotos.length;
+    if (L.length > caben) toast('Máximo ' + TDA.fotosMax + ' fotos por producto', 'info');
+    L = L.slice(0, Math.max(0, caben));
+    for (let i = 0; i < L.length; i++) {
+      decir('Subiendo foto ' + (i + 1) + ' de ' + L.length + '…');
+      f.fotos.push(await _subirTda(await _achicarFoto(L[i]), 'producto.jpg', function() {}));
+      if (TDA_FORM === f) pintarFotosTda();
+    }
+  });
+}
+function subirVideoTda(input) {
+  return _conSubida(input, async function(L, f, decir) {
+    if (!L[0]) return;
+    if (L[0].size > 100 * 1048576) throw new Error('El video debe pesar máximo 100 MB');
+    f.video = await _subirTda(L[0], L[0].name, function(p) { decir('Subiendo video: ' + p + ' %…'); });
+    toast('Video subido. Google puede tardar unos minutos en dejarlo listo para verse.', 'ok', 6000);
+  });
+}
+function guardarProducto(ev) {
+  ev.preventDefault();
+  const f = TDA_FORM, b = document.getElementById('tdaBtn');
+  if (!f.fotos.length) { toast('Agrega al menos una foto', 'err'); return; }
+  if (!_tdaV('tdaEL') && !_tdaV('tdaEN')) { toast('Escribe al menos un costo de envío (0 = gratis)', 'err'); return; }
+  const d = { id: f.id, nombre: _tdaV('tdaNom'), categoria: _tdaV('tdaCat'), descripcion: _tdaV('tdaDes'), precio: _tdaV('tdaPre'), disponible: _tdaV('tdaInv'), opciones: _tdaV('tdaOpc'), envioLocal: _tdaV('tdaEL'), envioNacional: _tdaV('tdaEN'),
+    envioUnidad: !!_tdaV('tdaEU'), dias: _tdaV('tdaDia'), registro: _tdaV('tdaReg'), fotos: f.fotos, video: f.video, declara: document.getElementById('tdaDec').checked };
+  b.disabled = true; b.textContent = 'Guardando…';
+  runGAS('tiendaGuardar', [SESSION.correo, SESSION.clave, d], function(r) {
+    if (TDA_FORM !== f) return;
+    if (!r) { b.disabled = false; b.textContent = f.id ? 'Guardar cambios' : 'Publicar producto'; return; }
+    toast('Guardado. En unos dos minutos se ve en la tienda.', 'ok', 5000);
+    TDA_FORM = null; TDA = null; cargarTienda(); window.scrollTo(0, 0);
   });
 }
 

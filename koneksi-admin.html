@@ -249,6 +249,7 @@ select.ver{padding:5px 8px;border-radius:8px;border:1.5px solid var(--border);ba
       <button class="tab" data-v="profesionales">👥 Profesionales</button>
       <button class="tab" data-v="informe">💰 Informe de ingresos</button>
       <button class="tab" data-v="comisiones">🤝 Comisiones del mes</button>
+      <button class="tab" data-v="tienda">🛍️ Tienda <span class="pend-badge" id="tdaBadge" hidden></span></button>
       <button class="tab" data-v="pendientes">💬 Sin responder <span class="pend-badge" id="pendBadge" hidden></span></button>
       <button class="tab" data-v="valoraciones">⭐ Valoraciones</button>
       <button class="tab" data-v="config">⚙️ Configuración</button>
@@ -278,7 +279,7 @@ select.ver{padding:5px 8px;border-radius:8px;border:1.5px solid var(--border);ba
     <!-- PROFESIONALES -->
     <section class="view" id="v-profesionales" hidden>
       <div class="sec-h">
-        <div><h2>Profesionales</h2><p>Activa o desactiva su visibilidad en la página principal, cambia la versión, decide quién entra a Moodle y edita sus datos.</p></div>
+        <div><h2>Profesionales</h2><p>Activa o desactiva su visibilidad en la página principal, cambia la versión, decide quién entra a Moodle y quién vende en la tienda, y edita sus datos.</p></div>
         <button class="btn btn-p" onclick="openProfModal(null)">➕ Nuevo profesional</button>
       </div>
       <div class="toolbar"><input class="inp" id="profSearch" placeholder="Buscar por nombre, correo, código o ciudad…" style="max-width:360px"></div>
@@ -328,6 +329,15 @@ select.ver{padding:5px 8px;border-radius:8px;border:1.5px solid var(--border);ba
       <div id="comArea"><p class="empty">Elige un mes y presiona <b>Generar</b>.</p></div>
     </section>
 
+    <!-- TIENDA -->
+    <section class="view" id="v-tienda" hidden>
+      <div class="sec-h">
+        <div><h2>Tienda virtual</h2><p>Ventas de productos, pagos a los profesionales y devoluciones. Estas ventas no están en el informe de ingresos.</p></div>
+        <button class="btn btn-o btn-sm" onclick="loadTienda()">🔄 Actualizar</button>
+      </div>
+      <div id="tdaArea"><p class="empty">Cargando…</p></div>
+    </section>
+
     <!-- MENSAJES SIN RESPONDER (v6) -->
     <section class="view" id="v-pendientes" hidden>
       <div class="sec-h">
@@ -353,6 +363,7 @@ select.ver{padding:5px 8px;border-radius:8px;border:1.5px solid var(--border);ba
           <h3 style="font-family:var(--fd);font-size:1.35rem;margin-bottom:12px">Comisiones e IVA</h3>
           <div class="field"><label>Comisión general (servicios)</label><div class="pct-inp"><input class="inp" type="number" step="0.1" min="0" max="100" id="cfgGen"><b>%</b></div></div>
           <div class="field"><label>Comisión talleres / eventos grupales</label><div class="pct-inp"><input class="inp" type="number" step="0.1" min="0" max="100" id="cfgTal"><b>%</b></div></div>
+          <div class="field"><label for="cfgTda">Comisión tienda virtual (productos, sin el envío)</label><div class="pct-inp"><input class="inp" type="number" step="0.1" min="0" max="50" id="cfgTda" placeholder="Cargando…" disabled><b>%</b></div><small id="cfgTdaMsg" style="color:var(--muted)"></small></div>
           <div class="field"><label>IVA (se aplica sobre la comisión)</label><div class="pct-inp"><input class="inp" type="number" step="0.1" min="0" max="100" id="cfgIva"><b>%</b></div></div>
           <div class="example" id="cfgEjemplo"></div>
           <button class="btn btn-p" style="margin-top:12px" onclick="saveCfg()">💾 Guardar porcentajes</button>
@@ -477,7 +488,7 @@ $('loginForm').addEventListener('submit', async e => {
 });
 function logout() {
   try { sessionStorage.removeItem('kx_admin'); } catch (_) {}
-  SES = null; D = null; AULA = null; REP = null; COMM = null; PEND = null; SOLI = null; closeSol();
+  SES = null; D = null; AULA = null; TDA = null; REP = null; COMM = null; PEND = null; SOLI = null; closeSol();
   $('app').hidden = true; $('login').hidden = false; $('lgClave').value = ''; $('lgClave').type = 'password'; $('lgEye').querySelector('.eye-on').hidden = false; $('lgEye').querySelector('.eye-off').hidden = true;
 }
 (function restore() {
@@ -493,6 +504,7 @@ function showView(v) {
   if (v === 'profesionales' && !AULA) aplicarAula();
   if (v === 'comisiones' && !COMM) loadComMes();
   if (v === 'pendientes' && !PEND) loadPendientes();
+  if ((v === 'tienda' || v === 'config') && !TDA) loadTienda();
   if (v === 'solicitudes' && !SOLI) loadSolicitudes();
 }
 
@@ -514,6 +526,69 @@ async function startApp() {
   }
 }
 const val = (p, key) => { const i = H[norm(key)]; return i == null ? '' : (p.values[i] || ''); };
+
+/* ═════════════ TIENDA ═════════════ */
+let TDA = null;
+async function portalApi(action, ...args) {
+  const r = await (await fetch(PORTAL_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, args: [SES.correo, SES.clave, ...args] }) })).json();
+  if (!r.ok) throw new Error(/desconocida/.test(r.error) ? 'Falta instalar el script del portal v16.7' : r.error);
+  return r;
+}
+async function loadTienda() {
+  if (!TDA) $('tdaArea').innerHTML = '<div class="loading"><div class="spin"></div>Cargando…</div>';
+  try { TDA = await portalApi('tiendaAdmin'); renderTienda(); renderCfgTienda(); }
+  catch (e) { TDA = null; $('tdaArea').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; renderCfgTienda(e.message); }
+}
+/* El porcentaje de la tienda lo guarda el script del portal, en COMISION TIENDA de LISTAS */
+function renderCfgTienda(error) {
+  $('cfgTda').disabled = !TDA; $('cfgTda').placeholder = '';
+  $('cfgTda').value = TDA ? +(TDA.comision * 100).toFixed(2) : '';
+  $('cfgTdaMsg').textContent = error || '';
+  updEjemplo();
+}
+function renderTienda() {
+  if (!TDA.instalada) { $('tdaArea').innerHTML = '<div class="card pad">Falta ejecutar una vez la función <b>instalarTienda</b> en el script del portal.</div>'; return; }
+  const Q = TDA.pedidos, mes = new Date().toLocaleDateString('es-CO', { timeZone: 'America/Bogota', month: '2-digit', year: 'numeric' }), validos = Q.filter(q => !/evol/.test(q.estado) && q.fecha.slice(3) === mes);
+  const suma = (L, k) => L.reduce((s, q) => s + q[k], 0), devolver = Q.filter(q => q.estado === 'Por devolver'), porEnviar = Q.filter(q => q.estado === 'Pagado');
+  $('tdaBadge').hidden = !devolver.length; $('tdaBadge').textContent = devolver.length;
+  const kp = (l, v, s) => '<div class="card kpi"><div class="l">' + l + '</div><div class="v">' + v + '</div><div class="s">' + s + '</div></div>', h3 = t => '<h3 style="font-family:var(--fd);font-size:1.4rem;margin:22px 0 10px">' + t + '</h3>';
+  const tabla = (th, tr) => '<div class="card tbl-wrap"><table class="t"><thead><tr>' + th.map(t => '<th' + (t[0] === '$' ? ' class="r">' + t.slice(1) : '>' + t) + '</th>').join('') + '</tr></thead><tbody>' + tr.join('') + '</tbody></table></div>';
+  let h = '<div class="kpis">' + kp('Vendido este mes', cop(suma(validos, 'subtotal')), validos.length + ' paquetes, sin contar envíos') + kp('Comisión del mes', cop(suma(validos, 'comision')), 'más ' + cop(suma(validos, 'iva')) + ' de IVA') + kp('Por enviar', porEnviar.length, 'los despacha cada profesional') + kp('Por devolver', devolver.length, cop(suma(devolver, 'total'))) + '</div>';
+
+  if (devolver.length) h += h3('Devoluciones por hacer') + tabla(['Pedido', 'Comprador', 'Productos', 'Motivo', 'Transacción en Wompi', '$Valor', ''], devolver.map(q => '<tr><td>' + esc(q.id) + '</td><td>' + esc(q.comprador) + '<br><small>' + esc(q.correo) + ' · ' + esc(q.telefono) + '</small></td><td>' + esc(q.productos) + '</td><td>' + esc(q.motivo) + '</td><td>' + esc(q.transaccion) + '</td><td class="r">' + cop(q.total) + '</td><td><button class="btn btn-p btn-sm" onclick="tdaEstado(this,\'' + esc(q.id) + '\',\'Devuelto\')">Ya lo devolví</button></td></tr>'));
+
+  // Por transferir: entregado, sin transferir y fuera del plazo de retracto
+  const listo = Q.filter(q => q.estado === 'Entregado' && !q.transferido && !q.enRetracto), espera = Q.filter(q => q.estado === 'Entregado' && !q.transferido && q.enRetracto), G = {};
+  listo.forEach(q => (G[q.codigo] = G[q.codigo] || []).push(q));
+  h += h3('Por transferir a los profesionales') + (listo.length ? tabla(['Profesional', 'Cuenta', 'Pedidos', '$A transferir', ''], Object.keys(G).map(c => '<tr><td>' + esc(G[c][0].profesional) + '</td><td>' + (esc(TDA.bancos[c]) || '<span style="color:var(--muted)">No está en Contratos</span>') + '</td><td>' + G[c].map(q => esc(q.id)).join('<br>') + '</td><td class="r"><b>' + cop(suma(G[c], 'neto')) + '</b></td><td><button class="btn btn-p btn-sm" onclick="tdaTransferido(this,\'' + esc(c) + '\')">Ya transferí</button></td></tr>')) : '<div class="card pad">No hay pagos listos para transferir.</div>')
+    + (espera.length ? '<p style="font-size:.84rem;color:var(--text-mid);margin-top:8px">En espera: ' + cop(suma(espera, 'neto')) + ' de ' + espera.length + (espera.length === 1 ? ' paquete entregado' : ' paquetes entregados') + '. Se pueden transferir cuando pase el plazo de retracto del comprador (5 días hábiles).</p>' : '');
+
+  h += h3('Todos los pedidos') + (Q.length ? tabla(['Fecha', 'Pedido', 'Profesional', 'Comprador', 'Productos', 'Estado', '$Productos', '$Envío', '$Comisión', '$IVA', '$Profesional', ''], Q.map(q => '<tr><td>' + esc(q.fecha) + '</td><td>' + esc(q.id) + '</td><td>' + esc(q.profesional) + '</td><td>' + esc(q.comprador) + '<br><small>' + esc(q.ciudad) + '</small></td><td>' + esc(q.productos) + '</td><td>' + esc(q.estado)
+    + '<br><small>' + (q.transferido ? 'Transferido el ' + esc(q.transferido) : q.enRetracto ? 'Retracto hasta el ' + esc(q.retracto) : q.estado === 'Enviado' ? esc(q.transportadora + (q.guia ? ' · ' + q.guia : '')) : '') + '</small></td><td class="r">' + cop(q.subtotal) + '</td><td class="r">' + cop(q.envio) + '</td><td class="r">' + cop(q.comision) + '</td><td class="r">' + cop(q.iva) + '</td><td class="r">' + cop(q.neto) + '</td><td>'
+    + (/^(Pagado|Enviado|Entregado)$/.test(q.estado) && !q.transferido ? '<button class="btn btn-o btn-sm" onclick="tdaEstado(this,\'' + esc(q.id) + '\',\'Por devolver\')">Devolver</button>' : '') + '</td></tr>')) : '<div class="card pad">Todavía no hay ventas.</div>');
+
+  h += h3('Productos') + (TDA.productos.length ? tabla(['', 'Producto', 'Profesional', '$Precio', 'Quedan', 'Vendidos', 'Permitido'], TDA.productos.map(p => '<tr><td><img src="https://lh3.googleusercontent.com/d/' + esc(p.fotos[0] || '') + '=w100" alt="" width="44" height="44" style="object-fit:cover;border-radius:8px;display:block"></td><td><a href="https://koneksiapp.com/tienda?p=' + encodeURIComponent(p.id) + '" target="_blank" rel="noopener">' + esc(p.nombre) + '</a><br><small>' + esc(p.categoria) + (p.registro ? ' · ' + esc(p.registro) : '') + (p.estado === 'Pausado' ? ' · pausado' : '') + '</small></td><td>' + esc(p.profesional) + '</td><td class="r">' + cop(p.precio) + '</td><td>' + (p.disponible == null ? 'Sin límite' : p.disponible) + '</td><td>' + p.vendido
+    + '</td><td><label class="sw"><input type="checkbox"' + (p.bloqueado ? '' : ' checked') + ' aria-label="Permitir ' + esc(p.nombre) + '" onchange="tdaBloquear(this,\'' + esc(p.id) + '\')"><span></span></label></td></tr>')) : '<div class="card pad">Ningún profesional ha publicado productos.</div>');
+
+  h += '<p style="font-size:.84rem;color:var(--text-mid);margin-top:18px">Comisión de la tienda: <b>' + pctTxt(TDA.comision) + '</b> sobre el valor de los productos, sin el envío, más IVA de ' + pctTxt(TDA.iva) + ' sobre la comisión. Se cambia en <b>Configuración</b> y se aplica a los pedidos nuevos.</p>';
+  $('tdaArea').innerHTML = h;
+}
+async function tdaAccion(el, accion, d, msg) {
+  el.disabled = true;
+  try { await portalApi('tiendaAdminAccion', accion, d); toast(msg, 'ok'); await loadTienda(); return true; }
+  catch (e) { el.disabled = false; toast(e.message, 'err'); return false; }
+}
+function tdaEstado(el, id, estado) {
+  let motivo = '';
+  if (estado === 'Devuelto') { if (!confirm('¿Ya devolviste el dinero de ' + id + '? Le avisaremos al comprador.')) return; }
+  else { motivo = prompt('¿Por qué se devuelve el dinero de ' + id + '? (retracto, no llegó, producto dañado…)'); if (!motivo) return; }
+  tdaAccion(el, 'estado', { paquete: id, estado, motivo }, estado === 'Devuelto' ? 'Devolución registrada' : 'Quedó en «Devoluciones por hacer»');
+}
+function tdaTransferido(el, cod) {
+  const L = TDA.pedidos.filter(q => q.codigo === cod && q.estado === 'Entregado' && !q.transferido && !q.enRetracto), t = L.reduce((s, q) => s + q.neto, 0);
+  if (confirm('¿Ya le transferiste ' + cop(t) + ' a ' + L[0].profesional + '? Le avisaremos por correo.')) tdaAccion(el, 'transferido', { paquetes: L.map(q => q.id) }, 'Transferencia registrada');
+}
+async function tdaBloquear(el, id) { if (!await tdaAccion(el, 'bloquear', { id, si: !el.checked }, el.checked ? 'Producto permitido' : 'Producto retirado de la tienda')) el.checked = !el.checked; }
 
 /* ═════════════ RESUMEN ═════════════ */
 async function renderResumen() {
@@ -559,7 +634,7 @@ function renderProfTable() {
   const list = D.profesionales.filter(p => !q || norm(['colaborador', 'correo', 'codigo', 'ciudad'].map(k => val(p, k)).join(' ')).includes(q));
   const sw = (p, key, label) => H[norm(key)] == null ? '' :
     '<label class="sw-lbl"><span class="sw"><input type="checkbox" ' + (isSi(val(p, key)) ? 'checked' : '') + ' onchange="toggleSiNo(' + p.row + ',\'' + key + '\',this)"><span></span></span>' + label + '</label>';
-  $('profTable').innerHTML = '<thead><tr><th>Profesional</th><th>Ciudad</th><th>Visible en la web</th><th>Versión</th><th>Pasarela propia</th>' + (H['acceso moodle'] == null ? '' : '<th>Moodle</th>') + '<th>Super usuario</th><th></th></tr></thead><tbody>'
+  $('profTable').innerHTML = '<thead><tr><th>Profesional</th><th>Ciudad</th><th>Visible en la web</th><th>Versión</th><th>Pasarela propia</th>' + (H['acceso moodle'] == null ? '' : '<th>Moodle</th>') + (H['acceso tienda'] == null ? '' : '<th>Tienda</th>') + '<th>Super usuario</th><th></th></tr></thead><tbody>'
     + list.map(p => {
       const v = norm(val(p, 'version'));
       return '<tr><td><b>' + esc(val(p, 'colaborador')) + '</b><br><small style="color:var(--muted)">' + esc(val(p, 'codigo')) + ' · ' + esc(val(p, 'correo')) + '</small></td>'
@@ -572,11 +647,13 @@ function renderProfTable() {
         + '<td>' + sw(p, 'pasarela propia', isSi(val(p, 'pasarela propia')) ? 'Sí' : 'No') + '</td>'
         + (H['acceso moodle'] == null ? '' : '<td><select class="ver" aria-label="Acceso a Moodle" onchange="setMoodle(' + p.row + ',this)">' + moodleOpts(val(p, 'acceso moodle')) + '</select>'
           + '<br><small data-aula="' + esc(norm(val(p, 'codigo'))) + '" style="color:var(--muted)">' + aulaTxt(p) + '</small></td>')
+        + (H['acceso tienda'] == null ? '' : '<td><select class="ver" aria-label="Acceso a la tienda" onchange="setTienda(' + p.row + ',this)">' + moodleOpts(val(p, 'acceso tienda')) + '</select>'
+          + '<br><small style="color:var(--muted)">' + (vendeEnTienda(p) ? '✅ Puede vender' : '— Sin tienda') + '</small></td>')
         + '<td>' + sw(p, 'super usuario', isSi(val(p, 'super usuario')) ? 'Sí' : 'No') + '</td>'
         + '<td style="white-space:nowrap"><button class="btn btn-o btn-sm" onclick="openProfModal(' + p.row + ')">✏️ Editar</button> '
         + '<button class="btn btn-o btn-sm" onclick="reenviarBienvenida(' + p.row + ')" title="Enviar el correo de bienvenida con su acceso">✉️ Bienvenida</button></td></tr>';
     }).join('') + '</tbody>';
-  if (!list.length) $('profTable').innerHTML += '<tr><td colspan="8" class="empty">Sin resultados</td></tr>';
+  if (!list.length) $('profTable').innerHTML += '<tr><td colspan="9" class="empty">Sin resultados</td></tr>';
 }
 /* ── Moodle: ACCESO MOODLE = Sí (entra siempre) · No (bloqueado) · vacío (según el plan) ── */
 const moodleVal = v => isSi(v) ? 'Sí' : norm(v) === 'no' ? 'No' : '';
@@ -584,6 +661,17 @@ const moodleOpts = v => [['', 'Según su plan'], ['Sí', 'Permitido'], ['No', 'B
   .map(([k, t]) => '<option value="' + k + '"' + (moodleVal(v) === k ? ' selected' : '') + '>' + t + '</option>').join('');
 const AULA_TXT = { 'Activo': '✅ Aula activa', 'Puede activar': '🟡 Puede activarla', 'Sin acceso': '— Sin acceso', 'Bloqueado': '⛔ Sin acceso' };
 const aulaTxt = p => (AULA && AULA_TXT[AULA[norm(val(p, 'codigo'))]]) || '';
+
+/* ── Tienda: ACCESO TIENDA = Sí (vende siempre) · No (bloqueado) · vacío (solo PLUS) ── */
+const vendeEnTienda = p => { const a = moodleVal(val(p, 'acceso tienda')); return a === 'Sí' || (a === '' && norm(val(p, 'version')) === 'plus'); };
+async function setTienda(row, sel) {
+  const p = profByRow(row), prev = moodleVal(val(p, 'acceso tienda'));
+  if (sel.value === 'No' && !confirm('¿Bloquear la tienda de ' + val(p, 'colaborador') + '? Sus productos dejan de verse, aunque sea PLUS. Lo que ya vendió lo puede terminar de enviar.')) { sel.value = prev; return; }
+  sel.disabled = true;
+  try { await updateCells(row, { [H['acceso tienda']]: sel.value }); toast('Acceso a la tienda actualizado', 'ok'); renderProfTable(); }
+  catch (e) { sel.value = prev; toast(e.message, 'err'); }
+  sel.disabled = false;
+}
 
 /** Aplica la hoja en Moodle de una vez y muestra cómo quedó cada uno. Devuelve '' o el motivo por el que no se pudo. */
 async function aplicarAula() {
@@ -632,7 +720,7 @@ async function toggleSiNo(row, key, el) {
 async function setVersion(row, sel) {
   const prev = val(profByRow(row), 'version');
   sel.disabled = true;
-  try { await updateCells(row, { [H['version']]: sel.value }); toast('Versión actualizada a ' + verLabel(sel.value), 'ok'); renderResumen(); aplicarAula(); }
+  try { await updateCells(row, { [H['version']]: sel.value }); toast('Versión actualizada a ' + verLabel(sel.value), 'ok'); renderResumen(); renderProfTable(); aplicarAula(); }
   catch (err) { sel.value = verLabel(prev) === 'Estándar' ? 'No' : verLabel(prev); toast(err.message, 'err'); }
   finally { sel.disabled = false; }
 }
@@ -640,7 +728,7 @@ async function setVersion(row, sel) {
 /* Modal de edición / creación */
 const GRUPOS = [
   ['Acceso', ['colaborador', 'correo', 'clave acceso', 'codigo', 'super usuario']],
-  ['Configuración en Koneksi', ['visible', 'version', 'acceso moodle', 'pasarela propia', 'trabaja en koneksi', 'valoracion', 'ultimo_acceso']],
+  ['Configuración en Koneksi', ['visible', 'version', 'acceso moodle', 'acceso tienda', 'pasarela propia', 'trabaja en koneksi', 'valoracion', 'ultimo_acceso']],
   ['Identificación y contacto', ['doc identidad', 'telefono', 'telegram_id']],
   ['Ubicación', ['ciudad', 'pais', 'direccion sede']],
   ['Perfil público', ['descripcion', 'servicios', 'horarios', 'dias', 'foto perfil']],
@@ -656,7 +744,7 @@ function fieldHtml(i, header, value, isNew) {
   let inp;
   if (SINO.includes(k)) {
     inp = '<select class="inp" id="' + id + '"><option' + (isSi(value) ? ' selected' : '') + '>Sí</option><option' + (!isSi(value) ? ' selected' : '') + '>No</option></select>';
-  } else if (k === 'acceso moodle') {
+  } else if (k === 'acceso moodle' || k === 'acceso tienda') {
     inp = '<select class="inp" id="' + id + '">' + moodleOpts(value) + '</select>';
   } else if (k === 'version') {
     const v = norm(value);
@@ -1168,15 +1256,22 @@ function renderConfig() {
   $('cfgDims').innerHTML = D.listas.dimensiones.map((d, i) => '<div class="dim-row"><b>' + esc(d.dimension) + '</b><p>' + esc(d.categorias || '—') + '</p>'
     + '<div class="inline"><input class="inp" id="cat_' + i + '" placeholder="Agregar categoría a ' + esc(d.dimension) + '" style="flex:1"><button class="btn btn-o btn-sm" onclick="addCategoria(' + i + ')">➕</button></div></div>').join('');
 }
-['cfgGen', 'cfgTal', 'cfgIva'].forEach(id => $(id).addEventListener('input', updEjemplo));
+['cfgGen', 'cfgTal', 'cfgTda', 'cfgIva'].forEach(id => $(id).addEventListener('input', updEjemplo));
 function updEjemplo() {
   const g = +$('cfgGen').value / 100 || 0, t = +$('cfgTal').value / 100 || 0, iva = +$('cfgIva').value / 100 || 0;
   const ej = (valor, ant, p) => { const com = Math.round(valor * p), i = Math.round(com * iva); return 'comisión ' + cop(com) + ' + IVA ' + cop(i) + ' = descontar <b>' + cop(com + i) + '</b> → transferir <b>' + cop(ant - com - i) + '</b>'; };
   $('cfgEjemplo').innerHTML = '<b>Ejemplo servicio</b> de $100.000 con anticipo de $50.000: ' + ej(100000, 50000, g)
-    + '<br><b>Ejemplo taller</b> de $100.000 con anticipo de $50.000: ' + ej(100000, 50000, t);
+    + '<br><b>Ejemplo taller</b> de $100.000 con anticipo de $50.000: ' + ej(100000, 50000, t)
+    + (TDA ? '<br><b>Ejemplo tienda</b>, producto de $100.000 pagado completo, sin envío: ' + ej(100000, 100000, +$('cfgTda').value / 100 || 0) : '');
 }
 async function saveCfg() {
-  try { const r = await api('saveConfig', $('cfgIva').value, $('cfgGen').value, $('cfgTal').value); D.cfg = r.cfg; renderConfig(); REP = null; toast('Porcentajes guardados', 'ok'); }
+  const tda = $('cfgTda').value, cambiaTda = TDA && +tda !== +(TDA.comision * 100).toFixed(2);
+  if (TDA && (tda === '' || +tda < 0 || +tda > 50)) { toast('La comisión de la tienda debe estar entre 0 y 50 %', 'err'); return; }
+  try {
+    if (cambiaTda) { await portalApi('tiendaAdminAccion', 'comision', { pct: tda }); TDA.comision = +tda / 100; }
+    const r = await api('saveConfig', $('cfgIva').value, $('cfgGen').value, $('cfgTal').value); D.cfg = r.cfg; renderConfig(); REP = null; toast('Porcentajes guardados', 'ok');
+    if (TDA) { TDA.iva = r.cfg.iva; renderTienda(); }
+  }
   catch (err) { toast(err.message, 'err'); }
 }
 async function addLista(tipo) {
