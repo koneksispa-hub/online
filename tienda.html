@@ -127,6 +127,14 @@ dialog::backdrop{background:rgba(26,15,8,.62)}
 .f{margin-bottom:.85rem}
 .f label{display:block;font-size:.84rem;font-weight:600;color:var(--text-mid);margin-bottom:.25rem}
 .f input,.f textarea,.det select{width:100%;min-height:46px;padding:.65rem .85rem;border:1.5px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font:inherit}
+.var{border:0;margin:.9rem 0 0;padding:0}
+.var legend{font-size:.84rem;font-weight:600;color:var(--text-mid);margin-bottom:.4rem;padding:0}
+.var div{display:flex;flex-wrap:wrap;gap:.45rem}
+.var button{min-height:44px;min-width:44px;padding:.4rem .95rem;border:1.5px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font-size:.9rem;overflow-wrap:anywhere}
+.var button[aria-pressed=true]{border-color:var(--espresso);background:var(--espresso);color:#fff;font-weight:600}
+.var button.no{border-style:dashed;text-decoration:line-through;color:var(--text-muted)}
+.var button.no[aria-pressed=true]{color:#fff}
+.queda{font-size:.88rem;color:var(--text-mid);margin-top:.7rem;min-height:1.4em}
 .f textarea{min-height:70px;resize:vertical}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
 @media(max-width:420px){.dos{grid-template-columns:1fr}}
@@ -218,7 +226,7 @@ const SP = new URLSearchParams(location.search);
 const REF_KEY = 'ks_ref_v1', REF_DIAS = 7;
 (() => { const r = (SP.get('ref') || '').trim().toLowerCase().replace(/[^a-z0-9]/g, ''); if (r && r.length <= 12) try { localStorage.setItem(REF_KEY, JSON.stringify({ c: r, t: Date.now() })); } catch (e) {} })();
 function leerRef() { try { const o = JSON.parse(localStorage.getItem(REF_KEY)); return o && o.c && Date.now() - o.t < REF_DIAS * 86400000 ? o.c : ''; } catch (e) { return ''; } }
-let PRO = [], VEND = {}, MIN = 45, CARGADO = false, CAR = leerCarrito(), PASO = 'carrito', FOTO = 0, CANT = 1, ACT = null, ERR = '', ENVIANDO = false;
+let PRO = [], VEND = {}, MIN = 45, CARGADO = false, CAR = leerCarrito(), PASO = 'carrito', FOTO = 0, CANT = 1, ACT = null, SEL = [], ERR = '', ENVIANDO = false;
 let DAT = { nombre: '', documento: '', correo: '', telefono: '', ciudad: '', departamento: '', direccion: '', notas: '' };
 
 const $ = id => document.getElementById(id);
@@ -227,6 +235,10 @@ const cop = n => '$' + Math.round(n || 0).toLocaleString('es-CO');
 const sinT = s => String(s || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const foto = (id, w) => 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(id) + '=w' + w;
 const prod = id => PRO.find(p => p.id === id);
+/* Características (color, talla…): p.variantes = { a:[[nombre,[opciones]]], s:[unidades por combinación, en orden] | null }. La combinación se nombra «Azul · M», igual que en el servidor. */
+const combis = p => p.variantes ? p.variantes.a.reduce((L, x) => L.flatMap(b => x[1].map(y => b ? b + ' · ' + y : y)), ['']) : p.opciones;
+const opValida = (p, op) => combis(p).length ? combis(p).includes(op) : !op;
+const queda = (p, op) => !p.variantes ? p.disponible : !p.variantes.s ? null : p.variantes.s[combis(p).indexOf(op)] || 0;
 const vend = p => VEND[p.prof] || { nombre: '', ciudades: [] };
 function toast(t) { const e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => e.hidden = true, 3500); }
 function cerrar(id) { $(id).close(); }
@@ -285,7 +297,7 @@ $('lista').addEventListener('click', e => { const b = e.target.closest('[data-p]
 
 /* ── ficha ── */
 function abrirProducto(id) {
-  ACT = prod(id); FOTO = 0; CANT = 1;
+  ACT = prod(id); FOTO = 0; CANT = 1; SEL = ACT.variantes ? ACT.variantes.a.map(x => x[1].length === 1 ? x[1][0] : '') : [];
   pintarFicha(); $('dPro').showModal(); $('dPro').scrollTop = 0;
 }
 $('dPro').addEventListener('close', () => { $('pCont').innerHTML = ''; });          // también detiene el video
@@ -307,22 +319,42 @@ function pintarFicha() {
     + '<dl><div><dt>Vende y envía</dt><dd>' + esc(vend(p).nombre) + '</dd></div><div><dt>Envío</dt><dd>' + envioTxt(p) + '</dd></div>'
     + '<div><dt>Despacho</dt><dd>En ' + p.dias + (p.dias === 1 ? ' día hábil' : ' días hábiles') + ' o menos</dd></div>'
     + (p.registro ? '<div><dt>Registro sanitario</dt><dd>' + esc(p.registro) + '</dd></div>' : '')
-    + (p.disponible ? '<div><dt>Disponibles</dt><dd>' + p.disponible + '</dd></div>' : '') + '</dl>'
-    + (p.opciones.length ? '<label class="lb" for="pOp">Elige una opción</label><select id="pOp"><option value="">Selecciona</option>' + p.opciones.map(o => '<option>' + esc(o) + '</option>').join('') + '</select>' : '')
+    + (p.disponible && !p.variantes ? '<div><dt>Disponibles</dt><dd>' + p.disponible + '</dd></div>' : '') + '</dl>'
+    + (p.variantes ? '<div id="pVar"></div>' : p.opciones.length ? '<label class="lb" for="pOp">Elige una opción</label><select id="pOp"><option value="">Selecciona</option>' + p.opciones.map(o => '<option>' + esc(o) + '</option>').join('') + '</select>' : '')
     + (p.disponible === 0 ? '<div class="comprar"><button class="btn" disabled>Agotado</button></div>'
-      : '<div class="comprar"><div class="cant"><button onclick="cantFicha(-1)" aria-label="Quitar una unidad">−</button><span id="pCant" aria-live="polite">1</span><button onclick="cantFicha(1)" aria-label="Agregar una unidad">+</button></div><button class="btn" onclick="agregar()">Agregar al carrito</button></div>')
+      : '<div class="comprar"><div class="cant"><button onclick="cantFicha(-1)" aria-label="Quitar una unidad">−</button><span id="pCant" aria-live="polite">1</span><button onclick="cantFicha(1)" aria-label="Agregar una unidad">+</button></div><button class="btn" id="pAdd" onclick="agregar()">Agregar al carrito</button></div>')
     + '<div class="av e" id="pErr" role="alert"></div><button class="txt" onclick="compartir()">Compartir producto</button></div></div>';
-  marcarFoto();
+  marcarFoto(); if (p.variantes) pintarVar();
 }
+/* Cada característica con sus opciones. Tachada = agotada con lo que ya se eligió; se puede tocar para cambiar de combinación. */
+function pintarVar() {
+  const p = ACT, V = p.variantes, K = combis(p);
+  const hay = s => !V.s || K.some((k, i) => V.s[i] > 0 && k.split(' · ').every((x, j) => !s[j] || s[j] === x));
+  $('pVar').innerHTML = V.a.map((x, i) => '<fieldset class="var"><legend>' + esc(x[0]) + (SEL[i] ? ': ' + esc(SEL[i]) : '') + '</legend><div>' + x[1].map((o, j) => {
+    const no = !hay(SEL.map((y, m) => m === i ? o : y));
+    return '<button type="button" data-v="' + i + ',' + j + '" aria-pressed="' + (SEL[i] === o) + '"' + (no ? ' class="no" aria-label="' + esc(o) + ', agotado"' : '') + '>' + esc(o) + '</button>'; }).join('') + '</div></fieldset>').join('')
+    + '<p class="queda" id="pQueda" aria-live="polite"></p>';
+  const lista = SEL.every(Boolean), n = lista ? queda(p, SEL.join(' · ')) : null;
+  $('pQueda').textContent = !lista || n == null ? '' : n === 0 ? 'Esta combinación está agotada. Prueba con otra.' : n === 1 ? 'Queda 1 unidad' : 'Quedan ' + n + ' unidades';
+  if ($('pAdd')) { $('pAdd').disabled = lista && n === 0; cantFicha(0); }
+}
+$('dPro').addEventListener('click', e => {
+  const b = e.target.closest('[data-v]'); if (!b) return;
+  const [i, j] = b.dataset.v.split(',').map(Number), o = ACT.variantes.a[i][1][j];
+  SEL[i] = SEL[i] === o && ACT.variantes.a[i][1].length > 1 ? '' : o;
+  $('pErr').textContent = ''; pintarVar(); $('pVar').querySelector('[data-v="' + i + ',' + j + '"]').focus();
+});
 function marcarFoto() { document.querySelectorAll('.min button').forEach((b, i) => b.setAttribute('aria-current', i === FOTO)); }
 function verFoto(i) { FOTO = i; $('gr').innerHTML = medio(); marcarFoto(); }
-const enCarrito = id => CAR.reduce((s, l) => s + (l.id === id ? l.cant : 0), 0);
-const tope = p => Math.min(50, p.disponible == null ? 50 : p.disponible);
-function cantFicha(d) { CANT = Math.max(1, Math.min(tope(ACT), CANT + d)); $('pCant').textContent = CANT; }
+/* Con características, las unidades se cuentan por combinación */
+const enCarrito = (p, op) => CAR.reduce((s, l) => s + (l.id === p.id && (!p.variantes || l.op === op) ? l.cant : 0), 0);
+const tope = (p, op) => { const n = p.variantes && !op ? p.disponible : queda(p, op); return Math.min(50, n == null ? 50 : n); };
+function cantFicha(d) { CANT = Math.max(1, Math.min(tope(ACT, SEL.every(Boolean) ? SEL.join(' · ') : ''), CANT + d)); $('pCant').textContent = CANT; }
 function agregar() {
-  const op = $('pOp') ? $('pOp').value : '';
+  const op = ACT.variantes ? SEL.join(' · ') : $('pOp') ? $('pOp').value : '', sin = ACT.variantes ? SEL.findIndex(x => !x) : -1;
+  if (sin >= 0) { $('pErr').textContent = 'Elige ' + ACT.variantes.a.filter((x, i) => !SEL[i]).map(x => x[0].toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' y $1') + ' para agregarlo.'; $('pVar').querySelector('[data-v="' + sin + ',0"]').focus(); return; }
   if ($('pOp') && !op) { $('pErr').textContent = 'Elige una opción para agregarlo.'; $('pOp').focus(); return; }
-  if (enCarrito(ACT.id) + CANT > tope(ACT)) { $('pErr').textContent = 'Solo hay ' + tope(ACT) + ' y ya tienes ' + enCarrito(ACT.id) + ' en el carrito.'; return; }
+  if (enCarrito(ACT, op) + CANT > tope(ACT, op)) { $('pErr').textContent = 'Solo hay ' + tope(ACT, op) + ' y ya tienes ' + enCarrito(ACT, op) + ' en el carrito.'; return; }
   const l = CAR.find(x => x.id === ACT.id && x.op === op);
   l ? l.cant += CANT : CAR.push({ id: ACT.id, op: op, cant: CANT });
   guardar(); cerrar('dPro'); abrirCarrito();
@@ -337,7 +369,7 @@ async function compartir() {
 function abrirCarrito() { PASO = 'carrito'; ERR = ''; pintarCarrito(); if (!$('dCar').open) $('dCar').showModal(); }
 function cuentas() {
   const g = {}, falta = [], ciu = ciudadKey(DAT.ciudad);
-  CAR.forEach((l, i) => { const p = prod(l.id); if (!p) { falta.push(i); return; } const q = g[p.prof] = g[p.prof] || { v: vend(p), li: [], sub: 0 }; q.li.push({ l, p, i }); q.sub += p.precio * l.cant; });
+  CAR.forEach((l, i) => { const p = prod(l.id); if (!p || !opValida(p, l.op) || (p.variantes && queda(p, l.op) === 0)) { falta.push(i); return; } const q = g[p.prof] = g[p.prof] || { v: vend(p), li: [], sub: 0 }; q.li.push({ l, p, i }); q.sub += p.precio * l.cant; });
   const paq = Object.values(g);
   let sub = 0, envio = 0;
   paq.forEach(q => {
@@ -371,7 +403,7 @@ function pintarCarrito() {
 }
 function cambiar(i, d) {
   const l = CAR[i], p = prod(l.id); ERR = '';
-  if (d > 0 && enCarrito(l.id) + d > tope(p)) ERR = 'De «' + p.nombre + '» solo hay ' + tope(p) + '.';
+  if (d > 0 && enCarrito(p, l.op) + d > tope(p, l.op)) ERR = 'De «' + p.nombre + (p.variantes ? ' (' + l.op + ')' : '') + '» solo hay ' + tope(p, l.op) + '.';
   else { l.cant += d; if (l.cant <= 0) CAR.splice(i, 1); }
   guardar(); pintarCarrito();
 }
@@ -426,10 +458,15 @@ async function verPedido(id, c, tx) {
   $('vTienda').hidden = true; $('vPedido').hidden = false;
   $('vPedido').innerHTML = '<div class="load"><i></i></div><p style="text-align:center;color:var(--text-mid)">' + (tx ? 'Confirmando tu pago…' : 'Buscando tu pedido…') + '</p>';
   let pago = '', r;
-  try {
-    if (tx) pago = (await (await fetch(API + '?action=confirmarPago&id=' + encodeURIComponent(tx))).json()).estado || '';
-    r = await (await fetch(API + '?action=getPedido&id=' + encodeURIComponent(id) + '&c=' + encodeURIComponent(c))).json();
-  } catch (e) { r = { ok: false, error: 'No pudimos conectar. Revisa tu internet y vuelve a abrir el enlace.' }; }
+  try { if (tx) pago = (await (await fetch(API + '?action=confirmarPago&id=' + encodeURIComponent(tx))).json()).estado || ''; } catch (e) {}
+  // «clave» y no «c»: Google reserva los parámetros c y sid y bloquea la consulta
+  try { r = await (await fetch(API + '?action=getPedido&id=' + encodeURIComponent(id) + '&clave=' + encodeURIComponent(c))).json(); }
+  catch (e) { r = { ok: false, error: 'No pudimos conectar. Revisa tu internet y vuelve a abrir el enlace.' }; }
+  if (!r.ok && pago === 'APPROVED') {                        // pagó: nunca mostrarle solo un error
+    CAR = []; guardar();
+    $('vPedido').innerHTML = '<div class="ped"><div class="vacio"><h2>¡Gracias por tu compra!</h2><p>Tu pago fue aprobado y tu pedido ' + esc(id) + ' quedó registrado. Te enviamos la confirmación al correo.</p><a class="btn" href="/tienda">Volver a la tienda</a></div></div>';
+    return;
+  }
   pintarPedido(r, pago, c);
 }
 function pintarPedido(r, pago, c) {
