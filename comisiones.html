@@ -640,7 +640,7 @@ function tarjeta(p, i) {
     valor = cop(p.precio) + ' por persona' + (p.cuposLibres != null ? ' · ' + p.cuposLibres + ' cupos libres' : '');
     gana = 'Ganas ' + cop(p.gana) + ' por cada inscripción pagada';
   } else if (p.tipo === 'producto') {
-    valor = cop(p.precio) + ' por unidad, más el envío';
+    valor = cop(p.precio) + (p.digital ? '' : ' por unidad, más el envío');
     gana = 'Ganas ' + cop(p.gana) + ' por cada unidad vendida';
   } else {
     valor = [p.precioSede ? 'En sede ' + cop(p.precioSede) : '', p.precioDom ? 'A domicilio ' + cop(p.precioDom) : ''].filter(Boolean).join(' · ') || '—';
@@ -672,7 +672,7 @@ function tarjeta(p, i) {
     + '<div class="p-body"><div>'
     + '<div class="p-tit"><div class="pct">' + p.pct + '%</div><div><span class="tag">' + (p.tipo === 'taller' ? esc(p.tipoEvento || 'Evento') : p.tipo === 'producto' ? 'Producto' : 'Servicio') + '</span><h3>' + esc(p.nombre) + '</h3></div></div>'
     + '<div class="meta">' + (p.tipo === 'taller' ? '📅 <b>' + esc(p.fecha) + ' · ' + esc(p.hora) + '</b>' + '' + '<br>' : '')
-    + (p.virtual ? (p.tipo === 'producto' ? '🚚 <b>Envía a todo el país</b><br>' : '💻 <b>Virtual</b> · aplica en cualquier ciudad<br>') : (p.ciudades && p.ciudades.length ? '📍 ' + esc(p.ciudades.join(', ')) + (p.enMiCiudad === false ? ' <span style="color:#8a5a0a">(fuera de tu ciudad)</span>' : '') + '<br>' : ''))
+    + (p.virtual ? (p.tipo === 'producto' ? (p.digital ? '⬇️ <b>Producto digital</b> · se descarga al pagar<br>' : '🚚 <b>Envía a todo el país</b><br>') : '💻 <b>Virtual</b> · aplica en cualquier ciudad<br>') : (p.ciudades && p.ciudades.length ? '📍 ' + esc(p.ciudades.join(', ')) + (p.enMiCiudad === false ? ' <span style="color:#8a5a0a">(fuera de tu ciudad)</span>' : '') + '<br>' : ''))
     + '💳 ' + valor + '<br>⏳ Vigencia: ' + esc(p.vigencia) + empieza + '</div>'
     + '<div class="gana">💰 ' + gana + '</div>'
     + (p.mensaje ? '<div style="font-size:.78rem;font-weight:600;color:var(--text-mid);margin-top:.7rem">Mensaje para publicar</div><div class="promsg">' + esc(p.mensaje) + '</div>' : '')
