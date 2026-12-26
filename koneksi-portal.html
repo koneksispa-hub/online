@@ -263,6 +263,21 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
 .legend-dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:middle}
 .legend-item{font-size:.72rem;color:var(--text2);display:flex;align-items:center}
 
+/* ── v16.3: cancelar varios ── */
+.cv-btn{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.cv-tit{font-size:.95rem;font-weight:700;margin-bottom:12px}
+.slot-pill.cancelled.reabrible{cursor:pointer}
+.slot-pill.marcado.reabrir{background:#e6f7ee;color:#1a6640;box-shadow:inset 0 0 0 1.5px var(--ok);text-decoration:none}
+.cv-all{font-size:.8rem;color:var(--text2);display:flex;gap:6px;align-items:center;cursor:pointer;margin-bottom:10px}
+.cv-all input{accent-color:var(--rose);width:16px;height:16px}
+.cv-nota{font-size:.8rem;line-height:1.45;background:#fff3e0;color:#7a4d0a;border-radius:8px;padding:9px 12px;margin:10px 0}
+.cv-hecho{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.85rem;font-weight:600;background:#e6f7ee;color:#1a6640;border-radius:8px;padding:10px 12px}
+.cv-hecho span{flex:1 1 180px}
+#cvPanel .field{min-width:0}
+#cvPanel input[type=date]{min-width:0;padding-left:10px;padding-right:8px}
+.cv-nota.hidden,.cv-hecho.hidden,.cv-horas.hidden{display:none}
+.slot-pill.marcado{background:#fce8e8;color:#a12b2b;box-shadow:inset 0 0 0 1.5px var(--danger)}
+
 /* ── ADD SLOTS ── */
 .add-mode-bar{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
 .mode-btn{
@@ -814,6 +829,47 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
             <input type="checkbox" id="showAll" checked onchange="renderAgenda()">
             Ver también cancelados/reservados
           </label>
+          <div class="cv-btn" id="cvAbrir">
+            <button class="btn btn-secondary btn-sm" onclick="toggleCancelVarios('cancelar')">🗑️ Cancelar varios</button>
+            <button class="btn btn-secondary btn-sm" onclick="toggleCancelVarios('reabrir')">🔓 Reabrir varios</button>
+          </div>
+        </div>
+        <!-- v16.3 / v16.4: cancelar o reabrir varios horarios -->
+        <div class="add-panel hidden" id="cvPanel">
+          <div class="cv-hecho hidden" id="cvHecho"><span id="cvHechoTxt"></span>
+            <button class="btn btn-secondary btn-sm" id="cvDeshacer" onclick="deshacerCancelVarios()">↩️ Deshacer</button>
+            <button class="btn btn-secondary btn-sm" onclick="toggleCancelVarios()">Cerrar</button></div>
+          <div id="cvForm">
+          <div class="cv-tit" id="cvTitulo"></div>
+          <div class="time-row">
+            <div class="field"><label for="cvIni">Desde</label><input type="date" id="cvIni" onchange="cvFiltrar()"></div>
+            <div class="field"><label for="cvFin">Hasta</label><input type="date" id="cvFin" onchange="cvFiltrar()"></div>
+          </div>
+          <div class="field">
+            <label>Días de la semana</label>
+            <div class="days-grid" id="cvDias"></div>
+          </div>
+          <label class="cv-all"><input type="checkbox" id="cvTodoDia" checked onchange="cvFiltrar()"> Todo el día</label>
+          <div class="time-row cv-horas hidden" id="cvHoras">
+            <div class="field"><label for="cvHoraIni">Primera hora</label><select id="cvHoraIni" onchange="cvFiltrar()"></select></div>
+            <div class="field"><label for="cvHoraFin">Última hora</label><select id="cvHoraFin" onchange="cvFiltrar()"></select></div>
+          </div>
+          <div class="field">
+            <label>Modalidad</label>
+            <div class="modal-checks">
+              <label class="modal-check"><input type="checkbox" id="cvSede" checked onchange="cvFiltrar()"> Sede</label>
+              <label class="modal-check"><input type="checkbox" id="cvDom" checked onchange="cvFiltrar()"> Domicilio</label>
+              <label class="modal-check"><input type="checkbox" id="cvVir" checked onchange="cvFiltrar()"> 💻 Virtual</label>
+            </div>
+          </div>
+          <div class="preview-count" id="cvCuenta"></div>
+          <div class="preview-wrap" id="cvLista"></div>
+          <div class="cv-nota hidden" id="cvNota"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-danger" id="cvOk" onclick="confirmarCancelVarios()"></button>
+            <button class="btn btn-secondary" onclick="toggleCancelVarios()">Cerrar</button>
+          </div>
+          </div>
         </div>
         <div class="week-scroll">
           <div class="week-grid" id="weekGrid"></div>
@@ -1946,12 +2002,12 @@ function nextWeek() {
   renderAgenda();
 }
 
-function loadAgenda() {
+function loadAgenda(mantenerSemana) {
   runGAS('getMySlots', [SESSION.correo, SESSION.clave, true], function(r) {
     if (!r) return;
     SLOTS = r.slots || [];
-    currentWeekStart = _getWeekStart(new Date());
-    renderAgenda();
+    if (mantenerSemana !== true) currentWeekStart = _getWeekStart(new Date());
+    if (cvEligiendo()) cvFiltrar(); else renderAgenda();
   });
 }
 
@@ -2064,18 +2120,28 @@ function renderAgenda() {
         const pill = document.createElement('button');
         pill.type = 'button';
         pill.className = 'slot-pill ' + (isAvail ? 'avail' : (isBooked ? 'booked' : 'cancelled'));
+        const enLista = CV_SEL.has(_cvClave(s));               // v16.3: marcado para cancelar
+        if (enLista) pill.className = 'slot-pill marcado' + (CV_MODO === 'reabrir' ? ' reabrir' : '');
 
         const modAbbr = s.modalidad === 'Domicilio' ? 'Dom' : s.modalidad === 'Virtual' ? '💻 Virt' : 'Sede';
         pill.innerHTML = '<div class="pill-hora">' + esc(s.hora) + '</div>'
           + '<div class="pill-mod">' + modAbbr + '</div>'
           + (isBooked ? '<div class="pill-lock">🔒</div>' : '');
 
-        if (isBooked) {
+        if (cvEligiendo() && _cvElegible(s)) {
+          pill.title = enLista ? 'Tocar para quitarlo de la lista' : 'Tocar para agregarlo a la lista';
+          pill.onclick = (function(slot){ return function() { cvAlternar(_cvClave(slot)); }; })(s);
+        } else if (isBooked) {
           pill.onclick = (function(slot){ return function() { showClientDetails(slot); }; })(s);
         } else if (isAvail) {
           pill.onclick = (function(slot){ return function() { cancelSlot(slot.row, slot.fecha + ' ' + slot.hora); }; })(s);
+        } else if (isCancelled && _cvReabrible(s)) {           // v16.4
+          pill.classList.add('reabrible');
+          pill.title = 'Cancelado. Tocar para abrirlo de nuevo';
+          pill.onclick = (function(slot){ return function() { reabrirSlot(slot); }; })(s);
         } else {
           pill.disabled = true;
+          if (s.reabrible === false) pill.title = 'Una cita reservada ocupa esta hora';
         }
 
         col.appendChild(pill);
@@ -2202,6 +2268,190 @@ function cancelSlot(row, label) {
       });
     }
   );
+}
+
+// ════════════════════════════════════════════════════════════
+//  AGENDA — CANCELAR O REABRIR VARIOS (v16.3 / v16.4)
+// ════════════════════════════════════════════════════════════
+
+let CV_SEL = new Set();   // claves «fecha|hora|modalidad» elegidas
+let CV_MODO = 'cancelar'; // 'cancelar' | 'reabrir'
+let CV_DESHACER = [];     // claves recién canceladas
+
+function cvAbierto() { return !document.getElementById('cvPanel').classList.contains('hidden'); }
+/** true mientras se está eligiendo qué cancelar (no cuando ya se muestra el resultado) */
+function cvEligiendo() { return cvAbierto() && document.getElementById('cvForm').style.display !== 'none'; }
+function _cvClave(s) { return s.fecha + '|' + s.hora + '|' + s.modalidad; }
+function _cvMin(hora) {
+  const m = String(hora || '').match(/(\d+):(\d+)\s*(AM|PM)/i);
+  return m ? (parseInt(m[1], 10) % 12 + (/PM/i.test(m[3]) ? 12 : 0)) * 60 + parseInt(m[2], 10) : 0;
+}
+function _cvIso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+/** Momento del horario en hora de Colombia (UTC-5) */
+function _cvMs(s) {
+  const p = s.fecha.split('/'), min = _cvMin(s.hora);
+  return Date.UTC(+p[2], p[1] - 1, +p[0], 5 + Math.floor(min / 60), min % 60);
+}
+/** Solo los horarios abiertos, sin cliente y que no han pasado (los eventos se cancelan en Talleres) */
+function _cvCancelable(s) {
+  return s.modalidad !== 'Taller' && s.disponible === 'Sí' && !s.cliente && _cvMs(s) > Date.now();
+}
+/** Cancelado por el profesional y sin ninguna cita encima (lo decide el servidor) */
+function _cvReabrible(s) { return !!s.reabrible && _cvMs(s) > Date.now(); }
+function _cvElegible(s) { return CV_MODO === 'reabrir' ? _cvReabrible(s) : _cvCancelable(s); }
+function _cvOrden(a, b) { return _cvMs(a) - _cvMs(b); }
+
+function toggleCancelVarios(modo) {
+  const abrir = !cvAbierto();
+  if (abrir) CV_MODO = modo || 'cancelar';
+  document.getElementById('cvPanel').classList.toggle('hidden', !abrir);
+  document.getElementById('cvAbrir').style.display = abrir ? 'none' : '';
+  if (!abrir) { CV_SEL = new Set(); renderAgenda(); return; }
+
+  document.getElementById('cvHecho').classList.add('hidden');
+  document.getElementById('cvForm').style.display = '';
+  document.getElementById('cvTitulo').textContent = CV_MODO === 'reabrir' ? '🔓 Reabrir horarios cancelados' : '🗑️ Cancelar horarios';
+  if (CV_MODO === 'reabrir') document.getElementById('showAll').checked = true;   // para verlos en el calendario
+  const dias = document.getElementById('cvDias');
+  if (!dias.children.length) {
+    ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'].forEach(function(d, i) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'day-chip active'; b.textContent = d; b.dataset.day = i;
+      b.onclick = function() { b.classList.toggle('active'); cvFiltrar(); };
+      dias.appendChild(b);
+    });
+  }
+  // Horas: las habituales más cualquier otra que ya exista en la agenda
+  const horas = Array.from(new Set(buildTimes().concat(SLOTS.map(function(s) { return s.hora; })).filter(Boolean)))
+    .sort(function(a, b) { return _cvMin(a) - _cvMin(b); });
+  ['cvHoraIni','cvHoraFin'].forEach(function(id) {
+    const sel = document.getElementById(id), antes = sel.value;
+    sel.innerHTML = '';
+    horas.forEach(function(t) { sel.add(new Option(t, t)); });
+    sel.value = antes || horas[id === 'cvHoraIni' ? 0 : horas.length - 1];
+  });
+  // Por defecto, la semana que está viendo (desde hoy si es la actual)
+  const fin = new Date(currentWeekStart); fin.setDate(fin.getDate() + 6);
+  const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  const ini = currentWeekStart < hoy ? hoy : currentWeekStart;
+  document.getElementById('cvIni').value = _cvIso(ini);
+  document.getElementById('cvFin').value = _cvIso(fin < ini ? ini : fin);
+  cvFiltrar();
+}
+
+function _cvEnRango() {
+  const v = function(id) { return document.getElementById(id); };
+  const ini = v('cvIni').value, fin = v('cvFin').value;
+  const todo = v('cvTodoDia').checked, h1 = _cvMin(v('cvHoraIni').value), h2 = _cvMin(v('cvHoraFin').value);
+  const mods = { sede: v('cvSede').checked, domicilio: v('cvDom').checked, virtual: v('cvVir').checked };
+  const dias = Array.from(document.querySelectorAll('#cvDias .day-chip.active')).map(function(b) { return +b.dataset.day; });
+  if (!ini || !fin) return [];
+  return SLOTS.filter(function(s) {
+    if (!mods[String(s.modalidad).toLowerCase()]) return false;
+    const p = s.fecha.split('/'), iso = p[2] + '-' + p[1] + '-' + p[0], min = _cvMin(s.hora);
+    return iso >= ini && iso <= fin && dias.includes(new Date(+p[2], p[1] - 1, +p[0]).getDay())
+      && (todo || (min >= h1 && min <= h2));
+  });
+}
+
+/** Cambió un filtro: la selección vuelve a ser todo lo que cumple el filtro */
+function cvFiltrar() {
+  document.getElementById('cvHoras').classList.toggle('hidden', document.getElementById('cvTodoDia').checked);
+  CV_SEL = new Set(_cvEnRango().filter(_cvElegible).map(_cvClave));
+  cvPintar();
+}
+function cvAlternar(clave) {
+  if (CV_SEL.has(clave)) CV_SEL.delete(clave); else CV_SEL.add(clave);
+  cvPintar();
+}
+
+function cvPintar() {
+  const lista = SLOTS.filter(function(s) { return CV_SEL.has(_cvClave(s)) && _cvElegible(s); }).sort(_cvOrden);
+  const n = lista.length, cuenta = document.getElementById('cvCuenta'), box = document.getElementById('cvLista');
+  const ini = document.getElementById('cvIni').value, fin = document.getElementById('cvFin').value;
+  const re = CV_MODO === 'reabrir', van = re ? 'abrir de nuevo' : 'cancelar', dejar = re ? 'Dejar cancelado' : 'Dejar abierto';
+  cuenta.textContent = n ? (n === 1 ? '1 horario se va a ' : n + ' horarios se van a ') + van + '. Quita con × los que quieras dejar ' + (re ? 'cancelados' : 'abiertos') + ', o tócalos en el calendario.'
+    : ini && fin && fin < ini ? 'La fecha «Hasta» debe ser igual o posterior a «Desde».'
+    : re ? 'No hay horarios cancelados para reabrir con esos filtros.' : 'No hay horarios disponibles con esos filtros.';
+  box.style.display = n ? '' : 'none';
+  box.innerHTML = lista.map(function(s) {
+    const cls = s.modalidad === 'Domicilio' ? 'dom' : s.modalidad === 'Virtual' ? 'vir' : '';
+    return '<div class="preview-row"><div class="preview-info"><span>' + esc(String(s.dia || '').slice(0, 3)) + '</span>'
+      + '<span style="color:var(--text2)">' + esc(s.fecha) + '</span><span>' + esc(s.hora) + '</span>'
+      + '<span class="agenda-mod ' + cls + '">' + esc(s.modalidad) + '</span></div>'
+      + '<button type="button" class="preview-remove" data-k="' + esc(_cvClave(s)) + '" onclick="cvAlternar(this.dataset.k)" title="' + dejar + '" aria-label="' + dejar + '">×</button></div>';
+  }).join('');
+
+  const citas = _cvEnRango().filter(function(s) { return s.cliente && _cvMs(s) > Date.now(); }).sort(_cvOrden);
+  const nota = document.getElementById('cvNota');
+  const tapados = re ? _cvEnRango().filter(function(s) { return s.reabrible === false && _cvMs(s) > Date.now(); }).length : 0;
+  nota.classList.toggle('hidden', re ? !tapados : !citas.length);
+  nota.textContent = re ? (tapados ? '🔒 ' + (tapados === 1 ? '1 horario no se puede reabrir' : tapados + ' horarios no se pueden reabrir') + ' porque una cita reservada ocupa esa hora.' : '')
+    : !citas.length ? '' : '🔒 ' + (citas.length === 1 ? 'Hay 1 cita reservada en ese rango y se mantiene: ' : 'Hay ' + citas.length + ' citas reservadas en ese rango y se mantienen: ')
+    + citas.slice(0, 6).map(function(s) { return s.cliente + ' (' + s.fecha.slice(0, 5) + ', ' + s.hora + ')'; }).join(' · ')
+    + (citas.length > 6 ? ' y ' + (citas.length - 6) + ' más' : '') + '.';
+
+  const ok = document.getElementById('cvOk');
+  ok.disabled = !n;
+  ok.className = 'btn ' + (re ? 'btn-ok' : 'btn-danger');
+  ok.textContent = (re ? 'Reabrir ' : 'Cancelar ') + n + (n === 1 ? ' horario' : ' horarios');
+  renderAgenda();
+}
+
+function confirmarCancelVarios() {
+  const lista = SLOTS.filter(function(s) { return CV_SEL.has(_cvClave(s)) && _cvElegible(s); }).sort(_cvOrden);
+  if (!lista.length) return;
+  if (CV_MODO === 'reabrir') { reabrirHorarios(lista.map(_cvClave)); return; }
+  const f1 = lista[0].fecha, f2 = lista[lista.length - 1].fecha;
+  confirmAction(
+    lista.length === 1 ? 'Cancelar 1 horario' : 'Cancelar ' + lista.length + ' horarios',
+    (f1 === f2 ? 'Son del ' + f1 : 'Van del ' + f1 + ' al ' + f2) + '. Los clientes ya no podrán reservarlos. Las citas que ya están reservadas no se tocan.',
+    'Sí, cancelar', 'btn-danger',
+    function() {
+      showLoading();
+      runGAS('cancelSlots', [SESSION.correo, SESSION.clave, Array.from(new Set(lista.map(_cvClave)))], function(r) {
+        hideLoading();
+        if (!r) return;
+        CV_DESHACER = r.cancelados ? lista.map(_cvClave) : [];
+        const c = r.cancelados;
+        _cvResultado((c === 1 ? '1 horario cancelado.' : c + ' horarios cancelados.')
+          + (r.reservados ? (r.reservados === 1 ? ' 1 se reservó' : ' ' + r.reservados + ' se reservaron') + ' mientras tanto y se mantiene' + (r.reservados === 1 ? '.' : 'n.') : ''));
+      });
+    }
+  );
+}
+
+/** Muestra el resultado en el panel y recarga la agenda sin cambiar de semana */
+function _cvResultado(texto) {
+  document.getElementById('cvHechoTxt').textContent = texto;
+  document.getElementById('cvDeshacer').style.display = CV_DESHACER.length ? '' : 'none';
+  document.getElementById('cvHecho').classList.remove('hidden');
+  document.getElementById('cvForm').style.display = 'none';
+  CV_SEL = new Set();
+  document.getElementById('cvPanel').scrollIntoView({ block: 'center' });
+  loadAgenda(true);
+}
+
+/** Reabre horarios cancelados. El servidor vuelve a comprobar que ninguna cita ocupe esas horas. */
+function reabrirHorarios(claves) {
+  showLoading();
+  runGAS('reopenSlots', [SESSION.correo, SESSION.clave, Array.from(new Set(claves))], function(r) {
+    hideLoading();
+    if (!r) return;
+    CV_DESHACER = [];
+    const n = r.reabiertos;
+    const txt = (n === 1 ? '1 horario abierto de nuevo.' : n + ' horarios abiertos de nuevo.')
+      + (r.ocupados ? (r.ocupados === 1 ? ' 1 no se abrió' : ' ' + r.ocupados + ' no se abrieron') + ' porque una cita reservada ocupa esa hora.' : '');
+    if (cvAbierto()) _cvResultado(txt);
+    else { toast(txt, n ? 'ok' : 'err'); loadAgenda(true); }
+  });
+}
+function deshacerCancelVarios() { if (CV_DESHACER.length) reabrirHorarios(CV_DESHACER); }
+
+/** Tocar un solo horario cancelado en el calendario */
+function reabrirSlot(s) {
+  confirmAction('Reabrir horario', '¿Deseas abrir de nuevo el horario del ' + s.fecha + ' ' + s.hora + ' (' + s.modalidad + ')? Los clientes podrán reservarlo otra vez.',
+    'Reabrir horario', 'btn-ok', function() { reabrirHorarios([_cvClave(s)]); });
 }
 
 // ════════════════════════════════════════════════════════════
