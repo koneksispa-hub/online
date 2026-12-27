@@ -333,6 +333,10 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
 .ins-estado.anticipo{background:#e8f2ff;color:#1a3f7a}
 .ins-estado.pendiente{background:#fff3e0;color:#8a5a0a}
 .ins-estado.gratis{background:var(--bg2);color:var(--text2)}
+.mat-fila{display:flex;gap:10px;align-items:flex-start;padding:9px 2px;border-bottom:1px solid var(--border);font-size:.84rem;cursor:pointer}
+.mat-fila input{width:18px;height:18px;margin-top:2px;flex-shrink:0}
+.mat-fila .mat-quien{flex:1;min-width:0;overflow-wrap:anywhere}
+.mat-fila small{color:var(--text2)}
 .ins-filtros{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 @media(max-width:520px){.ins-item-datos{grid-template-columns:1fr}}
 
@@ -761,6 +765,7 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
     <div class="ins-filtros" id="insFiltros"></div>
     <div id="insModalLista"></div>
     <div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+      <button class="btn btn-secondary" id="insMatBtn" onclick="abrirMatricula()">🎓 Matricular en Moodle</button>
       <button class="btn btn-secondary" onclick="descargarInscritosCSV()">⬇️ Descargar Excel (CSV)</button>
       <button class="btn btn-primary" onclick="cerrarInscritos()">Cerrar</button>
     </div>
@@ -4065,9 +4070,9 @@ function renderTalleres() {
 let _insData = null, _insFiltro = 'todos';
 const _cop = function(n) { return '$' + Number(n || 0).toLocaleString('es-CO'); };
 
-function verInscritos(idx) {
+function verInscritos(idx, matricular) {
   const t = TALLERES[idx];
-  if (!t) return;
+  if (!t || _matOcupado) return;
   showLoading();
   runGAS('getInscritosTaller', [SESSION.correo, SESSION.clave, t.row], function(r) {
     hideLoading();
@@ -4075,15 +4080,18 @@ function verInscritos(idx) {
     _insData = r; _insFiltro = 'todos';
     pintarInscritos();
     document.getElementById('inscritosModal').classList.remove('hidden');
+    if (matricular) abrirMatricula();
   });
 }
 function cerrarInscritos() {
+  if (_matOcupado) { toast('Espera a que termine la matrícula', 'info'); return; }
   document.getElementById('inscritosModal').classList.add('hidden');
 }
 function filtrarInscritos(f) { _insFiltro = f; pintarInscritos(); }
 
 function pintarInscritos() {
   const d = _insData, ev = d.evento, rs = d.resumen;
+  document.getElementById('insMatBtn').style.display = d.inscritos.length ? '' : 'none';
   const cobra = ev.precio > 0;
   document.getElementById('insModalTitle').textContent = '👥 Inscritos · ' + ev.nombre;
   document.getElementById('insModalSub').textContent = (ev.tipo || 'Evento') + ' · ' + ev.fecha + ' · ' + ev.hora
@@ -4130,6 +4138,102 @@ function pintarInscritos() {
       + (p.fechaInscripcion ? '<span>🕒 Inscrito: ' + esc(p.fechaInscripcion) + '</span>' : '')
       + '</div></div>';
   }).join('');
+}
+
+/* ── Matricular en Moodle a los inscritos (v17.1) ─────────── */
+const MAT_LOTE = 10;                                   // igual a AULA_LOTE del script
+let _mat = null, _matOcupado = false;                  // _mat = { cursos, personas: [{ correo, nombre, nota, elegido, res }] }
+
+function abrirMatricula() {
+  const data = _insData, b = document.getElementById('insMatBtn');
+  b.disabled = true; b.textContent = 'Abriendo tu aula…';
+  runGAS('aulaEstado', [SESSION.correo, SESSION.clave], function(r) {
+    b.disabled = false; b.textContent = '🎓 Matricular en Moodle';
+    if (!r || _insData !== data) return;
+    const falta = r.bloqueado ? 'Tu acceso al aula virtual no está habilitado en este momento. Escríbele a Koneksi para revisarlo.'
+      : !r.derecho ? 'El aula virtual está incluida en los planes PRO y PLUS. Escríbele a Koneksi si quieres tenerla.'
+      : !r.conectada ? 'Estamos terminando de conectar el aula virtual.'
+      : !r.activa ? 'Primero activa tu aula en la pestaña «Aula virtual».'
+      : !r.cursos.length ? 'Todavía no tienes cursos en Moodle. Crea el primero desde la pestaña «Aula virtual».' : '';
+    const vistos = {}, personas = [];
+    data.inscritos.forEach(function(p) {
+      const m = String(p.email || '').trim().toLowerCase();
+      if (m && vistos[m]) { vistos[m].nombre += ' y ' + p.nombre; vistos[m].nota = 'Comparten correo: tendrán una sola cuenta'; return; }
+      const debe = p.valor > 0 && p.pagado <= 0;
+      const x = { correo: m, nombre: p.nombre, nota: !m ? 'No dejó correo: no se puede matricular' : p.estado, elegido: !!m && !debe };
+      if (m) vistos[m] = x;
+      personas.push(x);
+    });
+    _mat = { cursos: r.cursos || [], personas: personas, falta: falta };
+    pintarMatricula();
+  });
+}
+
+function pintarMatricula(aviso) {
+  const ev = _insData.evento;
+  document.getElementById('insMatBtn').style.display = 'none';
+  document.getElementById('insModalTitle').textContent = '🎓 Matricular en Moodle · ' + ev.nombre;
+  document.getElementById('insModalResumen').innerHTML = '';
+  document.getElementById('insFiltros').innerHTML = '<button class="btn btn-secondary btn-sm" id="matVolver" onclick="pintarInscritos()">← Volver a los inscritos</button>';
+  const wrap = document.getElementById('insModalLista');
+  if (_mat.falta) { wrap.innerHTML = '<div class="com-empty">' + _mat.falta + '</div>'; return; }
+  const elegido = _mat.curso || (_mat.cursos.some(function(c) { return c.id === ev.cursoMoodle; }) ? ev.cursoMoodle : _mat.cursos.length === 1 ? _mat.cursos[0].id : 0);
+  _mat.curso = elegido;
+  wrap.innerHTML = '<div class="field"><label for="matCurso">Curso de Moodle</label><select id="matCurso" onchange="cambiarCursoMat(this.value)">'
+    + (elegido ? '' : '<option value="">Elige el curso…</option>')
+    + _mat.cursos.map(function(c) { return '<option value="' + c.id + '"' + (c.id === elegido ? ' selected' : '') + '>' + esc(c.name) + (c.visible ? '' : ' (oculto)') + '</option>'; }).join('') + '</select>'
+    + '<small class="com-help" id="matOculto" style="display:none">Este curso está oculto: puedes matricularlos, pero no lo verán hasta que lo muestres en Moodle.</small></div>'
+    + _mat.personas.map(function(p, i) {
+        const r = p.res, est = !r ? '' : r.estado === 'nuevo' ? (r.sinCorreo ? '✅ Matriculado, pero no salió el correo' : '✅ Matriculado') : r.estado === 'ya' ? '☑️ Ya estaba en el curso' : '⚠️ ' + esc(r.error);
+        return '<label class="mat-fila"><input type="checkbox" data-i="' + i + '" onchange="marcarMat(this)"' + (p.elegido ? ' checked' : '') + (!p.correo || (r && r.estado !== 'error') ? ' disabled' : '') + '>'
+          + '<span class="mat-quien"><b>' + esc(p.nombre || p.correo) + '</b><br><small>' + (p.correo ? esc(p.correo) + ' · ' : '') + esc(p.nota) + '</small></span><small>' + est + '</small></label>';
+      }).join('')
+    + '<div id="matAviso" role="status" style="font-size:.84rem;line-height:1.5;margin:12px 0">' + (aviso || '') + '</div>'
+    + '<button class="btn btn-primary" id="matBtn" onclick="matricular()"></button>'
+    + '<small class="com-help">A cada persona nueva en el curso le llega un correo con sus datos de ingreso. Quien ya estaba no recibe nada. Quienes no han pagado aparecen sin marcar.</small>';
+  estadoMat();
+}
+function _matElegidos() { return _mat.personas.filter(function(p) { return p.elegido && p.correo && (!p.res || p.res.estado === 'error'); }); }
+function estadoMat() {
+  const n = _matElegidos().length, b = document.getElementById('matBtn');
+  const c = _mat.cursos.filter(function(x) { return x.id === _mat.curso; })[0];
+  document.getElementById('matOculto').style.display = c && !c.visible ? '' : 'none';
+  b.textContent = n ? 'Matricular a ' + n + (n === 1 ? ' persona' : ' personas') : 'No hay personas por matricular';
+  b.disabled = !n || !c;
+}
+function marcarMat(x) { _mat.personas[x.dataset.i].elegido = x.checked; estadoMat(); }
+function cambiarCursoMat(v) {
+  _mat.curso = Number(v) || 0;
+  _mat.personas.forEach(function(p) { p.res = null; });        // los resultados eran del otro curso
+  pintarMatricula();
+}
+
+/* De a 10 personas, para no pasar el tiempo máximo del script. Repetir no duplica: quien ya está se salta. */
+function matricular() {
+  const lista = _matElegidos(), ev = _insData.evento, curso = _mat.curso, total = lista.length;
+  if (!total || !curso || _matOcupado) return;
+  _matOcupado = true;
+  document.querySelectorAll('#insModalLista input, #insModalLista select, #matBtn, #matVolver').forEach(function(x) { x.disabled = true; });
+  const fin = function(aviso) {
+    _matOcupado = false;
+    ev.cursoMoodle = curso;
+    const cuenta = function(e) { return lista.filter(function(p) { return p.res && p.res.estado === e; }).length; };
+    const n = cuenta('nuevo'), ya = cuenta('ya'), mal = cuenta('error');
+    pintarMatricula('<b>' + n + (n === 1 ? ' persona matriculada' : ' personas matriculadas') + '</b>'
+      + (ya ? ' · ' + ya + ' ya ' + (ya === 1 ? 'estaba' : 'estaban') : '') + (mal ? ' · ' + mal + ' con problema' : '') + (aviso ? '<br>⚠️ ' + esc(aviso) : ''));
+  };
+  const lote = function(i) {
+    if (i >= total) { fin(); return; }
+    const parte = lista.slice(i, i + MAT_LOTE);
+    document.getElementById('matBtn').textContent = 'Matriculando… ' + i + ' de ' + total;
+    runGAS('aulaMatricular', [SESSION.correo, SESSION.clave, { fila: ev.fila, idEvento: ev.idEvento, curso: curso, correos: parte.map(function(p) { return p.correo; }) }], function(r) {
+      if (!r) { fin('No se completó. Vuelve a intentarlo: quienes ya quedaron no se repiten.'); return; }
+      r.resultados.forEach(function(x) { parte.forEach(function(p) { if (p.correo === x.correo) p.res = x; }); });
+      if (r.corte) { fin(r.corte); return; }
+      lote(i + MAT_LOTE);
+    });
+  };
+  lote(0);
 }
 
 function descargarInscritosCSV() {
@@ -4243,7 +4347,11 @@ function cargarAula() {
   c.innerHTML = '<div class="com-empty">Cargando…</div>';
   runGAS('aulaEstado', [SESSION.correo, SESSION.clave], function(r) {
     if (!r) { c.innerHTML = '<div class="com-empty">No pudimos abrir el aula. <button class="btn btn-secondary btn-sm" onclick="cargarAula()">Reintentar</button></div>'; return; }
-    c.innerHTML = aulaHtml(r);
+    if (!(r.cursos || []).length) { c.innerHTML = aulaHtml(r); return; }
+    runGAS('getMyTalleres', [SESSION.correo, SESSION.clave], function(t) {      // para matricular a los inscritos de un evento
+      if (t) { TALLERES = t.talleres || []; renderTalleres(); }
+      c.innerHTML = aulaHtml(r);
+    });
   });
 }
 
@@ -4267,6 +4375,9 @@ function aulaHtml(r) {
   let h = caja('Mis cursos', cursos + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">' + entrar('Entrar a mi aula ↗') + entrar('Crear un curso ↗', { nuevo: true }, 'btn-secondary')
     + '<button class="btn btn-secondary btn-sm" onclick="cargarAula()">🔄 Actualizar</button></div>'
     + '<small class="com-help">Entras con tu cuenta de Koneksi: no necesitas otra clave.</small>');
+  if (r.cursos.length && TALLERES.length) h += caja('Matricular a los inscritos de un evento', p('Lleva a uno de tus cursos, con un clic, a quienes se inscribieron en tu taller, curso o seminario.')
+    + '<div class="field"><label for="aulaEv">Evento</label><select id="aulaEv">' + TALLERES.map(function(t, i) { return '<option value="' + i + '">' + esc(t.nombre || t.tipo) + ' · ' + esc(t.fecha) + ' · ' + (t.inscritos || 0) + ' inscritos</option>'; }).join('') + '</select></div>'
+    + '<button class="btn btn-primary btn-sm" onclick="verInscritos(document.getElementById(\'aulaEv\').value, true)">Ver inscritos y matricular</button>');
   if (r.cursos.length) h += caja('Inscribir a un alumno', '<form onsubmit="inscribirAlumno(event)">'
     + '<div class="field"><label for="aulaCurso">Curso</label><select id="aulaCurso">' + r.cursos.map(function(c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }).join('') + '</select></div>'
     + '<div class="field"><label for="aulaNom">Nombre</label><input id="aulaNom" maxlength="90" required></div>'
@@ -4309,7 +4420,7 @@ function inscribirAlumno(ev) {
   runGAS('aulaInscribir', [SESSION.correo, SESSION.clave, { curso: v('aulaCurso'), nombre: v('aulaNom'), apellido: v('aulaApe'), correo: v('aulaMail'), autoriza: document.getElementById('aulaAut').checked }], function(r) {
     b.disabled = false; b.textContent = 'Inscribir';
     if (!r) return;
-    toast(r.ya ? 'Ya estaba inscrito en «' + r.curso + '»' : 'Listo: quedó inscrito en «' + r.curso + '»', 'ok', 5000);
+    toast(r.ya ? 'Ya estaba inscrito en «' + r.curso + '»' : 'Listo: quedó inscrito en «' + r.curso + '»' + (r.sinCorreo ? ', pero no salió el correo: avísale tú' : ''), 'ok', 5000);
     if (!r.ya) cargarAula();
   });
 }
