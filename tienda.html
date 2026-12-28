@@ -193,6 +193,9 @@ dialog::backdrop{background:rgba(26,15,8,.62)}
 .desc .btn{overflow-wrap:anywhere;text-align:center}
 .queda{font-size:.88rem;color:var(--text-mid);margin-top:.7rem;min-height:1.4em}
 .f textarea{min-height:70px;resize:vertical}
+.fac{font-size:1.05rem;margin:1.2rem 0 .2rem}
+.docu{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:.7rem}
+.docu select{width:100%;min-height:46px;padding:.5rem .6rem;border:1.5px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font:inherit}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
 @media(max-width:420px){.dos{grid-template-columns:1fr}}
 .chk{display:flex;gap:.65rem;font-size:.85rem;color:var(--text-mid);margin:.6rem 0;align-items:flex-start}
@@ -272,7 +275,7 @@ footer a{color:inherit}
     <div class="av e" id="iErr" role="alert"></div><button class="btn full" id="iBtn">Ingresar y ver mi precio</button></form>
   <p class="nota" style="margin:1rem 0 0">¿No tienes cuenta? <a id="iReg" href="/comisiones?registro&amp;volver=/tienda">Regístrate gratis</a>. <a href="/comisiones?olvide">¿Olvidaste tu contraseña?</a><br>Si eres profesional de Koneksi, abre la tienda desde tu <a href="/koneksi-portal?tab=inscribirme">portal</a>, pestaña «Inscribirme».</p>
 </dialog>
-<datalist id="ciudades"></datalist>
+<datalist id="ciudades"></datalist><datalist id="paises"></datalist>
 
 <footer data-kx-legal>© Koneksi · <a href="/">koneksiapp.com</a></footer>
 <div id="toast" role="status" hidden></div>
@@ -281,7 +284,7 @@ footer a{color:inherit}
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbwHOZmVPMlUmY97GaU7CMoDC9hejIJcLsPGTisk-fAfGxXBfIXoHt1rWd1IX_eWhUSJ/exec';   // script de reservas
 const PORTAL_API = 'https://script.google.com/macros/s/AKfycbzTn4ZG-xqdhCMLcT7VtSPxNHqaRLYBoPDYKcgIPMSPlDuYFoqCl3V903I4o_8J2l12/exec';   // cuentas de usuarios registrados
-const TERMINOS_TIENDA = 'TT-1.3';
+const TERMINOS_TIENDA = 'TT-1.4';
 const CIUDADES = { 'Cali': 'Valle del Cauca', 'Palmira': 'Valle del Cauca', 'Jamundí': 'Valle del Cauca', 'Yumbo': 'Valle del Cauca', 'Buga': 'Valle del Cauca', 'Tuluá': 'Valle del Cauca', 'Cartago': 'Valle del Cauca', 'Buenaventura': 'Valle del Cauca',
   'Bogotá': 'Bogotá D. C.', 'Soacha': 'Cundinamarca', 'Chía': 'Cundinamarca', 'Zipaquirá': 'Cundinamarca', 'Facatativá': 'Cundinamarca', 'Medellín': 'Antioquia', 'Bello': 'Antioquia', 'Envigado': 'Antioquia', 'Itagüí': 'Antioquia', 'Rionegro': 'Antioquia',
   'Barranquilla': 'Atlántico', 'Soledad': 'Atlántico', 'Cartagena': 'Bolívar', 'Santa Marta': 'Magdalena', 'Valledupar': 'Cesar', 'Montería': 'Córdoba', 'Sincelejo': 'Sucre', 'Riohacha': 'La Guajira', 'Bucaramanga': 'Santander', 'Floridablanca': 'Santander',
@@ -294,7 +297,9 @@ const REF_KEY = 'ks_ref_v1', REF_DIAS = 7;
 (() => { const r = (SP.get('ref') || '').trim().toLowerCase().replace(/[^a-z0-9]/g, ''); if (r && r.length <= 12) try { localStorage.setItem(REF_KEY, JSON.stringify({ c: r, t: Date.now() })); } catch (e) {} })();
 function leerRef() { try { const o = JSON.parse(localStorage.getItem(REF_KEY)); return o && o.c && Date.now() - o.t < REF_DIAS * 86400000 ? o.c : ''; } catch (e) { return ''; } }
 let PRO = [], VEND = {}, COLS = {}, COL = '', SUB = '', ALTO = 0, MIN = 45, CARGADO = false, CAR = leerCarrito(), PASO = 'carrito', FOTO = 0, CANT = 1, ACT = null, SEL = [], ERR = '', ENVIANDO = false;
-let DAT = { nombre: '', documento: '', correo: '', telefono: '', ciudad: '', departamento: '', direccion: '', notas: '' };
+let DAT = { nombre: '', documento: '', correo: '', telefono: '', ciudad: '', departamento: '', direccion: '', notas: '',
+  tipoDoc: '', fPais: 'Colombia', fDir: '', fCiu: '', oPais: 'Colombia', oNombre: '', oTipo: '', oDoc: '', oDir: '', oCiu: '', oTel: '', oCorreo: '' };
+let OTRA = false;     // la factura va a nombre de otra persona o empresa
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -352,7 +357,9 @@ async function cargarCliente() {
 }
 /* Cambió quién compra: se vuelven a pintar los precios sin perder lo escrito */
 function cambioCliente() {
-  if (CLI) ['nombre', 'correo', 'telefono', 'documento'].forEach(k => { if (!DAT[k] && CLI[k]) DAT[k] = String(CLI[k]); });
+  if (CLI) ['nombre', 'correo', 'telefono', 'documento'].forEach(k => { if (!DAT[k] && CLI[k]) { DAT[k] = String(CLI[k]); if (k === 'documento') DAT.tipoDoc = CLI.tipoDoc === 'PASAPORTE' ? 'PAS' : CLI.tipoDoc || 'CC'; } });
+  if (CLI && !DAT.fCiu && CLI.ciudad) DAT.fCiu = String(CLI.ciudad);
+  if (CLI && CLI.pais && DAT.fPais === 'Colombia') DAT.fPais = String(CLI.pais);
   if (!CARGADO) return;
   if (!$('vTienda').hidden) pintar();
   if ($('dPro').open && ACT) pintarPrecio();
@@ -616,23 +623,54 @@ function campo(k, t, o) {
   o = o || {};
   return '<div class="f"><label for="d_' + k + '">' + t + '</label><input id="d_' + k + '" data-k="' + k + '" value="' + esc(DAT[k]) + '" type="' + (o.type || 'text') + '" autocomplete="' + (o.ac || 'off') + '" maxlength="' + (o.max || 90) + '"' + (o.list ? ' list="' + o.list + '"' : '') + (o.im ? ' inputmode="' + o.im + '"' : '') + (o.op ? '' : ' required') + '></div>';
 }
+/* Identificación según el país: Colombia o [personal, tributaria]. La misma tabla está en index.html y tienda.html */
+const KX_ID={colombia:0,mexico:['INE o CURP','RFC'],peru:['DNI','RUC'],ecuador:['Cédula','RUC'],chile:['RUN','RUT'],argentina:['DNI','CUIT'],venezuela:['Cédula','RIF'],panama:['Cédula','RUC'],'costa rica':['Cédula','Cédula jurídica'],'republica dominicana':['Cédula','RNC'],bolivia:['Cédula','NIT'],paraguay:['Cédula','RUC'],uruguay:['Cédula','RUT'],guatemala:['DPI','NIT'],'el salvador':['DUI','NIT'],honduras:['DNI','RTN'],nicaragua:['Cédula','RUC'],brasil:['CPF','CNPJ'],espana:['DNI o NIE','NIF']};
+const _idKey=p=>String(p||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function _idTipos(pais){
+  const k=_idKey(pais);
+  if(!k||k==='colombia')return [['CC','Cédula de ciudadanía'],['NIT','NIT'],['CE','Cédula de extranjería'],['PAS','Pasaporte'],['PPT','PPT'],['EXT','Identificación de otro país']];
+  const t=KX_ID[k]||['Identificación personal','Identificación tributaria'];
+  return [['DNI',t[0]],['TRIB',t[1]],['PAS','Pasaporte']];
+}
+function _idTipo(pais,tipo,otra){const L=_idTipos(pais);return (L.find(x=>x[0]===tipo)||L[otra?1:0]);}      // el elegido o, si no es de ese país, el primero (empresa: el tributario)
+const _idOpc=(pais,tipo,otra)=>{const s=_idTipo(pais,tipo,otra)[0];return _idTipos(pais).map(x=>`<option value="${x[0]}"${x[0]===s?' selected':''}>${x[1]}</option>`).join('');};
+/* Datos para la factura: obligatorios en toda compra, también digital (el servidor los vuelve a revisar). Lo físico a nombre de quien compra usa la dirección de entrega */
+function campoDoc(kt, kd, pais) {
+  return '<div class="f"><label for="d_' + kd + '">Número de identificación</label><div class="docu"><select data-k="' + kt + '" aria-label="Tipo de identificación">' + _idOpc(pais, DAT[kt], OTRA)
+    + '</select><input id="d_' + kd + '" data-k="' + kd + '" value="' + esc(DAT[kd]) + '" required minlength="4" maxlength="25" autocomplete="off" placeholder="Número"></div></div>';
+}
+function facturaHtml(fisico) {
+  const dos = (a, b) => '<div class="dos">' + a + b + '</div>';
+  return '<h3 class="fac">Datos para la factura</h3><label class="chk"><input type="checkbox" id="kOtra"' + (OTRA ? ' checked' : '') + '><span>La factura va a nombre de una empresa o de otra persona</span></label>'
+    + (OTRA ? campo('oNombre', 'Nombre completo o razón social', { max: 120 }) + campo('oPais', 'País', { list: 'paises', max: 60 }) + campoDoc('oTipo', 'oDoc', DAT.oPais) + dos(campo('oDir', 'Dirección', { max: 160 }), campo('oCiu', 'Ciudad', { max: 60 })) + dos(campo('oTel', 'Teléfono', { type: 'tel', max: 20 }), campo('oCorreo', 'Correo', { type: 'email', max: 120 }))
+      : (fisico ? '' : campo('fPais', 'País', { list: 'paises', ac: 'country-name', max: 60 })) + campoDoc('tipoDoc', 'documento', fisico ? 'Colombia' : DAT.fPais) + (fisico ? '<p class="nota" style="margin:-.4rem 0 .85rem">La factura lleva la dirección de entrega.</p>' : dos(campo('fDir', 'Dirección', { ac: 'street-address', max: 160 }), campo('fCiu', 'Ciudad', { max: 60 }))));
+}
+function facturaDe(fisico) {
+  const f = OTRA ? { otra: true, nombre: DAT.oNombre, tipoDoc: DAT.oTipo, pais: DAT.oPais, documento: DAT.oDoc, direccion: DAT.oDir, ciudad: DAT.oCiu, telefono: DAT.oTel, correo: DAT.oCorreo }
+    : { otra: false, nombre: DAT.nombre, tipoDoc: DAT.tipoDoc, pais: fisico ? 'Colombia' : DAT.fPais, documento: DAT.documento, direccion: fisico ? DAT.direccion : DAT.fDir, ciudad: fisico ? DAT.ciudad : DAT.fCiu, telefono: DAT.telefono, correo: DAT.correo };
+  const t = _idTipo(f.pais, f.tipoDoc, f.otra);
+  return Object.assign(f, { tipoDoc: t[0], tipoTxt: t[1] + (/^(DNI|TRIB)$/.test(t[0]) ? ' (' + f.pais + ')' : '') });
+}
 function pintarDatos(c, aviso) {
   $('cCont').innerHTML = '<button class="txt" onclick="abrirCarrito()">← Volver al carrito</button>' + aviso + '<form id="fDatos" onsubmit="pagar(event)">'
     + campo('nombre', c.fisico ? 'Nombre completo de quien recibe' : 'Nombre completo', { ac: 'name' }) + campo('correo', 'Correo electrónico', { type: 'email', ac: 'email', max: 120 })
     + (c.digital ? '<p class="nota" style="margin:-.4rem 0 .85rem">Revisa que el correo esté bien escrito: ahí te llega la descarga.</p>' : '')
-    + '<div class="dos">' + campo('telefono', 'Celular', { type: 'tel', ac: 'tel', max: 20 }) + campo('documento', 'Cédula (opcional)', { im: 'numeric', max: 20, op: 1 }) + '</div>'
+    + campo('telefono', 'Celular', { type: 'tel', ac: 'tel', max: 20 })
     + (!c.fisico ? '' : '<div class="dos">' + campo('ciudad', 'Ciudad', { list: 'ciudades', max: 60 }) + campo('departamento', 'Departamento', { max: 60 }) + '</div>'
     + campo('direccion', 'Dirección, barrio y apartamento', { ac: 'street-address', max: 160 })
     + '<div class="f"><label for="d_notas">Indicaciones para la entrega (opcional)</label><textarea id="d_notas" data-k="notas" maxlength="300">' + esc(DAT.notas) + '</textarea></div>')
+    + '<div id="dFac">' + facturaHtml(c.fisico) + '</div>'
     + '<label class="chk"><input type="checkbox" id="kTer" required><span>Leí y acepto los <a href="/terminos-tienda" target="_blank" rel="noopener">Términos de la Tienda</a> y soy mayor de edad.' + (c.digital ? ' Pido que lo digital se me entregue de inmediato y entiendo que, una vez entregado, no aplica el retracto.' : '') + '</span></label>'
-    + '<label class="chk"><input type="checkbox" id="kDat" required><span>Autorizo a Koneksi a tratar mis datos y a compartirlos con quien vende' + (c.fisico ? ' y su transportadora' : '') + ' solo para entregar este pedido, según la <a href="/politica-privacidad" target="_blank" rel="noopener">Política de Datos</a>.</span></label></form>';
+    + '<label class="chk"><input type="checkbox" id="kDat" required><span>Autorizo a Koneksi a tratar mis datos y a compartirlos con quien vende' + (c.fisico ? ' y su transportadora' : '') + ' solo para entregar y facturar este pedido, según la <a href="/politica-privacidad" target="_blank" rel="noopener">Política de Datos</a>.</span></label></form>';
   pieDatos(c);
 }
 function pieDatos(c) {
   $('cPie').innerHTML = (c.noLlega.length ? '<div class="av e" role="alert">' + esc(c.noLlega.map(q => q.v.nombre).join(' y ')) + ' no envía a esa ciudad alguno de estos productos. Quítalo del carrito o cambia la ciudad.</div>' : '') + pieHtml(c)
     + '<button class="btn full" form="fDatos" id="bPagar"' + (c.noLlega.length || ENVIANDO ? ' disabled' : '') + '>' + (ENVIANDO ? 'Abriendo el pago…' : c.hayCiudad && !c.noLlega.length ? 'Pagar ' + cop(c.sub + c.envio) : 'Pagar') + '</button><p class="nota">Pagas en Wompi: tarjeta, PSE o Nequi. Te guardamos los productos ' + MIN + ' minutos.</p>';
 }
+$('cCont').addEventListener('change', e => { if (/^[fo]Pais$/.test(e.target.dataset.k || '')) $('dFac').innerHTML = facturaHtml(cuentas().fisico); });      // otro país, otros tipos de identificación
 $('cCont').addEventListener('input', e => {
+  if (e.target.id === 'kOtra') { OTRA = e.target.checked; $('dFac').innerHTML = facturaHtml(cuentas().fisico); $('kOtra').focus(); return; }
   const k = e.target.dataset.k; if (!k) return;
   DAT[k] = e.target.value;
   if (k !== 'ciudad') return;
@@ -647,7 +685,7 @@ async function pagar(e) {
   ENVIANDO = true; $('cErr').textContent = ''; pieDatos(c);
   let r;
   try {
-    r = await (await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({}, DAT, c.fisico ? {} : { ciudad: '', departamento: '', direccion: '', notas: '' }, { action: 'crearPedido', items: CAR, ref: leerRef(), totalVisto: c.sub + c.envio,
+    r = await (await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ nombre: DAT.nombre, correo: DAT.correo, telefono: DAT.telefono, factura: facturaDe(c.fisico) }, c.fisico ? { ciudad: DAT.ciudad, departamento: DAT.departamento, direccion: DAT.direccion, notas: DAT.notas } : {}, { action: 'crearPedido', items: CAR, ref: leerRef(), totalVisto: c.sub + c.envio,
       tokenUsuario: c.desc && CLI.tipo === 'usu' ? CLI.tok : '', profPase: c.desc && CLI.tipo === 'prof' ? CLI.pase : '',
       consentimiento: JSON.stringify({ terminos: $('kTer').checked, versionTerminos: TERMINOS_TIENDA, datos: $('kDat').checked, versionPolitica: L.versionPolitica || '', mayorEdad: $('kTer').checked, fechaCliente: new Date().toString(), navegador: navigator.userAgent }) })) })).json();
   } catch (x) { r = { ok: false, error: 'No pudimos conectar. Revisa tu internet e inténtalo de nuevo.' }; }
@@ -723,6 +761,7 @@ function pintarPedido(r, pago, c) {
 }
 
 $('fIn').onsubmit = entrar;
+$('paises').innerHTML = ['Colombia', 'Argentina', 'Bolivia', 'Brasil', 'Canadá', 'Chile', 'Costa Rica', 'Ecuador', 'El Salvador', 'España', 'Estados Unidos', 'Guatemala', 'Honduras', 'México', 'Nicaragua', 'Panamá', 'Paraguay', 'Perú', 'República Dominicana', 'Uruguay', 'Venezuela'].map(c => '<option value="' + c + '">').join('');
 $('ciudades').innerHTML = Object.keys(CIUDADES).map(c => '<option value="' + c + '">').join('');
 pintarContador();
 if (SP.get('pedido')) {

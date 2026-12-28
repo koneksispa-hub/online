@@ -847,6 +847,7 @@ body.solo-tienda [data-prof]{display:none!important}
     <button data-prof class="app-tab" onclick="showTab('servicios',this)">🛠️ Servicios</button>
     <button data-prof class="app-tab" id="tabBtnAula" onclick="showTab('aula',this)">🎓 Aula virtual</button>
     <button class="app-tab" id="tabBtnTienda" onclick="showTab('tienda',this)">🛍️ Mi tienda<span class="tab-badge" id="tdaBadge" hidden></span></button>
+    <button class="app-tab" id="tabBtnFacturar" onclick="showTab('facturar',this)">🧾 Para facturar</button>
     <button class="app-tab" onclick="showTab('perfil',this)">👤 Perfil</button>
     <button data-prof class="app-tab" onclick="showTab('fotos',this)">📷 Fotos</button>
     <button data-prof class="app-tab" onclick="showTab('ingresos',this)">💰 Ingresos</button>
@@ -1414,6 +1415,13 @@ body.solo-tienda [data-prof]{display:none!important}
     </div><!-- /tabTienda -->
 
     <!-- ── PERFIL TAB ──────────────────────────────────────── -->
+    <!-- ══ TAB: PARA FACTURAR ══ -->
+    <div class="tab-panel hidden" id="tabFacturar">
+      <p class="section-title">🧾 Para facturar</p>
+      <div class="perfil-section"><p style="font-size:.85rem;color:var(--text2);line-height:1.55;margin:0">Tú le facturas a tu cliente, si estás obligado a facturar. Aquí están los datos de cada cita o evento que ya terminó y de cada venta pagada de la tienda. Úsalos solo para la factura. Koneksi te factura aparte su comisión.</p></div>
+      <div id="facCont"></div>
+      <div style="text-align:center;margin:14px 0"><button class="btn btn-secondary btn-sm" onclick="cargarFacturar()">🔄 Actualizar</button></div>
+    </div>
     <div class="tab-panel hidden" id="tabPerfil">
 
       <!-- v9: foto de perfil (la que se ve en koneksiapp.com → Equipo) -->
@@ -1896,7 +1904,8 @@ function enterDashboard() {
   // v17.3: vendedor que no es profesional: solo «Mi tienda» y su cuenta
   document.body.classList.toggle('solo-tienda', !!SESSION.soloTienda);
   if (SESSION.soloTienda) {
-    showTab('tienda', document.getElementById('tabBtnTienda'));
+    if (sp.get('tab') === 'facturar') showTab('facturar', document.getElementById('tabBtnFacturar'));   // enlace del correo de la venta
+    else showTab('tienda', document.getElementById('tabBtnTienda'));
     if (sp.get('tab') === 'tienda' && sp.get('id')) confirmarMembresia(sp.get('id'));
     history.replaceState(null, '', location.pathname);
     return;
@@ -1909,6 +1918,10 @@ function enterDashboard() {
     showTab('mensajes', document.getElementById('tabBtnMensajes'));
     history.replaceState(null, '', location.pathname);
   } else cargarChats(true);
+  if (sp.get('tab') === 'facturar') {                // enlace del correo con los datos para la factura
+    showTab('facturar', document.getElementById('tabBtnFacturar'));
+    history.replaceState(null, '', location.pathname);
+  }
   if (sp.get('tab') === 'aula') {                    // enlace desde Academia y desde el correo del aula
     showTab('aula', document.getElementById('tabBtnAula'));
     history.replaceState(null, '', location.pathname);
@@ -2041,6 +2054,7 @@ function showTab(tab, btn) {
   if (tab === 'inscribirme') loadInscribirme();
   if (tab === 'mensajes') cargarChats();
   if (tab === 'aula') cargarAula();
+  if (tab === 'facturar') cargarFacturar();
   if (tab === 'tienda' && !TDA_FORM) cargarTienda();
 }
 
@@ -4452,6 +4466,28 @@ function inscribirAlumno(ev) {
   });
 }
 
+// ── Para facturar (v17.7) ────────────────────────────────────
+let FAC_L = [];
+function cargarFacturar() {
+  const ses = SESSION, c = document.getElementById('facCont');
+  c.innerHTML = '<div class="com-empty">Cargando…</div>';
+  runGAS('datosFactura', [ses.correo, ses.clave], function(r) {
+    if (SESSION !== ses) return;
+    if (!r) { c.innerHTML = '<div class="com-empty">No pudimos traer los datos. Toca «Actualizar».</div>'; return; }
+    FAC_L = r.ventas;
+    c.innerHTML = r.ventas.map(function(v, i) {
+      return '<div class="perfil-section" style="font-size:.86rem;line-height:1.6;overflow-wrap:anywhere"><b>' + esc(v.concepto) + '</b><br>' + esc(v.origen) + ' · ' + esc(v.fecha) + ' · total <b>' + _tdaCop(v.valor) + '</b>'
+        + (v.devuelta ? '<br><b style="color:#c0392b">↩️ Compra devuelta: no la factures. Si ya la facturaste, anúlala con una nota crédito.</b>' : '')
+        + '<div style="margin:8px 0;padding:10px 12px;border:1px solid var(--border);border-radius:10px"><b>' + esc(v.nombre) + '</b><br>' + esc(v.tipoDoc + ' ' + v.documento) + '<br>' + esc([v.direccion, v.ciudad, v.pais].filter(String).join(', ')) + '<br>Tel. ' + esc(v.telefono) + '<br>' + esc(v.correo) + '</div>'
+        + (v.comprador && v.comprador !== v.nombre ? 'Cliente: ' + esc(v.comprador) + '<br>' : '') + '<button class="btn btn-secondary btn-sm" onclick="copiarFactura(' + i + ')">Copiar datos</button></div>';
+    }).join('') || '<div class="com-empty">Todavía no tienes ventas para facturar. Los datos de una cita aparecen cuando termina; los de la tienda, cuando se confirma el pago.</div>';
+  });
+}
+function copiarFactura(i) {
+  const v = FAC_L[i], t = [v.concepto, 'Valor total: ' + _tdaCop(v.valor), v.nombre, v.tipoDoc + ' ' + v.documento, [v.direccion, v.ciudad, v.pais].filter(String).join(', '), 'Tel. ' + v.telefono, v.correo].join('\n');
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function() { toast('Datos copiados', 'ok'); }).catch(function() { toast('No se pudo copiar. Selecciona el texto y cópialo.', 'err'); });
+}
+
 // ── Mi tienda (v16.7) ────────────────────────────────────────
 let TDA = null, TDA_FORM = null, TDA_SUBE = 0, TDA_OPI = false;       // TDA_FORM: producto que se está editando
 const TDA_WEB = 'https://koneksiapp.com/tienda';
@@ -5174,7 +5210,7 @@ function abrirIpr(i) {
         const o = _iprOpc(ev, a);
         return '<label style="text-transform:none;letter-spacing:0"><input type="radio" style="width:auto" name="iprAsis" value="' + a + '"' + (a === _iprAsis ? ' checked' : '') + (o.libres === 0 ? ' disabled' : '') + ' onchange="_iprAsis=this.value;_iprPago()"> ' + a + (o.libres === 0 ? ' (sin cupos)' : '') + '</label>'; }).join('') + '</div></div>' : '')
     + '<p style="font-size:.84rem;margin-bottom:12px">Te inscribes como <b>' + esc(yo.nombre) + '</b> · ' + esc(yo.correo) + '</p>'
-    + '<div class="time-row"><div class="field"><label for="iprTipo">Tipo de documento</label><select id="iprTipo">' + [['CC','Cédula'],['CE','Cédula de extranjería'],['NIT','NIT'],['PAS','Pasaporte'],['PPT','PPT']].map(function(d) {
+    + '<div class="time-row"><div class="field"><label for="iprTipo">Tipo de identificación</label><select id="iprTipo">' + [['CC','Cédula'],['CE','Cédula de extranjería'],['NIT','NIT'],['PAS','Pasaporte'],['PPT','PPT'],['EXT','Identificación de otro país']].map(function(d) {
         return '<option value="' + d[0] + '"' + (yo.tipoDoc === d[0] ? ' selected' : '') + '>' + d[1] + '</option>'; }).join('') + '</select></div>'
     + campo('iprDoc', 'Número', yo.documento, 'required minlength="5" autocomplete="off"') + '</div>'
     + '<div class="time-row">' + campo('iprTel', 'Teléfono', yo.telefono, 'required type="tel" autocomplete="tel"') + campo('iprCiu', 'Ciudad', yo.ciudad || 'Cali', 'required') + '</div>'

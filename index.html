@@ -369,12 +369,18 @@ button{cursor:pointer;border:none;background:none;font-family:inherit}
 .tmod-ins-field input:focus{border-color:var(--caramel)}
 .tmod-ins-field select{width:100%;padding:.6rem .7rem;border:1px solid var(--border-s);border-radius:10px;font-family:inherit;font-size:.9rem;color:var(--text);background:var(--bg);box-sizing:border-box;outline:none}
 .tmod-ins-field select:focus{border-color:var(--caramel)}
-.tmod-ins-row{display:grid;grid-template-columns:110px 1fr;gap:.6rem}
+.tmod-ins-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:.6rem}
 .tmod-ins-row2{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
 .tmod-ins-box{max-height:92vh;overflow-y:auto}
 .tmod-ins-consent{display:flex;gap:.5rem;align-items:flex-start;font-size:.76rem;color:var(--text-muted);line-height:1.45;margin:.2rem 0 1rem}
 .tmod-ins-consent input{margin-top:.15rem;flex-shrink:0}
 .tmod-ins-consent a{color:var(--caramel-dk)}
+.fac-t{font-weight:600;font-size:.86rem;color:var(--text);margin:.3rem 0 .6rem}
+.fac-otra{display:flex;gap:.55rem;align-items:flex-start;font-size:.84rem;line-height:1.45;color:var(--text-mid);margin:0 0 .9rem;cursor:pointer}
+.fac-otra input{width:18px;height:18px;margin-top:.1rem;flex:none;accent-color:var(--caramel-dk)}
+#bwFac{display:flex;flex-direction:column;gap:.85rem}
+#bwFac .fac-t,#bwFac .fac-otra{margin:0}
+#bwFac .tmod-ins-row{align-items:stretch}
 .tmod-ins-nota{font-size:.74rem;color:var(--text-muted);margin:-.3rem 0 .9rem}
 @media(max-width:420px){.tmod-ins-row2{grid-template-columns:1fr}}
 .tmod-ins-submit{width:100%;padding:.75rem;border-radius:50px;background:var(--caramel);color:#fff;font-size:.93rem;font-weight:500;border:none;cursor:pointer;font-family:inherit;margin-top:.5rem;transition:background .18s}
@@ -477,7 +483,7 @@ button{cursor:pointer;border:none;background:none;font-family:inherit}
 .fg label{display:block;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.4rem}
 .fg input,.fg select,.fg textarea{width:100%;padding:.7rem 1rem;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:inherit;font-size:.88rem;transition:border-color .2s,box-shadow .2s}
 .fg input:focus,.fg select,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--caramel);box-shadow:0 0 0 3px rgba(191,155,111,.15)}
-.fg select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239A7060' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 1rem center}
+.fg select{padding-right:2.1rem;text-overflow:ellipsis;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239A7060' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 1rem center}
 .fg textarea{resize:vertical;min-height:110px}
 .btn-submit{width:100%;padding:.85rem;border-radius:8px;background:var(--espresso);color:var(--caramel-lt);font-size:.9rem;letter-spacing:.03em;font-weight:500;transition:background .2s,transform .15s}
 .btn-submit:hover{background:var(--brown);transform:translateY(-1px)}
@@ -2186,7 +2192,52 @@ function insElegir(asis){
   const pb=document.getElementById('insPagoBox');if(pb)pb.innerHTML=_insPagoHtml(o,_insEvento);
   const vi=document.getElementById('insVirInfo');if(vi)vi.hidden=!o.virtual;
   const bt=document.getElementById('insSubmitBtn');if(bt)bt.textContent=_insBtnTxt();
+  if(document.getElementById('insFac')){_facLeer('ins');document.getElementById('insFac').innerHTML=_insFacHtml();}
   const bx=document.getElementById('insKxu');if(bx)bx.innerHTML=_insKxuHtml();
+}
+/* Identificación según el país: Colombia o [personal, tributaria]. La misma tabla está en index.html y tienda.html */
+const KX_ID={colombia:0,mexico:['INE o CURP','RFC'],peru:['DNI','RUC'],ecuador:['Cédula','RUC'],chile:['RUN','RUT'],argentina:['DNI','CUIT'],venezuela:['Cédula','RIF'],panama:['Cédula','RUC'],'costa rica':['Cédula','Cédula jurídica'],'republica dominicana':['Cédula','RNC'],bolivia:['Cédula','NIT'],paraguay:['Cédula','RUC'],uruguay:['Cédula','RUT'],guatemala:['DPI','NIT'],'el salvador':['DUI','NIT'],honduras:['DNI','RTN'],nicaragua:['Cédula','RUC'],brasil:['CPF','CNPJ'],espana:['DNI o NIE','NIF']};
+const _idKey=p=>String(p||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function _idTipos(pais){
+  const k=_idKey(pais);
+  if(!k||k==='colombia')return [['CC','Cédula de ciudadanía'],['NIT','NIT'],['CE','Cédula de extranjería'],['PAS','Pasaporte'],['PPT','PPT'],['EXT','Identificación de otro país']];
+  const t=KX_ID[k]||['Identificación personal','Identificación tributaria'];
+  return [['DNI',t[0]],['TRIB',t[1]],['PAS','Pasaporte']];
+}
+function _idTipo(pais,tipo,otra){const L=_idTipos(pais);return (L.find(x=>x[0]===tipo)||L[otra?1:0]);}      // el elegido o, si no es de ese país, el primero (empresa: el tributario)
+const _idOpc=(pais,tipo,otra)=>{const s=_idTipo(pais,tipo,otra)[0];return _idTipos(pais).map(x=>`<option value="${x[0]}"${x[0]===s?' selected':''}>${x[1]}</option>`).join('');};
+/* ── Datos para la factura: obligatorios en todo lo que se paga (el servidor los vuelve a revisar) ──
+   FAC guarda lo escrito mientras se pasa de un paso a otro. p = 'bw' (reserva) o 'ins' (evento). */
+const FAC={otra:false,yo:{},ot:{}};
+const FAC_IDS={nombre:'Nom',tipoDoc:'Tipo',documento:'Doc',direccion:'Dir',ciudad:'Ciu',pais:'Pais',telefono:'Tel',correo:'Mail'};
+function _facLeer(p){
+  const v=FAC.otra?FAC.ot:FAC.yo;
+  Object.keys(FAC_IDS).forEach(k=>{const e=document.getElementById(p+'Fac'+FAC_IDS[k]);if(e)v[k]=e.value.trim();});
+}
+/* campos: cuáles se piden; cls y cls2: clases de cada formulario */
+function _facCampos(p,campos,cls,cls2,pais){
+  const v=FAC.otra?FAC.ot:FAC.yo,o=FAC.otra,id=k=>p+'Fac'+FAC_IDS[k],pa=pais||v.pais||'Colombia';
+  v.pais=pa;
+  const f=(k,t,x)=>campos.includes(k)?`<div class="${cls}"><label for="${id(k)}">${t} *</label><input id="${id(k)}" class="inp" required ${x} value="${_esc(v[k]||'')}"></div>`:'';
+  const par=(a,b)=>a&&b?`<div class="${cls2}">${a}${b}</div>`:a+b;
+  return f('nombre','Nombre completo o razón social','minlength="3" maxlength="120" placeholder="Como aparece en el documento"')
+    +(campos.includes('pais')?`<div class="${cls}"><label for="${id('pais')}">País *</label><input id="${id('pais')}" class="inp" list="dlPais" required minlength="3" maxlength="60" value="${_esc(pa)}" onchange="_facPais('${p}')"></div>`:'')
+    +`<div class="${cls}"><label for="${id('documento')}">Número de identificación *</label><div class="tmod-ins-row">
+      <select id="${id('tipoDoc')}" aria-label="Tipo de identificación">${_idOpc(pa,v.tipoDoc,o)}</select>
+      <input id="${id('documento')}" class="inp" required minlength="4" maxlength="25" autocomplete="off" placeholder="Número" value="${_esc(v.documento||'')}"></div></div>`
+    +par(f('direccion','Dirección','minlength="5" maxlength="160" placeholder="Calle, número, apartamento"'+(o?'':' autocomplete="street-address"')),f('ciudad','Ciudad','minlength="2" maxlength="60" placeholder="Ej. Cali"'+(o?'':' autocomplete="address-level2"')))
+    +par(f('telefono','Teléfono','type="tel" minlength="7" maxlength="20" placeholder="Con indicativo si es de otro país: +52…"'),f('correo','Correo electrónico','type="email" maxlength="120" placeholder="Donde llega la factura"'));
+}
+function _facOtraHtml(p){return `<label class="fac-otra"><input type="checkbox" id="${p}FacOtra" ${FAC.otra?'checked':''} onchange="_facCambiar('${p}',this.checked)"><span>La factura va a nombre de una empresa o de otra persona</span></label>`;}
+function _facCambiar(p,si){_facLeer(p);FAC.otra=si;const c=document.getElementById(p==='bw'?'bwFac':'insFac');if(c)c.innerHTML=p==='bw'?_bwFacHtml():_insFacHtml();const e=document.getElementById(p+'FacOtra');if(e)e.focus();}
+function _facPais(p){_facLeer(p);const c=document.getElementById(p==='bw'?'bwFac':'insFac');if(c)c.innerHTML=p==='bw'?_bwFacHtml():_insFacHtml();}
+/* Lo que se envía, con el nombre de la identificación en ese país */
+function _facEnviar(o){const t=_idTipo(o.pais,o.tipoDoc,o.otra);return Object.assign({},o,{tipoDoc:t[0],tipoTxt:t[1]+(/^(DNI|TRIB)$/.test(t[0])?' ('+o.pais+')':'')});}
+const _facTodos=Object.keys(FAC_IDS);
+/* Evento: el formulario ya pide los datos del inscrito; aquí solo si la factura va a otro nombre */
+function _insFacHtml(){
+  if(!_insEvento||!(_insOpc(_insEvento,_insAsis).precio>0))return '';
+  return _facOtraHtml('ins')+(FAC.otra?_facCampos('ins',_facTodos,'tmod-ins-field','tmod-ins-row2'):'');
 }
 let _insEvento=null,_insNormal=false;     // _insNormal: el usuario prefiere inscribir a otra persona sin su descuento
 function _insPct(ev){return _insNormal?0:_kxuPct(ev.descUsuarios);}
@@ -2199,16 +2250,20 @@ function _insKxuHtml(){
   if(KXU.u)return `<div class="kxu-box ok">🎁 <b>${_esc(KXU.u.nombre)}, ${o.precio>0?'pagas '+_cop(o.precio)+' en vez de '+_cop(o.lista):'tu inscripción es gratis'}</b> por ser usuario registrado.<small>El beneficio es personal: la inscripción va con tu documento. <button type="button" class="kxu-lnk" onclick="insUsarDescuento(false)">Inscribir a otra persona a precio normal</button></small></div>`;
   return _kxuInvita(ev.descUsuarios,o.lista,'/?prof='+encodeURIComponent(ev.codigo||String(ev.colaborador||'').replace(/ /g,'_'))+'&ev='+encodeURIComponent(ev.id||'')+'&desde=academia');
 }
-function insUsarDescuento(si){_insNormal=!si;_insRepintar(['insDireccion','insCiudad']);}
+/* Tipos de identificación del inscrito: en Colombia también tarjeta de identidad */
+function _insTipos(pais,tipo){const co=_idKey(pais)==='colombia';return _idOpc(pais,tipo)+(co?`<option value="TI"${tipo==='TI'?' selected':''}>Tarjeta de identidad</option>`:'');}
+function _insPaisCambio(){const s=document.getElementById('insTipoDoc');if(!s.dataset.fijo)s.innerHTML=_insTipos(document.getElementById('insPais').value,s.value);}
+function insUsarDescuento(si){_insNormal=!si;_insRepintar(['insPais','insDireccion','insCiudad']);}
 /* Vuelve a pintar el formulario conservando lo escrito (o solo los campos indicados) */
 function _insRepintar(solo){
   const ev=_insEvento;if(!ev)return;
-  const ids=solo||['insNombre','insTipoDoc','insDocumento','insTelefono','insEmail','insDireccion','insCiudad'],v={},as=_insAsis;
+  const ids=solo||['insPais','insNombre','insTipoDoc','insDocumento','insTelefono','insEmail','insDireccion','insCiudad'],v={},as=_insAsis;
   ids.forEach(i=>{v[i]=document.getElementById(i).value;});
+  _facLeer('ins');
   const ck=['insTerm','insAcepta'].map(i=>document.getElementById(i).checked);
   abrirInscripcionTaller(ev,_insNormal);
   if(ev.formato==='ambas')insElegir(as);
-  ids.forEach(i=>{const e=document.getElementById(i);if(v[i]&&!e.dataset.fijo)e.value=v[i];});
+  ids.forEach(i=>{const e=document.getElementById(i);if(v[i]&&!e.dataset.fijo)e.value=v[i];if(i==='insPais')_insPaisCambio();});
   ['insTerm','insAcepta'].forEach((i,k)=>{document.getElementById(i).checked=ck[k];});
 }
 function abrirInscripcionTaller(ev,normal){
@@ -2240,19 +2295,16 @@ function abrirInscripcionTaller(ev,normal){
         <input id="insNombre" type="text" required placeholder="Tu nombre" autocomplete="name">
       </div>
       <div class="tmod-ins-field">
-        <label for="insDocumento">Documento de identidad *</label>
+        <label for="insDocumento">Número de identificación *</label>
         <div class="tmod-ins-row">
-          <select id="insTipoDoc" aria-label="Tipo de documento">
-            <option value="CC">CC</option><option value="CE">CE</option><option value="TI">TI</option>
-            <option value="PAS">Pasaporte</option><option value="PPT">PPT</option><option value="NIT">NIT</option>
-          </select>
-          <input id="insDocumento" type="text" inputmode="numeric" required minlength="5" maxlength="20" placeholder="Número de documento">
+          <select id="insTipoDoc" aria-label="Tipo de identificación">${_insTipos('Colombia','CC')}</select>
+          <input id="insDocumento" type="text" required minlength="4" maxlength="25" placeholder="Número">
         </div>
       </div>
       <div class="tmod-ins-row2">
         <div class="tmod-ins-field">
           <label for="insTelefono">Teléfono / WhatsApp *</label>
-          <input id="insTelefono" type="tel" required placeholder="3001234567" autocomplete="tel">
+          <input id="insTelefono" type="tel" required placeholder="3001234567 o +52…" autocomplete="tel">
         </div>
         <div class="tmod-ins-field">
           <label for="insEmail">Correo electrónico *</label>
@@ -2269,6 +2321,8 @@ function abrirInscripcionTaller(ev,normal){
           <input id="insCiudad" type="text" required value="Cali" autocomplete="address-level2">
         </div>
       </div>
+      <div class="tmod-ins-field"><label for="insPais">País *</label><input id="insPais" type="text" list="dlPais" required minlength="3" maxlength="60" value="Colombia" autocomplete="country-name" onchange="_insPaisCambio()"></div>
+      <div id="insFac">${_insFacHtml()}</div>
       <p class="tmod-ins-nota">Usamos estos datos para tu factura y para contactarte sobre el evento.</p>
       <label class="tmod-ins-consent">
         <input type="checkbox" id="insTerm" required>
@@ -2290,7 +2344,7 @@ function abrirInscripcionTaller(ev,normal){
   // Usuario registrado: sus datos ya escritos (con descuento, el documento queda fijo)
   if(KXU.u&&!_insNormal){
     const u=KXU.u,pon=(i,x)=>{const e=document.getElementById(i);if(e&&x)e.value=x;return e;};
-    pon('insNombre',(u.nombre+' '+(u.apellidos||'')).trim());pon('insTelefono',u.telefono);pon('insEmail',u.correo);pon('insCiudad',u.ciudad);
+    pon('insNombre',(u.nombre+' '+(u.apellidos||'')).trim());pon('insTelefono',u.telefono);pon('insEmail',u.correo);pon('insCiudad',u.ciudad);pon('insPais',u.pais);_insPaisCambio();
     const td=pon('insTipoDoc',u.tipoDoc==='PASAPORTE'?'PAS':u.tipoDoc),dc=pon('insDocumento',u.documento);
     if(_insPct(ev)>0&&u.documento){dc.readOnly=true;dc.style.opacity='.75';dc.dataset.fijo='1';td.dataset.fijo='1';td.onchange=()=>{td.value=u.tipoDoc==='PASAPORTE'?'PAS':u.tipoDoc;};}
   }
@@ -2329,6 +2383,8 @@ async function enviarInscripcion(e){
       documento:documento,
       direccion:direccion,
       ciudad:ciudad,
+      pais:document.getElementById('insPais').value.trim(),
+      tipoTxt:_facEnviar({pais:document.getElementById('insPais').value.trim(),tipoDoc:tipoDoc}).tipoTxt,
       acepta:acepta?'1':'0',
       consentimiento:JSON.stringify(_kxConsentimiento({terminos:term,datos:acepta})),
       colaborador:_insEvento.colaborador||'',
@@ -2339,6 +2395,7 @@ async function enviarInscripcion(e){
       asistencia:_insAsis,
       ref:_getRef()
     });
+    if(FAC.otra&&document.getElementById('insFacDoc')){_facLeer('ins');params.set('factura',JSON.stringify(_facEnviar(Object.assign({otra:true},FAC.ot))));}
     const _pct=_insOpc(_insEvento,_insAsis).pct;
     const d=await _kxuEnviar(params,_pct);
     if(d&&d.sesion===false){kxuCerrar();_insRepintar();document.getElementById('insMsg').innerHTML='<span style="color:#c0392b">'+_esc(d.error)+'</span>';return;}
@@ -2737,12 +2794,13 @@ function _kxuCambio(){
   }
   if(_insEvento&&document.getElementById('insForm'))_insRepintar();
 }
-/** Con descuento va por POST con la sesión (la sesión nunca viaja en la dirección); sin descuento, igual que siempre */
+/** Siempre por POST: ni los datos de la factura ni la sesión viajan en la dirección. Con descuento lleva además la sesión */
 function _kxuEnviar(params,pct){
-  if(!(pct>0&&(KXU.tok||KXU.pro)))return fetch(GAS_CONTACT+'?'+params.toString()).then(r=>r.json());
   const o={};params.forEach((v,k)=>{o[k]=v;});
-  if(KXU.pro)o.profPase=KXU.pro.pase;else o.tokenUsuario=KXU.tok;
-  o.descVisto=String(pct);
+  if(pct>0&&(KXU.tok||KXU.pro)){
+    if(KXU.pro)o.profPase=KXU.pro.pase;else o.tokenUsuario=KXU.tok;
+    o.descVisto=String(pct);
+  }
   return fetch(GAS_CONTACT+'?action='+encodeURIComponent(o.action),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(o)}).then(r=>r.json());
 }
 function _kxuToast(m){const t=document.createElement('div');t.className='bw-pay-toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),7000);}
@@ -3218,6 +3276,7 @@ function _bwKxuHtml(){
 function _bwGuardarCampos(){
   const g=(i,k)=>{const e=document.getElementById(i);if(e)bwS[k]=e.value;};
   g('bwNombre','nombre');g('bwTelefono','telefono');g('bwEmail','email');g('bwNotas','notas');g('bwDireccion','direccion');g('bwCiudadCli','ciudadCli');g('bwPaisCli','paisCli');
+  _facLeer('bw');
 }
 function bwQty(k,d){
   const c=bwS._cfg;if(!c)return;
@@ -3333,9 +3392,24 @@ function bwFilterProf(p){bwS._profFilter=p;bwS._slotPage=0;bwRender();}
 function bwSlotPage(dir){bwS._slotPage=(bwS._slotPage||0)+dir;bwRender();}
 function bwPickSlot(s){bwS.slot=s;bwS.step=3;bwRender();}
 
+/* Datos para la factura de la reserva. A domicilio y a nombre del cliente, se usa la dirección del servicio */
+function _bwFacHtml(){
+  if(_bwPct()>=100)return '';
+  const dom=bwS.modalidad==='Domicilio'&&!FAC.otra;
+  return '<p class="fac-t">🧾 Datos para la factura</p>'+_facOtraHtml('bw')+_facCampos('bw',FAC.otra?_facTodos:dom?['tipoDoc','documento']:['pais','tipoDoc','documento','direccion','ciudad'],'fg','bw-2col',dom?bwS.paisCli||(bwS._catSel&&bwS._catSel.pais)||'Colombia':'')
+    +(dom?'<small style="font-size:.76rem;color:var(--text-muted)">La factura lleva la dirección de servicio que escribiste arriba.</small>':'');
+}
+function _bwFactura(){
+  if(_bwPct()>=100)return null;
+  _facLeer('bw');
+  if(FAC.otra)return _facEnviar(Object.assign({otra:true},FAC.ot));
+  const y=FAC.yo,dom=bwS.modalidad==='Domicilio';
+  return _facEnviar({otra:false,nombre:bwS.nombre,tipoDoc:y.tipoDoc,documento:y.documento,direccion:dom?bwS.direccion:y.direccion,ciudad:dom?bwS.ciudadCli:y.ciudad,pais:dom?bwS.paisCli:y.pais,telefono:bwS.telefono,correo:bwS.email});
+}
 /* PASO 3 — Datos personales */
 function bwStep3(c){
-  if(KXU.u){const u=KXU.u;if(!bwS.nombre)bwS.nombre=(u.nombre+' '+(u.apellidos||'')).trim();if(!bwS.telefono)bwS.telefono=u.telefono||'';if(!bwS.email)bwS.email=u.correo||'';}
+  if(KXU.u){const u=KXU.u;if(!bwS.nombre)bwS.nombre=(u.nombre+' '+(u.apellidos||'')).trim();if(!bwS.telefono)bwS.telefono=u.telefono||'';if(!bwS.email)bwS.email=u.correo||'';
+    if(!FAC.yo.documento&&u.documento){FAC.yo.documento=String(u.documento);FAC.yo.tipoDoc=u.tipoDoc==='PASAPORTE'?'PAS':u.tipoDoc||'CC';}if(!FAC.yo.ciudad&&u.ciudad)FAC.yo.ciudad=u.ciudad;if(!FAC.yo.pais&&u.pais)FAC.yo.pais=u.pais;}
   // Determinar dirección de sede para mostrar en el resumen
   let _bwSedeHtml='';
   if(bwS.modalidad==='Sede'){
@@ -3365,13 +3439,14 @@ function bwStep3(c){
   ${_bwKxuHtml()}
   <form class="bw-form" onsubmit="bwSubmit(event)">
     <div class="fg"><label>Nombre completo *</label><input id="bwNombre" class="inp" placeholder="Tu nombre" required ${_bwPct()>0&&KXU.pro?'readonly':''} value="${_catEsc(bwS.nombre)}"></div>
-    <div class="fg"><label>Teléfono / WhatsApp *</label><input id="bwTelefono" class="inp" type="tel" placeholder="Ej. 300 123 4567" required value="${_catEsc(bwS.telefono)}"></div>
-    <div class="fg"><label>Correo electrónico${bwS.modalidad==='Virtual'?' * <small style="font-weight:400;color:var(--text-muted)">(ahí te llega el enlace)</small>':''}</label><input id="bwEmail" class="inp" type="email" placeholder="tu@correo.com" ${_bwPct()>0&&KXU.pro?'readonly':''} ${bwS.modalidad==='Virtual'?'required':''} value="${_catEsc(bwS.email)}"></div>
+    <div class="fg"><label>Teléfono / WhatsApp *</label><input id="bwTelefono" class="inp" type="tel" placeholder="Ej. 300 123 4567 (de otro país, con indicativo: +52…)" required value="${_catEsc(bwS.telefono)}"></div>
+    <div class="fg"><label>Correo electrónico${_bwPct()<100||bwS.modalidad==='Virtual'?' *':''}${bwS.modalidad==='Virtual'?' <small style="font-weight:400;color:var(--text-muted)">(ahí te llega el enlace)</small>':''}</label><input id="bwEmail" class="inp" type="email" placeholder="tu@correo.com" ${_bwPct()>0&&KXU.pro?'readonly':''} ${_bwPct()<100||bwS.modalidad==='Virtual'?'required':''} value="${_catEsc(bwS.email)}"></div>
     ${bwS.modalidad==='Domicilio'?`<div class="fg"><label>Dirección de servicio *</label><input id="bwDireccion" class="inp" placeholder="Calle, número, barrio" required value="${_catEsc(bwS.direccion||'')}"></div>
     <div class="bw-2col">
       <div class="fg"><label>Ciudad *</label><input id="bwCiudadCli" class="inp" list="dlCiudad" placeholder="Ej. Cali" required autocomplete="address-level2" value="${_catEsc(bwS.ciudadCli||(bwS._catSel&&bwS._catSel.ciudad)||(bwS.slot&&bwS.slot.ciudad)||'')}"></div>
-      <div class="fg"><label>País *</label><input id="bwPaisCli" class="inp" list="dlPais" placeholder="Ej. Colombia" required autocomplete="country-name" value="${_catEsc(bwS.paisCli||(bwS._catSel&&bwS._catSel.pais)||'Colombia')}"></div>
+      <div class="fg"><label>País *</label><input id="bwPaisCli" class="inp" list="dlPais" placeholder="Ej. Colombia" required autocomplete="country-name" onchange="_bwGuardarCampos();_facPais('bw')" value="${_catEsc(bwS.paisCli||(bwS._catSel&&bwS._catSel.pais)||'Colombia')}"></div>
     </div>`:''}
+    <div id="bwFac">${_bwFacHtml()}</div>
     <div class="fg"><label>Notas adicionales</label><textarea id="bwNotas" class="inp" rows="2" placeholder="Preferencias de horario, cómo llegar o acceder a tu domicilio u otras indicaciones">${_catEsc(bwS.notas)}</textarea>
       <small style="display:block;font-size:.74rem;line-height:1.4;margin-top:.35rem;color:var(--text-muted)">No escribas aquí información de salud salvo que sea necesaria para atenderte con seguridad y marques la casilla de autorización.</small></div>
     ${_kxConsentHtml()}
@@ -3432,6 +3507,7 @@ async function bwSubmit(e){
       dirSede:_dirSedeToBook,
       ref:_getRef()
     });
+    const _fac=_bwFactura();if(_fac)params.set('factura',JSON.stringify(_fac));
     const data=await _kxuEnviar(params,_bwPct());
     if(data.sesion===false){kxuCerrar();bwRender();document.getElementById('bwFormMsg').innerHTML=`<div class="bw-msg err">${_catEsc(data.error)}</div>`;return;}
     bwS._gratis=!!(data.ok&&data.gratis);bwS._listaSrv=data.precioLista||0;bwS._descSrv=data.descUsuarios||0;
@@ -4273,13 +4349,13 @@ document.getElementById('ks-input').addEventListener('input', function() {
 <script src="kx-legal.js"></script>
 <script>
 /* Cumplimiento legal: casillas de aceptación (clickwrap) y prueba del consentimiento */
-function _kxVer(){const L=window.KX_LEGAL||{};return{t:L.versionTerminos||'T-1.0',p:L.versionPolitica||'P-2.2'};}
+function _kxVer(){const L=window.KX_LEGAL||{};return{t:L.versionTerminos||'T-1.1',p:L.versionPolitica||'P-2.5'};}
 function _kxConsentHtml(){
   const c=bwS.ck,ch=v=>v?'checked':'';
   return `<div class="kx-consent">
-    <p class="kx-aviso">Alexander Franco Ávila (Koneksi), NIT 94.531.114-1, tratará tus datos para gestionar tu reserva, el pago, los recordatorios y la comunicación con el profesional. Puedes conocer, actualizar, rectificar y suprimir tus datos o revocar la autorización en koneksispa@gmail.com. <a href="https://koneksiapp.com/politica-privacidad" target="_blank" rel="noopener">Política completa</a>.</p>
+    <p class="kx-aviso">Alexander Franco Ávila (Koneksi), NIT 94.531.114-1, tratará tus datos para gestionar tu reserva, el pago, la factura, los recordatorios y la comunicación con el profesional. Puedes conocer, actualizar, rectificar y suprimir tus datos o revocar la autorización en koneksispa@gmail.com. <a href="https://koneksiapp.com/politica-privacidad" target="_blank" rel="noopener">Política completa</a>.</p>
     <label><input type="checkbox" id="ckTerm" ${ch(c.t)} onchange="_kxCk()"><span>He leído y acepto los <a href="https://koneksiapp.com/terminos" target="_blank" rel="noopener">Términos y Condiciones</a> y la política de cancelación y reembolso.</span></label>
-    <label><input type="checkbox" id="ckDatos" ${ch(c.d)} onchange="_kxCk()"><span>Autorizo a Alexander Franco Ávila (Koneksi) y al profesional que elegí a tratar mis datos personales para gestionar esta reserva, según la <a href="https://koneksiapp.com/politica-privacidad" target="_blank" rel="noopener">Política de Tratamiento de Datos</a> (Ley 1581 de 2012).</span></label>
+    <label><input type="checkbox" id="ckDatos" ${ch(c.d)} onchange="_kxCk()"><span>Autorizo a Alexander Franco Ávila (Koneksi) y al profesional que elegí a tratar mis datos personales para gestionar esta reserva y su factura, según la <a href="https://koneksiapp.com/politica-privacidad" target="_blank" rel="noopener">Política de Tratamiento de Datos</a> (Ley 1581 de 2012).</span></label>
     <label class="op"><input type="checkbox" id="ckSens" ${ch(c.s)} onchange="_kxCk()"><span>(Opcional) Si escribo en las notas información sobre mi salud, autorizo de forma expresa su tratamiento solo para que el profesional preste el servicio de forma segura. Sé que no estoy obligado a darla.</span></label>
     <label class="op"><input type="checkbox" id="ckPub" ${ch(c.p)} onchange="_kxCk()"><span>(Opcional) Quiero recibir promociones de Koneksi por correo o WhatsApp. Puedo darme de baja cuando quiera.</span></label>
   </div>`;
