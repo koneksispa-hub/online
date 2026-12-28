@@ -1205,6 +1205,9 @@ body.solo-tienda [data-prof]{display:none!important}
       <div id="iprMias"></div>
       <div id="iprLista"><div class="com-empty">Cargando…</div></div>
       <div id="iprSvcs"></div>
+      <p class="section-title">Productos con descuento para ti</p>
+      <div class="taller-list-item"><div class="taller-list-desc" style="margin-top:0">Algunos vendedores dan descuento a los profesionales de Koneksi. Entra a la tienda desde aquí y verás los precios con tu descuento durante 6 horas.</div>
+        <button class="btn btn-primary btn-sm" onclick="tiendaProf(this)">🛍️ Abrir la tienda con mi descuento</button></div>
       <div style="text-align:center;margin:14px 0"><button class="btn btn-secondary btn-sm" onclick="loadInscribirme()">🔄 Actualizar</button></div>
     </div><!-- /tabInscribirme -->
 
@@ -1908,6 +1911,10 @@ function enterDashboard() {
   } else cargarChats(true);
   if (sp.get('tab') === 'aula') {                    // enlace desde Academia y desde el correo del aula
     showTab('aula', document.getElementById('tabBtnAula'));
+    history.replaceState(null, '', location.pathname);
+  }
+  if (sp.get('tab') === 'inscribirme') {             // enlace desde la tienda, para los descuentos de profesional
+    showTab('inscribirme', document.querySelector('.app-tab[onclick*="inscribirme"]'));
     history.replaceState(null, '', location.pathname);
   }
   if (sp.get('tab') === 'tienda') {                  // enlace de los correos y de la página de la tienda
@@ -4581,12 +4588,23 @@ function _tdaColecciones(r) {
   return _tdaCaja('Mis colecciones', _tdaP('Una colección reúne varios productos en una sola imagen de la tienda. Al abrirla, el comprador ve tus subcategorías. Por ejemplo: «Suplementos deportivos», con Proteínas, Creatinas y Vitaminas. Los productos que no pongas en ninguna se siguen viendo sueltos.')
     + r.colecciones.map(function(c) {
       const n = r.productos.filter(function(p) { return p.coleccion === c.id; }).length;
-      return '<div class="tda-it"><img src="https://lh3.googleusercontent.com/d/' + esc(c.foto) + '=w200" alt=""><div><b>' + esc(c.nombre) + '</b><br>' + (n ? n + (n === 1 ? ' producto' : ' productos') : 'Vacía: no se ve en la tienda hasta que le agregues productos') + (c.subs.length ? '<br>' + c.subs.map(esc).join(' · ') : '')
+      return '<div class="tda-it"><img src="https://lh3.googleusercontent.com/d/' + esc(c.foto) + '=w200" alt=""><div><b>' + esc(c.nombre) + '</b><br>' + (n ? n + (n === 1 ? ' producto' : ' productos') : 'Vacía: no se ve en la tienda hasta que le agregues productos') + (c.subs.length ? '<br>' + c.subs.map(esc).join(' · ') : '') + _tdaOferta(c, false)
         + '<div class="tda-ac"><button class="btn btn-primary btn-sm" onclick="editarProducto(\'\',\'' + esc(c.id) + '\')">➕ Agregar producto</button><button class="btn btn-secondary btn-sm" onclick="editarColeccion(\'' + esc(c.id) + '\')">Editar</button>'
         + '<button class="btn btn-secondary btn-sm" onclick="borrarColeccion(this,\'' + esc(c.id) + '\')">Eliminar</button></div></div></div>'; }).join('')
     + '<div class="tda-ac" style="margin-top:14px"><button class="btn btn-' + (r.colecciones.length ? 'secondary' : 'primary') + ' btn-sm" onclick="editarColeccion(\'\')">➕ Crear colección</button></div>');
 }
+/* Insignias de comisión y descuento de un producto o de una colección */
+function _tdaOferta(x, prod) {
+  const L = [], d = x.descuento, de = function(k) { return prod && x[k] === 'coleccion' ? ' <small style="color:var(--text2)">de la colección</small>' : ''; };
+  if (x.comision && (x.comision.activa || !prod)) L.push(comBadge(x.comision, true) + de('comDe'));
+  else if (x.comision && !x.comDe) L.push(comBadge(x.comision, true));
+  if (d && !d.vencido) L.push('<span class="svc-dsc-badge" style="white-space:normal">🎁 ' + _tdaDscTxt(d) + '</span>' + de('descDe'));
+  return L.length ? '<br>' + L.join('<br>') : '';
+}
+function _tdaDscTxt(d) { return [d.usu ? d.usu + ' % menos a usuarios registrados' : '', d.prof ? d.prof + ' % menos a profesionales' : ''].filter(Boolean).join(' · ') + (d.hasta ? ' · hasta ' + _isoTxt(d.hasta) : ''); }
+
 function editarColeccion(id) {
+  if (_tdaFaltaAcuerdo()) return;
   const c = TDA.colecciones.find(function(x) { return x.id === id; });
   TDA_FORM = { col: true, id: id, fotos: c ? [c.foto] : [], video: '', subs: c ? c.subs.map(function(s) { return { antes: s, n: s }; }) : [{ n: '' }, { n: '' }] };
   document.getElementById('tdaCont').innerHTML = _tdaCaja(c ? 'Editar colección' : 'Nueva colección', '<form onsubmit="guardarColeccion(event)">'
@@ -4594,8 +4612,15 @@ function editarColeccion(id) {
     + '<div class="field"><label>Imagen</label><div class="tda-fotos" id="tdaFotos"></div><div class="tda-ac"><label class="btn btn-secondary btn-sm">📷 Elegir imagen<input type="file" accept="image/*" style="display:none" onchange="subirFotoCol(this)"></label></div><small id="tdaProg">Es la única que se ve en la tienda antes de abrir la colección.</small></div>'
     + '<div class="field"><label for="tcDes">Descripción (opcional)</label><textarea id="tcDes" maxlength="300">' + esc(c ? c.descripcion : '') + '</textarea></div>'
     + '<div class="tda-var"><b style="font-size:.88rem">Subcategorías (opcional)</b><small class="com-help" style="margin:2px 0 10px">El comprador las toca para filtrar. Se ven en este orden y solo las que tengan productos. Si cambias un nombre, tus productos se actualizan; si quitas una, quedan en «Todos».</small><div id="tcSubs"></div></div>'
+    + _tdaComBloque(true) + _tdaTodos('Com', 'comDe', id, 'su propia comisión') + _tdaDscBloque(true) + _tdaTodos('Dsc', 'descDe', id, 'su propio descuento')
     + '<div class="tda-ac"><button class="btn btn-primary" id="tdaBtn">' + (c ? 'Guardar cambios' : 'Crear colección') + '</button><button type="button" class="btn btn-secondary" onclick="cerrarProducto()">Cancelar</button></div></form>');
-  pintarFotosTda(); pintarSubsCol(); window.scrollTo(0, 0);
+  pintarFotosTda(); pintarSubsCol(); comSet('tdaCom', c && c.comision || null); dscTdaSet(c && c.descuento); window.scrollTo(0, 0);
+}
+/* Productos de la colección que no toman lo de ella: se pueden igualar de una vez */
+function _tdaTodos(k, de, id, que) {
+  const L = id ? TDA.productos.filter(function(p) { return p.coleccion === id && p[de] === 'propia'; }) : [];
+  if (!L.length) return '';
+  return '<label class="com-chk2" style="display:flex;gap:8px;align-items:flex-start;font-size:.84rem;margin:-4px 0 16px;cursor:pointer"><input type="checkbox" id="tcTodos' + k + '" style="width:18px;height:18px;flex-shrink:0"><span>Aplicar también a ' + (L.length === 1 ? 'este producto que hoy tiene ' : 'estos ' + L.length + ' productos que hoy tienen ') + que + ': ' + L.slice(0, 6).map(function(p) { return esc(p.nombre); }).join(', ') + (L.length > 6 ? '…' : '') + '</span></label>';
 }
 function pintarSubsCol(foco) {
   const S = TDA_FORM.subs;
@@ -4614,16 +4639,19 @@ function guardarColeccion(ev) {
   ev.preventDefault();
   const f = TDA_FORM, b = document.getElementById('tdaBtn'), t = b.textContent;
   if (!f.fotos.length) { toast('Agrega la imagen de la colección', 'err'); return; }
+  const com = comGet('tdaCom'), dsc = com && dscTdaGet(), todos = function(k) { const e = document.getElementById('tcTodos' + k); return !!e && e.checked; };
+  if (!com || !dsc) return;
   b.disabled = true; b.textContent = 'Guardando…';
-  runGAS('tiendaColeccion', [SESSION.correo, SESSION.clave, { id: f.id, nombre: _tdaV('tcNom'), descripcion: _tdaV('tcDes'), foto: f.fotos[0], subs: f.subs }], function(r) {
+  runGAS('tiendaColeccion', [SESSION.correo, SESSION.clave, { id: f.id, nombre: _tdaV('tcNom'), descripcion: _tdaV('tcDes'), foto: f.fotos[0], subs: f.subs, comision: com, comTodos: todos('Com'), descuento: dsc, descTodos: todos('Dsc') }], function(r) {
     if (TDA_FORM !== f) return;
     if (!r) { b.disabled = false; b.textContent = t; return; }
-    toast(f.id ? 'Guardado. En unos dos minutos se ve en la tienda.' : 'Colección creada. Ahora agrégale productos, o edita los que ya tienes y elige la colección.', 'ok', 7000);
+    toast((f.id ? 'Guardado. En unos dos minutos se ve en la tienda.' : 'Colección creada. Ahora agrégale productos, o edita los que ya tienes y elige la colección.') + _tdaMsg(r), 'ok', 7000);
     TDA_FORM = null; TDA = null; cargarTienda(); window.scrollTo(0, 0);
   });
 }
+function _tdaMsg(r) { return r.msg ? ' ' + r.msg.replace(/^ · (.)/, function(m, c) { return c.toUpperCase(); }) + '.' : ''; }
 function borrarColeccion(btn, id) {
-  if (!confirm('¿Eliminar esta colección? Sus productos no se borran: quedan sueltos en la tienda.')) return;
+  if (!confirm('¿Eliminar esta colección? Sus productos no se borran: quedan sueltos en la tienda, sin la comisión ni el descuento que tomaban de ella.')) return;
   btn.disabled = true;
   runGAS('tiendaColeccion', [SESSION.correo, SESSION.clave, { id: id, borrar: true }], function(r) { btn.disabled = false; if (r) { TDA = null; cargarTienda(); } });
 }
@@ -4631,6 +4659,23 @@ function subcatTda(sub) {
   const c = TDA.colecciones.find(function(x) { return x.id === _tdaV('tdaCol'); }), b = document.getElementById('tdaSubBox');
   b.style.display = c && c.subs.length ? '' : 'none';
   document.getElementById('tdaSub').innerHTML = '<option value="">Ninguna</option>' + (c ? c.subs : []).map(function(s) { return '<option' + (s === sub ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('');
+  origenTda();
+}
+/* En una colección, el producto toma la comisión y el descuento de ella o usa los suyos */
+function origenTda() {
+  const c = TDA.colecciones.find(function(x) { return x.id === _tdaV('tdaCol'); });
+  [['Com', c && c.comision && c.comision.activa ? comBadge(c.comision, true) : 'Hoy no tiene comisión'], ['Dsc', c && c.descuento && !c.descuento.vencido ? '🎁 ' + _tdaDscTxt(c.descuento) : 'Hoy no tiene descuento']].forEach(function(x) {
+    const o = document.getElementById('tda' + x[0] + 'De'); o.hidden = !c;
+    if (c) o.querySelector('[data-t]').innerHTML = (x[0] === 'Com' ? 'La' : 'El') + ' de la colección <b>' + esc(c.nombre) + '</b>. ' + x[1] + '.';
+    document.getElementById(x[0] === 'Com' ? 'tdaComBox' : 'tdsBox').style.display = c && _tdaDe(x[0]) === 'coleccion' ? 'none' : '';
+  });
+  dscTdaPintar();
+}
+function _tdaDe(k) { const r = document.querySelector('input[name="tda' + k + 'De"]:checked'); return r ? r.value : 'propia'; }
+function _tdaOrigen(k, que, de) {
+  return '<div id="tda' + k + 'De" class="tda-var" hidden><b style="font-size:.88rem">' + que + '</b><div class="com-vig" style="flex-direction:column;gap:10px;margin:8px 0 0;font-size:.85rem">'
+    + '<label style="align-items:flex-start"><input type="radio" name="tda' + k + 'De" value="coleccion"' + (de === 'propia' ? '' : ' checked') + ' onchange="origenTda()"><span data-t></span></label>'
+    + '<label style="align-items:flex-start"><input type="radio" name="tda' + k + 'De" value="propia"' + (de === 'propia' ? ' checked' : '') + ' onchange="origenTda()"><span>' + (k === 'Com' ? 'Otra solo para este producto, o ninguna' : 'Otro solo para este producto, o ninguno') + '</span></label></div></div>';
 }
 
 /* ── Opiniones de compradores (v17.2) ── */
@@ -4661,7 +4706,7 @@ function _tdaProductos(r) {
     + (r.productos.length ? r.productos.map(function(p) {
       const est = p.bloqueado ? 'Retirado por Koneksi' : p.estado === 'Pausado' ? 'Pausado: no se ve en la tienda' : p.disponible === 0 ? 'Agotado' : 'A la venta';
       return '<div class="tda-it"><img src="https://lh3.googleusercontent.com/d/' + esc(p.fotos[0] || '') + '=w200" alt=""><div><b>' + esc(p.nombre) + '</b><br>' + _tdaCop(p.precio) + ' · ' + est + '<br>' + (cols[p.coleccion] ? 'En ' + esc(cols[p.coleccion]) + (p.subcategoria ? ' › ' + esc(p.subcategoria) : '') + '<br>' : '')
-        + (p.tipo === 'digital' ? '⬇️ Digital, entrega automática' : p.disponible == null ? 'Sin límite de unidades' : 'Quedan ' + p.disponible) + ' · Vendidos: ' + p.vendido + _tdaVarTxt(p) + (p.comision ? '<br>' + comBadge(p.comision, true) : '')
+        + (p.tipo === 'digital' ? '⬇️ Digital, entrega automática' : p.disponible == null ? 'Sin límite de unidades' : 'Quedan ' + p.disponible) + ' · Vendidos: ' + p.vendido + _tdaVarTxt(p) + _tdaOferta(p, true)
         + '<div class="tda-ac"><button class="btn btn-secondary btn-sm" onclick="editarProducto(\'' + esc(p.id) + '\')">Editar</button>'
         + '<button class="btn btn-secondary btn-sm" onclick="estadoProducto(this,\'' + esc(p.id) + '\',\'' + (p.estado === 'Pausado' ? 'Activo' : 'Pausado') + '\')">' + (p.estado === 'Pausado' ? 'Volver a vender' : 'Pausar') + '</button>'
         + '<button class="btn btn-secondary btn-sm" onclick="estadoProducto(this,\'' + esc(p.id) + '\',\'Eliminado\')">Eliminar</button></div></div></div>';
@@ -4819,17 +4864,64 @@ function editarProducto(id, col) {
     + '<div class="tda-dos"><div class="field"><label for="tdaEU">El envío se cobra</label><select id="tdaEU"><option value="">Una vez por pedido</option><option value="1"' + (f.envioUnidad ? ' selected' : '') + '>Por cada unidad</option></select></div>'
     + '<div class="field"><label for="tdaDia">Días hábiles para despachar</label><input id="tdaDia" type="number" min="1" max="20" required value="' + v(f.dias) + '"></div></div>'
     + '<div class="field"><label for="tdaReg">Registro o notificación INVIMA (si aplica)</label><input id="tdaReg" maxlength="60" value="' + v(f.registro) + '"><small>Lo necesitan cosméticos, alimentos, suplementos y medicamentos.</small></div></div>'
-    + _tdaComBloque()
+    + _tdaOrigen('Com', '🤝 Comisión por referidos', f.comDe) + _tdaComBloque() + _tdaOrigen('Dsc', '🎁 Descuento', f.descDe) + _tdaDscBloque()
     + '<label style="display:flex;gap:8px;align-items:flex-start;font-size:.8rem;margin-bottom:14px;cursor:pointer"><input type="checkbox" id="tdaDec" required style="width:18px;height:18px;flex-shrink:0"><span id="tdaDecT">Puedo vender este producto legalmente, tiene los permisos que exige la ley y respondo por su calidad, garantía y envío.</span></label>'
     + '<div class="tda-ac"><button class="btn btn-primary" id="tdaBtn">' + (p ? 'Guardar cambios' : 'Publicar producto') + '</button><button type="button" class="btn btn-secondary" onclick="cerrarProducto()">Cancelar</button></div></form>');
-  if (TDA.colecciones.length) subcatTda(f.subcategoria);
-  _tdaVarIni(f); pintarVarTda(); tipoTda(f.tipo); pintarArchTda(); pintarFotosTda(); comSet('tdaCom', f.comision || null); calcTda(); window.scrollTo(0, 0);
+  _tdaVarIni(f); pintarVarTda(); tipoTda(f.tipo); pintarArchTda(); pintarFotosTda(); comSet('tdaCom', (f.comDe ? f.comPropia : f.comision) || null); dscTdaSet(f.descDe ? f.descPropio : f.descuento); if (TDA.colecciones.length) subcatTda(f.subcategoria); calcTda(); window.scrollTo(0, 0);
+}
+/* Descuento de un producto o de una colección (v17.5) */
+function _tdaDscBloque(col) {
+  const pct = function(id, t) { return '<div class="field"><label for="' + id + '">' + t + '</label><div class="dsc-pct" style="margin:0"><input type="number" id="' + id + '" min="0" max="' + (TDA.descMax || 90) + '" step="1" inputmode="numeric" placeholder="0" oninput="dscTdaPintar()"> % menos</div></div>'; };
+  return '<div class="dsc-box" id="tdsBox" style="margin-bottom:16px"><b>🎁 Descuento <small>(opcional)</small></b>'
+    + '<small class="com-help">Solo lo ' + (col ? 'reciben, en todos los productos de la colección, ' : 'reciben ') + 'quienes compran con su cuenta de Koneksi. Los demás pagan el precio normal. El envío no cambia. La comisión de Koneksi y la de quien te recomienda se calculan sobre lo que paga el comprador.</small>'
+    + '<div class="tda-dos" style="margin-top:10px">' + pct('tdsUsu', 'Para usuarios registrados') + pct('tdsProf', 'Para profesionales de Koneksi') + '</div>'
+    + '<small class="com-help" style="margin:-8px 0 10px">Déjalo en 0 si no quieres dárselo a ese grupo.</small>'
+    + '<div class="com-vig"><label><input type="radio" name="tdsVig" value="indef" checked onchange="dscTdaPintar()"> Indefinido</label><label><input type="radio" name="tdsVig" value="hasta" onchange="dscTdaPintar()"> Hasta una fecha</label></div>'
+    + '<div class="field" id="tdsHastaBox" hidden style="max-width:240px"><label for="tdsHasta">Último día del descuento</label><input type="date" id="tdsHasta" onchange="dscTdaPintar()"></div>'
+    + '<small class="com-resumen" id="tdsRes"></small><small class="com-nota" id="tdsNota" style="display:none"></small></div>';
+}
+function dscTdaSet(d) {
+  const E = function(id) { return document.getElementById(id); }, v = d && !d.vencido ? d : null;
+  E('tdsUsu').value = v && v.usu || ''; E('tdsProf').value = v && v.prof || ''; E('tdsHasta').value = v && v.hasta || ''; E('tdsHasta').min = _hoyISO();
+  document.querySelectorAll('input[name="tdsVig"]').forEach(function(r) { r.checked = r.value === (v && v.hasta ? 'hasta' : 'indef'); });
+  E('tdsNota').textContent = d && d.vencido ? '⏳ El descuento anterior (' + _tdaDscTxt(Object.assign({}, d, { hasta: '' })) + ') terminó el ' + _isoTxt(d.hasta) + '. Para repetirlo, escríbelo otra vez.' : '';
+  E('tdsNota').style.display = d && d.vencido ? 'block' : 'none';
+  dscTdaPintar();
+}
+function _dscTdaLee() {
+  const hasta = document.querySelector('input[name="tdsVig"]:checked').value === 'hasta';
+  return { usu: Number(_tdaV('tdsUsu')) || 0, prof: Number(_tdaV('tdsProf')) || 0, conFecha: hasta, hasta: hasta ? _tdaV('tdsHasta') : '' };
+}
+/* Descuento que de verdad tendrá el producto que se está editando: el suyo o el de la colección */
+function _dscTdaAplica() {
+  const s = document.getElementById('tdaCol'), c = s && s.value && _tdaDe('Dsc') === 'coleccion' ? TDA.colecciones.find(function(x) { return x.id === s.value; }) : null;
+  return c ? (c.descuento && !c.descuento.vencido ? c.descuento : { usu: 0, prof: 0 }) : _dscTdaLee();
+}
+function _tdaRebaja(n, pct) { return pct > 0 ? Math.max(Math.min(n, 3000), Math.round(n * (100 - pct) / 100)) : n; }
+function dscTdaPintar() {
+  const e = document.getElementById('tdsRes'); if (!e) return;
+  const d = _dscTdaLee(), p = document.getElementById('tdaPre'), n = p ? Number(p.value) || 0 : 0;
+  document.getElementById('tdsHastaBox').hidden = !d.conFecha;
+  const lin = function(q, x) { return x ? q + (n ? ' pagan ' + _tdaCop(_tdaRebaja(n, x)) + ' en vez de ' + _tdaCop(n) : ' pagan ' + x + ' % menos') + '. ' : ''; };
+  e.textContent = d.usu || d.prof ? lin('Los usuarios registrados', d.usu) + lin('Los profesionales', d.prof) + (d.conFecha ? (d.hasta ? 'Hasta el ' + _isoTxt(d.hasta) + ', incluido ese día.' : 'Elige la fecha.') : 'Hasta que lo quites.') : '';
+  if (p) calcTda();
+}
+/* { de, usu, prof, hasta } o null si hay un error (se muestra) */
+function dscTdaGet() {
+  const s = document.getElementById('tdaCol'), max = TDA.descMax || 90;
+  if (s && s.value && _tdaDe('Dsc') === 'coleccion') return { de: 'coleccion' };
+  const d = _dscTdaLee(), mal = [d.usu, d.prof].some(function(x) { return x < 0 || x > max || x !== Math.round(x); }), p = document.getElementById('tdaPre'), m = Math.max(d.usu, d.prof);
+  if (mal) { toast('El descuento debe ser un número entero entre 1 y ' + max, 'err'); return null; }
+  if (m && d.conFecha && !d.hasta) { toast('Elige el último día del descuento o márcalo como indefinido', 'err'); return null; }
+  if (m && d.hasta && d.hasta < _hoyISO()) { toast('La fecha final del descuento ya pasó', 'err'); return null; }
+  if (m && p && Math.round(Number(p.value) * (100 - m) / 100) < 3000) { toast('Con ese descuento el precio queda por debajo de $3.000, el mínimo para cobrar en línea. Baja el descuento.', 'err'); return null; }
+  return { de: 'propia', usu: d.usu, prof: d.prof, hasta: m ? d.hasta : '' };
 }
 /* Comisión por referidos del producto: usa las mismas funciones com* de servicios y eventos (prefijo tdaCom) */
-function _tdaComBloque() {
+function _tdaComBloque(col) {
   const pct = function(id, t) { return '<div class="field"><label for="' + id + '">' + t + '</label><div style="display:flex;align-items:center;gap:6px"><input type="number" id="' + id + '" min="0" max="' + COM_MAX + '" step="0.5" inputmode="decimal" placeholder="0" oninput="comResumen(\'tdaCom\')"> %</div></div>'; };
   return '<div class="com-box" id="tdaComBox" style="margin-bottom:16px"><label class="com-switch"><input type="checkbox" id="tdaComActiva" onchange="comToggle(\'tdaCom\')"> <b>🤝 Comisión por referidos</b></label>'
-    + '<small class="com-help">Otras personas recomiendan este producto con su propio link y ganan un porcentaje de su precio, sin el envío. Se descuenta de lo que Koneksi te transfiere, solo cuando la venta llega por un link.</small>'
+    + '<small class="com-help">' + (col ? 'La toman todos los productos de la colección. Si uno necesita otra, la cambias al editar ese producto. ' : '') + 'Otras personas recomiendan ' + (col ? 'tus productos' : 'este producto') + ' con su propio link y ganan un porcentaje de lo que paga el comprador, sin el envío. Se descuenta de lo que Koneksi te transfiere, solo cuando la venta llega por un link.</small>'
     + '<div class="com-body hidden" id="tdaComBody"><div class="tda-dos">' + pct('tdaComPct', 'Para profesionales') + pct('tdaComPctUsu', 'Para usuarios registrados') + '</div>'
     + '<small class="com-help" style="margin:-8px 0 10px">Déjalo en 0 si no quieres abrirlo a ese grupo. Máximo ' + COM_MAX + ' %.</small>'
     + '<div class="com-vig"><label><input type="radio" name="tdaComVig" value="indef" checked onchange="comVig(\'tdaCom\')"> Indefinida</label><label><input type="radio" name="tdaComVig" value="rango" onchange="comVig(\'tdaCom\')"> Rango de fechas</label></div>'
@@ -4870,6 +4962,10 @@ function cerrarProducto() { TDA_FORM = null; pintarTienda(); }
 function calcTda() {
   const n = Number(_tdaV('tdaPre')) || 0, com = Math.round(n * TDA.comision), iva = Math.round(com * TDA.iva);
   document.getElementById('tdaCalc').textContent = n > 0 ? 'Por cada unidad recibes ' + _tdaCop(n - com - iva) + (TDA_FORM.tipo === 'digital' ? '.' : ', más el envío.') + (TDA.comision !== TDA.comBase ? ' Sin comisión, mientras tu membresía tenga cupo.' : '') : '';
+  if (n > 0 && document.getElementById('tdsBox')) {
+    const d = _dscTdaAplica(), pct = Math.max(d.usu, d.prof), m = _tdaRebaja(n, pct), c = Math.round(m * TDA.comision);
+    if (pct) document.getElementById('tdaCalc').textContent += ' Con el descuento de ' + pct + ' %, recibes ' + _tdaCop(m - c - Math.round(c * TDA.iva)) + '.';
+  }
   if (document.getElementById('tdaComBox')) comResumen('tdaCom');
 }
 function pintarFotosTda() {
@@ -4941,15 +5037,17 @@ function guardarProducto(ev) {
   if (!dig && !_tdaV('tdaEL') && !_tdaV('tdaEN')) { toast('Escribe al menos un costo de envío (0 = gratis)', 'err'); return; }
   const va = dig ? null : leerVarTda();
   if (va === false) return;
-  const com = comGet('tdaCom');
+  const comDe = TDA.colecciones.length && _tdaV('tdaCol') ? _tdaDe('Com') : 'propia', com = comDe === 'coleccion' ? { activa: false } : comGet('tdaCom');
   if (!com) return;
-  const d = { id: f.id, coleccion: TDA.colecciones.length ? _tdaV('tdaCol') : '', subcategoria: TDA.colecciones.length ? _tdaV('tdaSub') : '', tipo: f.tipo, archivos: f.archivos.map(function(a) { return a.id; }), enlace: _tdaV('tdaEnl'), comision: com, nombre: _tdaV('tdaNom'), categoria: _tdaV('tdaCat'), descripcion: _tdaV('tdaDes'), precio: _tdaV('tdaPre'), disponible: _tdaV('tdaInv'), opciones: '', variantes: va, vendidoVisto: f.vendido, envioLocal: _tdaV('tdaEL'), envioNacional: _tdaV('tdaEN'),
+  const dsc = dscTdaGet();
+  if (!dsc) return;
+  const d = { id: f.id, coleccion: TDA.colecciones.length ? _tdaV('tdaCol') : '', subcategoria: TDA.colecciones.length ? _tdaV('tdaSub') : '', tipo: f.tipo, archivos: f.archivos.map(function(a) { return a.id; }), enlace: _tdaV('tdaEnl'), comision: com, comDe: comDe, descuento: dsc, nombre: _tdaV('tdaNom'), categoria: _tdaV('tdaCat'), descripcion: _tdaV('tdaDes'), precio: _tdaV('tdaPre'), disponible: _tdaV('tdaInv'), opciones: '', variantes: va, vendidoVisto: f.vendido, envioLocal: _tdaV('tdaEL'), envioNacional: _tdaV('tdaEN'),
     envioUnidad: !!_tdaV('tdaEU'), dias: _tdaV('tdaDia'), registro: _tdaV('tdaReg'), fotos: f.fotos, video: f.video, declara: document.getElementById('tdaDec').checked };
   b.disabled = true; b.textContent = 'Guardando…';
   runGAS('tiendaGuardar', [SESSION.correo, SESSION.clave, d], function(r) {
     if (TDA_FORM !== f) return;
     if (!r) { b.disabled = false; b.textContent = f.id ? 'Guardar cambios' : 'Publicar producto'; return; }
-    toast('Guardado. En unos dos minutos se ve en la tienda.' + (r.msg ? ' ' + r.msg.replace(/^ · (.)/, function(m, c) { return c.toUpperCase(); }) + '.' : ''), 'ok', 7000);
+    toast('Guardado. En unos dos minutos se ve en la tienda.' + _tdaMsg(r), 'ok', 7000);
     TDA_FORM = null; TDA = null; cargarTienda(); window.scrollTo(0, 0);
   });
 }
@@ -4995,6 +5093,18 @@ function reservarSvcProf(i) {
   try { localStorage.setItem('ks_prof_pase', JSON.stringify({ t: Date.now(), pase: IPR_SVC.pase, yo: IPR_SVC.yo, desc: desc })); }
   catch (e) { toast('Tu navegador no permite abrir la reserva con tu descuento. Desactiva el modo privado e inténtalo de nuevo.', 'err', 6000); return; }
   window.open('/?book=' + encodeURIComponent(s.codigo) + '&svc=' + encodeURIComponent(s.servicio), '_blank');
+}
+/** Abre la tienda con los precios de profesional. El pase se entrega por el navegador, no por la dirección; la clave nunca sale de aquí */
+function tiendaProf(btn) {
+  const w = window.open('', '_blank'), falla = function(m) { if (w) w.close(); btn.disabled = false; toast(m, 'err', 6000); };   // la pestaña se abre ya, para que el navegador no la bloquee
+  btn.disabled = true;
+  _iprApi({ action: 'tiendaPase' }).then(function(r) {
+    if (!r || !r.ok) { falla(r && r.sesion === false ? r.error : 'No pudimos abrir la tienda. Inténtalo de nuevo.'); return; }
+    try { localStorage.setItem('kx_tienda_pase', JSON.stringify({ t: Date.now(), pase: r.pase })); }
+    catch (e) { falla('Tu navegador no permite abrir la tienda con tu descuento. Desactiva el modo privado e inténtalo de nuevo.'); return; }
+    btn.disabled = false;
+    if (w) w.location.href = '/tienda'; else window.location.href = '/tienda';
+  }).catch(function() { falla('No pudimos conectar. Revisa tu internet e inténtalo de nuevo.'); });
 }
 /** Precio, descuento y cupos según cómo asiste */
 function _iprOpc(ev, asis) {
@@ -5151,7 +5261,7 @@ function comResumen(P) {
   else if (hasta) vig = 'hasta el ' + _isoTxt(hasta);
   else vig = 'desde el ' + _isoTxt(desde);
   if (P === 'tdaCom') {
-    const a = pct, b = parseFloat(_comEl(P, 'PctUsu').value) || 0, pr = Number(_tdaV('tdaPre')) || 0, neto = pr - Math.round(pr * TDA.comision) - Math.round(Math.round(pr * TDA.comision) * TDA.iva);
+    const a = pct, b = parseFloat(_comEl(P, 'PctUsu').value) || 0, pr = Number((document.getElementById('tdaPre') || {}).value) || 0, neto = pr - Math.round(pr * TDA.comision) - Math.round(Math.round(pr * TDA.comision) * TDA.iva);
     const lin = function(q, x) { return x ? q + ': ' + x + ' %' + (pr ? ', gana ' + _tdaCop(pr * x / 100) + ' por unidad y tú recibes ' + _tdaCop(neto - Math.round(pr * x / 100)) : '') + '. ' : q + ': no participan. '; };
     res.textContent = a || b ? '💰 ' + lin('Profesionales', a) + lin('Usuarios registrados', b) + 'Vigencia ' + vig + '.' : 'Escribe al menos un porcentaje.';
     return;
@@ -5293,8 +5403,8 @@ function _promoCard(p, i, mia) {
     valor = _cop(p.precio) + ' por persona' + (p.cuposLibres != null ? ' · ' + p.cuposLibres + ' cupos libres' : '');
     gana = _cop(p.gana) + ' por inscripción';
   } else if (p.tipo === 'producto') {
-    valor = _cop(p.precio) + (p.digital ? ' · producto digital' : ' por unidad, más el envío');
-    gana = mia ? [p.pct ? _cop(p.gana) + ' un profesional' : '', p.pctUsu ? _cop(p.ganaUsu) + ' un usuario registrado' : ''].filter(Boolean).join(' · ') : _cop(p.gana) + ' por unidad vendida';
+    valor = _cop(p.precio) + (p.precioUsu ? ' (' + _cop(p.precioUsu) + ' para usuarios registrados)' : '') + (p.digital ? ' · producto digital' : ' por unidad, más el envío');
+    gana = mia ? [p.pct ? _cop(p.gana) + ' un profesional' : '', p.pctUsu ? _cop(p.ganaUsu) + ' un usuario registrado' : ''].filter(Boolean).join(' · ') : _cop(p.gana) + ' por unidad vendida' + (p.ganaConDesc ? ', o ' + _cop(p.ganaConDesc) + ' si compran con el descuento' : '');
   } else {
     valor = [p.precioSede ? 'Sede ' + _cop(p.precioSede) : '', p.precioDom ? 'Domicilio ' + _cop(p.precioDom) : ''].filter(Boolean).join(' · ') || '—';
     gana = [p.precioSede ? _cop(p.ganaSede) + ' (sede)' : '', p.precioDom ? _cop(p.ganaDom) + ' (domicilio)' : ''].filter(Boolean).join(' · ') || '—';

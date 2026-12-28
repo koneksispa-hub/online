@@ -640,8 +640,8 @@ function tarjeta(p, i) {
     valor = cop(p.precio) + ' por persona' + (p.cuposLibres != null ? ' · ' + p.cuposLibres + ' cupos libres' : '');
     gana = 'Ganas ' + cop(p.gana) + ' por cada inscripción pagada';
   } else if (p.tipo === 'producto') {
-    valor = cop(p.precio) + (p.digital ? '' : ' por unidad, más el envío');
-    gana = 'Ganas ' + cop(p.gana) + ' por cada unidad vendida';
+    valor = cop(p.precio) + (p.precioUsu ? ' (' + cop(p.precioUsu) + ' para usuarios registrados)' : '') + (p.digital ? '' : ' por unidad, más el envío');
+    gana = 'Ganas ' + cop(p.gana) + ' por cada unidad vendida' + (p.ganaConDesc ? ', o ' + cop(p.ganaConDesc) + ' si compran con el descuento' : '');
   } else {
     valor = [p.precioSede ? 'En sede ' + cop(p.precioSede) : '', p.precioDom ? 'A domicilio ' + cop(p.precioDom) : ''].filter(Boolean).join(' · ') || '—';
     gana = 'Ganas ' + [p.precioSede ? cop(p.ganaSede) + ' (sede)' : '', p.precioDom ? cop(p.ganaDom) + ' (domicilio)' : ''].filter(Boolean).join(' · ') + ' por reserva pagada';

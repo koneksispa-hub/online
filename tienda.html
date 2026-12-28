@@ -62,6 +62,19 @@ main{max-width:1160px;margin:0 auto;padding:0 1.2rem 3.5rem}
 .pro .et{position:absolute;left:.6rem;bottom:.6rem;background:var(--espresso);color:#fff;font-size:.76rem;border-radius:50px;padding:.15rem .7rem}
 .pro h2{font-size:1.25rem;margin-top:.65rem;overflow-wrap:anywhere}
 .pro small{color:var(--text-muted);font-size:.83rem}
+.pro strong s,.det .pr s,.li .v s{font-weight:400;color:var(--text-muted);font-size:.85em;margin-right:.3rem}
+.pro .cta{color:var(--ok);font-size:.83rem;margin-top:.1rem}
+.pro .et.d{left:auto;right:.6rem;bottom:auto;top:.6rem;background:var(--ok);font-weight:600}
+@media(prefers-color-scheme:dark){.pro .et.d{color:#1A0F08}}
+.dsc{background:var(--ok-lt);color:var(--ok);border-radius:12px;padding:.8rem 1rem;font-size:.9rem;margin:.7rem 0}
+.dsc .txt{color:inherit;font-weight:600;margin-right:1rem;min-height:36px}
+.dsc p{max-width:75ch}
+.det .dsc{margin:-.3rem 0 1rem}
+.li .v{text-align:right}.li .v s{display:block;margin:0}
+#dIn{margin:auto;width:min(420px,calc(100% - 1.6rem));border-radius:20px;padding:1.4rem}
+#dIn h2{font-size:1.7rem;margin-bottom:.3rem;padding-right:3rem}
+#dIn .x{position:absolute;right:.8rem;top:.8rem}
+#dIn p{color:var(--text-mid);font-size:.92rem;margin-bottom:1rem}
 .pro strong{font-size:1.02rem;margin-top:.2rem;font-variant-numeric:tabular-nums}
 .sts{display:inline-block;position:relative;font-size:1rem;line-height:1;letter-spacing:.1em;color:var(--caramel-lt);white-space:nowrap}
 .sts::before{content:'★★★★★'}
@@ -233,6 +246,7 @@ footer a{color:inherit}
     </div>
   </div>
   <main>
+    <div class="dsc" id="cli" hidden></div>
     <p class="cuenta" id="cuenta" aria-live="polite"></p>
     <div id="lista"><div class="load"><i></i></div></div>
     <section class="vende">
@@ -251,6 +265,13 @@ footer a{color:inherit}
   <div class="car-b" id="cCont"></div>
   <div class="car-f" id="cPie"></div>
 </div></dialog>
+<dialog id="dIn" aria-labelledby="iTit"><button class="x" onclick="cerrar('dIn')" aria-label="Cerrar">✕</button>
+  <h2 id="iTit">Ingresa con tu cuenta</h2><p>Es la misma de Koneksi Academia y Gana comisiones.</p>
+  <form id="fIn"><div class="f"><label for="iCor">Correo</label><input id="iCor" type="email" autocomplete="email" required></div>
+    <div class="f"><label for="iCla">Contraseña</label><input id="iCla" type="password" autocomplete="current-password" required></div>
+    <div class="av e" id="iErr" role="alert"></div><button class="btn full" id="iBtn">Ingresar y ver mi precio</button></form>
+  <p class="nota" style="margin:1rem 0 0">¿No tienes cuenta? <a id="iReg" href="/comisiones?registro&amp;volver=/tienda">Regístrate gratis</a>. <a href="/comisiones?olvide">¿Olvidaste tu contraseña?</a><br>Si eres profesional de Koneksi, abre la tienda desde tu <a href="/koneksi-portal?tab=inscribirme">portal</a>, pestaña «Inscribirme».</p>
+</dialog>
 <datalist id="ciudades"></datalist>
 
 <footer data-kx-legal>© Koneksi · <a href="/">koneksiapp.com</a></footer>
@@ -259,7 +280,8 @@ footer a{color:inherit}
 <script src="kx-legal.js"></script>
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbwHOZmVPMlUmY97GaU7CMoDC9hejIJcLsPGTisk-fAfGxXBfIXoHt1rWd1IX_eWhUSJ/exec';   // script de reservas
-const TERMINOS_TIENDA = 'TT-1.2';
+const PORTAL_API = 'https://script.google.com/macros/s/AKfycbzTn4ZG-xqdhCMLcT7VtSPxNHqaRLYBoPDYKcgIPMSPlDuYFoqCl3V903I4o_8J2l12/exec';   // cuentas de usuarios registrados
+const TERMINOS_TIENDA = 'TT-1.3';
 const CIUDADES = { 'Cali': 'Valle del Cauca', 'Palmira': 'Valle del Cauca', 'Jamundí': 'Valle del Cauca', 'Yumbo': 'Valle del Cauca', 'Buga': 'Valle del Cauca', 'Tuluá': 'Valle del Cauca', 'Cartago': 'Valle del Cauca', 'Buenaventura': 'Valle del Cauca',
   'Bogotá': 'Bogotá D. C.', 'Soacha': 'Cundinamarca', 'Chía': 'Cundinamarca', 'Zipaquirá': 'Cundinamarca', 'Facatativá': 'Cundinamarca', 'Medellín': 'Antioquia', 'Bello': 'Antioquia', 'Envigado': 'Antioquia', 'Itagüí': 'Antioquia', 'Rionegro': 'Antioquia',
   'Barranquilla': 'Atlántico', 'Soledad': 'Atlántico', 'Cartagena': 'Bolívar', 'Santa Marta': 'Magdalena', 'Valledupar': 'Cesar', 'Montería': 'Córdoba', 'Sincelejo': 'Sucre', 'Riohacha': 'La Guajira', 'Bucaramanga': 'Santander', 'Floridablanca': 'Santander',
@@ -297,6 +319,70 @@ function cerrar(id) { $(id).close(); }
 function leerCarrito() { try { const c = JSON.parse(localStorage.getItem('kx_carrito')); return Array.isArray(c) ? c.filter(l => l && l.id && l.cant > 0) : []; } catch (e) { return []; } }
 function guardar() { try { localStorage.setItem('kx_carrito', JSON.stringify(CAR)); } catch (e) {} pintarContador(); }
 function pintarContador() { const n = CAR.reduce((s, l) => s + l.cant, 0); $('nCar').textContent = n; $('bCar').setAttribute('aria-label', 'Carrito, ' + n + (n === 1 ? ' producto' : ' productos')); }
+
+/* ── quién compra: usuario registrado (misma sesión de Academia) o profesional (llega de su portal con un pase de 6 horas).
+   Aquí solo se muestra el precio: el que se cobra lo calcula el servidor con la sesión o el pase. ── */
+const TOK_KEY = 'ks_usu_tok', PASE_KEY = 'kx_tienda_pase';
+let CLI = null;                                       // { tipo:'usu'|'prof', tok|pase, nombre, …, desc:{ id:[%, hasta] } }
+const dsDe = p => !CLI ? 0 : CLI.tipo === 'prof' ? (CLI.desc[p.id] || [0])[0] : p.du || 0;
+const hastaDe = p => CLI && CLI.tipo === 'prof' ? (CLI.desc[p.id] || [0, ''])[1] : p.dh || '';
+/* La misma cuenta del servidor (_tRebaja): nunca baja de $3.000 */
+const rebaja = (v, d) => d > 0 ? Math.max(Math.min(v, 3000), Math.round(v * (100 - d) / 100)) : v;
+const precio = p => rebaja(p.precio, dsDe(p));
+const precioHtml = p => precio(p) < p.precio ? '<s aria-label="Precio normal ' + cop(p.precio) + '">' + cop(p.precio) + '</s> ' + cop(precio(p)) : cop(p.precio);
+const fechaTxt = k => k ? k.split('-').reverse().join('/') : '';
+const conCuenta = p => !CLI && rebaja(p.precio, p.du) < p.precio;          // tiene descuento y aún no ha ingresado
+const post = (url, d) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(d) }).then(r => r.json());
+const leer = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, borrar = k => { try { localStorage.removeItem(k); } catch (e) {} };
+async function cargarCliente() {
+  let o = null; try { o = JSON.parse(leer(PASE_KEY)); } catch (e) {}
+  if (o && o.pase) {
+    try {
+      const r = await post(API, { action: 'tiendaCliente', profPase: o.pase });
+      if (r.ok) { CLI = Object.assign({ tipo: 'prof', pase: o.pase, desc: r.desc }, r.yo); cambioCliente(); return; }
+      if (r.sesion === false) borrar(PASE_KEY);
+    } catch (e) {}
+  }
+  const t = leer(TOK_KEY); if (!t) return;
+  try {
+    const r = await post(PORTAL_API, { action: 'usuarioBasico', args: [t] });
+    if (r.ok) { CLI = Object.assign({ tipo: 'usu', tok: t }, r.usuario, { nombre: [r.usuario.nombre, r.usuario.apellidos].filter(Boolean).join(' ') }); cambioCliente(); }
+    else if (r.sesion === false) borrar(TOK_KEY);
+  } catch (e) {}
+}
+/* Cambió quién compra: se vuelven a pintar los precios sin perder lo escrito */
+function cambioCliente() {
+  if (CLI) ['nombre', 'correo', 'telefono', 'documento'].forEach(k => { if (!DAT[k] && CLI[k]) DAT[k] = String(CLI[k]); });
+  if (!CARGADO) return;
+  if (!$('vTienda').hidden) pintar();
+  if ($('dPro').open && ACT) pintarPrecio();
+  if ($('dCar').open) { if (PASO === 'datos') pieDatos(cuentas()); else pintarCarrito(); }
+}
+function salirCliente(sinAviso) {
+  const c = CLI; CLI = null;
+  if (c && c.tipo === 'prof') { borrar(PASE_KEY); cargarCliente(); }
+  else { borrar(TOK_KEY); if (c && !sinAviso) post(PORTAL_API, { action: 'usuarioSalir', args: [c.tok] }).catch(() => {}); }
+  cambioCliente();
+}
+function ingresar() {
+  $('iErr').textContent = ''; $('iReg').href = '/comisiones?registro&volver=' + encodeURIComponent('/tienda' + ($('dPro').open && ACT ? '?p=' + ACT.id : COL ? '?col=' + COL : ''));
+  $('dIn').showModal(); $('iCor').focus();
+}
+async function entrar(e) {
+  e.preventDefault();
+  const b = $('iBtn'), t = b.textContent; b.disabled = true; b.textContent = 'Ingresando…'; $('iErr').textContent = '';
+  let r; try { r = await post(PORTAL_API, { action: 'usuarioLogin', args: [$('iCor').value.trim(), $('iCla').value] }); } catch (x) { r = { error: 'No pudimos conectar. Inténtalo de nuevo.' }; }
+  b.disabled = false; b.textContent = t;
+  if (!r.ok || !r.token) { $('iErr').textContent = r.error || 'No pudimos ingresar.'; return; }
+  try { localStorage.setItem(TOK_KEY, r.token); } catch (x) {}
+  $('iCla').value = ''; cerrar('dIn'); await cargarCliente();
+}
+function pintarCliente() {
+  const n = PRO.filter(p => CLI ? precio(p) < p.precio : p.du).length, h = CLI ? String(CLI.nombre || '').trim().split(' ')[0] : '', cu = n + (n === 1 ? ' producto' : ' productos');
+  $('cli').hidden = !n && !(CLI && CLI.tipo === 'prof');
+  $('cli').innerHTML = $('cli').hidden ? '' : !CLI ? '<p>🎁 ' + cu + (n === 1 ? ' tiene' : ' tienen') + ' descuento si compras con tu cuenta de Koneksi.</p><button class="txt" onclick="ingresar()">Ingresar</button><a class="txt" href="/comisiones?registro&amp;volver=/tienda">Registrarme gratis</a>'
+    : '<p>' + (h ? 'Hola, ' + esc(h) + '. ' : '') + (n ? 'Ves ' + cu + ' con tu descuento de ' + (CLI.tipo === 'prof' ? 'profesional' : 'usuario registrado') + '.' : 'Hoy no hay productos con descuento para profesionales.') + '</p><button class="txt" onclick="salirCliente()">' + (CLI.tipo === 'prof' ? 'Volver a los precios normales' : 'Salir') + '</button>';
+}
 
 /* Las mismas dos reglas del servidor (_tCiudad y kxEnvio): si cambias una, cambia la otra. El servidor vuelve a calcular todo. */
 function ciudadKey(c) { return sinT(c).replace(/[.,]/g, ' ').replace(/\bd ?c\b/g, ' ').replace(/^santiago de /, '').replace(/\s+/g, ' ').trim(); }
@@ -337,16 +423,17 @@ async function cargar() {
 /* Tarjeta de un producto suelto y tarjeta de una colección (reúne varios productos en una sola imagen) */
 function tarjeta(p) {
   return '<button class="pro" data-p="' + esc(p.id) + '"><span class="im"><img src="' + esc(foto(p.fotos[0], 500)) + '" alt="" loading="lazy">'
-    + (p.disponible === 0 ? '<span class="et">Agotado</span>' : p.disponible != null && p.disponible <= 3 ? '<span class="et">' + (p.disponible === 1 ? 'Queda 1' : 'Quedan ' + p.disponible) + '</span>' : '') + '</span>'
-    + '<h2>' + esc(p.nombre) + '</h2><small>' + (p.digital ? 'Digital · ' : '') + esc(vend(p).nombre) + '</small>' + notaHtml(p.nota) + '<strong>' + cop(p.precio) + '</strong></button>';
+    + (p.disponible === 0 ? '<span class="et">Agotado</span>' : p.disponible != null && p.disponible <= 3 ? '<span class="et">' + (p.disponible === 1 ? 'Queda 1' : 'Quedan ' + p.disponible) + '</span>' : '') + (precio(p) < p.precio ? '<span class="et d">−' + dsDe(p) + ' %</span>' : '') + '</span>'
+    + '<h2>' + esc(p.nombre) + '</h2><small>' + (p.digital ? 'Digital · ' : '') + esc(vend(p).nombre) + '</small>' + notaHtml(p.nota) + '<strong>' + precioHtml(p) + '</strong>' + (conCuenta(p) ? '<span class="cta">Con tu cuenta: ' + cop(rebaja(p.precio, p.du)) + '</span>' : '') + '</button>';
 }
 function tarjetaCol(c, L) {
-  const min = Math.min(...L.map(p => p.precio));
+  const min = Math.min(...L.map(precio)), du = Math.max(...L.map(p => CLI ? dsDe(p) : p.du || 0));
   return '<button class="pro col" data-col="' + esc(c.id) + '"><span class="im"><img src="' + esc(foto(c.foto, 500)) + '" alt="" loading="lazy"><span class="et">' + L.length + (L.length === 1 ? ' producto' : ' productos') + '</span></span>'
-    + '<h2>' + esc(c.nombre) + '</h2><small>' + esc((VEND[c.prof] || { nombre: '' }).nombre) + '</small>' + notaHtml(notaDe(L)) + '<strong>' + (L.some(p => p.precio !== min) ? 'Desde ' : '') + cop(min) + '</strong></button>';
+    + '<h2>' + esc(c.nombre) + '</h2><small>' + esc((VEND[c.prof] || { nombre: '' }).nombre) + '</small>' + notaHtml(notaDe(L)) + '<strong>' + (L.some(p => precio(p) !== min) ? 'Desde ' : '') + cop(min) + '</strong>' + (du ? '<span class="cta">' + (L.some(p => (CLI ? dsDe(p) : p.du || 0) !== du) ? 'Hasta ' : '') + du + ' % menos con tu cuenta</span>' : '') + '</button>';
 }
-const ordenar = (L, o) => !o ? L : L.slice().sort((a, b) => o === 'asc' ? a.precio - b.precio : o === 'desc' ? b.precio - a.precio : (b.nota ? b.nota.p : 0) - (a.nota ? a.nota.p : 0) || (b.nota ? b.nota.n : 0) - (a.nota ? a.nota.n : 0));
+const ordenar = (L, o) => !o ? L : L.slice().sort((a, b) => o === 'asc' ? precio(a) - precio(b) : o === 'desc' ? precio(b) - precio(a) : (b.nota ? b.nota.p : 0) - (a.nota ? a.nota.p : 0) || (b.nota ? b.nota.n : 0) - (a.nota ? a.nota.n : 0));
 function pintar() {
+  pintarCliente();
   if (COL && COLS[COL]) { pintarColeccion(); return; }
   COL = ''; $('cab').hidden = false;
   const q = sinT($('q').value), c = $('fCat').value, v = $('fProf').value, o = $('fOrd').value;
@@ -402,7 +489,7 @@ function pintarFicha() {
   const p = ACT, n = p.fotos.length + (p.video ? 1 : 0);
   $('pCont').innerHTML = '<div class="ficha"><div class="gal"><div class="gr" id="gr">' + medio() + '</div>'
     + (n > 1 ? '<div class="min">' + p.fotos.map((f, i) => '<button onclick="verFoto(' + i + ')" aria-label="Foto ' + (i + 1) + '"><img src="' + esc(foto(f, 120)) + '" alt=""></button>').join('') + (p.video ? '<button onclick="verFoto(' + p.fotos.length + ')">Video</button>' : '') + '</div>' : '')
-    + '</div><div class="det"><h2 id="pNom">' + esc(p.nombre) + '</h2><p class="pr">' + cop(p.precio) + '</p>' + (p.nota ? '<p style="margin:-.5rem 0 .8rem"><button class="txt nt" onclick="$(\'pOpi\').scrollIntoView({behavior:\'smooth\'})">' + estrellas(p.nota.p) + '<span>' + dec(p.nota.p) + ' · ' + ops(p.nota.n) + '</span></button></p>' : '') + '<p class="ds">' + esc(p.descripcion) + '</p>'
+    + '</div><div class="det"><h2 id="pNom">' + esc(p.nombre) + '</h2><div id="pPre"></div>' + (p.nota ? '<p style="margin:-.5rem 0 .8rem"><button class="txt nt" onclick="$(\'pOpi\').scrollIntoView({behavior:\'smooth\'})">' + estrellas(p.nota.p) + '<span>' + dec(p.nota.p) + ' · ' + ops(p.nota.n) + '</span></button></p>' : '') + '<p class="ds">' + esc(p.descripcion) + '</p>'
     + '<dl><div><dt>' + (p.digital ? 'Vende' : 'Vende y envía') + '</dt><dd>' + esc(vend(p).nombre) + '</dd></div>'
     + (p.digital ? '<div><dt>Entrega</dt><dd>Descarga inmediata al pagar. También te llega al correo</dd></div><div><dt>Incluye</dt><dd>' + p.digital.map(esc).join('<br>') + '</dd></div>'
     : '<div><dt>Envío</dt><dd>' + envioTxt(p) + '</dd></div><div><dt>Despacho</dt><dd>En ' + p.dias + (p.dias === 1 ? ' día hábil' : ' días hábiles') + ' o menos</dd></div>')
@@ -412,7 +499,14 @@ function pintarFicha() {
     + (p.disponible === 0 ? '<div class="comprar"><button class="btn" disabled>Agotado</button></div>'
       : '<div class="comprar"><div class="cant"' + (uno(p) ? ' hidden' : '') + '><button onclick="cantFicha(-1)" aria-label="Quitar una unidad">−</button><span id="pCant" aria-live="polite">1</span><button onclick="cantFicha(1)" aria-label="Agregar una unidad">+</button></div><button class="btn" id="pAdd" onclick="agregar()">Agregar al carrito</button></div>')
     + '<div class="av e" id="pErr" role="alert"></div><button class="txt" onclick="compartir()">Compartir producto</button></div></div><section class="opi" id="pOpi"></section>';
-  pintarOpiniones(p); marcarFoto(); if (p.variantes) pintarVar();
+  pintarPrecio(); pintarOpiniones(p); marcarFoto(); if (p.variantes) pintarVar();
+}
+/* Precio de la ficha: normal, con descuento, o la invitación a ingresar */
+function pintarPrecio() {
+  const p = ACT, h = hastaDe(p), fin = h ? ' Hasta el ' + fechaTxt(h) + '.' : '';
+  $('pPre').innerHTML = '<p class="pr">' + precioHtml(p) + '</p>'
+    + (precio(p) < p.precio ? '<div class="dsc"><p>🎁 ' + dsDe(p) + ' % menos por ser ' + (CLI.tipo === 'prof' ? 'profesional de Koneksi' : 'usuario registrado') + '.' + fin + '</p></div>'
+      : conCuenta(p) ? '<div class="dsc"><p>🎁 Los usuarios registrados pagan <b>' + cop(rebaja(p.precio, p.du)) + '</b> (' + p.du + ' % menos).' + fin + '</p><button class="txt" onclick="ingresar()">Ingresar</button><a class="txt" href="/comisiones?registro&amp;volver=' + encodeURIComponent('/tienda?p=' + p.id) + '">Registrarme gratis</a></div>' : '');
 }
 /* Resumen (viene con el catálogo) y comentarios (se piden al abrir el producto) */
 const OPI = {};
@@ -477,19 +571,20 @@ async function mandar(titulo, param) {
 function abrirCarrito() { PASO = 'carrito'; ERR = ''; pintarCarrito(); if (!$('dCar').open) $('dCar').showModal(); }
 function cuentas() {
   const g = {}, falta = [], ciu = ciudadKey(DAT.ciudad);
-  CAR.forEach((l, i) => { const p = prod(l.id); if (!p || !opValida(p, l.op) || (p.variantes && queda(p, l.op) === 0)) { falta.push(i); return; } if (uno(p)) l.cant = 1; const k = p.prof + (p.digital ? '|digital' : ''), q = g[k] = g[k] || { v: vend(p), digital: !!p.digital, li: [], sub: 0 }; q.li.push({ l, p, i }); q.sub += p.precio * l.cant; });
+  CAR.forEach((l, i) => { const p = prod(l.id); if (!p || !opValida(p, l.op) || (p.variantes && queda(p, l.op) === 0)) { falta.push(i); return; } if (uno(p)) l.cant = 1; const k = p.prof + (p.digital ? '|digital' : ''), q = g[k] = g[k] || { v: vend(p), digital: !!p.digital, li: [], sub: 0, lleno: 0, ahorra: 0 }; q.li.push({ l, p, i }); q.sub += precio(p) * l.cant; q.lleno += p.precio * l.cant; q.ahorra += (p.precio - rebaja(p.precio, p.du)) * l.cant; });
   const paq = Object.values(g);
-  let sub = 0, envio = 0;
+  let sub = 0, envio = 0, lleno = 0, ahorra = 0;                  // lleno = sin descuento; ahorra = lo que descontaría una cuenta
   paq.forEach(q => {
     q.envio = q.digital ? 0 : ciu ? kxEnvio(q.li.map(x => ({ local: x.p.envioLocal, nacional: x.p.envioNacional, unidad: x.p.envioUnidad, cant: x.l.cant })), q.v.ciudades.some(c => ciudadKey(c) === ciu)) : undefined;
-    sub += q.sub; if (q.envio) envio += q.envio;
+    sub += q.sub; lleno += q.lleno; ahorra += q.ahorra; if (q.envio) envio += q.envio;
   });
   const fisico = paq.some(q => !q.digital);                     // si todo es digital no se pide dirección
-  return { paq, falta, sub, envio, fisico, digital: paq.some(q => q.digital), hayCiudad: !!ciu || !fisico, noLlega: ciu ? paq.filter(q => q.envio === null) : [] };
+  return { paq, falta, sub, envio, desc: lleno - sub, ahorra: CLI ? 0 : ahorra, fisico, digital: paq.some(q => q.digital), hayCiudad: !!ciu || !fisico, noLlega: ciu ? paq.filter(q => q.envio === null) : [] };
 }
 function pieHtml(c) {
   const env = !c.hayCiudad ? 'Según tu ciudad' : c.noLlega.length ? 'No disponible' : c.envio ? cop(c.envio) : 'Gratis';
-  return '<div class="tot"><span>Productos</span><span>' + cop(c.sub) + '</span></div>' + (c.fisico ? '<div class="tot"><span>Envío' + (c.paq.filter(q => !q.digital).length > 1 ? ' (' + c.paq.filter(q => !q.digital).length + ' paquetes)' : '') + '</span><span>' + env + '</span></div>' : '')
+  return (c.ahorra ? '<div class="dsc" style="margin:0 0 .7rem"><p>🎁 Con tu cuenta de Koneksi ahorras <b>' + cop(c.ahorra) + '</b> en esta compra.</p><button type="button" class="txt" onclick="ingresar()">Ingresar</button><a class="txt" href="/comisiones?registro&amp;volver=/tienda">Registrarme gratis</a></div>' : '')
+    + '<div class="tot"><span>Productos</span><span>' + cop(c.sub + c.desc) + '</span></div>' + (c.desc ? '<div class="tot"><span>Tu descuento</span><span>−' + cop(c.desc) + '</span></div>' : '') + (c.fisico ? '<div class="tot"><span>Envío' + (c.paq.filter(q => !q.digital).length > 1 ? ' (' + c.paq.filter(q => !q.digital).length + ' paquetes)' : '') + '</span><span>' + env + '</span></div>' : '')
     + (c.hayCiudad && !c.noLlega.length ? '<div class="tot t"><span>Total</span><span>' + cop(c.sub + c.envio) + '</span></div>' : '');
 }
 function pintarCarrito() {
@@ -506,7 +601,7 @@ function pintarCarrito() {
   $('cCont').innerHTML = aviso + c.paq.map(q => '<section class="paq"><h3>' + (q.digital ? 'Digital, de ' : 'Envía ') + esc(q.v.nombre) + '</h3>' + q.li.map(x =>
     '<div class="li"><img src="' + esc(foto(x.p.fotos[0], 160)) + '" alt=""><div><b>' + esc(x.p.nombre) + '</b>' + (x.l.op ? '<small>' + esc(x.l.op) + '</small>' : '')
     + '<div class="cant"' + (uno(x.p) ? ' hidden' : '') + '><button onclick="cambiar(' + x.i + ',-1)" aria-label="' + (x.l.cant > 1 ? 'Quitar una unidad de ' : 'Quitar ') + esc(x.p.nombre) + '">−</button><span>' + x.l.cant + '</span><button onclick="cambiar(' + x.i + ',1)" aria-label="Agregar una unidad de ' + esc(x.p.nombre) + '">+</button></div>'
-    + (uno(x.p) ? '<br>' : '') + '<button class="txt" onclick="cambiar(' + x.i + ',-999)">Quitar</button></div><span class="v">' + cop(x.p.precio * x.l.cant) + '</span></div>').join('') + '</section>').join('');
+    + (uno(x.p) ? '<br>' : '') + '<button class="txt" onclick="cambiar(' + x.i + ',-999)">Quitar</button></div><span class="v">' + (precio(x.p) < x.p.precio ? '<s>' + cop(x.p.precio * x.l.cant) + '</s>' : '') + cop(precio(x.p) * x.l.cant) + '</span></div>').join('') + '</section>').join('');
   $('cPie').innerHTML = pieHtml(c) + '<button class="btn full" onclick="irADatos()">Continuar con la compra</button>';
   $('cCont').scrollTop = 0;
 }
@@ -553,14 +648,16 @@ async function pagar(e) {
   let r;
   try {
     r = await (await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({}, DAT, c.fisico ? {} : { ciudad: '', departamento: '', direccion: '', notas: '' }, { action: 'crearPedido', items: CAR, ref: leerRef(), totalVisto: c.sub + c.envio,
+      tokenUsuario: c.desc && CLI.tipo === 'usu' ? CLI.tok : '', profPase: c.desc && CLI.tipo === 'prof' ? CLI.pase : '',
       consentimiento: JSON.stringify({ terminos: $('kTer').checked, versionTerminos: TERMINOS_TIENDA, datos: $('kDat').checked, versionPolitica: L.versionPolitica || '', mayorEdad: $('kTer').checked, fechaCliente: new Date().toString(), navegador: navigator.userAgent }) })) })).json();
   } catch (x) { r = { ok: false, error: 'No pudimos conectar. Revisa tu internet e inténtalo de nuevo.' }; }
   if (r.ok && r.url) { location.href = r.url; return; }
   ENVIANDO = false; ERR = r.error || 'No se pudo crear el pedido. Inténtalo de nuevo.';
-  if (r.cambio) { await recargar(); PASO = 'carrito'; pintarCarrito(); }
+  if (r.sesion === false) { salirCliente(true); PASO = 'carrito'; pintarCarrito(); }
+  else if (r.cambio) { await recargar(); PASO = 'carrito'; pintarCarrito(); }
   else { $('cErr').textContent = ERR; $('cCont').scrollTop = 0; pieDatos(cuentas()); }
 }
-async function recargar() { try { const d = await (await fetch(API + '?action=getTienda&t=' + Date.now())).json(); if (d.ok && d.productos) { PRO = d.productos; VEND = d.vendedores || {}; COLS = d.colecciones || {}; pintar(); } } catch (e) {} }
+async function recargar() { try { const d = await (await fetch(API + '?action=getTienda&t=' + Date.now())).json(); if (d.ok && d.productos) { PRO = d.productos; VEND = d.vendedores || {}; COLS = d.colecciones || {}; if (CLI && CLI.tipo === 'prof') { const x = await post(API, { action: 'tiendaCliente', profPase: CLI.pase }); if (x.ok) CLI.desc = x.desc; } pintar(); } } catch (e) {} }
 
 /* ── seguimiento del pedido (enlace del correo y regreso de Wompi) ── */
 const EST = { 'Por pagar': ['Falta el pago', 1], 'Vencido': ['Se venció el tiempo para pagar', 1], 'Pagado': ['Pagado. El vendedor lo está preparando'], 'Enviado': ['En camino'], 'Entregado': ['Entregado'], 'Por devolver': ['Te devolveremos el dinero', 1], 'Devuelto': ['Dinero devuelto'] };
@@ -598,7 +695,7 @@ function pintarPedido(r, pago, c) {
   $('vPedido').innerHTML = '<div class="ped"><h1>' + titulo + '</h1><p>' + nota + '</p>'
     + (sinPagar && pago !== 'PENDING' && r.url ? '<a class="btn" href="' + esc(r.url) + '">Pagar ' + cop(r.total) + '</a>' : '')
     + r.paquetes.map(q => { const e = EST[q.estado] || [q.estado]; return '<section class="caja"><h2>' + (q.digital ? 'Producto digital de ' : 'Envía ') + esc(q.profesional) + '</h2><p class="est' + (e[1] ? ' m' : '') + '">' + esc(e[0]) + '</p><ul>'
-      + q.items.map(i => '<li>' + i.cant + ' × ' + esc(i.nombre) + (i.op ? ' (' + esc(i.op) + ')' : '') + ': ' + cop(i.cant * i.precio) + '</li>').join('') + (q.digital ? '' : '<li>Envío: ' + (q.envio ? cop(q.envio) : 'gratis') + '</li>')
+      + q.items.map(i => '<li>' + i.cant + ' × ' + esc(i.nombre) + (i.op ? ' (' + esc(i.op) + ')' : '') + ': ' + cop(i.cant * i.precio) + (i.ds ? ' (' + i.ds + ' % de descuento; precio normal ' + cop(i.cant * i.pl) + ')' : '') + '</li>').join('') + (q.digital ? '' : '<li>Envío: ' + (q.envio ? cop(q.envio) : 'gratis') + '</li>')
       + (q.transportadora ? '<li>' + esc(q.transportadora) + (q.guia ? ', guía ' + esc(q.guia) : '') + (q.enviado ? ', desde el ' + esc(q.enviado) : '') + '</li>' : '') + (q.entregado && !q.digital ? '<li>Entregado el ' + esc(q.entregado) + '</li>' : '') + '</ul>'
       + (q.descargas || []).map(d => '<div class="desc">' + (q.descargas.length > 1 ? '<b>' + esc(d.producto) + '</b>' : '') + d.l.map(x => '<a class="btn" href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.n === 'Abrir el enlace' ? x.n : 'Descargar ' + x.n) + '</a>').join('') + '</div>').join('')
       + (q.estado === 'Enviado' ? '<button class="btn sec" data-rec="' + esc(q.id) + '">Ya lo recibí</button>' : '') + (q.estado === 'Entregado' ? [...new Map(q.items.map(i => [i.id, i])).values()].map(i => calificar(q, i)).join('') : '') + '</section>'; }).join('')
@@ -625,6 +722,7 @@ function pintarPedido(r, pago, c) {
   });
 }
 
+$('fIn').onsubmit = entrar;
 $('ciudades').innerHTML = Object.keys(CIUDADES).map(c => '<option value="' + c + '">').join('');
 pintarContador();
 if (SP.get('pedido')) {
@@ -633,6 +731,7 @@ if (SP.get('pedido')) {
   verPedido(id, c, SP.get('id') || '');
 } else {
   history.replaceState(null, '', location.pathname);     // el producto que mira cada quien no queda en la dirección (la leen los píxeles)
+  cargarCliente();
   document.write('<script src="/kx-pixel.js" charset="utf-8"><\/script>');     // sin píxeles en el pedido: su dirección lleva la clave del comprador
 }
 cargar();
