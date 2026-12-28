@@ -332,7 +332,7 @@ select.ver{padding:5px 8px;border-radius:8px;border:1.5px solid var(--border);ba
     <!-- TIENDA -->
     <section class="view" id="v-tienda" hidden>
       <div class="sec-h">
-        <div><h2>Tienda virtual</h2><p>Ventas de productos, pagos a los profesionales y devoluciones. Estas ventas no están en el informe de ingresos.</p></div>
+        <div><h2>Tienda virtual</h2><p>Ventas de productos, pagos a los vendedores y devoluciones. Estas ventas no están en el informe de ingresos.</p></div>
         <button class="btn btn-o btn-sm" onclick="loadTienda()">🔄 Actualizar</button>
       </div>
       <div id="tdaArea"><p class="empty">Cargando…</p></div>
@@ -341,7 +341,7 @@ select.ver{padding:5px 8px;border-radius:8px;border:1.5px solid var(--border);ba
     <!-- MENSAJES SIN RESPONDER (v6) -->
     <section class="view" id="v-pendientes" hidden>
       <div class="sec-h">
-        <div><h2>Mensajes sin responder</h2><p>Conversaciones del chat donde el último mensaje es del cliente (hace más de 1 hora). Los botones abren un recordatorio ya escrito para el profesional, sin los datos de contacto del cliente. Cada mañana llega por correo junto con el informe diario, solo si hay pendientes.</p></div>
+        <div><h2>Mensajes sin responder</h2><p>Conversaciones del chat donde el último mensaje es del cliente (hace más de 1 hora). Los botones abren un recordatorio ya escrito para el profesional, sin los datos de contacto del cliente. Cada mañana llega por correo junto con el informe diario, solo si hay pendientes. Un mensaje deja de recordarse a los pocos días o si el cliente solo se despidió: queda abajo, en «Ya no se recuerdan».</p></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-o btn-sm" onclick="loadPendientes()">🔄 Actualizar</button>
         <button class="btn btn-d btn-sm" id="btnPendMail" onclick="pendEmail()">✉️ Enviar por correo</button></div>
       </div>
@@ -367,6 +367,11 @@ select.ver{padding:5px 8px;border-radius:8px;border:1.5px solid var(--border);ba
           <div class="field"><label>IVA (se aplica sobre la comisión)</label><div class="pct-inp"><input class="inp" type="number" step="0.1" min="0" max="100" id="cfgIva"><b>%</b></div></div>
           <div class="example" id="cfgEjemplo"></div>
           <button class="btn btn-p" style="margin-top:12px" onclick="saveCfg()">💾 Guardar porcentajes</button>
+        </div>
+        <div class="card pad">
+          <h3 style="font-family:var(--fd);font-size:1.35rem;margin-bottom:6px">Membresía de la tienda</h3>
+          <p style="font-size:.84rem;color:var(--text-mid);margin-bottom:12px">Cada vendedor puede pagar un plan mensual y vender sin comisión hasta el tope. Quien no lo pague, llegue al tope o lo deje vencer paga la comisión normal de la tienda.</p>
+          <div id="cfgMemb"><small style="color:var(--muted)">Cargando…</small></div>
         </div>
         <div class="card pad">
           <h3 style="font-family:var(--fd);font-size:1.35rem;margin-bottom:12px">Ciudades y países</h3>
@@ -405,6 +410,13 @@ select.ver{padding:5px 8px;border-radius:8px;border:1.5px solid var(--border);ba
 </div>
 
 <!-- MODAL SOLICITUD (v8) -->
+<div class="modal-bg" id="vendModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="vmTitle">
+    <div class="modal-h"><h3 id="vmTitle">Vendedor</h3><button class="x" onclick="closeVend()" aria-label="Cerrar">✕</button></div>
+    <div class="modal-b" id="vmBody"></div>
+    <div class="modal-f"><span id="vmMsg" role="alert" style="flex:1"></span><button class="btn btn-o" onclick="closeVend()">Cancelar</button><button class="btn btn-p" id="vmSave" onclick="saveVend()">Guardar</button></div>
+  </div>
+</div>
 <div class="modal-bg" id="solModal" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="smTitle">
     <div class="modal-h"><h3 id="smTitle">Solicitud</h3><button class="x" onclick="closeSol()" aria-label="Cerrar">✕</button></div>
@@ -428,6 +440,8 @@ const PORTAL_API = 'https://script.google.com/macros/s/AKfycbzTn4ZG-xqdhCMLcT7Vt
 let AULA = null;         // estado en Moodle por código, o null si no se pudo consultar
 let SES = null;          // { correo, clave, nombre }
 let D = null;            // dashboard
+/* Los vendedores que no son profesionales (SOLO TIENDA = Sí) se manejan en la pestaña Tienda */
+function sinVendedores(d) { const i = d.headers.findIndex(h => norm(h) === 'solo tienda'); if (i >= 0) d.profesionales = d.profesionales.filter(p => !isSi(p.values[i])); return d; }
 let REP = null;          // último informe
 let H = {};              // índice de encabezados normalizados → columna
 let editRow = null;
@@ -488,7 +502,7 @@ $('loginForm').addEventListener('submit', async e => {
 });
 function logout() {
   try { sessionStorage.removeItem('kx_admin'); } catch (_) {}
-  SES = null; D = null; AULA = null; TDA = null; REP = null; COMM = null; PEND = null; SOLI = null; closeSol();
+  SES = null; D = null; AULA = null; TDA = null; REP = null; COMM = null; PEND = null; SOLI = null; closeSol(); closeVend();
   $('app').hidden = true; $('login').hidden = false; $('lgClave').value = ''; $('lgClave').type = 'password'; $('lgEye').querySelector('.eye-on').hidden = false; $('lgEye').querySelector('.eye-off').hidden = true;
 }
 (function restore() {
@@ -514,7 +528,7 @@ async function startApp() {
   $('globalLoading').hidden = false;
   document.querySelectorAll('.view').forEach(s => s.hidden = true);
   try {
-    D = await api('getDashboard');
+    D = sinVendedores(await api('getDashboard'));
     H = {}; D.headers.forEach((h, i) => { const k = norm(h); if (k && !(k in H)) H[k] = i; });
     $('globalLoading').hidden = true;
     renderProfOptions(); renderResumen(); renderProfTable(); renderValoraciones(); renderConfig();
@@ -544,8 +558,122 @@ function renderCfgTienda(error) {
   $('cfgTda').disabled = !TDA; $('cfgTda').placeholder = '';
   $('cfgTda').value = TDA ? +(TDA.comision * 100).toFixed(2) : '';
   $('cfgTdaMsg').textContent = error || '';
-  updEjemplo();
+  updEjemplo(); renderCfgMemb(error);
 }
+/* ── Membresía de la tienda: general en LISTAS y planes en PLANES TIENDA (script del portal v17.3) ── */
+let MB = [];                                                            // planes que se están editando
+const mbCampo = (id, t, v, u, extra) => '<div class="field"><label for="' + id + '">' + t + '</label><div class="pct-inp"><input class="inp" type="number" min="0" id="' + id + '" value="' + v + '" ' + (extra || 'step="1"') + ' oninput="updMemb()"><b>' + u + '</b></div></div>';
+function renderCfgMemb(error) {
+  const c = TDA && TDA.membCfg;
+  if (!c || !c.planes) { $('cfgMemb').innerHTML = '<small style="color:var(--muted)">' + esc(error || 'Falta instalar el script del portal v17.3') + '</small>'; return; }
+  MB = c.planes.map(p => ({ id: p.id, nombre: p.nombre, valor: p.base, topeValor: p.topeValor, topeVentas: p.topeVentas }));
+  $('cfgMemb').innerHTML = '<label style="display:flex;gap:10px;align-items:center;font-size:.9rem;margin-bottom:12px;cursor:pointer"><span class="sw"><input type="checkbox" id="mbAct"' + (c.activa ? ' checked' : '') + '><span></span></span>Ofrecer membresías a los vendedores</label>'
+    + mbCampo('mbUt', 'Utilidad deseada', +(c.utilidad * 100).toFixed(2), '%', 'step="0.1" max="90"')
+    + '<label style="display:flex;gap:8px;align-items:center;font-size:.86rem;margin:-4px 0 12px;cursor:pointer"><input type="checkbox" id="mbIva" style="width:18px;height:18px"' + (c.sumaIva ? ' checked' : '') + ' onchange="updMemb()">Sumarle el IVA al valor de los planes</label>'
+    + '<details style="margin-bottom:14px;font-size:.86rem"><summary style="cursor:pointer;color:var(--caramel-dk)">Lo que cobra Wompi por cada venta</summary><div style="margin-top:10px">' + mbCampo('mbWp', 'Porcentaje', +(c.wompiPct * 100).toFixed(3), '%', 'step="0.01" max="20"') + mbCampo('mbWf', 'Valor fijo', c.wompiFijo, '$') + '</div></details>'
+    + '<div id="mbPlanes"></div><button class="btn btn-o btn-sm" id="mbMas" onclick="mbAgregar()">➕ Agregar otro plan</button>'
+    + '<div><button class="btn btn-p" style="margin-top:14px" onclick="saveMemb(this)">💾 Guardar membresías</button></div><p style="font-size:.8rem;color:var(--muted);margin-top:8px">Los cambios aplican a las membresías que se paguen desde ahora. Las que ya están pagadas conservan su tope hasta vencerse.</p>';
+  pintarPlanes();
+}
+function leerPlanes() { MB.forEach((p, k) => { const v = c => $('mb' + c + k); if (v('Nom')) Object.assign(p, { nombre: v('Nom').value, valor: v('Val').value, topeValor: v('TV').value, topeVentas: v('TN').value }); }); }
+function pintarPlanes() {
+  $('mbPlanes').innerHTML = MB.map((p, k) => '<fieldset style="border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;margin:0 0 12px"><legend style="font-size:.86rem;font-weight:600;padding:0 6px">Plan ' + (k + 1) + '</legend>'
+    + '<div class="field"><label for="mbNom' + k + '">Nombre del plan</label><input class="inp" id="mbNom' + k + '" maxlength="30" value="' + esc(p.nombre) + '"></div>'
+    + mbCampo('mbTV' + k, 'Tope de valor vendido al mes, con envíos', p.topeValor, '$') + mbCampo('mbTN' + k, 'Tope de ventas al mes', p.topeVentas, 'ventas')
+    + '<div class="example" id="mbSug' + k + '" style="margin-bottom:12px"></div>' + mbCampo('mbVal' + k, 'Valor mensual', p.valor, '$')
+    + '<div class="example" id="mbCuenta' + k + '"></div><div class="msg err" id="mbAviso' + k + '" role="alert" hidden style="margin-top:10px"></div>'
+    + (MB.length > 1 ? '<button class="btn btn-o btn-sm" style="margin-top:10px" onclick="mbQuitar(' + k + ')">Quitar este plan</button>' : '') + '</fieldset>').join('');
+  $('mbMas').hidden = MB.length >= 8;
+  updMemb();
+}
+function mbAgregar() {
+  leerPlanes();
+  // Parte del doble del plan más grande, con el valor que da la utilidad deseada
+  const g = MB.reduce((m, p) => +p.topeValor > +m.topeValor ? p : m, MB[0]), p = { id: '', nombre: '', topeValor: g.topeValor * 2, topeVentas: g.topeVentas * 2, valor: 0 };
+  p.valor = cuentasMemb(p).sug; MB.push(p); pintarPlanes(); $('mbNom' + (MB.length - 1)).focus();
+}
+function mbQuitar(k) { leerPlanes(); MB.splice(k, 1); pintarPlanes(); }
+function cuentasMemb(pl) {
+  const n = id => +$(id).value || 0, iva = TDA.iva, tV = +pl.topeValor || 0, tN = +pl.topeVentas || 0, val = +pl.valor || 0, wp = n('mbWp') / 100, wf = n('mbWf'), suma = $('mbIva').checked;
+  const costo = Math.round((tV * wp + tN * wf) * (1 + iva)), u = Math.min(.9, n('mbUt') / 100);
+  const sin = suma ? val : Math.round(val / (1 + iva)), paga = suma ? val + Math.round(val * iva) : val;      // sin = lo que queda para Koneksi, sin IVA
+  const sug = Math.ceil(costo / (1 - u) * (suma ? 1 : 1 + iva) / 1000) * 1000, cobro = Math.round((paga * wp + wf) * (1 + iva)), com = Math.round(tV * TDA.comision * (1 + iva));
+  return { costo, sug, paga, sin, cobro, com, util: sin - costo };
+}
+function updMemb() {
+  if (!$('mbPlanes')) return;
+  leerPlanes();
+  MB.forEach((pl, k) => {
+    const c = cuentasMemb(pl), p = x => (c.sin > 0 ? (x / c.sin * 100).toLocaleString('es-CO', { maximumFractionDigits: 1 }) : '0') + ' %';
+    $('mbSug' + k).innerHTML = 'Si llega a los dos topes, Wompi te cobra <b>' + cop(c.costo) + '</b> con IVA.<br>Valor sugerido para esa utilidad: <b>' + cop(c.sug) + '</b>' + ($('mbIva').checked ? ' más IVA' : ', con IVA incluido') + ' <button type="button" class="btn btn-o btn-sm" onclick="$(\'mbVal' + k + '\').value=' + c.sug + ';updMemb()">Usar este valor</button>';
+    $('mbCuenta' + k).innerHTML = 'El vendedor paga <b>' + cop(c.paga) + '</b> con IVA.<br>Tu utilidad si llega a los dos topes: <b>' + cop(c.util) + '</b> (' + p(c.util) + '). Wompi también cobra unos ' + cop(c.cobro) + ' por recibir la mensualidad: te quedarían <b>' + cop(c.util - c.cobro) + '</b> (' + p(c.util - c.cobro) + ').'
+      + '<br>Con la comisión normal, ese vendedor pagaría <b>' + cop(c.com) + '</b>' + (c.com > c.paga ? ': ahorra ' + cop(c.com - c.paga) + '.' : '.');
+    const av = c.util - c.cobro < 0 ? 'Con este valor perderías dinero si el vendedor llega a los topes.' : c.paga >= c.com ? 'Al vendedor no le conviene: paga más con la membresía que con la comisión normal, aunque llegue al tope.' : '';
+    $('mbAviso' + k).hidden = !av; $('mbAviso' + k).textContent = av;
+  });
+}
+async function saveMemb(b) {
+  const g = id => $(id).value;
+  leerPlanes(); b.disabled = true;
+  try {
+    await portalApi('tiendaAdminAccion', 'membresiaCfg', { activa: $('mbAct').checked, sumaIva: $('mbIva').checked, utilidad: g('mbUt'), wompiPct: g('mbWp'), wompiFijo: g('mbWf'), planes: MB });
+    toast('Membresías guardadas', 'ok'); await loadTienda();
+  } catch (e) { b.disabled = false; toast(e.message, 'err'); }
+}
+/* ── Tienda: vendedores (con su membresía) y opiniones ── */
+function vendHtml(h3, tabla) {
+  const c = TDA.membCfg, V = TDA.vendedores || [], mm = {}, normal = pctTxt(TDA.comision) + ' más IVA';
+  TDA.membresias.forEach(m => mm[m.codigo] = m);
+  const memb = v => { const m = mm[v.codigo]; return !m ? 'Comisión normal<br><small>' + normal + '</small>' : '<b>' + esc(m.plan) + '</b>: ' + (!m.vigente ? 'venció el ' + esc(m.hasta) + ', paga comisión normal' : m.cubre ? 'activa hasta el ' + esc(m.hasta) : 'llegó al tope, paga comisión normal. Vence el ' + esc(m.hasta))
+    + '<br><small>' + m.ventas + ' de ' + m.topeVentas + ' ventas · ' + cop(m.valor) + ' de ' + cop(m.topeValor) + '<br>Pagó ' + cop(m.pago) + ' el ' + esc(m.desde) + ' (' + esc(m.origen + (m.transaccion ? ', ' + m.transaccion : '')) + ')</small>' + (m.vigente ? '<br><button class="btn btn-o btn-sm" onclick="membAnular(this,\'' + esc(m.id) + '\')">Anular</button>' : ''); };
+  return h3('Vendedores') + '<p style="font-size:.86rem;color:var(--text-mid);margin:-4px 0 10px">Pueden vender los profesionales con la tienda permitida y las personas o negocios que agregues aquí, que solo usan «Mi tienda» y no salen como profesionales. '
+    + (c.activa ? 'Cada vendedor paga su plan desde «Mi tienda». Mientras no tenga uno vigente, paga la comisión normal.' : 'Hoy todos pagan la comisión normal. Si quieres ofrecer planes de membresía, actívalos en <b>Configuración</b>.') + '</p>'
+    + (V.length ? tabla(['Vendedor', 'Cuenta para transferirle', 'Membresía', 'Puede vender', ''], V.map(v => '<tr><td><b>' + esc(v.nombre) + '</b><br><small>' + (v.solo ? 'Solo tienda' : 'Profesional') + ' · ' + esc(v.codigo) + ' · ' + esc(v.ciudad) + '<br>' + esc(v.correo) + '</small>' + (v.derecho && v.oculto ? '<br><small style="color:var(--danger)">Oculto en la web: sus productos no se ven</small>' : '') + '</td><td style="white-space:normal;min-width:150px">' + (esc(v.banco) || '<span style="color:var(--muted)">Falta</span>') + '</td><td style="white-space:normal;min-width:210px">' + memb(v) + '</td><td><label class="sw"><input type="checkbox"' + (v.derecho ? ' checked' : '') + ' aria-label="Permitir vender a ' + esc(v.nombre) + '" onchange="vendAcceso(this,\'' + esc(v.codigo) + '\')"><span></span></label></td><td>'
+      + (v.solo ? '<button class="btn btn-o btn-sm" onclick="openVend(\'' + esc(v.codigo) + '\')">✏️ Editar</button>' : '') + '</td></tr>')) : '<div class="card pad">Todavía no hay vendedores.</div>')
+    + '<div style="margin-top:12px"><button class="btn btn-p btn-sm" onclick="openVend(\'\')">➕ Agregar vendedor que no es profesional</button></div>'
+    + (c.activa ? '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px;font-size:.86rem"><label for="mbProf">¿Te pagaron una membresía por fuera de Wompi?</label><select class="inp" id="mbProf" style="width:auto"><option value="">Elige al vendedor</option>' + V.filter(v => v.derecho).map(v => '<option value="' + esc(v.codigo) + '">' + esc(v.nombre) + '</option>').join('') + '</select><select class="inp" id="mbPlan" aria-label="Plan que pagó" style="width:auto">' + c.planes.map(p => '<option value="' + esc(p.id) + '">' + esc(p.nombre) + ': ' + cop(p.valor) + '</option>').join('') + '</select><button class="btn btn-o btn-sm" onclick="membRegistrar(this)">Registrar pago</button></div>' : '');
+}
+async function vendAcceso(el, codigo) {
+  if (!el.checked && !confirm('¿Cerrar esta tienda? Sus productos dejan de verse. Lo que ya vendió lo puede terminar de enviar.')) { el.checked = true; return; }
+  const si = el.checked;
+  if (!await tdaAccion(el, 'acceso', { codigo, si }, si ? 'Ya puede vender' : 'Tienda cerrada')) el.checked = !si;
+  else if (H['acceso tienda'] != null) { const p = D.profesionales.find(x => norm(val(x, 'codigo')) === codigo); if (p) { p.values[H['acceso tienda']] = si ? 'Sí' : 'No'; renderProfTable(); } }
+}
+const VD = [['nombre', 'Nombre que se verá en la tienda', 60], ['legal', 'Nombre completo o razón social', 80], ['documento', 'Cédula o NIT', 20], ['correo', 'Correo (con él entra al portal)', 90, 'email'], ['telefono', 'Teléfono', 20, 'tel'], ['ciudad', 'Ciudad desde donde envía', 60],
+  ['bBanco', 'Banco', 40], ['bTipo', 'Tipo de cuenta', 20], ['bNumero', 'Número de cuenta', 30], ['bTitular', 'Titular, si es otra persona', 80]];
+let VEND = '';
+function openVend(codigo) {
+  const v = TDA.vendedores.find(x => x.codigo === codigo) || {};
+  VEND = codigo; $('vmTitle').textContent = codigo ? 'Editar vendedor' : 'Agregar vendedor'; $('vmMsg').textContent = '';
+  $('vmBody').innerHTML = VD.map(([k, t, max, tipo], i) => (i === 6 ? '<p style="font-size:.86rem;color:var(--text-mid);margin:4px 0 12px">Cuenta para transferirle sus ventas. Solo la ves tú. Puedes dejarla para después.</p>' : '')
+    + '<div class="field"><label for="vd_' + k + '">' + t + '</label><input class="inp" id="vd_' + k + '" type="' + (tipo || 'text') + '" maxlength="' + max + '" value="' + esc(v[k] || '') + '"></div>').join('');
+  $('vmSave').textContent = codigo ? '💾 Guardar' : 'Crear y enviarle su acceso'; $('vmSave').disabled = false;
+  $('vendModal').hidden = false; $('vd_nombre').focus();
+}
+function closeVend() { $('vendModal').hidden = true; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('vendModal').hidden) closeVend(); });
+async function saveVend() {
+  const g = k => $('vd_' + k).value.trim(), b = $('vmSave');
+  b.disabled = true; $('vmMsg').textContent = 'Guardando…';
+  try {
+    const r = await portalApi('tiendaAdminAccion', 'vendedor', { codigo: VEND, nombre: g('nombre'), legal: g('legal'), documento: g('documento'), correo: g('correo'), telefono: g('telefono'), ciudad: g('ciudad'), banco: g('bBanco'), tipoCuenta: g('bTipo'), numCuenta: g('bNumero'), titular: g('bTitular') });
+    closeVend();
+    if (r.enviado === false) toast('Quedó creado, pero no salió el correo. Pídele que entre al portal y use «¿Olvidaste tu contraseña?»', 'err'); else toast(VEND ? 'Cambios guardados' : 'Vendedor creado. Le enviamos su acceso por correo.', 'ok');
+    await loadTienda();
+  } catch (e) { b.disabled = false; $('vmMsg').textContent = e.message; }
+}
+function membRegistrar(b) {
+  const s = $('mbProf'), l = $('mbPlan'); if (!s.value) { toast('Elige al vendedor', 'err'); return; }
+  const nota = prompt('Vas a activar la membresía de ' + s.selectedOptions[0].text + ', plan ' + l.selectedOptions[0].text + '. ¿Cómo te pagó? (transferencia, comprobante…)');
+  if (nota) tdaAccion(b, 'membresia', { codigo: s.value, plan: l.value, nota }, 'Membresía activada. Le avisamos por correo.');
+}
+function membAnular(b, id) { if (confirm('¿Anular esta membresía? Sus próximas ventas pagarán la comisión normal. Las que ya cubrió no cambian, y el dinero lo devuelves tú si corresponde.')) tdaAccion(b, 'membresiaAnular', { id }, 'Membresía anulada'); }
+function opinHtml(h3, tabla) {
+  const L = TDA.opiniones; if (!L || !L.length) return '';
+  return h3('Opiniones de compradores') + tabla(['Fecha', 'Producto', 'Comprador', 'Puntos', 'Comentario', 'Visible'], L.map(o => '<tr><td>' + esc(o.fecha) + '</td><td>' + esc(o.nombre) + '</td><td>' + esc(o.comprador) + '</td><td>' + o.p + ' ★</td><td style="min-width:220px;white-space:normal">' + esc(o.c || 'Sin comentario') + (o.r ? '<br><small>Respuesta: ' + esc(o.r) + '</small>' : '') + '</td><td><label class="sw"><input type="checkbox"' + (o.oculta ? '' : ' checked') + ' aria-label="Mostrar la opinión de ' + esc(o.comprador) + '" onchange="opinOcultar(this,\'' + esc(o.id) + '\')"><span></span></label></td></tr>'))
+    + '<p style="font-size:.84rem;color:var(--text-mid);margin-top:8px">Oculta solo las que tengan insultos, datos personales o publicidad. Los términos de la tienda dicen que no se retiran por ser negativas.</p>';
+}
+async function opinOcultar(el, id) { if (!await tdaAccion(el, 'opinion', { id, ocultar: !el.checked }, el.checked ? 'Opinión visible' : 'Opinión oculta')) el.checked = !el.checked; }
 function renderTienda() {
   if (!TDA.instalada) { $('tdaArea').innerHTML = '<div class="card pad">Falta ejecutar una vez la función <b>instalarTienda</b> en el script del portal.</div>'; return; }
   const Q = TDA.pedidos, mes = new Date().toLocaleDateString('es-CO', { timeZone: 'America/Bogota', month: '2-digit', year: 'numeric' }), validos = Q.filter(q => !/evol/.test(q.estado) && q.fecha.slice(3) === mes);
@@ -553,22 +681,26 @@ function renderTienda() {
   $('tdaBadge').hidden = !devolver.length; $('tdaBadge').textContent = devolver.length;
   const kp = (l, v, s) => '<div class="card kpi"><div class="l">' + l + '</div><div class="v">' + v + '</div><div class="s">' + s + '</div></div>', h3 = t => '<h3 style="font-family:var(--fd);font-size:1.4rem;margin:22px 0 10px">' + t + '</h3>';
   const tabla = (th, tr) => '<div class="card tbl-wrap"><table class="t"><thead><tr>' + th.map(t => '<th' + (t[0] === '$' ? ' class="r">' + t.slice(1) : '>' + t) + '</th>').join('') + '</tr></thead><tbody>' + tr.join('') + '</tbody></table></div>';
-  let h = '<div class="kpis">' + kp('Vendido este mes', cop(suma(validos, 'subtotal')), validos.length + ' paquetes, sin contar envíos') + kp('Comisión del mes', cop(suma(validos, 'comision')), 'más ' + cop(suma(validos, 'iva')) + ' de IVA') + kp('Por enviar', porEnviar.length, 'los despacha cada profesional') + kp('Por devolver', devolver.length, cop(suma(devolver, 'total'))) + '</div>';
+  let h = '<div class="kpis">' + kp('Vendido este mes', cop(suma(validos, 'subtotal')), validos.length + ' paquetes, sin contar envíos') + kp('Comisión del mes', cop(suma(validos, 'comision')), 'más ' + cop(suma(validos, 'iva')) + ' de IVA') + kp('Por enviar', porEnviar.length, 'los despacha cada vendedor') + kp('Por devolver', devolver.length, cop(suma(devolver, 'total'))) + '</div>';
 
   if (devolver.length) h += h3('Devoluciones por hacer') + tabla(['Pedido', 'Comprador', 'Productos', 'Motivo', 'Transacción en Wompi', '$Valor', ''], devolver.map(q => '<tr><td>' + esc(q.id) + '</td><td>' + esc(q.comprador) + '<br><small>' + esc(q.correo) + ' · ' + esc(q.telefono) + '</small></td><td>' + esc(q.productos) + '</td><td>' + esc(q.motivo) + '</td><td>' + esc(q.transaccion) + '</td><td class="r">' + cop(q.total) + '</td><td><button class="btn btn-p btn-sm" onclick="tdaEstado(this,\'' + esc(q.id) + '\',\'Devuelto\')">Ya lo devolví</button></td></tr>'));
 
   // Por transferir: entregado, sin transferir y fuera del plazo de retracto
   const listo = Q.filter(q => q.estado === 'Entregado' && !q.transferido && !q.enRetracto), espera = Q.filter(q => q.estado === 'Entregado' && !q.transferido && q.enRetracto), G = {};
   listo.forEach(q => (G[q.codigo] = G[q.codigo] || []).push(q));
-  h += h3('Por transferir a los profesionales') + (listo.length ? tabla(['Profesional', 'Cuenta', 'Pedidos', '$A transferir', ''], Object.keys(G).map(c => '<tr><td>' + esc(G[c][0].profesional) + '</td><td>' + (esc(TDA.bancos[c]) || '<span style="color:var(--muted)">No está en Contratos</span>') + '</td><td>' + G[c].map(q => esc(q.id)).join('<br>') + '</td><td class="r"><b>' + cop(suma(G[c], 'neto')) + '</b></td><td><button class="btn btn-p btn-sm" onclick="tdaTransferido(this,\'' + esc(c) + '\')">Ya transferí</button></td></tr>')) : '<div class="card pad">No hay pagos listos para transferir.</div>')
+  h += h3('Por transferir a los vendedores') + (listo.length ? tabla(['Vendedor', 'Cuenta', 'Pedidos', '$A transferir', ''], Object.keys(G).map(c => '<tr><td>' + esc(G[c][0].profesional) + '</td><td>' + (esc(TDA.bancos[c]) || '<span style="color:var(--muted)">Falta su cuenta</span>') + '</td><td>' + G[c].map(q => esc(q.id)).join('<br>') + '</td><td class="r"><b>' + cop(suma(G[c], 'neto')) + '</b></td><td><button class="btn btn-p btn-sm" onclick="tdaTransferido(this,\'' + esc(c) + '\')">Ya transferí</button></td></tr>')) : '<div class="card pad">No hay pagos listos para transferir.</div>')
     + (espera.length ? '<p style="font-size:.84rem;color:var(--text-mid);margin-top:8px">En espera: ' + cop(suma(espera, 'neto')) + ' de ' + espera.length + (espera.length === 1 ? ' paquete entregado' : ' paquetes entregados') + '. Se pueden transferir cuando pase el plazo de retracto del comprador (5 días hábiles).</p>' : '');
 
-  h += h3('Todos los pedidos') + (Q.length ? tabla(['Fecha', 'Pedido', 'Profesional', 'Comprador', 'Productos', 'Estado', '$Productos', '$Envío', '$Comisión', '$IVA', '$Referido', '$Profesional', ''], Q.map(q => '<tr><td>' + esc(q.fecha) + '</td><td>' + esc(q.id) + '</td><td>' + esc(q.profesional) + '</td><td>' + esc(q.comprador) + '<br><small>' + esc(q.ciudad) + '</small></td><td>' + esc(q.productos) + '</td><td>' + esc(q.estado)
-    + '<br><small>' + (q.transferido ? 'Transferido el ' + esc(q.transferido) : q.enRetracto ? 'Retracto hasta el ' + esc(q.retracto) : q.estado === 'Enviado' ? esc(q.transportadora + (q.guia ? ' · ' + q.guia : '')) : '') + '</small></td><td class="r">' + cop(q.subtotal) + '</td><td class="r">' + cop(q.envio) + '</td><td class="r">' + cop(q.comision) + '</td><td class="r">' + cop(q.iva) + '</td><td class="r">' + (q.refCodigo ? cop(q.comRef) + '<br><small>' + esc(q.referido) + '</small>' : '') + '</td><td class="r">' + cop(q.neto) + '</td><td>'
+  h += vendHtml(h3, tabla);
+
+  h += h3('Todos los pedidos') + (Q.length ? tabla(['Fecha', 'Pedido', 'Vendedor', 'Comprador', 'Productos', 'Estado', '$Productos', '$Envío', '$Comisión', '$IVA', '$Referido', '$Vendedor', ''], Q.map(q => '<tr><td>' + esc(q.fecha) + '</td><td>' + esc(q.id) + '</td><td>' + esc(q.profesional) + '</td><td>' + esc(q.comprador) + '<br><small>' + esc(q.ciudad) + '</small></td><td>' + esc(q.productos) + '</td><td>' + esc(q.estado)
+    + '<br><small>' + (q.transferido ? 'Transferido el ' + esc(q.transferido) : q.enRetracto ? 'Retracto hasta el ' + esc(q.retracto) : q.estado === 'Enviado' ? esc(q.transportadora + (q.guia ? ' · ' + q.guia : '')) : '') + '</small></td><td class="r">' + cop(q.subtotal) + '</td><td class="r">' + cop(q.envio) + '</td><td class="r">' + (q.membresia ? '<small>Membresía</small>' : cop(q.comision)) + '</td><td class="r">' + cop(q.iva) + '</td><td class="r">' + (q.refCodigo ? cop(q.comRef) + '<br><small>' + esc(q.referido) + '</small>' : '') + '</td><td class="r">' + cop(q.neto) + '</td><td>'
     + (/^(Pagado|Enviado|Entregado)$/.test(q.estado) && !q.transferido ? '<button class="btn btn-o btn-sm" onclick="tdaEstado(this,\'' + esc(q.id) + '\',\'Por devolver\')">Devolver</button>' : '') + '</td></tr>')) : '<div class="card pad">Todavía no hay ventas.</div>');
 
-  h += h3('Productos') + (TDA.productos.length ? tabla(['', 'Producto', 'Profesional', '$Precio', 'Quedan', 'Vendidos', 'Comisión a referidos', 'Permitido'], TDA.productos.map(p => '<tr><td><img src="https://lh3.googleusercontent.com/d/' + esc(p.fotos[0] || '') + '=w100" alt="" width="44" height="44" style="object-fit:cover;border-radius:8px;display:block"></td><td><a href="https://koneksiapp.com/tienda?p=' + encodeURIComponent(p.id) + '" target="_blank" rel="noopener">' + esc(p.nombre) + '</a><br><small>' + esc(p.categoria) + (p.registro ? ' · ' + esc(p.registro) : '') + (p.estado === 'Pausado' ? ' · pausado' : '') + '</small></td><td>' + esc(p.profesional) + '</td><td class="r">' + cop(p.precio) + '</td><td>' + (p.disponible == null ? 'Sin límite' : p.disponible) + '</td><td>' + p.vendido + '</td><td>' + (p.comision && p.comision.activa ? 'Profesionales ' + p.comision.pct + ' %<br>Usuarios ' + p.comision.pctUsu + ' %' : 'No')
-    + '</td><td><label class="sw"><input type="checkbox"' + (p.bloqueado ? '' : ' checked') + ' aria-label="Permitir ' + esc(p.nombre) + '" onchange="tdaBloquear(this,\'' + esc(p.id) + '\')"><span></span></label></td></tr>')) : '<div class="card pad">Ningún profesional ha publicado productos.</div>');
+  h += h3('Productos') + (TDA.productos.length ? tabla(['', 'Producto', 'Vendedor', '$Precio', 'Quedan', 'Vendidos', 'Comisión a referidos', 'Permitido'], TDA.productos.map(p => '<tr><td><img src="https://lh3.googleusercontent.com/d/' + esc(p.fotos[0] || '') + '=w100" alt="" width="44" height="44" style="object-fit:cover;border-radius:8px;display:block"></td><td><a href="https://koneksiapp.com/tienda?p=' + encodeURIComponent(p.id) + '" target="_blank" rel="noopener">' + esc(p.nombre) + '</a><br><small>' + esc(p.categoria) + (p.registro ? ' · ' + esc(p.registro) : '') + (p.estado === 'Pausado' ? ' · pausado' : '') + '</small></td><td>' + esc(p.profesional) + '</td><td class="r">' + cop(p.precio) + '</td><td>' + (p.disponible == null ? 'Sin límite' : p.disponible) + '</td><td>' + p.vendido + '</td><td>' + (p.comision && p.comision.activa ? 'Profesionales ' + p.comision.pct + ' %<br>Usuarios ' + p.comision.pctUsu + ' %' : 'No')
+    + '</td><td><label class="sw"><input type="checkbox"' + (p.bloqueado ? '' : ' checked') + ' aria-label="Permitir ' + esc(p.nombre) + '" onchange="tdaBloquear(this,\'' + esc(p.id) + '\')"><span></span></label></td></tr>')) : '<div class="card pad">Nadie ha publicado productos.</div>');
+
+  h += opinHtml(h3, tabla);
 
   h += '<p style="font-size:.84rem;color:var(--text-mid);margin-top:18px">Comisión de la tienda: <b>' + pctTxt(TDA.comision) + '</b> sobre el valor de los productos, sin el envío, más IVA de ' + pctTxt(TDA.iva) + ' sobre la comisión. Se cambia en <b>Configuración</b> y se aplica a los pedidos nuevos.</p>';
   $('tdaArea').innerHTML = h;
@@ -841,7 +973,7 @@ async function reenviarBienvenida(row) {
 }
 const myRow = () => { const p = D.profesionales.find(x => norm(val(x, 'correo')) === norm(SES.correo) && isSi(val(x, 'super usuario'))); return p ? p.row : 0; };
 async function reloadDashboard() {
-  D = await api('getDashboard');
+  D = sinVendedores(await api('getDashboard'));
   H = {}; D.headers.forEach((h, i) => { const k = norm(h); if (k && !(k in H)) H[k] = i; });
   renderProfOptions(); renderResumen(); renderProfTable(); renderValoraciones(); renderConfig();
 }
@@ -1069,7 +1201,7 @@ function _tEsp(h) { if (h < 24) return h + (h === 1 ? ' hora' : ' horas'); const
 function renderPendientes() {
   const R = PEND, b = $('pendBadge');
   if (b) { b.textContent = R.total || ''; b.hidden = !R.total; }
-  if (!R.total) { $('pendArea').innerHTML = '<div class="card empty">🎉 No hay conversaciones esperando respuesta.</div>'; return; }
+  if (!R.total) { $('pendArea').innerHTML = '<div class="card empty">🎉 No hay conversaciones esperando respuesta.</div>' + _pendArchivadas(R); return; }
   $('pendArea').innerHTML = '<div class="kpis"><div class="card kpi"><div class="l">Conversaciones sin responder</div><div class="v">' + R.total + '</div></div>'
     + '<div class="card kpi"><div class="l">Profesionales</div><div class="v">' + R.profesionales + '</div></div>'
     + '<div class="card kpi"><div class="l">Más de 24 horas</div><div class="v" style="color:var(--err)">' + R.pendientes.filter(x => x.horas >= 24).length + '</div></div></div>'
@@ -1082,7 +1214,19 @@ function renderPendientes() {
       + '<div class="pend-acts">'
       + (x.mailto ? '<a class="btn btn-sm pend-mail" href="' + esc(x.mailto) + '">✉️ Recordar por correo</a>' : '<span class="mut">Sin correo del profesional</span>')
       + (x.whatsapp ? '<a class="btn btn-sm pend-wa" target="_blank" rel="noopener" href="' + esc(x.whatsapp) + '">💬 Recordar por WhatsApp</a>' : '<span class="mut">Sin teléfono del profesional</span>')
-      + '<button class="btn btn-o btn-sm" onclick="copiarRecordatorio(' + i + ',this)">📋 Copiar mensaje</button></div></div>').join('');
+      + '<button class="btn btn-o btn-sm" onclick="copiarRecordatorio(' + i + ',this)">📋 Copiar mensaje</button></div></div>').join('') + _pendArchivadas(R);
+}
+/* Sin respuesta, pero fuera del correo diario: por antigüedad o porque el cliente solo cerró la conversación */
+function _pendArchivadas(R) {
+  const A = R.archivadas || []; if (!A.length) return '';
+  return '<details class="card" style="margin-top:16px;padding:14px 16px"><summary style="cursor:pointer;font-weight:600">Ya no se recuerdan (' + (R.totalArchivadas || A.length) + ')</summary>'
+    + A.map(x => '<div style="border-top:1px solid var(--border,#E8D5BB);padding:10px 0;margin-top:10px;font-size:.86rem">'
+      + '<div class="pend-t">' + (x.motivo === 'cierre' ? 'El cliente cerró la conversación' : 'Más de ' + esc(R.maxDias) + ' días sin respuesta') + ' · desde ' + esc(x.desde) + '</div>'
+      + '<b>' + esc(x.cliente) + '</b> → <b>' + esc(x.profesional) + '</b>' + (x.servicio ? ' · ' + esc(x.servicio) : '')
+      + x.mensajes.map(m => '<div class="pend-msg"><small>' + esc(m.fecha) + '</small>' + esc(m.texto) + '</div>').join('')
+      + (x.motivo === 'antiguo' ? '<div class="pend-acts">' + (x.mailto ? '<a class="btn btn-sm pend-mail" href="' + esc(x.mailto) + '">✉️ Recordar por correo</a>' : '')
+        + (x.whatsapp ? '<a class="btn btn-sm pend-wa" target="_blank" rel="noopener" href="' + esc(x.whatsapp) + '">💬 Recordar por WhatsApp</a>' : '') + '</div>' : '')
+      + '</div>').join('') + '</details>';
 }
 function copiarRecordatorio(i, btn) {
   const t = PEND.pendientes[i].recordatorio;
@@ -1268,7 +1412,7 @@ async function saveCfg() {
   const tda = $('cfgTda').value, cambiaTda = TDA && +tda !== +(TDA.comision * 100).toFixed(2);
   if (TDA && (tda === '' || +tda < 0 || +tda > 50)) { toast('La comisión de la tienda debe estar entre 0 y 50 %', 'err'); return; }
   try {
-    if (cambiaTda) { await portalApi('tiendaAdminAccion', 'comision', { pct: tda }); TDA.comision = +tda / 100; }
+    if (cambiaTda) { await portalApi('tiendaAdminAccion', 'comision', { pct: tda }); TDA.comision = +tda / 100; updMemb(); }
     const r = await api('saveConfig', $('cfgIva').value, $('cfgGen').value, $('cfgTal').value); D.cfg = r.cfg; renderConfig(); REP = null; toast('Porcentajes guardados', 'ok');
     if (TDA) { TDA.iva = r.cfg.iva; renderTienda(); }
   }
