@@ -269,7 +269,7 @@ select.ver{padding:5px 8px;border-radius:8px;border:1.5px solid var(--border);ba
     <!-- SOLICITUDES (v8) -->
     <section class="view" id="v-solicitudes" hidden>
       <div class="sec-h">
-        <div><h2>Solicitudes de profesionales</h2><p>Lo que llega desde koneksiapp.com/unirse. Nada se publica hasta que tú lo aceptes.</p></div>
+        <div><h2>Solicitudes de profesionales</h2><p>Lo que llega desde koneksiapp.com/unirse, ya con el acuerdo firmado. Nada se publica ni empieza a regir hasta que tú lo aceptes. Quien envió su solicitud antes de este cambio firma en koneksiapp.com/contrato.</p></div>
         <div class="toolbar" style="margin:0"><select class="inp" id="solFiltro" style="width:auto" aria-label="Mostrar"><option value="pendiente">Pendientes</option><option value="publicada">Publicadas</option><option value="descartada">No aceptadas</option></select>
         <button class="btn btn-o btn-sm" onclick="loadSolicitudes()">🔄 Actualizar</button></div>
       </div>
@@ -1285,13 +1285,13 @@ function renderSolicitudes() {
   $('solArea').innerHTML = L.map(x => '<div class="card sol"><div class="sol-i"><b>' + esc(x.nombre) + '</b>'
     + '<p>' + esc(x.ciudad) + ' · ' + esc(x.fecha) + (x.codigo ? ' · código ' + esc(x.codigo) : '') + '</p>'
     + '<p>' + x.servicios.map(s => esc(s.nombre) + ' <span style="color:var(--muted)">(' + solPrecios(s) + ')</span>').join('<br>') + '</p>'
-    + (f === 'pendiente' ? '<div class="sol-b">' + (x.sinTerminar ? '<span class="badge b-off">Quedó a medias</span>' : '') + bd(x.contrato, 'Contrato firmado', 'Sin contrato firmado') + bd(x.tieneFoto, 'Con foto', 'Sin foto') + bd(!solSinPrecio(x), 'Con precios', 'Faltan precios') + '</div>' : '<p>' + esc(x.estado) + '</p>') + '</div>'
+    + (f === 'pendiente' ? '<div class="sol-b">' + (x.sinTerminar ? '<span class="badge b-off">Quedó a medias</span>' : '') + bd(x.contrato, x.contrato && x.contrato.en === 'solicitud' ? 'Firmó en la solicitud' : 'Contrato firmado', x.firmaPerdida ? 'Revisar su firma' : 'Falta firmar el contrato') + bd(x.tieneFoto, 'Con foto', 'Sin foto') + bd(!solSinPrecio(x), 'Con precios', 'Faltan precios') + '</div>' : '<p>' + esc(x.estado) + '</p>') + '</div>'
     + '<div class="sol-a">' + (f === 'pendiente' ? '<button class="btn btn-p" onclick="openSol(\'' + x.id + '\')">Revisar</button>' + (x.sinTerminar ? '' : '<button class="btn btn-o" onclick="descartarSol(\'' + x.id + '\',false)">No aceptar</button>')
       : f === 'descartada' ? '<button class="btn btn-o" onclick="descartarSol(\'' + x.id + '\',true)">Volver a pendientes</button>' : '') + '</div></div>').join('');
 }
 async function descartarSol(id, volver) {
   const x = SOLI.solicitudes.find(s => s.id === id);
-  if (!volver && !confirm('¿Marcar la solicitud de ' + x.nombre + ' como no aceptada? No se le envía ningún mensaje.')) return;
+  if (!volver && !confirm('¿Marcar la solicitud de ' + x.nombre + ' como no aceptada? No se le envía ningún mensaje.' + (x.contrato && x.contrato.en === 'solicitud' ? ' El acuerdo que firmó no empieza a regir.' : ''))) return;
   try { await api('estadoSolicitud', id, !!volver); toast(volver ? 'Volvió a pendientes' : 'Marcada como no aceptada', 'ok'); loadSolicitudes(); }
   catch (err) { toast(err.message, 'err'); }
 }
@@ -1308,8 +1308,10 @@ function openSol(id) {
   $('smBody').innerHTML = '<div class="sol-top"><div><div id="soFoto"><div class="sol-foto">' + (x.tieneFoto ? 'Cargando foto…' : 'Sin foto') + '</div></div>'
     + '<label class="link-btn" style="display:inline-block;margin-top:8px;font-size:.84rem">' + (x.tieneFoto ? 'Usar otra foto' : 'Agregar foto') + '<input type="file" accept="image/*" id="soFotoInp" hidden></label></div>'
     + '<div class="sol-docs">'
-    + '<div><b>Contrato:</b> ' + (x.contrato ? 'firmado' + (x.contrato.pdf ? ' · <a href="' + esc(x.contrato.pdf) + '" target="_blank" rel="noopener">ver PDF</a>' : '')
-        : '<span style="color:var(--warn)">no aparece firmado</span> · pídelo por <a href="mailto:' + esc(x.correo) + '?subject=' + encodeURIComponent('Koneksi: firma tu acuerdo') + '&body=' + encodeURIComponent(msj) + '">correo</a>' + (wa.length >= 10 ? ' o <a href="https://wa.me/' + wa + '?text=' + encodeURIComponent(msj) + '" target="_blank" rel="noopener">WhatsApp</a>' : '')) + '</div>'
+    + '<div><b>Contrato:</b> ' + (x.contrato ? (x.contrato.en === 'solicitud' ? 'lo firmó en la solicitud, versión ' + esc(x.contrato.version) + '. Empieza a regir cuando lo aceptes' : 'firmado') + (x.contrato.pdf ? ' · <a href="' + esc(x.contrato.pdf) + '" target="_blank" rel="noopener">ver PDF</a>' : '')
+        : x.firmaPerdida ? '<span style="color:var(--warn)">firmó en la solicitud, pero no pudimos leer el registro. Actualiza la lista y, si sigue igual, revisa la hoja «Firmas de solicitudes» del archivo CONTRATOS</span>'
+        : '<span style="color:var(--warn)">falta su firma</span> · pídelo por <a href="mailto:' + esc(x.correo) + '?subject=' + encodeURIComponent('Koneksi: firma tu acuerdo') + '&body=' + encodeURIComponent(msj) + '">correo</a>' + (wa.length >= 10 ? ' o <a href="https://wa.me/' + wa + '?text=' + encodeURIComponent(msj) + '" target="_blank" rel="noopener">WhatsApp</a>' : '')) + '</div>'
+    + (x.contrato && x.contrato.cuenta ? '<div><b>Cuenta para pagarle:</b> ' + esc(x.contrato.cuenta) + '</div>' : '')
     + '<div><b>Documento:</b> ' + esc(x.tipoDoc + ' ' + x.doc) + '</div>'
     + '<div><b>Certificados:</b> ' + (x.certificados.map((u, i) => '<a href="' + esc(u) + '" target="_blank" rel="noopener">archivo ' + (i + 1) + '</a>').join(', ') || 'no adjuntó') + '</div>'
     + '<div><b>Tarjeta profesional o ReTHUS:</b> ' + esc(x.tarjeta || 'no indicó') + '</div>'

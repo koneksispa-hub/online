@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <title>Únete a Koneksi</title>
-<meta name="description" content="¿Eres terapeuta o profesional del bienestar? Únete a la red Koneksi y amplía tu alcance. Envía tu solicitud de vinculación.">
+<meta name="description" content="¿Eres terapeuta o profesional del bienestar? Únete a la red Koneksi y amplía tu alcance. Envía tu solicitud y firma tu acuerdo en un solo paso.">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -63,7 +63,7 @@ button{cursor:pointer;border:none;background:none;font-family:inherit}
 
 /* STEPS INDICATOR */
 .steps-band{background:var(--bg-alt);border-bottom:1px solid var(--border);padding:.85rem max(20px,env(safe-area-inset-left,0px))}
-.steps-inner{max-width:720px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:0;overflow-x:auto}
+.steps-inner{max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:safe center;gap:0;overflow-x:auto}
 .step-item{display:flex;align-items:center;gap:.45rem;white-space:nowrap;flex-shrink:0}
 .step-num{width:24px;height:24px;border-radius:50%;background:var(--caramel-lt);color:var(--brown);font-size:.72rem;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .step-label{font-size:.78rem;color:var(--text-muted)}
@@ -145,6 +145,21 @@ button{cursor:pointer;border:none;background:none;font-family:inherit}
 .cobro strong{color:var(--text)}
 .cobro-ej{border-top:1px solid var(--border-s);padding-top:.7rem;font-variant-numeric:tabular-nums}
 
+/* ACUERDO Y FIRMA */
+.acu{max-height:460px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--border-s);border-radius:12px;background:var(--surface);padding:1.2rem 1.4rem;font-size:.92rem;line-height:1.65;color:var(--text)}
+.acu:focus-visible{outline:2px solid var(--caramel);outline-offset:2px}
+.acu h2{font-family:var(--fd);font-size:1.3rem;font-weight:600;line-height:1.25;margin-bottom:.5rem}
+.acu h3{font-size:.92rem;font-weight:600;margin:1.3rem 0 .4rem}
+.acu p,.acu ul{margin-bottom:.6rem}
+.acu ul{padding-left:1.2rem}
+.acu b{font-weight:600}
+.acu-estado{font-size:.88rem;color:var(--text-mid);margin-bottom:.8rem}
+.txt-btn{font-size:.85rem;color:var(--caramel-dk);text-decoration:underline;padding:.4rem 0}
+.firma{position:relative;border:1.5px dashed var(--border-s);border-radius:12px;background:#fff;height:180px;max-width:520px;overflow:hidden}
+.firma canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.firma span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#7a5a4a;font-size:.9rem;pointer-events:none;text-align:center;padding:1rem}
+.firma-t{font-size:.95rem;margin:1.4rem 0 .6rem}
+
 /* SUBMIT */
 .submit-wrap{text-align:center;padding-top:.5rem}
 .btn-submit{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;padding:.9rem 2.75rem;border-radius:50px;background:linear-gradient(135deg,var(--espresso),var(--brown));color:var(--caramel-lt);font-size:.95rem;letter-spacing:.03em;font-weight:500;border:none;cursor:pointer;font-family:inherit;box-shadow:0 4px 20px rgba(45,26,16,.25);transition:opacity .2s,transform .15s;min-width:220px}
@@ -197,19 +212,21 @@ footer .legal-id{display:flex;flex-direction:column;gap:.15rem;margin-top:.6rem;
 <div class="page-hero">
   <p class="page-hero-eyebrow">Vinculación de Profesionales</p>
   <h1>Únete a nuestra red de bienestar</h1>
-  <p>¿Eres terapeuta, esteticista o profesional del bienestar? Haz parte del equipo Koneksi y conecta con más clientes. Completa el formulario y te responderemos en máximo 3 días hábiles.</p>
+  <p>¿Eres terapeuta, esteticista o profesional del bienestar? Haz parte del equipo Koneksi y conecta con más clientes. Llena tus datos, lee el acuerdo y fírmalo aquí mismo. Te respondemos en máximo 3 días hábiles.</p>
 </div>
 
 <!-- STEPS -->
 <div class="steps-band">
   <div class="steps-inner">
-    <div class="step-item"><span class="step-num">1</span><span class="step-label">Datos personales</span></div>
+    <div class="step-item"><span class="step-num">1</span><span class="step-label">Tus datos</span></div>
     <div class="step-sep"></div>
-    <div class="step-item"><span class="step-num">2</span><span class="step-label">Tu negocio</span></div>
+    <div class="step-item"><span class="step-num">2</span><span class="step-label">Servicios y precios</span></div>
     <div class="step-sep"></div>
-    <div class="step-item"><span class="step-num">3</span><span class="step-label">Servicios y precios</span></div>
+    <div class="step-item"><span class="step-num">3</span><span class="step-label">Foto y certificados</span></div>
     <div class="step-sep"></div>
-    <div class="step-item"><span class="step-num">4</span><span class="step-label">Foto y certificados</span></div>
+    <div class="step-item"><span class="step-num">4</span><span class="step-label">Cuenta para tus pagos</span></div>
+    <div class="step-sep"></div>
+    <div class="step-item"><span class="step-num">5</span><span class="step-label">Acuerdo y firma</span></div>
   </div>
 </div>
 
@@ -221,8 +238,9 @@ footer .legal-id{display:flex;flex-direction:column;gap:.15rem;margin-top:.6rem;
   <!-- SUCCESS STATE (hidden until form submits) -->
   <div class="success-panel" id="successPanel">
     <div class="success-icon">🌿</div>
-    <h2>¡Solicitud enviada con éxito!</h2>
-    <p>Hemos recibido tu información. En un plazo de <strong>3 días hábiles</strong> nos comunicaremos contigo para continuar el proceso de vinculación.</p>
+    <h2 id="okTitulo" tabindex="-1">Recibimos tu solicitud y tu acuerdo firmado</h2>
+    <p id="okCopia"></p>
+    <p>No tienes que llenar nada más. Revisamos tus documentos y te respondemos en máximo <strong>3 días hábiles</strong>. Si te aprobamos, te avisamos por correo y desde ese día rige el acuerdo.</p>
     <a href="https://koneksiapp.com/" class="btn-home">← Volver al inicio</a>
   </div>
 
@@ -362,7 +380,7 @@ footer .legal-id{display:flex;flex-direction:column;gap:.15rem;margin-top:.6rem;
         <h3>Cómo recibes tu dinero</h3>
         <p>Tus clientes reservan en koneksiapp.com y pagan por <strong>Wompi</strong>, una pasarela de pagos segura. Al reservar pagan la mitad o el total, según lo que tú configures. Si queda un saldo, te lo pagan a ti el día del servicio.</p>
         <p id="cobroTxt">Koneksi descuenta una comisión sobre el valor de cada servicio, más el IVA de esa comisión. Consultando los porcentajes vigentes…</p>
-        <p>Lo que queda de lo pagado en línea te lo transferimos el día hábil siguiente al servicio. Si atiendes en una sede de Koneksi se aplica otra distribución, que verás en el acuerdo antes de firmarlo.</p>
+        <p>Lo que queda de lo pagado en línea te lo transferimos el día hábil siguiente al servicio. Si atiendes en una sede de Koneksi se aplica otra distribución: está en la cláusula cuarta del acuerdo, más abajo.</p>
         <p class="cobro-ej" id="cobroEj" hidden></p>
       </div>
     </div>
@@ -436,24 +454,177 @@ footer .legal-id{display:flex;flex-direction:column;gap:.15rem;margin-top:.6rem;
       </div>
     </div>
 
-    <!-- NOTICE -->
-    <div class="notice-box">
-      <span class="notice-box-icon">📬</span>
-      <p class="notice-box-text"><strong>¿Qué pasa después?</strong><br>
-        Una vez recibida tu solicitud, el equipo de Koneksi la revisará. <strong>En un plazo máximo de 3 días hábiles</strong> te contactaremos al correo y/o WhatsApp que indicaste para informarte sobre los siguientes pasos del proceso de vinculación.</p>
+    <!-- ═══ SECCIÓN 6 — Cuenta para los pagos ═══ -->
+    <div class="form-section">
+      <div class="form-section-hdr">
+        <div class="fs-icon">🏦</div>
+        <div>
+          <div class="fs-title">Cuenta para recibir tus pagos</div>
+          <div class="fs-sub">Solo la usamos para transferirte. No se publica.</div>
+        </div>
+      </div>
+
+      <div class="fg-row cols-2">
+        <div class="fg">
+          <label for="banco">Banco o billetera <span class="req">*</span></label>
+          <select id="banco" name="banco" required>
+            <option value="">— Selecciona tu banco —</option>
+            <option>Bancolombia</option>
+            <option>Davivienda</option>
+            <option>Banco de Bogotá</option>
+            <option>BBVA Colombia</option>
+            <option>Banco de Occidente</option>
+            <option>Colpatria / Scotiabank</option>
+            <option>Banco Popular</option>
+            <option>Itaú</option>
+            <option>Banco Caja Social</option>
+            <option>Banco Agrario</option>
+            <option>Banco Pichincha</option>
+            <option>Bancamía</option>
+            <option>Banco Falabella</option>
+            <option>Nequi (Bancolombia)</option>
+            <option>Daviplata (Davivienda)</option>
+            <option>Otro</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label for="tipoCuenta">Tipo de cuenta <span class="req">*</span></label>
+          <select id="tipoCuenta" name="tipoCuenta" required>
+            <option value="">— Selecciona —</option>
+            <option>Cuenta de Ahorros</option>
+            <option>Cuenta Corriente</option>
+            <option>Cuenta de Nómina</option>
+            <option>Billetera Digital</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg" style="margin-top:1rem">
+        <label for="numeroCuenta">Número de cuenta <span class="req">*</span></label>
+        <input type="text" id="numeroCuenta" name="numeroCuenta" inputmode="numeric" autocomplete="off" maxlength="30" placeholder="Número completo, sin espacios ni guiones" required>
+        <span class="fg-hint">Revísalo bien: a esta cuenta te transferimos.</span>
+      </div>
     </div>
 
-    <!-- AUTORIZACIONES (Ley 1581 de 2012) -->
-    <div class="kx-consent-u">
-      <p>Alexander Franco Ávila (Koneksi), NIT 94.531.114-1, Cali, tratará tus datos, tu foto y tus certificados para evaluar tu solicitud y contactarte. Puedes conocer, actualizar, rectificar y suprimir tus datos o revocar la autorización en koneksispa@gmail.com. <a href="https://koneksiapp.com/politica-privacidad" target="_blank" rel="noopener">Política de Tratamiento de Datos</a>.</p>
-      <label><input type="checkbox" id="ckMayor"> <span><b>(Obligatoria)</b> Declaro que soy mayor de edad y que la información y los certificados que envío son verdaderos.</span></label>
-      <label><input type="checkbox" id="ckDatosU"> <span><b>(Obligatoria)</b> Autorizo a Alexander Franco Ávila (Koneksi) a tratar mis datos personales, mi foto y mis certificados para evaluar mi solicitud y contactarme, según la <a href="https://koneksiapp.com/politica-privacidad" target="_blank" rel="noopener">Política de Tratamiento de Datos</a>. Si mi solicitud no es aprobada, mis datos se eliminarán en un plazo máximo de 6 meses.</span></label>
+    <!-- ═══ SECCIÓN 7 — Acuerdo y firma ═══ -->
+    <div class="form-section">
+      <div class="form-section-hdr">
+        <div class="fs-icon">✍️</div>
+        <div>
+          <div class="fs-title">Acuerdo y firma</div>
+          <div class="fs-sub">Es el contrato entre tú y Koneksi. Te llega una copia en PDF a tu correo.</div>
+        </div>
+      </div>
+
+      <p class="acu-estado" id="acuEstado" role="status">Cargando los porcentajes vigentes del acuerdo…</p>
+      <div class="acu" id="acuCaja" tabindex="0" role="region" aria-label="Texto del acuerdo">
+<!-- Este texto es el que se firma. El script de reservas lo lee de aquí para hacer el PDF.
+     Si lo cambias: sube data-version y la fecha, y no toques los <span data-v="…"> (se llenan con los porcentajes de la hoja LISTAS).
+     El acuerdo de contrato.html es aparte: lo firman quienes ya habían enviado su solicitud sin firmar. -->
+<article id="acuerdo" data-version="2.2">
+<h2>ACUERDO DE VINCULACIÓN DE PROFESIONAL INDEPENDIENTE</h2>
+<p><i>Koneksi, koneksiapp.com. Plataforma Digital de Servicios de Bienestar. Versión 2.2, 27 de diciembre de 2026.</i></p>
+<h3>I. PARTES DEL ACUERDO</h3>
+<p><b>PARTE A — ADMINISTRADOR DE LA PLATAFORMA: ALEXANDER FRANCO ÁVILA</b>, persona natural con domicilio en Cali, Colombia, quien opera la plataforma digital <b>KONEKSI</b> (<i>koneksiapp.com</i>), correo <i>koneksispa@gmail.com</i>, teléfono 318 809 7131. Su identificación completa y su dirección de notificaciones van en la copia firmada que recibe EL PROFESIONAL. En adelante <b>"KONEKSI"</b>.</p>
+<p><b>PARTE B — EL PROFESIONAL:</b> la persona natural mayor de edad que suscribe el presente acuerdo, cuyos datos de identificación, especialidad, contacto y cuenta bancaria son los que registra en el formulario de <i>koneksiapp.com/unirse</i> que firma. En adelante <b>"EL PROFESIONAL"</b>.</p>
+<p>Las partes acuerdan suscribir el presente <b>Acuerdo de Vinculación de Profesional Independiente</b>, que se regirá por las siguientes cláusulas:</p>
+<h3>CLÁUSULA PRIMERA. – NATURALEZA DE LA VINCULACIÓN</h3>
+<p><b>1.1.</b> El presente acuerdo es de carácter <b>civil y comercial</b> y <b>no genera vínculo laboral alguno</b> entre KONEKSI y EL PROFESIONAL. No existe subordinación ni dependencia: KONEKSI no fija horarios, metas, uniformes ni da órdenes sobre la forma de prestar el servicio.</p>
+<p><b>1.2.</b> KONEKSI pone a disposición de EL PROFESIONAL una plataforma digital para ofrecer, promocionar y gestionar sus servicios de bienestar, y recauda los pagos de los clientes por cuenta de EL PROFESIONAL según la Cláusula Sexta.</p>
+<p><b>1.3.</b> KONEKSI no responde por salarios, prestaciones sociales ni aportes a seguridad social de EL PROFESIONAL.</p>
+<h3>CLÁUSULA SEGUNDA. – AUTONOMÍA E INDEPENDENCIA DEL PROFESIONAL</h3>
+<p><b>2.1.</b> EL PROFESIONAL conserva plena <b>autonomía técnica, administrativa y financiera</b>:</p>
+<ul>
+<li>Define sus propios horarios, días de atención y servicios.</li>
+<li>Decide si presta sus servicios en una sede física de KONEKSI, en su propia sede, a domicilio o de forma virtual.</li>
+<li>Fija de manera autónoma los precios de sus servicios publicados en <i>koneksiapp.com</i>.</li>
+<li>No está obligado a cumplir un número mínimo de servicios y puede ofrecer sus servicios por otros medios.</li>
+</ul>
+<p><b>2.2.</b> EL PROFESIONAL es responsable de sus obligaciones tributarias (incluida la facturación al cliente cuando esté obligado) y de sus aportes a seguridad social como trabajador independiente.</p>
+<h3>CLÁUSULA TERCERA. – COMISIÓN DE LA PLATAFORMA E IVA</h3>
+<p><b>3.1.</b> Como contraprestación por el uso de la plataforma, KONEKSI cobrará una <b>comisión del <span data-v="comision">—</span></b> sobre el valor total del servicio pagado a través de la plataforma, y del <b><span data-v="talleres">—</span></b> en talleres y eventos grupales. Los porcentajes vigentes se publican en el portal de profesionales.</p>
+<p><b>3.2.</b> Sobre el valor de la comisión se aplicará el <b>IVA del <span data-v="iva">—</span></b>. El IVA se calcula sobre la comisión, no sobre el valor del servicio. KONEKSI expedirá a EL PROFESIONAL la factura electrónica por la comisión y su IVA.</p>
+<p><b>3.3. Ejemplo:</b> si el servicio vale <b>$100.000</b>, la comisión es <b><span data-v="ejCom">—</span></b>, el IVA <b><span data-v="ejIva">—</span></b> y el neto para EL PROFESIONAL <b><span data-v="ejNeto">—</span></b>.</p>
+<p><b>3.4.</b> Los profesionales con versión PLUS y pasarela de pago propia no pagan comisión por los cobros que reciben directamente. Esto no aplica a la tienda virtual, que tiene su propia comisión (Cláusula Décima Séptima).</p>
+<h3>CLÁUSULA CUARTA. – USO DE SEDES FÍSICAS DE KONEKSI</h3>
+<p><b>4.1.</b> Cuando EL PROFESIONAL decida prestar el servicio en una <b>sede física de KONEKSI</b>, el valor del procedimiento (antes de IVA) se distribuye: <b>30 %</b> para KONEKSI por uso de instalaciones, equipos básicos, servicios públicos e intermediación, y <b>70 %</b> para EL PROFESIONAL.</p>
+<p><b>4.2.</b> Si el servicio se presta fuera de las sedes de KONEKSI, aplica solo la comisión de la Cláusula Tercera.</p>
+<h3>CLÁUSULA QUINTA. – CONDICIONES Y PLAZOS DE PAGO</h3>
+<p><b>5.1.</b> KONEKSI transferirá el valor neto de cada servicio a EL PROFESIONAL <b>el día hábil siguiente a su realización</b>, a la cuenta registrada en su perfil. Si ese día no es hábil bancario, el pago se hará el siguiente día hábil.</p>
+<p><b>5.2.</b> Las comisiones por referidos (Cláusula Novena) se liquidan y transfieren <b>una vez al mes</b>, en los primeros días hábiles del mes siguiente.</p>
+<p><b>5.3.</b> EL PROFESIONAL debe mantener actualizada su información bancaria. KONEKSI no responde por transferencias fallidas por datos incorrectos.</p>
+<h3>CLÁUSULA SEXTA. – MANDATO PARA EL RECAUDO DE PAGOS</h3>
+<p><b>6.1.</b> EL PROFESIONAL confiere a KONEKSI un <b>mandato para recaudar</b>, a nombre y por cuenta de EL PROFESIONAL, los anticipos y pagos que los clientes hagan por la pasarela Wompi de <i>koneksiapp.com</i>.</p>
+<p><b>6.2.</b> Los dineros recaudados <b>pertenecen a EL PROFESIONAL</b> y KONEKSI los registra como ingresos recibidos para terceros. KONEKSI solo descuenta su comisión, el IVA de la comisión y, si aplica, la comisión del referido, y transfiere el saldo en los plazos de la Cláusula Quinta.</p>
+<p><b>6.3.</b> El anticipo es del 50 % o del 100 % del valor del servicio, según lo que EL PROFESIONAL configure. El saldo, si lo hay, lo cobra EL PROFESIONAL directamente al cliente el día del servicio, antes de iniciar. KONEKSI no responde por saldos no cobrados.</p>
+<p><b>6.4.</b> EL PROFESIONAL debe verificar en su portal, antes de iniciar, que la reserva figure como pagada.</p>
+<h3>CLÁUSULA SÉPTIMA. – CANCELACIONES Y DEVOLUCIONES A CLIENTES</h3>
+<p><b>7.1.</b> EL PROFESIONAL acepta que a sus clientes se les aplique la política de cancelación publicada en los Términos y Condiciones de <i>koneksiapp.com</i>: con 24 horas o más de anticipación, reprogramación sin costo una vez o devolución del anticipo menos el 10 % del valor total del servicio; con menos de 24 horas o inasistencia, sin devolución; derecho de retracto del cliente con devolución del 100 % en los casos de la ley.</p>
+<p><b>7.2.</b> El cargo de cancelación del 10 % y los anticipos no devueltos se distribuyen entre KONEKSI y EL PROFESIONAL en la misma proporción del tipo de servicio (Cláusulas Tercera o Cuarta).</p>
+<p><b>7.3.</b> Si <b>EL PROFESIONAL cancela, no se presenta o no puede prestar el servicio</b>, KONEKSI devolverá al cliente el 100 % de lo pagado o lo reprogramará, según elija el cliente. Si el dinero ya fue transferido a EL PROFESIONAL, este deberá reintegrarlo a KONEKSI dentro de los 5 días hábiles siguientes, o KONEKSI podrá descontarlo de sus próximos pagos.</p>
+<p><b>7.4.</b> Las devoluciones al cliente se hacen en máximo 15 días calendario, como exige la Ley 2439 de 2024.</p>
+<h3>CLÁUSULA OCTAVA. – IDONEIDAD, CALIDAD Y RESPONSABILIDAD</h3>
+<p><b>8.1.</b> EL PROFESIONAL declara que tiene la formación, los títulos y, en profesiones de la salud (psicología, enfermería, fisioterapia, nutrición, entre otras), la <b>tarjeta profesional o el registro ReTHUS vigentes</b>, y entregará copia a KONEKSI antes de activar su perfil y cuando cambien.</p>
+<p><b>8.2.</b> EL PROFESIONAL es el único responsable de la calidad, idoneidad y seguridad técnica de sus servicios y de cumplir las normas sanitarias, éticas y de su profesión, incluida la historia clínica y el secreto profesional cuando apliquen. Se recomienda contar con póliza de responsabilidad civil profesional.</p>
+<p><b>8.3.</b> La información publicada en su perfil (servicios, precios, duración, formación) debe ser veraz y completa. EL PROFESIONAL mantendrá indemne a KONEKSI frente a reclamos que se deriven de la prestación de sus servicios o de información falsa que haya suministrado.</p>
+<h3>CLÁUSULA NOVENA. – PROGRAMA DE REFERIDOS Y PUBLICIDAD</h3>
+<p><b>9.1.</b> EL PROFESIONAL puede ofrecer una comisión a quienes promocionen sus servicios, eventos o productos (otros profesionales o usuarios registrados), con el porcentaje y la vigencia que fije en su portal. Esa comisión se descuenta del valor que se le transfiere y KONEKSI la paga al referido mensualmente.</p>
+<p><b>9.2.</b> Cuando EL PROFESIONAL promocione servicios, eventos o productos de otros con su enlace, debe indicar en sus publicaciones que recibe una comisión (por ejemplo «#Publicidad»), según la Guía de publicidad con influenciadores de la Superintendencia de Industria y Comercio.</p>
+<p><b>9.3.</b> Los comerciales (videos e imágenes) que EL PROFESIONAL suba a la plataforma deben ser propios o contar con licencia, y no pueden contener información engañosa.</p>
+<h3>CLÁUSULA DÉCIMA. – MODALIDAD VIRTUAL Y MENSAJES CON CLIENTES</h3>
+<p><b>10.1.</b> En los servicios y eventos virtuales, EL PROFESIONAL registra el enlace de la sesión, que KONEKSI envía al cliente solo cuando se confirma el pago. EL PROFESIONAL no publicará ese enlace.</p>
+<p><b>10.2.</b> En el chat de la plataforma está prohibido pedir o compartir teléfonos, correos, redes o enlaces externos, y desviar clientes contactados por <i>koneksiapp.com</i> para cobrarles por fuera de la plataforma. El incumplimiento reiterado es causal de suspensión.</p>
+<h3>CLÁUSULA DÉCIMA PRIMERA. – DATOS PERSONALES DE LOS CLIENTES</h3>
+<p><b>11.1.</b> EL PROFESIONAL recibe los datos de los clientes (nombre, teléfono, dirección, notas de la reserva) solo para prestar el servicio reservado. No puede usarlos para otros fines, venderlos ni compartirlos, y debe guardarlos con seguridad y confidencialidad, conforme a la Ley 1581 de 2012 y la Política de Tratamiento de Datos de KONEKSI.</p>
+<p><b>11.2.</b> La información de salud que el cliente comparta es confidencial y está sujeta al secreto profesional. EL PROFESIONAL informará a KONEKSI de inmediato cualquier pérdida o uso indebido de datos de clientes.</p>
+<h3>CLÁUSULA DÉCIMA SEGUNDA. – AUTORIZACIÓN DE USO DE IMAGEN</h3>
+<p><b>12.1.</b> Mediante la casilla correspondiente al firmar, EL PROFESIONAL otorga a KONEKSI <b>autorización expresa, gratuita y no exclusiva</b> para usar su imagen (fotografías y videos) con fines publicitarios en <i>koneksiapp.com</i> y en las redes sociales oficiales de KONEKSI, por <b>cinco (5) años</b>.</p>
+<p><b>12.2.</b> KONEKSI usará la imagen de forma respetuosa y digna. EL PROFESIONAL puede revocar esta autorización para contenidos futuros en cualquier momento; el material ya publicado se retirará en un plazo de 5 días hábiles si así lo pide.</p>
+<h3>CLÁUSULA DÉCIMA TERCERA. – DATOS PERSONALES DE EL PROFESIONAL</h3>
+<p><b>13.1.</b> El tratamiento de los datos de EL PROFESIONAL (identificación, contacto, datos bancarios, imagen, firma y registros de acceso) se rige por la <b>Política de Tratamiento de Datos Personales</b> publicada en <i>koneksiapp.com/politica-privacidad</i> y por la autorización que EL PROFESIONAL otorga por separado al firmar. Su clave de acceso se guarda cifrada.</p>
+<p><b>13.2.</b> EL PROFESIONAL puede conocer, actualizar, rectificar y suprimir sus datos y revocar la autorización escribiendo a <i>koneksispa@gmail.com</i>. Si su solicitud no se aprueba, sus datos se eliminan en máximo 6 meses.</p>
+<h3>CLÁUSULA DÉCIMA CUARTA. – OBLIGACIONES DE KONEKSI</h3>
+<ul>
+<li>Mantener la plataforma en funcionamiento y con medidas razonables de seguridad.</li>
+<li>Recaudar y transferir los pagos en los plazos de este acuerdo, con un informe de cada liquidación.</li>
+<li>Publicar el perfil con la información suministrada por EL PROFESIONAL.</li>
+<li>Atender las quejas de los clientes y trasladar a EL PROFESIONAL las que le correspondan.</li>
+<li>Proteger los datos de EL PROFESIONAL conforme a la ley.</li>
+</ul>
+<h3>CLÁUSULA DÉCIMA QUINTA. – SUSPENSIÓN Y DESVINCULACIÓN</h3>
+<p><b>15.1.</b> EL PROFESIONAL puede desvincularse en cualquier momento, sin penalidad, escribiendo a <i>koneksispa@gmail.com</i> con el asunto «Darme de baja del panel de profesionales». KONEKSI eliminará el perfil en máximo 5 días hábiles, una vez se liquiden los servicios y pagos pendientes.</p>
+<p><b>15.2.</b> KONEKSI podrá suspender el perfil de forma inmediata ante quejas graves de seguridad o conducta, información falsa sobre su idoneidad o desvío de clientes, y terminar el acuerdo con aviso de 3 días hábiles por incumplimiento o fuerza mayor.</p>
+<h3>CLÁUSULA DÉCIMA SEXTA. – PROPIEDAD INTELECTUAL Y CONFIDENCIALIDAD</h3>
+<p><b>16.1.</b> La plataforma <i>koneksiapp.com</i>, su marca y sus contenidos son de KONEKSI. EL PROFESIONAL conserva los derechos sobre sus fotos, videos y textos, y autoriza su publicación en la plataforma mientras dure el acuerdo.</p>
+<p><b>16.2.</b> EL PROFESIONAL guardará la confidencialidad de la información comercial y técnica de KONEKSI hasta <b>dos (2) años</b> después de terminada la vinculación.</p>
+<h3>CLÁUSULA DÉCIMA SÉPTIMA. – TIENDA VIRTUAL (SOLO SI SE ACTIVA)</h3>
+<p><b>17.1.</b> EL PROFESIONAL puede vender productos físicos o digitales en <i>koneksiapp.com/tienda</i> si KONEKSI activa ese servicio en su perfil. Es opcional y no cambia las condiciones de sus servicios, talleres y eventos.</p>
+<p><b>17.2.</b> La venta de productos se rige por el <b>Anexo de Tienda Virtual</b>, publicado en <i>koneksiapp.com/anexo-tienda</i>, que trata la comisión de la tienda, el recaudo, el pago después de la entrega y del plazo de retracto, el despacho, la garantía, las devoluciones y los productos prohibidos.</p>
+<p><b>17.3.</b> EL PROFESIONAL lee y acepta el Anexo en su portal, con su correo y su clave, antes de publicar el primer producto. Desde ese momento el Anexo hace parte de este acuerdo. Mientras no lo acepte, no puede publicar productos y el Anexo no lo obliga.</p>
+<h3>CLÁUSULA DÉCIMA OCTAVA. – MODIFICACIONES, VIGENCIA Y LEY APLICABLE</h3>
+<p><b>18.1.</b> KONEKSI podrá modificar las condiciones comerciales avisando por correo con al menos <b>treinta (30) días calendario</b> de anticipación. Si EL PROFESIONAL no está de acuerdo, puede desvincularse sin penalidad antes de que el cambio entre en vigor.</p>
+<p><b>18.2.</b> EL PROFESIONAL queda sujeto a este acuerdo <b>desde que KONEKSI aprueba su solicitud</b> y le informa por correo. KONEKSI puede no aprobarla; en ese caso el acuerdo no obliga a ninguna de las partes. Una vez aprobada, rige por término indefinido y reemplaza las versiones anteriores que EL PROFESIONAL haya firmado.</p>
+<p><b>18.3.</b> Se rige por las leyes de Colombia. Las controversias se intentarán resolver de forma directa y, si no es posible, ante los jueces de Santiago de Cali. La firma electrónica de este acuerdo es válida según la Ley 527 de 1999.</p>
+</article>
+      </div>
+
+      <!-- AUTORIZACIONES (Ley 1581 de 2012 y Ley 527 de 1999) -->
+      <div class="kx-consent-u" style="margin-top:1.4rem">
+        <p>Alexander Franco Ávila (Koneksi), Cali, tratará tus datos para evaluar tu solicitud, contactarte y, si te aprobamos, administrar tu perfil y pagarte. Puedes conocer, actualizar, rectificar y suprimir tus datos o revocar la autorización en koneksispa@gmail.com. <a href="https://koneksiapp.com/politica-privacidad" target="_blank" rel="noopener">Política de Tratamiento de Datos</a>.</p>
+        <label><input type="checkbox" id="ckMayor"> <span><b>(Obligatoria)</b> Declaro que soy mayor de edad y que la información y los certificados que envío son verdaderos.</span></label>
+        <label><input type="checkbox" id="ckAcuerdo"> <span><b>(Obligatoria)</b> Leí completo y acepto el Acuerdo de Vinculación de Koneksi, versión <span id="acuVer"></span>. Entiendo que rige desde que Koneksi apruebe mi solicitud y que, si no la aprueba, no me obliga.</span></label>
+        <label><input type="checkbox" id="ckDatosU"> <span><b>(Obligatoria)</b> Autorizo a Alexander Franco Ávila (Koneksi) a tratar mis datos personales, mi foto, mis certificados, mis datos bancarios, mi firma y mis registros de acceso (IP, fecha y navegador) para evaluar mi solicitud, contactarme y, si me aprueban, administrar mi perfil, pagarme y cumplir obligaciones tributarias, según la <a href="https://koneksiapp.com/politica-privacidad" target="_blank" rel="noopener">Política de Tratamiento de Datos</a>. Si mi solicitud no es aprobada, mis datos se eliminarán en un plazo máximo de 6 meses.</span></label>
+        <label><input type="checkbox" id="ckImagen"> <span><b>(Obligatoria para publicar el perfil)</b> Autorizo el uso de mi imagen en koneksiapp.com y en las redes de Koneksi según la cláusula décima segunda. Solo se usará si me aprueban y puedo revocarla para contenidos futuros.</span></label>
+      </div>
+
+      <p class="firma-t" id="quienFirma">Dibuja tu firma habitual.</p>
+      <div class="firma"><canvas id="firmaCv" aria-label="Espacio para dibujar tu firma"></canvas><span id="firmaPh">Dibuja tu firma con el dedo o el mouse</span></div>
+      <button type="button" class="txt-btn" id="firmaBorrar">Borrar y firmar de nuevo</button>
     </div>
 
     <!-- SUBMIT -->
     <div class="submit-wrap">
       <button type="submit" class="btn-submit" id="submitBtn">
-        Enviar solicitud de vinculación
+        Firmar y enviar
       </button>
       <div class="form-msg" id="formMsg" role="alert"></div>
     </div>
@@ -566,7 +737,7 @@ const comisionLista = () => INFO && typeof INFO.comGen === 'number' && typeof IN
 function pintarCobro() {
   const p = document.getElementById('cobroTxt');
   if (!comisionLista()) {
-    p.textContent = 'Koneksi descuenta una comisión sobre el valor de cada servicio, más el IVA de esa comisión. No pudimos consultar los porcentajes en este momento; te los confirmaremos antes de que firmes el acuerdo.';
+    p.textContent = 'Koneksi descuenta una comisión sobre el valor de cada servicio, más el IVA de esa comisión. No pudimos consultar los porcentajes en este momento.';
     return;
   }
   p.innerHTML = 'Koneksi descuenta una comisión del <strong>' + pctTxt(INFO.comGen) + '</strong> sobre el valor del servicio, más el IVA del <strong>' + pctTxt(INFO.iva) + '</strong>, que se calcula solo sobre esa comisión.' +
@@ -585,7 +756,9 @@ function pintarEjemplo() {
   el.textContent = 'Ejemplo: por ' + nombre + ' de ' + cop(valor) + ', la comisión es ' + cop(com) + ' y su IVA ' + cop(iva) + '. Te quedan ' + cop(valor - com - iva) + '.';
   el.hidden = false;
 }
-(async function cargarInfo() {
+async function cargarInfo() {
+  const est = document.getElementById('acuEstado');
+  est.textContent = 'Cargando los porcentajes vigentes del acuerdo…';
   try {
     const ctrl = new AbortController(); setTimeout(() => ctrl.abort(), 20000);
     const j = await (await fetch(GAS_URL + '?action=infoUnirse', { signal: ctrl.signal })).json();
@@ -593,10 +766,12 @@ function pintarEjemplo() {
   } catch (e) { /* sin conexión con la hoja: se explica sin porcentajes */ }
   if (INFO) {
     svcCards().forEach(pintarAreas);
-    (INFO.ciudades || []).forEach(x => { const o = document.createElement('option'); o.value = x; document.getElementById('ciudadesList').appendChild(o); });
+    const l = document.getElementById('ciudadesList'); l.replaceChildren();
+    (INFO.ciudades || []).forEach(x => { const o = document.createElement('option'); o.value = x; l.appendChild(o); });
   }
-  pintarCobro();
-})();
+  pintarCobro(); pintarAcuerdo();
+}
+cargarInfo();
 document.getElementById('addSvcBtn').addEventListener('click', () => { addSvc(); svcCards().pop().querySelector('input').focus(); });
 addSvc();
 
@@ -762,6 +937,72 @@ async function fotoLista(file) {
   } finally { URL.revokeObjectURL(url); }
 }
 
+/* ── ACUERDO ── */
+const acuerdoListo = () => !!(INFO && INFO.acuerdo);
+/** Pone en el texto los porcentajes vigentes. Sin ellos no se puede firmar: nadie debe firmar un acuerdo con espacios vacíos. */
+function pintarAcuerdo() {
+  const est = document.getElementById('acuEstado');
+  document.getElementById('acuVer').textContent = document.getElementById('acuerdo').dataset.version;
+  if (!acuerdoListo()) {
+    est.textContent = 'No pudimos cargar los porcentajes del acuerdo, y sin ellos no se puede firmar. ';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'txt-btn'; b.textContent = 'Reintentar'; b.addEventListener('click', cargarInfo);
+    est.appendChild(b);
+    return;
+  }
+  document.querySelectorAll('#acuerdo [data-v]').forEach(e => { e.textContent = INFO.acuerdo[e.dataset.v] || e.textContent; });
+  est.textContent = 'Desliza dentro del recuadro para leerlo completo.';
+}
+/** Si el acuerdo cambió mientras la persona llenaba el formulario, trae el nuevo sin borrarle los datos. */
+async function recargarAcuerdo() {
+  const h = await (await fetch(location.pathname + '?v=' + Date.now())).text();
+  const n = new DOMParser().parseFromString(h, 'text/html').getElementById('acuerdo');
+  if (n) document.getElementById('acuerdo').replaceWith(document.adoptNode(n));
+  await cargarInfo();
+  document.getElementById('ckAcuerdo').checked = false; limpiarFirma();
+  document.getElementById('acuCaja').scrollTop = 0;
+}
+/** Huella del texto en pantalla: el servidor la compara con la del acuerdo publicado. */
+async function huellaAcuerdo() {
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(document.getElementById('acuerdo').textContent.replace(/\s+/g, '')));
+  return Array.from(new Uint8Array(h)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+const REF = Array.from(crypto.getRandomValues(new Uint8Array(10))).map(b => b.toString(16).padStart(2, '0')).join('');   // si reintenta, el envío no se duplica
+function pintarQuien() {
+  const n = document.getElementById('nombre').value.trim(), d = numDocEl.value.trim();
+  document.getElementById('quienFirma').textContent = n && d && tipoDocEl.value ? 'Firma ' + n + ', ' + tipoDocEl.value.toLowerCase() + ' ' + d + '. Dibuja tu firma habitual.' : 'Dibuja tu firma habitual.';
+}
+['nombre', 'tipoDocumento', 'numDocumento'].forEach(k => document.getElementById(k).addEventListener('input', pintarQuien));
+document.getElementById('numeroCuenta').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); });
+/** La IP queda en el acuerdo como parte de la prueba. Si no se puede saber en 3 segundos, se firma igual. */
+async function miIp() {
+  try { const c = new AbortController(); setTimeout(() => c.abort(), 3000); return (await (await fetch('https://api.ipify.org?format=json', { signal: c.signal })).json()).ip || ''; }
+  catch (e) { return ''; }
+}
+
+/* ── FIRMA ── */
+const fcv = document.getElementById('firmaCv');
+let fcx = null, hayFirma = false, pinta = false;
+function lienzo() {
+  const b = fcv.getBoundingClientRect(), k = Math.min(2, window.devicePixelRatio || 1), w = Math.round(b.width * k);
+  if (!w || (fcx && fcv.width === w)) return;                  // en el celular la barra del navegador cambia el alto: la firma no se borra
+  fcv.width = w; fcv.height = Math.round(b.height * k);
+  fcx = fcv.getContext('2d'); fcx.scale(k, k); fcx.lineWidth = 2.4; fcx.lineCap = fcx.lineJoin = 'round'; fcx.strokeStyle = '#1a0f08';
+  hayFirma = false; document.getElementById('firmaPh').hidden = false;
+}
+function limpiarFirma() { if (fcx) fcx.clearRect(0, 0, fcv.width, fcv.height); hayFirma = false; document.getElementById('firmaPh').hidden = false; }
+const fpos = e => { const b = fcv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+fcv.addEventListener('pointerdown', e => { lienzo(); pinta = true; fcv.setPointerCapture(e.pointerId); fcx.beginPath(); fcx.moveTo(...fpos(e)); });
+fcv.addEventListener('pointermove', e => { if (!pinta) return; fcx.lineTo(...fpos(e)); fcx.stroke(); if (!hayFirma) { document.getElementById('formMsg').className = 'form-msg'; document.getElementById('formMsg').textContent = ''; } hayFirma = true; document.getElementById('firmaPh').hidden = true; });
+['pointerup', 'pointercancel'].forEach(k => fcv.addEventListener(k, () => { pinta = false; }));
+document.getElementById('firmaBorrar').addEventListener('click', limpiarFirma);
+window.addEventListener('resize', lienzo);
+lienzo();
+function firmaPng() {
+  const o = document.createElement('canvas'); o.width = 600; o.height = Math.round(600 * fcv.height / fcv.width);
+  const x = o.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, o.width, o.height); x.drawImage(fcv, 0, 0, o.width, o.height);
+  return o.toDataURL('image/png');
+}
+
 /* ── SUBMIT ── */
 document.getElementById('joinForm').addEventListener('submit', async function(e) {
   e.preventDefault();
@@ -789,10 +1030,6 @@ document.getElementById('joinForm').addEventListener('submit', async function(e)
     document.getElementById('numDocumento').focus();
     return;
   }
-  if (!document.getElementById('ckMayor').checked || !document.getElementById('ckDatosU').checked) {
-    showMsg('Para enviar la solicitud debes declarar que eres mayor de edad y autorizar el tratamiento de tus datos.', 'err');
-    return;
-  }
   const nomPub = document.getElementById('nombrePublico').value.trim(), present = document.getElementById('presentacion').value.trim();
   if (!nomPub || !present) {
     showMsg('Escribe el nombre con el que quieres aparecer y una corta presentación.', 'err');
@@ -818,6 +1055,18 @@ document.getElementById('joinForm').addEventListener('submit', async function(e)
     document.getElementById('dirSede').focus();
     return;
   }
+
+  /* Cuenta, acuerdo y firma */
+  const cuenta = { banco: document.getElementById('banco').value, tipoCuenta: document.getElementById('tipoCuenta').value, numeroCuenta: document.getElementById('numeroCuenta').value.trim() };
+  if (!cuenta.banco || !cuenta.tipoCuenta || cuenta.numeroCuenta.length < 6) {
+    showMsg(cuenta.banco && cuenta.tipoCuenta ? 'Revisa el número de la cuenta: debe tener al menos 6 dígitos.' : 'Completa el banco, el tipo y el número de la cuenta donde recibirás tus pagos.', 'err');
+    document.getElementById(!cuenta.banco ? 'banco' : !cuenta.tipoCuenta ? 'tipoCuenta' : 'numeroCuenta').focus();
+    return;
+  }
+  if (!acuerdoListo()) { showMsg('Todavía no cargan los porcentajes del acuerdo. Pulsa «Reintentar» arriba del texto y luego envía otra vez.', 'err'); return; }
+  const falta = ['ckMayor', 'ckAcuerdo', 'ckDatosU', 'ckImagen'].find(k => !document.getElementById(k).checked);
+  if (falta) { showMsg('Marca las cuatro casillas obligatorias para firmar.', 'err'); document.getElementById(falta).focus(); return; }
+  if (!hayFirma) { showMsg('Dibuja tu firma en el recuadro.', 'err'); return; }
 
   /* Leer redes sociales */
   const sociales = [];
@@ -854,6 +1103,10 @@ document.getElementById('joinForm').addEventListener('submit', async function(e)
     return;
   }
 
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Enviando…';
+  document.getElementById('formMsg').className = 'form-msg'; document.getElementById('formMsg').textContent = '';
+
   const payload = {
     action: 'solicitudProfesional',
     nombre,
@@ -879,30 +1132,33 @@ document.getElementById('joinForm').addEventListener('submit', async function(e)
     fechaEnvio:       new Date().toLocaleString('es-CO', { timeZone: 'America/Bogota' }),
     tarjetaProfesional: document.getElementById('tarjetaProf').value.trim(),
     mayorEdad:        true,
-    consentimiento:   { datos: true, mayorEdad: true, versionPolitica: (window.KX_LEGAL || {}).versionPolitica || 'P-2.2',
+    consentimiento:   { datos: true, mayorEdad: true, acuerdo: true, imagen: true, versionPolitica: (window.KX_LEGAL || {}).versionPolitica || 'P-2.4',
                         fechaCliente: new Date().toISOString(), navegador: String(navigator.userAgent || '').slice(0, 200) }
   };
 
   /* Envío */
-  btn.disabled = true;
-  btn.innerHTML = '<span class="spinner"></span> Enviando…';
-
   try {
+    const [huella, ip] = await Promise.all([huellaAcuerdo(), miIp()]);
+    payload.acuerdo = Object.assign({ ref: REF, huella, ip, firma: firmaPng() }, cuenta);
     const resp = await fetch(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
     let j = null;
-    try { j = JSON.parse(await resp.text()); } catch (_) { /* el script anterior responde solo «ok» */ }
-    if (!resp.ok || (j && j.ok === false)) {
+    try { j = JSON.parse(await resp.text()); } catch (_) { /* respuesta que no es del script */ }
+    if (!resp.ok || !j || !j.ok) {
+      if (j && j.cambio) await recargarAcuerdo();
       showMsg((j && j.error) || 'No pudimos guardar tu solicitud. Intenta de nuevo en unos minutos.', 'err');
-      btn.disabled = false; btn.textContent = 'Enviar solicitud de vinculación';
+      btn.disabled = false; btn.textContent = 'Firmar y enviar';
       return;
     }
     document.getElementById('joinForm').hidden = true;
     document.getElementById('successPanel').style.display = 'block';
+    document.querySelector('.req-legend').hidden = true;
+    document.getElementById('okCopia').textContent = j.correo === false ? 'No pudimos enviarte la copia del acuerdo a ' + email + '. Escríbenos a koneksispa@gmail.com y te la mandamos.' : 'Te enviamos la copia del acuerdo a ' + email + '. Mira también en correo no deseado.';
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.getElementById('okTitulo').focus({ preventScroll: true });
   } catch (err) {
-    showMsg('No se pudo enviar la solicitud. Verifica tu conexión y vuelve a intentarlo.', 'err');
+    showMsg('No pudimos enviar la solicitud. Revisa tu conexión y pulsa «Firmar y enviar» otra vez: no se duplica.', 'err');
     btn.disabled = false;
-    btn.textContent = 'Enviar solicitud de vinculación';
+    btn.textContent = 'Firmar y enviar';
   }
 });
 </script>
