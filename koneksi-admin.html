@@ -293,7 +293,7 @@ select.ver{padding:5px 8px;border-radius:8px;border:1.5px solid var(--border);ba
     <!-- INFORME -->
     <section class="view" id="v-informe" hidden>
       <div class="sec-h no-print">
-        <div><h2>Informe de ingresos</h2><p>Por fecha en que se recibió el pago. Comisión sobre el valor total del servicio.</p></div>
+        <div><h2>Informe de ingresos</h2><p>Por fecha en que se recibió el pago. Comisión sobre el valor total del servicio. La tienda va en su propia sección, al final.</p></div>
       </div>
       <div class="card pad no-print" style="margin-bottom:16px">
         <div class="toolbar" style="margin:0">
@@ -336,7 +336,7 @@ select.ver{padding:5px 8px;border-radius:8px;border:1.5px solid var(--border);ba
     <!-- TIENDA -->
     <section class="view" id="v-tienda" hidden>
       <div class="sec-h">
-        <div><h2>Tienda virtual</h2><p>Ventas de productos, pagos a los vendedores y devoluciones. Estas ventas no están en el informe de ingresos.</p></div>
+        <div><h2>Tienda virtual</h2><p>Ventas de productos, pagos a los vendedores y devoluciones. El informe de ingresos las muestra en una sección aparte.</p></div>
         <button class="btn btn-o btn-sm" onclick="loadTienda()">🔄 Actualizar</button>
       </div>
       <div id="tdaArea"><p class="empty">Cargando…</p></div>
@@ -744,7 +744,7 @@ function opinHtml(h3, tabla) {
 async function opinOcultar(el, id) { if (!await tdaAccion(el, 'opinion', { id, ocultar: !el.checked }, el.checked ? 'Opinión visible' : 'Opinión oculta')) el.checked = !el.checked; }
 function renderTienda() {
   if (!TDA.instalada) { $('tdaArea').innerHTML = '<div class="card pad">Falta ejecutar una vez la función <b>instalarTienda</b> en el script del portal.</div>'; return; }
-  const Q = TDA.pedidos, mes = new Date().toLocaleDateString('es-CO', { timeZone: 'America/Bogota', month: '2-digit', year: 'numeric' }), validos = Q.filter(q => !/evol/.test(q.estado) && q.fecha.slice(3) === mes);
+  const Q = TDA.pedidos, mes = new Date().toLocaleDateString('es-CO', { timeZone: 'America/Bogota', month: '2-digit', year: 'numeric' }), validos = Q.filter(q => !/devolver|Devuelto/.test(q.estado) && q.fecha.slice(3) === mes);
   const suma = (L, k) => L.reduce((s, q) => s + q[k], 0), devolver = Q.filter(q => q.estado === 'Por devolver'), porEnviar = Q.filter(q => q.estado === 'Pagado');
   const nRev = porRevisar('pendiente').length, nTda = nRev + devolver.length + (TDA.solicitudes || []).filter(s => s.estado === 'Pendiente').length;
   $('tdaBadge').hidden = !nTda; $('tdaBadge').textContent = nTda;
@@ -1081,7 +1081,7 @@ function renderReport() {
   const kp = (l, v, ok) => '<div class="card kpi"><div class="l">' + l + '</div><div class="v' + (ok ? ' ok' : '') + '">' + v + '</div></div>';
   h += '<div class="kpis">' + kp('Pagos recibidos', t.n) + kp('Ingresos recibidos', cop(t.anticipo)) + kp('Comisión', cop(t.comision)) + kp('IVA', cop(t.iva)) + kp('A transferir', cop(t.transferir), 1)
     + ((t.comRef || t.comRefDirecto) ? kp('🤝 Comisiones referidos', cop((t.comRef || 0) + (t.comRefDirecto || 0))) : '') + '</div>';
-  if (!R.rows.length) { $('reportArea').innerHTML = h + '<div class="card empty">No se registraron ingresos en este periodo.</div>'; return; }
+  if (!R.rows.length) { $('reportArea').innerHTML = h + '<div class="card empty">No se registraron ingresos de servicios ni eventos en este periodo.</div>' + htmlTiendaRep(R); return; }
 
   R.profesionales.forEach(P => {
     const k = P.codigo || norm(P.nombre);
@@ -1104,7 +1104,7 @@ function renderReport() {
     + '<tr class="tot"><td colspan="5">GRAN TOTAL A TRANSFERIR</td><td class="r">' + cop(t.transferir) + '</td></tr></tbody></table></div>'
     + '<p style="font-size:.76rem;color:var(--muted);margin-top:8px">Los eventos grupales se muestran aparte para decidir si se transfiere ahora una parte del anticipo o el total el día después del evento.'
     + ((t.comRef || t.comRefDirecto) ? ' Los valores de cada profesional ya tienen descontadas las comisiones por referidos.' : '') + '</p></div>';
-  h += htmlReferidos(R);
+  h += htmlReferidos(R) + htmlTiendaRep(R);
   $('reportArea').innerHTML = h;
 }
 function refCelda(r) {
@@ -1116,7 +1116,7 @@ function refCelda(r) {
 function htmlReferidos(R) {
   const L = R.referidos || [], t = R.totales;
   if (!L.length) return '';
-  return '<div class="prof-block"><h3 style="font-family:var(--fd);font-size:1.5rem;margin:24px 0 4px;border-top:2px solid var(--caramel);padding-top:14px">🤝 Comisiones por referidos generadas</h3>'
+  return '<div class="prof-block"><h3 style="font-family:var(--fd);font-size:1.5rem;margin:24px 0 4px;border-top:2px solid var(--caramel);padding-top:14px">🤝 Comisiones generadas por servicios y eventos</h3>'
     + '<p style="font-size:.78rem;color:var(--muted);margin-bottom:8px">Profesionales y usuarios que consiguieron reservas para otros con su link. Se calcula sobre el valor total y ya se descontó de lo que se transfiere al dueño (Koneksi no cobra comisión ni IVA sobre este valor). <b style="color:#1565c0">Se transfieren una vez al mes: mira la pestaña 🤝 Comisiones del mes.</b></p>'
     + '<div class="card tbl-wrap"><table class="t"><thead><tr><th>Quién ganó</th><th>Datos para transferir</th><th>Detalle</th><th class="r">Acumulado (se paga a fin de mes)</th><th class="r">A pagar directamente por el dueño</th></tr></thead><tbody>'
     + L.map(P => '<tr><td><b>' + esc(P.nombreCompleto) + '</b> (' + esc(P.codigo) + ')<br><small style="color:var(--muted)">CC ' + esc(P.cedula || '—') + (P.telefono ? ' · Tel ' + esc(P.telefono) : '') + (P.correo ? '<br>' + esc(P.correo) : '') + '</small></td>'
@@ -1126,6 +1126,30 @@ function htmlReferidos(R) {
       + '<td class="r">' + (P.directo ? cop(P.directo) + '<br><small style="color:var(--muted)">' + P.nDirecto + ' reserva(s)</small>' : '—') + '</td></tr>').join('')
     + '<tr class="tot"><td colspan="3">TOTAL COMISIONES POR REFERIDOS</td><td class="r">' + cop(t.comRef) + '</td><td class="r">' + (t.comRefDirecto ? cop(t.comRefDirecto) : '—') + '</td></tr>'
     + '</tbody></table></div></div>';
+}
+
+/* ── v13: la tienda en el informe. Las ventas son del periodo; lo que hay por pagar es como está hoy ── */
+function htmlTiendaRep(R) {
+  const T = R.tienda;
+  if (!T) return '';
+  const h3 = (t, g) => '<h3 style="font-family:var(--fd);font-size:' + (g ? '1.5rem;margin:28px 0 8px;border-top:2px solid var(--caramel);padding-top:14px' : '1.25rem;margin:18px 0 6px') + '">' + t + '</h3>';
+  if (T.error) return h3('🛍️ Tienda virtual', 1) + '<div class="msg err">No se pudo leer la tienda, así que sus ventas y pagos faltan en este informe. Míralos en la pestaña Tienda. Detalle: ' + esc(T.error) + '</div>';
+  const p = t => '<p style="font-size:.78rem;color:var(--muted);margin-bottom:8px">' + t + '</p>', nada = t => '<div class="card pad" style="font-size:.88rem">' + t + '</div>', kp = (l, v, ok) => '<div class="card kpi"><div class="l">' + l + '</div><div class="v' + (ok ? ' ok' : '') + '">' + v + '</div></div>';
+  const tabla = (cols, filas, n, tit, tot) => '<div class="card tbl-wrap"><table class="t"><thead><tr>' + cols.map(c => c[0] === '$' ? '<th class="r">' + c.slice(1) + '</th>' : '<th>' + c + '</th>').join('') + '</tr></thead><tbody>' + filas.join('') + '<tr class="tot"><td colspan="' + n + '">' + tit + '</td>' + tot.map(v => '<td class="r">' + cop(v) + '</td>').join('') + '</tr></tbody></table></div>';
+  const mut = t => '<small style="color:var(--muted)">' + t + '</small>', r = v => '<td class="r">' + cop(v) + '</td>', ancho = (t, w) => '<td style="white-space:normal;min-width:' + w + 'px">' + t + '</td>', t = T.tot, K = T.comisiones;
+  const quien = P => '<b>' + esc(P.nombreCompleto) + '</b> (' + esc(P.codigo) + ')<br>' + mut('CC ' + esc(P.cedula || '—') + (P.telefono ? ' · Tel ' + esc(P.telefono) : '') + (P.correo ? '<br>' + esc(P.correo) : ''));
+  const cuenta = P => P.contrato && P.numCuenta ? esc(P.banco) + (P.tipoCuenta ? ' · ' + esc(P.tipoCuenta) : '') + '<br>N° <b>' + esc(P.numCuenta) + '</b>' : '<span style="color:var(--err);font-size:.8rem">Falta su cuenta bancaria</span>', det = P => '<small>' + P.detalle.map(esc).join('<br>') + '</small>';
+  let h = h3('🛍️ Tienda virtual', 1) + '<div class="kpis">' + kp('Recibido, con envíos', cop(t.recibido)) + kp('Comisión', cop(t.comision)) + kp('IVA', cop(t.iva)) + kp('Para transferir ya', cop(T.totTransferir), 1) + kp('En espera', cop(T.totEspera)) + '</div>';
+  h += h3('Ventas del periodo') + (T.ventas.length ? tabla(['Fecha pago', 'Pedido', 'Vendedor', 'Comprador', 'Productos', '$Productos', '$Envío', '$Comisión', '$IVA', '$Com. referido', '$Para el vendedor'], T.ventas.map(v => '<tr' + (v.anulada ? ' style="background:var(--err-lt)"' : '') + '><td>' + v.fecha + '</td><td>' + esc(v.paquete) + '<br>' + mut(esc(v.estado) + (v.anulada ? ': no suma' : '')) + '</td><td>' + esc(v.vendedor) + '</td><td>' + esc(v.comprador) + '</td>' + ancho(esc(v.productos), 180) + r(v.subtotal) + r(v.envio) + (v.membresia ? '<td class="r"><small>Membresía</small></td>' : r(v.comision)) + r(v.iva)
+    + '<td class="r">' + (v.refCodigo ? cop(v.comRef) + '<br>' + mut(esc(v.refNombre)) : '—') + '</td><td class="r"><b>' + cop(v.neto) + '</b></td></tr>'), 5, 'TOTAL TIENDA', [t.productos, t.envio, t.comision, t.iva, t.comRef, t.neto]) : nada('No hubo ventas de la tienda en este periodo.'));
+  if (T.membresias.length) h += h3('Membresías pagadas') + nada(T.membresias.map(m => esc(m.fecha) + ' · ' + esc(m.vendedor) + ', plan ' + esc(m.plan) + ': <b>' + cop(m.valor) + '</b>').join('<br>') + '<br>Total: <b>' + cop(T.totMembresias) + '</b>, con IVA. Es ingreso de Koneksi.');
+  h += h3('Para transferir ya a los vendedores') + (T.transferir.length ? p('Pedidos entregados y con el plazo de retracto vencido, al ' + fmtK(T.hoy) + '. Ya tienen descontadas la comisión, el IVA y la comisión de quien recomendó. Cuando transfieras, pulsa «Ya transferí» en la pestaña Tienda.')
+    + tabla(['Vendedor', 'Datos para transferir', 'Pedidos', '$A transferir'], T.transferir.map(P => '<tr><td>' + quien(P) + '</td><td>' + cuenta(P) + '</td>' + ancho(det(P), 220) + '<td class="r"><b style="color:var(--ok);font-size:1rem">' + cop(P.total) + '</b></td></tr>'), 3, 'TOTAL A TRANSFERIR POR LA TIENDA', [T.totTransferir]) : nada('Hoy no hay pagos de la tienda listos para transferir.'));
+  if (T.espera.length) h += h3('En espera: todavía no se transfiere') + tabla(['Vendedor', 'Pedidos', '$Le corresponderá'], T.espera.map(P => '<tr><td>' + esc(P.nombre) + '</td>' + ancho(det(P), 220) + r(P.total) + '</tr>'), 2, 'TOTAL EN ESPERA', [T.totEspera]);
+  if (T.devolver.n) h += '<div class="msg err">Por devolver a compradores: <b>' + cop(T.devolver.total) + '</b> de ' + T.devolver.n + (T.devolver.n === 1 ? ' pedido' : ' pedidos') + '. El detalle está en la pestaña Tienda.</div>';
+  if (K) h += h3('🤝 Comisiones por referidos: a quién pagarle a fin de mes', 1) + (K.personas.length ? p('Acumulado de <b>' + esc(K.mesTxt) + '</b>, de servicios, eventos y tienda. <b style="color:#1565c0">Se pagan juntas una vez al mes, con el informe del día 1.</b> «En espera» son ventas de la tienda sin entregar o en plazo de retracto: se pagan en el mes en que se confirmen.')
+    + tabla(['Quién ganó', 'Datos para transferir', '$Servicios y eventos', '$Tienda', '$A pagar a fin de mes', '$En espera'], K.personas.map(P => '<tr><td>' + quien(P) + '</td><td>' + cuenta(P) + '</td>' + r(P.servicios) + r(P.tienda) + '<td class="r"><b style="color:var(--ok);font-size:1rem">' + cop(P.total) + '</b></td>' + r(P.espera) + '</tr>'), 2, 'TOTAL', [K.servicios, K.tienda, K.total, K.espera]) : nada('No hay comisiones por referidos en ' + esc(K.mesTxt) + '.'));
+  return h;
 }
 
 function printReport() { if (REP) window.print(); }
@@ -1156,6 +1180,19 @@ async function downloadExcel() {
   (REP.referidos || []).forEach(P => refs.push([P.nombreCompleto, P.codigo, P.cedula, P.banco, P.tipoCuenta, P.numCuenta, P.telefono, P.correo, P.n, P.total, P.nDirecto, P.directo]));
   refs.push(['TOTAL REFERIDOS', '', '', '', '', '', '', '', '', t.comRef || 0, '', t.comRefDirecto || 0]);
   refs.push([]); refs.push(['GRAN TOTAL A TRANSFERIR (profesionales + referidos)', '', '', '', '', '', '', '', '', (t.granTotal != null ? t.granTotal : t.transferir)]);
+  const T = REP.tienda && !REP.tienda.error ? REP.tienda : null, tda = [], K = T && T.comisiones, cta = P => [P.contrato ? P.banco : '', P.contrato ? P.tipoCuenta : '', P.contrato ? P.numCuenta : ''];
+  if (T) {
+    tda.push(['VENTAS DEL PERIODO'], ['Fecha pago', 'Pedido', 'Estado', 'Vendedor', 'Comprador', 'Productos', 'Valor productos', 'Envío', 'Comisión', 'IVA', 'Referido por', 'Com. referido', 'Para el vendedor']);
+    T.ventas.forEach(v => tda.push([v.fecha, v.paquete, v.estado + (v.anulada ? ' (no suma)' : ''), v.vendedor, v.comprador, v.productos, v.subtotal, v.envio, v.comision, v.iva, v.refNombre, v.comRef, v.neto]));
+    tda.push(['TOTAL', '', '', '', '', '', T.tot.productos, T.tot.envio, T.tot.comision, T.tot.iva, '', T.tot.comRef, T.tot.neto], []);
+    if (T.membresias.length) { tda.push(['MEMBRESÍAS PAGADAS'], ['Fecha', 'Vendedor', 'Plan', 'Valor con IVA']); T.membresias.forEach(m => tda.push([m.fecha, m.vendedor, m.plan, m.valor])); tda.push([]); }
+    tda.push(['PARA TRANSFERIR YA, al ' + fmtK(T.hoy)], ['Vendedor', 'Código', 'Cédula o NIT', 'Banco', 'Tipo de cuenta', 'N° de cuenta', 'A transferir', 'Pedidos']);
+    T.transferir.forEach(P => tda.push([P.nombreCompleto, P.codigo, P.cedula].concat(cta(P), P.total, P.detalle.join(' | '))));
+    tda.push(['TOTAL', '', '', '', '', '', T.totTransferir], [], ['EN ESPERA'], ['Vendedor', 'Código', '', '', '', '', 'Le corresponderá', 'Pedidos']);
+    T.espera.forEach(P => tda.push([P.nombre, P.codigo, '', '', '', '', P.total, P.detalle.join(' | ')]));
+    tda.push(['TOTAL', '', '', '', '', '', T.totEspera]);
+  }
+  const mes = K ? [['Quién ganó la comisión', 'Código', 'Cédula', 'Banco', 'Tipo de cuenta', 'N° de cuenta', 'Servicios y eventos', 'Tienda', 'A pagar a fin de mes', 'En espera (tienda)']].concat(K.personas.map(P => [P.nombreCompleto, P.codigo, P.cedula].concat(cta(P), P.servicios, P.tienda, P.total, P.espera)), [['TOTAL ' + K.mesTxt, '', '', '', '', '', K.servicios, K.tienda, K.total, K.espera]]) : [];
   const nombre = 'Koneksi_ingresos_' + REP.desde + (REP.hasta !== REP.desde ? '_a_' + REP.hasta : '') + ($('repProf').value ? '_' + $('repProf').value : '');
   try {
     await loadXLSX();
@@ -1172,10 +1209,12 @@ async function downloadExcel() {
     XLSX.utils.book_append_sheet(wb, s1, 'Detalle');
     XLSX.utils.book_append_sheet(wb, s2, 'Transferencias');
     XLSX.utils.book_append_sheet(wb, s3, 'Comisiones referidos');
+    if (T) { const s4 = XLSX.utils.aoa_to_sheet(tda); s4['!cols'] = tda[1].map((h, i) => ({ wch: i === 0 ? 30 : 17 })); fmt(s4, [3, 6, 7, 8, 9, 11, 12], '"$"#,##0'); XLSX.utils.book_append_sheet(wb, s4, 'Tienda'); }
+    if (K) { const s5 = XLSX.utils.aoa_to_sheet(mes); s5['!cols'] = mes[0].map((h, i) => ({ wch: i === 0 ? 34 : 17 })); fmt(s5, [6, 7, 8, 9], '"$"#,##0'); XLSX.utils.book_append_sheet(wb, s5, 'Comisiones del mes'); }
     XLSX.writeFile(wb, nombre + '.xlsx');
   } catch (err) {
     // Respaldo: CSV que abre Excel
-    const csv = '﻿' + detalle.concat([[]], resumen, [[]], refs).map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+    const csv = '﻿' + detalle.concat([[]], resumen, [[]], refs, [[]], tda, [[]], mes).map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(';')).join('\r\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = nombre + '.csv'; a.click();
     toast('Se descargó en CSV (Excel no disponible)', '');
   }
