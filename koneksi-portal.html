@@ -4588,7 +4588,7 @@ function _tdaColecciones(r) {
   return _tdaCaja('Mis colecciones', _tdaP('Una colección reúne varios productos en una sola imagen de la tienda. Al abrirla, el comprador ve tus subcategorías. Por ejemplo: «Suplementos deportivos», con Proteínas, Creatinas y Vitaminas. Los productos que no pongas en ninguna se siguen viendo sueltos.')
     + r.colecciones.map(function(c) {
       const n = r.productos.filter(function(p) { return p.coleccion === c.id; }).length;
-      return '<div class="tda-it"><img src="https://lh3.googleusercontent.com/d/' + esc(c.foto) + '=w200" alt=""><div><b>' + esc(c.nombre) + '</b><br>' + (n ? n + (n === 1 ? ' producto' : ' productos') : 'Vacía: no se ve en la tienda hasta que le agregues productos') + (c.subs.length ? '<br>' + c.subs.map(esc).join(' · ') : '') + _tdaOferta(c, false)
+      return '<div class="tda-it"><img src="https://lh3.googleusercontent.com/d/' + esc(c.foto) + '=w200" alt=""><div><b>' + esc(c.nombre) + '</b><br>' + (n ? n + (n === 1 ? ' producto' : ' productos') : 'Vacía: no se ve en la tienda hasta que le agregues productos') + (c.subs.length ? '<br>' + c.subs.map(esc).join(' · ') : '') + (c.revision ? '<br>' + (c.revision === 'rechazado' ? _tdaRev(c.revision) : 'En revisión') + '. Mientras tanto, sus productos autorizados se ven sueltos.' + _tdaMotivo(c) : '') + _tdaOferta(c, false)
         + '<div class="tda-ac"><button class="btn btn-primary btn-sm" onclick="editarProducto(\'\',\'' + esc(c.id) + '\')">➕ Agregar producto</button><button class="btn btn-secondary btn-sm" onclick="editarColeccion(\'' + esc(c.id) + '\')">Editar</button>'
         + '<button class="btn btn-secondary btn-sm" onclick="borrarColeccion(this,\'' + esc(c.id) + '\')">Eliminar</button></div></div></div>'; }).join('')
     + '<div class="tda-ac" style="margin-top:14px"><button class="btn btn-' + (r.colecciones.length ? 'secondary' : 'primary') + ' btn-sm" onclick="editarColeccion(\'\')">➕ Crear colección</button></div>');
@@ -4613,7 +4613,7 @@ function editarColeccion(id) {
     + '<div class="field"><label for="tcDes">Descripción (opcional)</label><textarea id="tcDes" maxlength="300">' + esc(c ? c.descripcion : '') + '</textarea></div>'
     + '<div class="tda-var"><b style="font-size:.88rem">Subcategorías (opcional)</b><small class="com-help" style="margin:2px 0 10px">El comprador las toca para filtrar. Se ven en este orden y solo las que tengan productos. Si cambias un nombre, tus productos se actualizan; si quitas una, quedan en «Todos».</small><div id="tcSubs"></div></div>'
     + _tdaComBloque(true) + _tdaTodos('Com', 'comDe', id, 'su propia comisión') + _tdaDscBloque(true) + _tdaTodos('Dsc', 'descDe', id, 'su propio descuento')
-    + '<div class="tda-ac"><button class="btn btn-primary" id="tdaBtn">' + (c ? 'Guardar cambios' : 'Crear colección') + '</button><button type="button" class="btn btn-secondary" onclick="cerrarProducto()">Cancelar</button></div></form>');
+    + _tdaAvisoRev(c && !c.revision) + '<div class="tda-ac"><button class="btn btn-primary" id="tdaBtn">' + (c ? 'Guardar cambios' : 'Crear colección') + '</button><button type="button" class="btn btn-secondary" onclick="cerrarProducto()">Cancelar</button></div></form>');
   pintarFotosTda(); pintarSubsCol(); comSet('tdaCom', c && c.comision || null); dscTdaSet(c && c.descuento); window.scrollTo(0, 0);
 }
 /* Productos de la colección que no toman lo de ella: se pueden igualar de una vez */
@@ -4645,7 +4645,7 @@ function guardarColeccion(ev) {
   runGAS('tiendaColeccion', [SESSION.correo, SESSION.clave, { id: f.id, nombre: _tdaV('tcNom'), descripcion: _tdaV('tcDes'), foto: f.fotos[0], subs: f.subs, comision: com, comTodos: todos('Com'), descuento: dsc, descTodos: todos('Dsc') }], function(r) {
     if (TDA_FORM !== f) return;
     if (!r) { b.disabled = false; b.textContent = t; return; }
-    toast((f.id ? 'Guardado. En unos dos minutos se ve en la tienda.' : 'Colección creada. Ahora agrégale productos, o edita los que ya tienes y elige la colección.') + _tdaMsg(r), 'ok', 7000);
+    toast((f.id ? _tdaListo(r, 'Guardado. En unos dos minutos se ve en la tienda.') : (r.revision ? 'Colección creada y enviada a revisión.' : 'Colección creada.') + ' Ahora agrégale productos, o edita los que ya tienes y elige la colección.') + _tdaMsg(r), 'ok', 7000);
     TDA_FORM = null; TDA = null; cargarTienda(); window.scrollTo(0, 0);
   });
 }
@@ -4700,17 +4700,26 @@ function responderOpinion(f, id) {
   });
 }
 
+/* Revisión de Koneksi antes de publicar (v17.6) */
+function _tdaRev(x) { return x === 'rechazado' ? '<b style="font-size:inherit;color:var(--error,#c62828)">Por corregir: no se ve en la tienda</b>' : 'En revisión: Koneksi debe autorizarlo para que se vea'; }
+function _tdaMotivo(x) { return x.revision === 'rechazado' && x.motivo ? '<div style="margin:6px 0;padding:8px 10px;border-radius:8px;background:var(--bg2);color:var(--text)">Koneksi te pide corregir: ' + esc(x.motivo) + '<br><small>Edítalo y guárdalo para enviarlo otra vez.</small></div>' : ''; }
+function _tdaAvisoRev(ya) {
+  return !TDA.revisa ? '' : '<small class="com-help" style="margin:0 0 14px">' + (ya ? 'Si cambias textos, imágenes, videos o archivos, vuelve a revisión y deja de verse en la tienda hasta que Koneksi lo autorice. Precio, unidades, envío, descuento y porcentajes de comisión se cambian de inmediato.' : 'Koneksi lo revisa antes de mostrarlo en la tienda. Te avisamos por correo.') + '</small>';
+}
+function _tdaBtnTxt(ya) { return ya ? 'Guardar cambios' : TDA.revisa ? 'Enviar a revisión' : 'Publicar producto'; }
+function _tdaListo(r, ya) { return r.revision ? 'Guardado y enviado a revisión. Te avisaremos por correo cuando Koneksi lo autorice.' : ya; }
+
 function _tdaProductos(r) {
   const cols = {}; r.colecciones.forEach(function(c) { cols[c.id] = c.nombre; });
   return _tdaCaja('Mis productos', (r.visible ? '' : _tdaP('⚠️ Tu perfil está oculto en Koneksi, así que tus productos tampoco se ven. Escríbele a Koneksi para activarlo.'))
     + (r.productos.length ? r.productos.map(function(p) {
-      const est = p.bloqueado ? 'Retirado por Koneksi' : p.estado === 'Pausado' ? 'Pausado: no se ve en la tienda' : p.disponible === 0 ? 'Agotado' : 'A la venta';
-      return '<div class="tda-it"><img src="https://lh3.googleusercontent.com/d/' + esc(p.fotos[0] || '') + '=w200" alt=""><div><b>' + esc(p.nombre) + '</b><br>' + _tdaCop(p.precio) + ' · ' + est + '<br>' + (cols[p.coleccion] ? 'En ' + esc(cols[p.coleccion]) + (p.subcategoria ? ' › ' + esc(p.subcategoria) : '') + '<br>' : '')
+      const est = p.bloqueado ? 'Retirado por Koneksi' : p.revision ? _tdaRev(p.revision) : p.estado === 'Pausado' ? 'Pausado: no se ve en la tienda' : p.disponible === 0 ? 'Agotado' : 'A la venta';
+      return '<div class="tda-it"><img src="https://lh3.googleusercontent.com/d/' + esc(p.fotos[0] || '') + '=w200" alt=""><div><b>' + esc(p.nombre) + '</b><br>' + _tdaCop(p.precio) + ' · ' + est + '<br>' + (cols[p.coleccion] ? 'En ' + esc(cols[p.coleccion]) + (p.subcategoria ? ' › ' + esc(p.subcategoria) : '') + '<br>' : '') + _tdaMotivo(p)
         + (p.tipo === 'digital' ? '⬇️ Digital, entrega automática' : p.disponible == null ? 'Sin límite de unidades' : 'Quedan ' + p.disponible) + ' · Vendidos: ' + p.vendido + _tdaVarTxt(p) + _tdaOferta(p, true)
         + '<div class="tda-ac"><button class="btn btn-secondary btn-sm" onclick="editarProducto(\'' + esc(p.id) + '\')">Editar</button>'
         + '<button class="btn btn-secondary btn-sm" onclick="estadoProducto(this,\'' + esc(p.id) + '\',\'' + (p.estado === 'Pausado' ? 'Activo' : 'Pausado') + '\')">' + (p.estado === 'Pausado' ? 'Volver a vender' : 'Pausar') + '</button>'
         + '<button class="btn btn-secondary btn-sm" onclick="estadoProducto(this,\'' + esc(p.id) + '\',\'Eliminado\')">Eliminar</button></div></div></div>';
-    }).join('') : _tdaP('Todavía no tienes productos. Agrega el primero: en unos dos minutos aparece en la tienda.'))
+    }).join('') : _tdaP('Todavía no tienes productos. Agrega el primero' + (r.revisa ? '. Koneksi lo revisa y, cuando lo autorice, aparece en la tienda.' : ': en unos dos minutos aparece en la tienda.')))
     + '<div class="tda-ac" style="margin-top:14px"><button class="btn btn-primary btn-sm" onclick="editarProducto(\'\')">➕ Agregar producto</button>'
     + '<button class="btn btn-secondary btn-sm" onclick="copiarTienda()">🔗 Copiar enlace de mi tienda</button><button class="btn btn-secondary btn-sm" onclick="cargarTienda()">🔄 Actualizar</button></div>'
     + '<small class="com-help">' + (r.comision !== r.comBase ? 'Tu membresía cubre la comisión de Koneksi mientras tengas cupo. ' : 'De cada venta, Koneksi descuenta ' + _tdaPct(r.comBase) + ' sobre los productos, más IVA de esa comisión. ') + 'El envío es todo para ti. Koneksi te transfiere después de la entrega y del plazo de retracto del comprador (5 días hábiles).</small>');
@@ -4866,7 +4875,7 @@ function editarProducto(id, col) {
     + '<div class="field"><label for="tdaReg">Registro o notificación INVIMA (si aplica)</label><input id="tdaReg" maxlength="60" value="' + v(f.registro) + '"><small>Lo necesitan cosméticos, alimentos, suplementos y medicamentos.</small></div></div>'
     + _tdaOrigen('Com', '🤝 Comisión por referidos', f.comDe) + _tdaComBloque() + _tdaOrigen('Dsc', '🎁 Descuento', f.descDe) + _tdaDscBloque()
     + '<label style="display:flex;gap:8px;align-items:flex-start;font-size:.8rem;margin-bottom:14px;cursor:pointer"><input type="checkbox" id="tdaDec" required style="width:18px;height:18px;flex-shrink:0"><span id="tdaDecT">Puedo vender este producto legalmente, tiene los permisos que exige la ley y respondo por su calidad, garantía y envío.</span></label>'
-    + '<div class="tda-ac"><button class="btn btn-primary" id="tdaBtn">' + (p ? 'Guardar cambios' : 'Publicar producto') + '</button><button type="button" class="btn btn-secondary" onclick="cerrarProducto()">Cancelar</button></div></form>');
+    + _tdaAvisoRev(p && !p.revision) + '<div class="tda-ac"><button class="btn btn-primary" id="tdaBtn">' + _tdaBtnTxt(p) + '</button><button type="button" class="btn btn-secondary" onclick="cerrarProducto()">Cancelar</button></div></form>');
   _tdaVarIni(f); pintarVarTda(); tipoTda(f.tipo); pintarArchTda(); pintarFotosTda(); comSet('tdaCom', (f.comDe ? f.comPropia : f.comision) || null); dscTdaSet(f.descDe ? f.descPropio : f.descuento); if (TDA.colecciones.length) subcatTda(f.subcategoria); calcTda(); window.scrollTo(0, 0);
 }
 /* Descuento de un producto o de una colección (v17.5) */
@@ -5046,8 +5055,8 @@ function guardarProducto(ev) {
   b.disabled = true; b.textContent = 'Guardando…';
   runGAS('tiendaGuardar', [SESSION.correo, SESSION.clave, d], function(r) {
     if (TDA_FORM !== f) return;
-    if (!r) { b.disabled = false; b.textContent = f.id ? 'Guardar cambios' : 'Publicar producto'; return; }
-    toast('Guardado. En unos dos minutos se ve en la tienda.' + _tdaMsg(r), 'ok', 7000);
+    if (!r) { b.disabled = false; b.textContent = _tdaBtnTxt(f.id); return; }
+    toast(_tdaListo(r, 'Guardado. En unos dos minutos se ve en la tienda.') + _tdaMsg(r), 'ok', 7000);
     TDA_FORM = null; TDA = null; cargarTienda(); window.scrollTo(0, 0);
   });
 }

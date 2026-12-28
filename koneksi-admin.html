@@ -96,6 +96,9 @@ main{padding:24px 0 60px}
 .stars{color:#E0A526;letter-spacing:1px}
 
 /* v6: mensajes sin responder */
+.rev{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:18px;margin-bottom:12px}.rev-f{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;align-content:start}.rev-f a:first-child{grid-column:1/-1}.rev-f img{width:100%;aspect-ratio:1;object-fit:contain;background:var(--bg);border-radius:10px;display:block}
+.rev-t{min-width:0;overflow-wrap:anywhere}.rev-t h4{font-family:var(--fd);font-size:1.25rem}.rev-t p{white-space:pre-line;margin:10px 0;font-size:.9rem}.rev-d{font-size:.84rem;line-height:1.6}.rev-b{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.rev .badge{white-space:normal;display:inline-block;margin-top:6px}
+@media(max-width:640px){.rev{grid-template-columns:1fr}}
 .pend-badge{background:var(--err,#c62828);color:#fff;border-radius:20px;font-size:.68rem;padding:1px 7px;margin-left:3px}
 .card.pend{padding:14px 16px;margin-top:12px;border-left:4px solid var(--caramel,#BF9B6F)}
 .card.pend.urg{border-left-color:var(--err,#c62828);background:#fff8f8}
@@ -262,6 +265,7 @@ select.ver{padding:5px 8px;border-radius:8px;border:1.5px solid var(--border);ba
     <!-- RESUMEN -->
     <section class="view" id="v-resumen" hidden>
       <div class="sec-h"><div><h2>Resumen</h2><p id="resPeriodo"></p></div></div>
+      <div id="resRev"></div>
       <div class="kpis" id="resKpis"></div>
       <div class="grid-cards" id="resCards"></div>
     </section>
@@ -518,7 +522,7 @@ function showView(v) {
   if (v === 'profesionales' && !AULA) aplicarAula();
   if (v === 'comisiones' && !COMM) loadComMes();
   if (v === 'pendientes' && !PEND) loadPendientes();
-  if ((v === 'tienda' || v === 'config') && !TDA) loadTienda();
+  if ((v === 'tienda' || v === 'config') && !TDA && !TDA_CARGA) loadTienda();
   if (v === 'solicitudes' && !SOLI) loadSolicitudes();
 }
 
@@ -533,7 +537,11 @@ async function startApp() {
     $('globalLoading').hidden = true;
     renderProfOptions(); renderResumen(); renderProfTable(); renderValoraciones(); renderConfig();
     setRapido('ayer');
+    // Los correos de la revisión de la tienda abren koneksi-admin?v=tienda
+    const ir = new URLSearchParams(location.search).get('v');
+    if (ir && document.querySelector('.tab[data-v="' + CSS.escape(ir) + '"]')) { document.querySelector('.tab.active').classList.remove('active'); document.querySelector('.tab[data-v="' + CSS.escape(ir) + '"]').classList.add('active'); history.replaceState(null, '', location.pathname); }
     showView(document.querySelector('.tab.active').dataset.v);
+    if (!TDA) loadTienda();
     if (!SOLI) loadSolicitudes();
   } catch (err) {
     $('globalLoading').innerHTML = '<div class="msg err">' + esc(err.message) + '</div>';
@@ -542,7 +550,7 @@ async function startApp() {
 const val = (p, key) => { const i = H[norm(key)]; return i == null ? '' : (p.values[i] || ''); };
 
 /* ═════════════ TIENDA ═════════════ */
-let TDA = null;
+let TDA = null, TDA_CARGA = false;
 async function portalApi(action, ...args) {
   const r = await (await fetch(PORTAL_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, args: [SES.correo, SES.clave, ...args] }) })).json();
   if (!r.ok) throw new Error(/desconocida/.test(r.error) ? 'Falta instalar el script del portal v16.7' : r.error);
@@ -550,8 +558,10 @@ async function portalApi(action, ...args) {
 }
 async function loadTienda() {
   if (!TDA) $('tdaArea').innerHTML = '<div class="loading"><div class="spin"></div>Cargando…</div>';
+  TDA_CARGA = true;
   try { TDA = await portalApi('tiendaAdmin'); renderTienda(); renderCfgTienda(); }
   catch (e) { TDA = null; $('tdaArea').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; renderCfgTienda(e.message); }
+  finally { TDA_CARGA = false; }
 }
 /* El porcentaje de la tienda lo guarda el script del portal, en COMISION TIENDA de LISTAS */
 function renderCfgTienda(error) {
@@ -644,6 +654,40 @@ async function solVend(b, id, si) {
     await loadTienda();
   } catch (e) { b.disabled = false; toast(e.message, 'err'); }
 }
+/* ── Tienda: revisión antes de publicar (portal v17.6) ── */
+const porRevisar = est => TDA.colRevisar ? TDA.colRevisar.map(c => Object.assign({ esCol: true }, c)).concat(TDA.productos).filter(x => x.revision === est) : [];
+function revCard(x) {
+  const drive = id => 'https://drive.google.com/file/d/' + encodeURIComponent(id) + '/view', a = (u, t) => '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(t) + '</a>';
+  const com = x.comision && x.comDe !== 'coleccion' ? x.comision : null, ver = [], dato = (t, v) => v ? '<br><b>' + t + ':</b> ' + v : '';
+  if (x.video) ver.push(a(drive(x.video), '🎬 Video'));
+  (com && com.videos || []).forEach((v, i) => ver.push(a(drive(v), '📣 Comercial ' + (i + 1))));
+  if (x.tipo === 'digital') { x.archivos.forEach(f => ver.push(a(drive(f.id), '📎 ' + f.n))); if (/^https:/.test(x.enlace)) ver.push(a(x.enlace, '🔗 ' + x.enlace)); }
+  const fotos = x.esCol ? [x.foto] : x.fotos, bot = (si, t, c) => '<button class="btn ' + c + ' btn-sm" onclick="revisar(this,' + (x.esCol ? 1 : 0) + ',\'' + esc(x.id) + '\',' + si + ')">' + t + '</button>';
+  return '<div class="card pad rev"><div class="rev-f">' + fotos.map((f, i) => '<a href="https://lh3.googleusercontent.com/d/' + esc(f) + '=w1600" target="_blank" rel="noopener"><img src="https://lh3.googleusercontent.com/d/' + esc(f) + '=w400" alt="Imagen ' + (i + 1) + ' de ' + esc(x.nombre) + '"></a>').join('') + '</div>'
+    + '<div class="rev-t"><h4>' + esc(x.nombre) + '</h4><small>' + (x.esCol ? 'Colección' : cop(x.precio) + ' · ' + esc(x.categoria)) + ' · ' + esc(x.profesional) + (x.rev.fecha ? ' · ' + esc(x.rev.fecha) : '') + '</small><br>'
+    + '<span class="badge ' + (x.rev.cambios === 'nuevo' ? 'b-on' : 'b-std') + '">' + (x.rev.cambios === 'nuevo' ? 'Nuevo' : 'Ya estaba autorizado. Cambió: ' + esc(x.rev.cambios)) + '</span>'
+    + (x.bloqueado ? '<div class="msg warn">Lo habías retirado. Si lo autorizas, vuelve a la venta.</div>' : '') + (x.rev.motivo ? '<div class="msg warn">' + (x.revision === 'rechazado' ? 'Le pediste corregir: ' : 'Antes le pediste corregir: ') + esc(x.rev.motivo) + '</div>' : '')
+    + '<p>' + esc(x.descripcion || 'Sin descripción') + '</p><div class="rev-d">' + [x.esCol ? dato('Subcategorías', x.subs.map(esc).join(', ')) : x.tipo === 'digital' ? '' : dato('Registro INVIMA', x.registro ? esc(x.registro) : 'no escribió'),
+      dato('Opciones', x.variantes ? x.variantes.a.map(v => esc(v.n + ': ' + v.v.join(', '))).join(' · ') : esc(x.opciones || '')), dato('Mensaje para promocionar', com ? esc(com.mensaje) : ''), dato('Por abrir', ver.join(' · '))].join('').replace(/^<br>/, '') + '</div>'
+    + '<div class="rev-b">' + bot(true, '✅ Autorizar', 'btn-p') + (x.revision === 'pendiente' ? bot(false, 'Pedir corrección', 'btn-o') : '') + '</div></div></div>';
+}
+function revHtml(h3) {
+  if (!TDA.colRevisar) return '';
+  const L = porRevisar('pendiente'), N = porRevisar('rechazado');
+  return h3('Por revisar') + '<p style="font-size:.86rem;color:var(--text-mid);margin:-4px 0 10px">Nada de esto se ve en la tienda hasta que lo autorices. Toca una foto para verla grande. El vendedor recibe un correo con tu decisión.</p>'
+    + (L.length ? L.map(revCard).join('') : '<div class="card pad">No hay publicaciones por revisar.</div>')
+    + (N.length ? '<details style="margin-top:10px;font-size:.86rem"><summary style="cursor:pointer">Esperando corrección del vendedor (' + N.length + ')</summary>' + N.map(revCard).join('') + '</details>' : '');
+}
+async function revisar(b, col, id, si) {
+  const x = porRevisar('pendiente').concat(porRevisar('rechazado')).find(y => y.id === id && !!y.esCol === !!col); let motivo = '';
+  if (!si) { motivo = prompt('¿Qué debe corregir ' + x.profesional + ' en «' + x.nombre + '»? Se lo enviamos por correo.', ''); if (motivo === null) return; if (motivo.trim().length < 5) { toast('Escribe el motivo: el vendedor lo necesita para corregir', 'err'); return; } }
+  b.disabled = true;
+  try {
+    const r = await portalApi('tiendaAdminAccion', 'revisar', { tipo: col ? 'coleccion' : 'producto', id, si, motivo, v: x.rev.v });
+    toast(si ? 'Autorizado' + (r.msg || '. En unos dos minutos se ve en la tienda.') : 'Le pediremos la corrección por correo', 'ok');
+  } catch (e) { toast(e.message, 'err'); }
+  b.disabled = false; await loadTienda();
+}
 /* ── Tienda: vendedores (con su membresía) y opiniones ── */
 function vendHtml(h3, tabla) {
   const c = TDA.membCfg, V = TDA.vendedores || [], mm = {}, normal = pctTxt(TDA.comision) + ' más IVA';
@@ -702,12 +746,14 @@ function renderTienda() {
   if (!TDA.instalada) { $('tdaArea').innerHTML = '<div class="card pad">Falta ejecutar una vez la función <b>instalarTienda</b> en el script del portal.</div>'; return; }
   const Q = TDA.pedidos, mes = new Date().toLocaleDateString('es-CO', { timeZone: 'America/Bogota', month: '2-digit', year: 'numeric' }), validos = Q.filter(q => !/evol/.test(q.estado) && q.fecha.slice(3) === mes);
   const suma = (L, k) => L.reduce((s, q) => s + q[k], 0), devolver = Q.filter(q => q.estado === 'Por devolver'), porEnviar = Q.filter(q => q.estado === 'Pagado');
-  const nTda = devolver.length + (TDA.solicitudes || []).filter(s => s.estado === 'Pendiente').length;
+  const nRev = porRevisar('pendiente').length, nTda = nRev + devolver.length + (TDA.solicitudes || []).filter(s => s.estado === 'Pendiente').length;
   $('tdaBadge').hidden = !nTda; $('tdaBadge').textContent = nTda;
+  $('resRev').innerHTML = nRev ? '<div class="card pad" style="margin-bottom:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span>🛍️ <b>' + nRev + (nRev === 1 ? ' publicación de la tienda espera' : ' publicaciones de la tienda esperan') + ' tu autorización.</b></span><button class="btn btn-p btn-sm" onclick="showView(\'tienda\')">Revisar</button></div>' : '';
   const kp = (l, v, s) => '<div class="card kpi"><div class="l">' + l + '</div><div class="v">' + v + '</div><div class="s">' + s + '</div></div>', h3 = t => '<h3 style="font-family:var(--fd);font-size:1.4rem;margin:22px 0 10px">' + t + '</h3>';
   const tabla = (th, tr) => '<div class="card tbl-wrap"><table class="t"><thead><tr>' + th.map(t => '<th' + (t[0] === '$' ? ' class="r">' + t.slice(1) : '>' + t) + '</th>').join('') + '</tr></thead><tbody>' + tr.join('') + '</tbody></table></div>';
   let h = '<div class="kpis">' + kp('Vendido este mes', cop(suma(validos, 'subtotal')), validos.length + ' paquetes, sin contar envíos') + kp('Comisión del mes', cop(suma(validos, 'comision')), 'más ' + cop(suma(validos, 'iva')) + ' de IVA') + kp('Por enviar', porEnviar.length, 'los despacha cada vendedor') + kp('Por devolver', devolver.length, cop(suma(devolver, 'total'))) + '</div>';
 
+  h += revHtml(h3);
   if (devolver.length) h += h3('Devoluciones por hacer') + tabla(['Pedido', 'Comprador', 'Productos', 'Motivo', 'Transacción en Wompi', '$Valor', ''], devolver.map(q => '<tr><td>' + esc(q.id) + '</td><td>' + esc(q.comprador) + '<br><small>' + esc(q.correo) + ' · ' + esc(q.telefono) + '</small></td><td>' + esc(q.productos) + '</td><td>' + esc(q.motivo) + '</td><td>' + esc(q.transaccion) + '</td><td class="r">' + cop(q.total) + '</td><td><button class="btn btn-p btn-sm" onclick="tdaEstado(this,\'' + esc(q.id) + '\',\'Devuelto\')">Ya lo devolví</button></td></tr>'));
 
   // Por transferir: entregado, sin transferir y fuera del plazo de retracto
@@ -723,7 +769,7 @@ function renderTienda() {
     + (/^(Pagado|Enviado|Entregado)$/.test(q.estado) && !q.transferido ? '<button class="btn btn-o btn-sm" onclick="tdaEstado(this,\'' + esc(q.id) + '\',\'Por devolver\')">Devolver</button>' : '') + '</td></tr>')) : '<div class="card pad">Todavía no hay ventas.</div>');
 
   h += h3('Productos') + (TDA.productos.length ? tabla(['', 'Producto', 'Vendedor', '$Precio', 'Quedan', 'Vendidos', 'Comisión a referidos', 'Permitido'], TDA.productos.map(p => '<tr><td><img src="https://lh3.googleusercontent.com/d/' + esc(p.fotos[0] || '') + '=w100" alt="" width="44" height="44" style="object-fit:cover;border-radius:8px;display:block"></td><td><a href="https://koneksiapp.com/tienda?p=' + encodeURIComponent(p.id) + '" target="_blank" rel="noopener">' + esc(p.nombre) + '</a><br><small>' + esc(p.categoria) + (p.registro ? ' · ' + esc(p.registro) : '') + (p.estado === 'Pausado' ? ' · pausado' : '') + '</small></td><td>' + esc(p.profesional) + '</td><td class="r">' + cop(p.precio) + '</td><td>' + (p.disponible == null ? 'Sin límite' : p.disponible) + '</td><td>' + p.vendido + '</td><td>' + (p.comision && p.comision.activa ? 'Profesionales ' + p.comision.pct + ' %<br>Usuarios ' + p.comision.pctUsu + ' %' : 'No')
-    + '</td><td><label class="sw"><input type="checkbox"' + (p.bloqueado ? '' : ' checked') + ' aria-label="Permitir ' + esc(p.nombre) + '" onchange="tdaBloquear(this,\'' + esc(p.id) + '\')"><span></span></label></td></tr>')) : '<div class="card pad">Nadie ha publicado productos.</div>');
+    + '</td><td>' + (p.revision ? '<small>' + (p.revision === 'pendiente' ? 'Por revisar' : 'Esperando corrección') + '</small></td></tr>' : '<label class="sw"><input type="checkbox"' + (p.bloqueado ? '' : ' checked') + ' aria-label="Permitir ' + esc(p.nombre) + '" onchange="tdaBloquear(this,\'' + esc(p.id) + '\')"><span></span></label></td></tr>'))) : '<div class="card pad">Nadie ha publicado productos.</div>');
 
   h += opinHtml(h3, tabla);
 
