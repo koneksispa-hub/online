@@ -599,6 +599,8 @@ body{min-height:100vh;background:var(--bg);overflow-x:hidden}
 body.solo-tienda [data-prof]{display:none!important}
 .tda-plan{border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:10px;font-size:.88rem;line-height:1.5}
 .tda-plan b{font-size:1rem}
+.tda-acu{max-height:55vh;overflow:auto;border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:16px;font-size:.86rem;line-height:1.55;color:var(--text2)}
+.tda-acu h2{font-size:1.1rem;margin-bottom:6px;color:var(--text)}.tda-acu h3{font-size:.88rem;margin:16px 0 4px;color:var(--text)}.tda-acu p{margin:6px 0}.tda-acu b{color:var(--text)}
 .tda-ac{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .tda-ped{padding:14px 0;border-bottom:1px solid var(--border);font-size:.85rem;color:var(--text2);line-height:1.55;overflow-wrap:anywhere}
 .tda-ped b{color:var(--text)}
@@ -4472,9 +4474,59 @@ function pintarTienda() {
   else if (!r.derecho) h += _tdaCaja('Vende tus productos en Koneksi', _tdaP('La tienda está incluida en el plan <b>PLUS</b>. Escríbele a Koneksi si quieres tenerla.'));
   else if (!r.instalada) h += _tdaCaja('Muy pronto', _tdaP('Ya tienes acceso a la tienda. La estamos terminando de instalar.'));
   if (r.instalada && r.pedidos.length) h += _tdaPedidos(r.pedidos);
-  if (r.instalada && r.derecho) h += _tdaMembresia(r) + _tdaProductos(r) + _tdaColecciones(r);
+  const falta = r.instalada && r.derecho && r.acuerdo && r.acuerdo.falta;
+  if (falta) h += _tdaAcuerdo(r);
+  if (r.instalada && r.derecho && (!falta || r.productos.length)) h += _tdaMembresia(r) + _tdaProductos(r) + _tdaColecciones(r);
   if (r.instalada && r.opiniones.length) h += _tdaOpiniones(r);
+  if (r.acuerdo && !r.acuerdo.falta) h += _tdaP('Aceptaste las condiciones de la tienda (' + esc(r.acuerdo.version) + ') el ' + esc(r.acuerdo.fecha) + '. La copia firmada está en tu correo.');
   c.innerHTML = h;
+  if (falta) cargarAcuerdo();
+}
+
+/* ── Condiciones de la tienda (v17.4): se aceptan una vez, antes de publicar. El texto vive en anexo-tienda.html o vender.html ── */
+let TDA_ACU = null;
+function _tdaAcuerdo(r) {
+  const a = r.acuerdo, campo = function(id, t, v, n) { return '<div class="field"><label for="' + id + '">' + t + '</label><input type="text" id="' + id + '" maxlength="' + n + '" value="' + esc(v || '') + '"></div>'; };
+  const ch = function(id, t) { return '<label style="display:flex;gap:10px;align-items:flex-start;font-size:.88rem;line-height:1.5;margin:0 0 12px;cursor:pointer"><input type="checkbox" id="' + id + '" style="width:20px;height:20px;flex:none"><span>' + t + '</span></label>'; };
+  const w = function(u, t) { return '<a style="color:var(--rose)" href="https://koneksiapp.com/' + u + '" target="_blank" rel="noopener">' + t + '</a>'; };
+  return _tdaCaja('Acepta las condiciones para vender', _tdaP((r.productos.length ? 'Tus productos siguen a la venta, pero para publicar o editar necesitas aceptar estas condiciones. ' : 'Antes de publicar tu primer producto, lee y acepta estas condiciones. ') + 'Se hace una sola vez y te llega una copia en PDF.')
+    + '<div id="tdaAcuTxt" class="tda-acu" tabindex="0" aria-label="Condiciones de la tienda">Cargando…</div>'
+    + '<div class="tda-dos">' + campo('acLegal', 'Nombre completo', a.legal, 80) + campo('acDoc', 'Número de documento', a.documento, 20) + campo('acTel', 'Teléfono', a.telefono, 20) + campo('acCiu', 'Ciudad', r.ciudad, 60) + '</div>'
+    + campo('acDir', 'Dirección de notificaciones', '', 120) + '<small class="com-help" style="display:block;margin:-6px 0 14px">La ley nos pide tenerla registrada. No se publica.</small>'
+    + ch('acA', 'Leí y acepto ' + (a.solo ? 'el <b>Acuerdo de vendedor</b>' : 'el <b>Anexo de Tienda Virtual</b>, que hace parte de mi Acuerdo de Vinculación') + '.')
+    + ch('acC', 'Leí y acepto los ' + w('terminos-tienda', 'Términos de la Tienda') + ' y los ' + w('terminos', 'Términos y Condiciones') + '.')
+    + ch('acD', 'Autorizo el tratamiento de estos datos según la ' + w('politica-privacidad', 'Política de Tratamiento de Datos') + ', y que se entreguen mis datos de contacto a un comprador que quiera presentar un reclamo.')
+    + '<button class="btn btn-primary" id="acBtn" onclick="aceptarTienda()" disabled>Acepto las condiciones</button>');
+}
+async function cargarAcuerdo() {
+  const a = TDA.acuerdo, c = document.getElementById('tdaAcuTxt');
+  TDA_ACU = null;
+  try {
+    const r = await fetch('/' + a.pagina + '?v=' + Date.now()), n = r.ok && new DOMParser().parseFromString(await r.text(), 'text/html').getElementById('acuerdo');
+    if (!n) throw new Error('sin texto');
+    n.querySelectorAll('[data-v]').forEach(function(e) { e.textContent = a.valores[e.dataset.v] || e.textContent; });
+    const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(n.textContent.replace(/\s+/g, '')));
+    c.innerHTML = n.innerHTML;
+    TDA_ACU = Array.from(new Uint8Array(h)).map(function(b) { return b.toString(16).padStart(2, '0'); }).join('');
+    document.getElementById('acBtn').disabled = false;
+  } catch (e) { c.innerHTML = 'No pudimos cargar las condiciones. <button class="btn btn-secondary btn-sm" onclick="cargarAcuerdo()">Reintentar</button>'; }
+}
+function aceptarTienda() {
+  const b = document.getElementById('acBtn'), si = function(id) { return document.getElementById(id).checked; }, L = window.KX_LEGAL || {};
+  if (!si('acA') || !si('acC') || !si('acD')) { toast('Marca las tres casillas', 'err'); return; }
+  if (_tdaV('acLegal').length < 5 || _tdaV('acDoc').length < 5 || _tdaV('acTel').length < 7 || !_tdaV('acCiu') || _tdaV('acDir').length < 6) { toast('Completa tu nombre, documento, teléfono, ciudad y dirección', 'err'); return; }
+  b.disabled = true; b.textContent = 'Guardando…';
+  runGAS('tiendaAceptar', [SESSION.correo, SESSION.clave, { legal: _tdaV('acLegal'), documento: _tdaV('acDoc'), telefono: _tdaV('acTel'), ciudad: _tdaV('acCiu'), direccion: _tdaV('acDir'), huella: TDA_ACU,
+    consentimiento: { acuerdo: true, condiciones: true, datos: true, terminos: L.versionTerminos || '', terminosTienda: 'TT-1.2', politica: L.versionPolitica || '', navegador: navigator.userAgent.slice(0, 160) } }], function(r) {
+    if (!r) { b.disabled = false; b.textContent = 'Acepto las condiciones'; return; }
+    toast('Listo. Ya puedes publicar. Te enviamos la copia por correo.', 'ok', 7000);
+    TDA = null; cargarTienda(); window.scrollTo(0, 0);
+  });
+}
+function _tdaFaltaAcuerdo() {
+  if (!TDA || !TDA.acuerdo || !TDA.acuerdo.falta) return false;
+  toast('Primero acepta las condiciones de la tienda', 'err'); document.getElementById('tdaAcuTxt').scrollIntoView({ block: 'center' });
+  return true;
 }
 
 function _tdaPct(n) { return (Math.round(n * 1000) / 10).toLocaleString('es-CO') + ' %'; }
@@ -4738,6 +4790,7 @@ function copiarTienda() {
 }
 
 function editarProducto(id, col) {
+  if (_tdaFaltaAcuerdo()) return;
   const p = TDA.productos.find(function(x) { return x.id === id; });
   const f = TDA_FORM = p ? JSON.parse(JSON.stringify(p)) : { id: '', nombre: '', categoria: '', descripcion: '', precio: '', disponible: 1, opciones: '', envioLocal: null, envioNacional: null, envioUnidad: false, dias: 3, registro: '', fotos: [], video: '', tipo: 'fisico', archivos: [], enlace: '', coleccion: col || '', subcategoria: '' };
   const v = function(x) { return x == null ? '' : esc(x); }, num = ' type="number" inputmode="numeric" min="0" step="1"';

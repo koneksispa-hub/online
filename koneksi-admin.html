@@ -620,6 +620,30 @@ async function saveMemb(b) {
     toast('Membresías guardadas', 'ok'); await loadTienda();
   } catch (e) { b.disabled = false; toast(e.message, 'err'); }
 }
+/* ── Tienda: solicitudes firmadas en koneksiapp.com/vender ── */
+const pdfAcu = (u, t) => /^https:\/\//.test(u || '') ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(t) + '</a>' : esc(t);
+function solVendHtml(h3, tabla) {
+  const L = TDA.solicitudes; if (!L) return '';
+  const P = L.filter(s => s.estado === 'Pendiente'), N = L.filter(s => s.estado !== 'Pendiente');
+  const quien = s => '<b>' + esc(s.tienda) + '</b><br><small>' + esc(s.legal) + ' · ' + esc(s.documento) + (s.representante ? '<br>Representante: ' + esc(s.representante) : '') + '<br>' + esc(s.correo) + ' · ' + esc(s.telefono) + '<br>' + esc(s.direccion) + ', ' + esc(s.ciudad) + '<br>Responsable de IVA: ' + esc(s.iva) + '</small>';
+  return h3('Solicitudes para vender') + '<p style="font-size:.86rem;color:var(--text-mid);margin:-4px 0 10px">Llegan desde <a href="https://koneksiapp.com/vender" target="_blank" rel="noopener">koneksiapp.com/vender</a> con el acuerdo ya firmado. Al aprobar se crea la cuenta y le enviamos su acceso.</p>'
+    + (P.length ? tabla(['Fecha', 'Quién', 'Qué vende', 'Cuenta y acuerdo', ''], P.map(s => '<tr><td>' + esc(s.fecha) + '</td><td style="white-space:normal;min-width:210px">' + quien(s) + (s.cuenta ? '<br><small style="color:var(--err)">Ese correo ya tiene cuenta: ' + esc(s.cuenta) + '. Si es profesional, dale acceso a la tienda desde su ficha.</small>' : '') + (s.repetida ? '<br><small style="color:var(--err)">Hay otra solicitud con ese documento</small>' : '')
+      + '</td><td style="white-space:normal;min-width:220px"><small>' + esc(s.categorias) + '</small><br>' + esc(s.productos) + (s.redes ? '<br><small>' + esc(s.redes) + '</small>' : '') + '</td><td style="white-space:normal;min-width:170px">' + esc(s.banco) + '<br>' + pdfAcu(s.pdf, 'Ver acuerdo firmado') + '</td><td><div style="display:flex;flex-direction:column;gap:6px">'
+      + '<button class="btn btn-p btn-sm" onclick="solVend(this,\'' + esc(s.id) + '\',true)">Aprobar</button><button class="btn btn-o btn-sm" onclick="solVend(this,\'' + esc(s.id) + '\',false)">No aceptar</button></div></td></tr>')) : '<div class="card pad">No hay solicitudes pendientes.</div>')
+    + (N.length ? '<details style="margin-top:10px;font-size:.86rem"><summary style="cursor:pointer">No aceptadas (' + N.length + ')</summary>' + tabla(['Fecha', 'Quién', 'Motivo'], N.map(s => '<tr><td>' + esc(s.fecha) + '</td><td>' + quien(s) + '</td><td style="white-space:normal">' + esc(s.motivo || 'Sin motivo') + '</td></tr>')) + '</details>' : '');
+}
+async function solVend(b, id, si) {
+  const s = TDA.solicitudes.find(x => x.id === id); let motivo = '';
+  if (si) { if (!confirm('¿Aprobar a ' + s.tienda + '? Se crea su cuenta, el acuerdo empieza a regir y le enviamos su acceso a ' + s.correo + '.')) return; }
+  else { motivo = prompt('¿Por qué no aceptas a ' + s.tienda + '? Le enviaremos este motivo por correo. Si lo dejas vacío, no le escribimos.', ''); if (motivo === null) return; }
+  b.disabled = true;
+  try {
+    const r = await portalApi('tiendaAdminAccion', 'solicitud', { id, si, motivo });
+    if (r.enviado === false) toast(si ? 'La cuenta quedó creada, pero no salió el correo. Pídele que entre al portal y use «¿Olvidaste tu contraseña?»' : 'Quedó como no aceptada, pero no salió el correo', 'err');
+    else toast(si ? 'Aprobado. Le enviamos su acceso por correo.' : motivo.trim() ? 'No aceptada. Le avisamos por correo.' : 'No aceptada', 'ok');
+    await loadTienda();
+  } catch (e) { b.disabled = false; toast(e.message, 'err'); }
+}
 /* ── Tienda: vendedores (con su membresía) y opiniones ── */
 function vendHtml(h3, tabla) {
   const c = TDA.membCfg, V = TDA.vendedores || [], mm = {}, normal = pctTxt(TDA.comision) + ' más IVA';
@@ -628,7 +652,7 @@ function vendHtml(h3, tabla) {
     + '<br><small>' + m.ventas + ' de ' + m.topeVentas + ' ventas · ' + cop(m.valor) + ' de ' + cop(m.topeValor) + '<br>Pagó ' + cop(m.pago) + ' el ' + esc(m.desde) + ' (' + esc(m.origen + (m.transaccion ? ', ' + m.transaccion : '')) + ')</small>' + (m.vigente ? '<br><button class="btn btn-o btn-sm" onclick="membAnular(this,\'' + esc(m.id) + '\')">Anular</button>' : ''); };
   return h3('Vendedores') + '<p style="font-size:.86rem;color:var(--text-mid);margin:-4px 0 10px">Pueden vender los profesionales con la tienda permitida y las personas o negocios que agregues aquí, que solo usan «Mi tienda» y no salen como profesionales. '
     + (c.activa ? 'Cada vendedor paga su plan desde «Mi tienda». Mientras no tenga uno vigente, paga la comisión normal.' : 'Hoy todos pagan la comisión normal. Si quieres ofrecer planes de membresía, actívalos en <b>Configuración</b>.') + '</p>'
-    + (V.length ? tabla(['Vendedor', 'Cuenta para transferirle', 'Membresía', 'Puede vender', ''], V.map(v => '<tr><td><b>' + esc(v.nombre) + '</b><br><small>' + (v.solo ? 'Solo tienda' : 'Profesional') + ' · ' + esc(v.codigo) + ' · ' + esc(v.ciudad) + '<br>' + esc(v.correo) + '</small>' + (v.derecho && v.oculto ? '<br><small style="color:var(--danger)">Oculto en la web: sus productos no se ven</small>' : '') + '</td><td style="white-space:normal;min-width:150px">' + (esc(v.banco) || '<span style="color:var(--muted)">Falta</span>') + '</td><td style="white-space:normal;min-width:210px">' + memb(v) + '</td><td><label class="sw"><input type="checkbox"' + (v.derecho ? ' checked' : '') + ' aria-label="Permitir vender a ' + esc(v.nombre) + '" onchange="vendAcceso(this,\'' + esc(v.codigo) + '\')"><span></span></label></td><td>'
+    + (V.length ? tabla(['Vendedor', 'Cuenta para transferirle', 'Membresía', 'Puede vender', ''], V.map(v => '<tr><td><b>' + esc(v.nombre) + '</b><br><small>' + (v.solo ? 'Solo tienda' : 'Profesional') + ' · ' + esc(v.codigo) + ' · ' + esc(v.ciudad) + '<br>' + esc(v.correo) + '</small>' + (v.derecho && v.oculto ? '<br><small style="color:var(--danger)">Oculto en la web: sus productos no se ven</small>' : '') + (TDA.solicitudes ? '<br><small>' + (v.acuerdo ? pdfAcu(v.acuerdo.pdf, 'Acuerdo ' + v.acuerdo.version) + ', ' + esc(v.acuerdo.fecha) : 'Falta que acepte el acuerdo en su portal') + '</small>' : '') + '</td><td style="white-space:normal;min-width:150px">' + (esc(v.banco) || '<span style="color:var(--muted)">Falta</span>') + '</td><td style="white-space:normal;min-width:210px">' + memb(v) + '</td><td><label class="sw"><input type="checkbox"' + (v.derecho ? ' checked' : '') + ' aria-label="Permitir vender a ' + esc(v.nombre) + '" onchange="vendAcceso(this,\'' + esc(v.codigo) + '\')"><span></span></label></td><td>'
       + (v.solo ? '<button class="btn btn-o btn-sm" onclick="openVend(\'' + esc(v.codigo) + '\')">✏️ Editar</button>' : '') + '</td></tr>')) : '<div class="card pad">Todavía no hay vendedores.</div>')
     + '<div style="margin-top:12px"><button class="btn btn-p btn-sm" onclick="openVend(\'\')">➕ Agregar vendedor que no es profesional</button></div>'
     + (c.activa ? '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px;font-size:.86rem"><label for="mbProf">¿Te pagaron una membresía por fuera de Wompi?</label><select class="inp" id="mbProf" style="width:auto"><option value="">Elige al vendedor</option>' + V.filter(v => v.derecho).map(v => '<option value="' + esc(v.codigo) + '">' + esc(v.nombre) + '</option>').join('') + '</select><select class="inp" id="mbPlan" aria-label="Plan que pagó" style="width:auto">' + c.planes.map(p => '<option value="' + esc(p.id) + '">' + esc(p.nombre) + ': ' + cop(p.valor) + '</option>').join('') + '</select><button class="btn btn-o btn-sm" onclick="membRegistrar(this)">Registrar pago</button></div>' : '');
@@ -678,7 +702,8 @@ function renderTienda() {
   if (!TDA.instalada) { $('tdaArea').innerHTML = '<div class="card pad">Falta ejecutar una vez la función <b>instalarTienda</b> en el script del portal.</div>'; return; }
   const Q = TDA.pedidos, mes = new Date().toLocaleDateString('es-CO', { timeZone: 'America/Bogota', month: '2-digit', year: 'numeric' }), validos = Q.filter(q => !/evol/.test(q.estado) && q.fecha.slice(3) === mes);
   const suma = (L, k) => L.reduce((s, q) => s + q[k], 0), devolver = Q.filter(q => q.estado === 'Por devolver'), porEnviar = Q.filter(q => q.estado === 'Pagado');
-  $('tdaBadge').hidden = !devolver.length; $('tdaBadge').textContent = devolver.length;
+  const nTda = devolver.length + (TDA.solicitudes || []).filter(s => s.estado === 'Pendiente').length;
+  $('tdaBadge').hidden = !nTda; $('tdaBadge').textContent = nTda;
   const kp = (l, v, s) => '<div class="card kpi"><div class="l">' + l + '</div><div class="v">' + v + '</div><div class="s">' + s + '</div></div>', h3 = t => '<h3 style="font-family:var(--fd);font-size:1.4rem;margin:22px 0 10px">' + t + '</h3>';
   const tabla = (th, tr) => '<div class="card tbl-wrap"><table class="t"><thead><tr>' + th.map(t => '<th' + (t[0] === '$' ? ' class="r">' + t.slice(1) : '>' + t) + '</th>').join('') + '</tr></thead><tbody>' + tr.join('') + '</tbody></table></div>';
   let h = '<div class="kpis">' + kp('Vendido este mes', cop(suma(validos, 'subtotal')), validos.length + ' paquetes, sin contar envíos') + kp('Comisión del mes', cop(suma(validos, 'comision')), 'más ' + cop(suma(validos, 'iva')) + ' de IVA') + kp('Por enviar', porEnviar.length, 'los despacha cada vendedor') + kp('Por devolver', devolver.length, cop(suma(devolver, 'total'))) + '</div>';
@@ -691,7 +716,7 @@ function renderTienda() {
   h += h3('Por transferir a los vendedores') + (listo.length ? tabla(['Vendedor', 'Cuenta', 'Pedidos', '$A transferir', ''], Object.keys(G).map(c => '<tr><td>' + esc(G[c][0].profesional) + '</td><td>' + (esc(TDA.bancos[c]) || '<span style="color:var(--muted)">Falta su cuenta</span>') + '</td><td>' + G[c].map(q => esc(q.id)).join('<br>') + '</td><td class="r"><b>' + cop(suma(G[c], 'neto')) + '</b></td><td><button class="btn btn-p btn-sm" onclick="tdaTransferido(this,\'' + esc(c) + '\')">Ya transferí</button></td></tr>')) : '<div class="card pad">No hay pagos listos para transferir.</div>')
     + (espera.length ? '<p style="font-size:.84rem;color:var(--text-mid);margin-top:8px">En espera: ' + cop(suma(espera, 'neto')) + ' de ' + espera.length + (espera.length === 1 ? ' paquete entregado' : ' paquetes entregados') + '. Se pueden transferir cuando pase el plazo de retracto del comprador (5 días hábiles).</p>' : '');
 
-  h += vendHtml(h3, tabla);
+  h += solVendHtml(h3, tabla) + vendHtml(h3, tabla);
 
   h += h3('Todos los pedidos') + (Q.length ? tabla(['Fecha', 'Pedido', 'Vendedor', 'Comprador', 'Productos', 'Estado', '$Productos', '$Envío', '$Comisión', '$IVA', '$Referido', '$Vendedor', ''], Q.map(q => '<tr><td>' + esc(q.fecha) + '</td><td>' + esc(q.id) + '</td><td>' + esc(q.profesional) + '</td><td>' + esc(q.comprador) + '<br><small>' + esc(q.ciudad) + '</small></td><td>' + esc(q.productos) + '</td><td>' + esc(q.estado)
     + '<br><small>' + (q.transferido ? 'Transferido el ' + esc(q.transferido) : q.enRetracto ? 'Retracto hasta el ' + esc(q.retracto) : q.estado === 'Enviado' ? esc(q.transportadora + (q.guia ? ' · ' + q.guia : '')) : '') + '</small></td><td class="r">' + cop(q.subtotal) + '</td><td class="r">' + cop(q.envio) + '</td><td class="r">' + (q.membresia ? '<small>Membresía</small>' : cop(q.comision)) + '</td><td class="r">' + cop(q.iva) + '</td><td class="r">' + (q.refCodigo ? cop(q.comRef) + '<br><small>' + esc(q.referido) + '</small>' : '') + '</td><td class="r">' + cop(q.neto) + '</td><td>'

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vende en la Tienda Koneksi | Koneksi</title>
+<meta name="description" content="Solicita tu cuenta para vender productos en la tienda virtual de Koneksi. Llena tus datos, lee el acuerdo y fírmalo en línea.">
+<link rel="canonical" href="https://koneksiapp.com/vender">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garant:wght@500;600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap">
+<style>
+:root{--bg:#FAF4EC;--bg-alt:#EDE0CC;--surface:#fff;--espresso:#2D1A10;--caramel:#BF9B6F;--caramel-dk:#8A6236;--caramel-lt:#E8D5BB;--text:#1A0F08;--text-mid:#5C3A2A;--text-muted:#8A6251;--ok:#2e6b4f;--ok-lt:#ddeee6;--err:#b3261e;--err-lt:#fbe6e4;--border:rgba(191,155,111,.45);--fd:'Cormorant Garant',Georgia,serif;--fb:'DM Sans',system-ui,sans-serif;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#1A0F08;--bg-alt:#33211a;--surface:#2D1A10;--caramel-dk:#dcbc92;--caramel-lt:#4D3020;--text:#F5EBE0;--text-mid:#d0b09b;--text-muted:#b08b7b;--ok:#9bd3b8;--ok-lt:#1f3a2f;--err:#ffb4ab;--err-lt:#4a1c18;--border:rgba(191,155,111,.32);color-scheme:dark}}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--text);font-family:var(--fb);line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--caramel-dk)}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:none}
+h1,h2,h3{font-family:var(--fd);font-weight:600;line-height:1.15;text-wrap:balance}
+:focus-visible{outline:3px solid var(--caramel);outline-offset:2px}
+.top{background:var(--espresso);color:#fff}
+.top-in{max-width:860px;margin:0 auto;padding:.85rem 1.2rem;display:flex;justify-content:space-between;align-items:center}
+.logo{font-family:var(--fd);font-size:1.55rem;font-weight:600;color:#fff;text-decoration:none}
+.top a.back{color:#E8D5BB;font-size:.86rem;text-decoration:none}
+main{max-width:860px;margin:0 auto;padding:2.2rem 1.2rem 3.5rem}
+h1{font-size:clamp(2.1rem,5vw,3rem)}
+.lead{color:var(--text-mid);max-width:62ch;margin-top:.5rem}
+footer{text-align:center;font-size:.78rem;color:var(--text-muted);padding:0 1rem 2rem}
+footer a{color:inherit}
+footer span{display:block}
+#acuerdo{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.3rem 1.4rem;font-size:.92rem;color:var(--text-mid)}
+#acuerdo h2{font-size:1.45rem;color:var(--text);margin-bottom:.3rem}
+#acuerdo h3{font-family:var(--fb);font-size:.92rem;font-weight:600;color:var(--text);margin:1.3rem 0 .3rem;line-height:1.4}
+#acuerdo p{margin:.45rem 0;overflow-wrap:anywhere}
+#acuerdo b{color:var(--text)}
+.claves{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:1.5rem 0 1rem}
+@media(max-width:640px){.claves{grid-template-columns:1fr;gap:.6rem}}
+.claves div{border-top:2px solid var(--caramel);padding-top:.6rem;font-size:.92rem;color:var(--text-mid)}
+.claves b{display:block;color:var(--text);font-size:1rem}
+.aparte{font-size:.9rem;color:var(--text-mid);margin-bottom:1.8rem}
+.pasos{display:flex;gap:.5rem;list-style:none;margin:0 0 1.2rem;font-size:.9rem;color:var(--text-muted)}
+.pasos li{flex:1;border-top:3px solid var(--border);padding-top:.45rem}
+.pasos li[aria-current]{border-color:var(--caramel-dk);color:var(--text);font-weight:600}
+.caja{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.4rem;margin-bottom:1.1rem}
+.caja>h2{font-size:1.5rem;margin-bottom:.2rem}
+.caja>p{color:var(--text-mid);font-size:.92rem;margin-bottom:1rem}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.f.full{grid-column:1/-1}
+@media(max-width:560px){.g{grid-template-columns:1fr}.caja{padding:1.1rem}}
+.f label,.leg{display:block;font-size:.88rem;font-weight:600;margin-bottom:.3rem}
+.f label i{font-weight:400;font-style:normal;color:var(--text-muted)}
+input:not([type=checkbox]):not([type=radio]),select,textarea{width:100%;min-height:46px;padding:.6rem .85rem;border:1.5px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font:inherit;font-size:1rem}
+textarea{min-height:110px;resize:vertical}
+.f small{display:block;color:var(--text-muted);font-size:.82rem;margin-top:.25rem}
+.f em{display:block;font-style:normal;color:var(--err);font-size:.84rem}
+.mal input,.mal select,.mal textarea{border-color:var(--err)!important}
+.cats{display:flex;flex-wrap:wrap;gap:.5rem;border:0}
+.cats label{display:inline-flex;align-items:center;gap:.45rem;min-height:44px;padding:.35rem .95rem;border:1.5px solid var(--border);border-radius:50px;font-size:.9rem;font-weight:400!important;margin:0!important;cursor:pointer}
+.cats label:has(input:checked){border-color:var(--caramel-dk);background:var(--caramel-lt)}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;flex:none;accent-color:#A07845}
+.ch{display:flex;gap:.7rem;align-items:flex-start;padding:.8rem 0;border-bottom:1px solid var(--border);font-size:.94rem;color:var(--text-mid);cursor:pointer}
+.ch:last-of-type{border-bottom:0}
+.lee{max-height:60vh;overflow:auto;border-radius:14px}
+.firma{position:relative;border:2px dashed var(--caramel);border-radius:12px;background:#fff;height:200px;touch-action:none;cursor:crosshair}
+.firma canvas{width:100%;height:100%;display:block;border-radius:10px}
+.firma span{position:absolute;inset:0;display:grid;place-items:center;color:#8A6251;pointer-events:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.65rem 1.7rem;border-radius:50px;background:var(--espresso);color:#fff;font-weight:600;text-decoration:none}
+.btn:hover{background:#4a2c1c}
+.btn:disabled{opacity:.55;cursor:default}
+@media(prefers-color-scheme:dark){.btn{background:var(--caramel);color:#1A0F08}.btn:hover{background:#d6b68c}}
+.btn.sec{background:transparent;color:var(--caramel-dk);border:1.5px solid var(--caramel)}
+.fin{display:flex;gap:.7rem;flex-wrap:wrap;justify-content:space-between;margin-top:1.2rem}
+.txt{color:var(--caramel-dk);text-decoration:underline;font-size:.88rem;padding:.6rem 0}
+.msg{padding:.8rem 1rem;border-radius:12px;font-size:.93rem;margin-top:1rem;background:var(--err-lt);color:var(--err)}
+.trampa{position:absolute;left:-9999px}
+.listo h1:focus{outline:none}
+.listo p{color:var(--text-mid);max-width:60ch;margin:.7rem 0}
+.listo .btn{margin-top:1rem}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in"><a class="logo" href="https://koneksiapp.com/">Koneksi</a><a class="back" href="https://koneksiapp.com/tienda">← Volver a la tienda</a></div></header>
+<main>
+<div id="form">
+<h1>Vende tus productos en la Tienda Koneksi</h1>
+<p class="lead">Llena tus datos, lee el acuerdo y fírmalo aquí mismo. Te respondemos en máximo 3 días hábiles.</p>
+<div class="claves">
+  <div><b>Tú publicas y despachas</b>Fijas el precio, el envío y las unidades desde tu propia cuenta.</div>
+  <div><b>Koneksi recibe el pago</b>Te transferimos cuando el comprador recibe y pasa su plazo de retracto de 5 días hábiles.</div>
+  <div><b>Pagas solo si vendes</b><span id="resumen">Cargando la comisión vigente…</span></div>
+</div>
+<p class="aparte">¿Ya eres profesional de Koneksi? No llenes este formulario: pide que activen la tienda en tu perfil. ¿Quieres ofrecer servicios? Entra a <a href="https://koneksiapp.com/unirse">koneksiapp.com/unirse</a>.</p>
+<ol class="pasos"><li aria-current="step">1. Tus datos</li><li>2. Acuerdo</li><li>3. Firma</li></ol>
+
+<form id="p1" novalidate onsubmit="event.preventDefault();ir(2)">
+  <section class="caja"><h2>Quién vende</h2><p>Estos datos van en el acuerdo y no se publican, salvo el nombre de la tienda y la ciudad.</p>
+  <div class="g"><div class="f"><label for="tipoDocumento">Tipo de documento</label><select id="tipoDocumento"><option value="">Elige</option><option>Cédula de ciudadanía</option><option>Cédula de extranjería</option><option>Permiso por protección temporal</option><option>NIT</option></select><em id="e_tipoDocumento" role="alert"></em></div><div class="f"><label for="documento">Número de documento</label><input id="documento" type="text" maxlength="20" placeholder="" inputmode="numeric"><em id="e_documento" role="alert"></em></div><div class="f full"><label for="nombreLegal">Nombre completo</label><input id="nombreLegal" type="text" maxlength="80" placeholder="Como está en tu documento" autocomplete="name"><em id="e_nombreLegal" role="alert"></em></div><div class="g full f" id="empresa" hidden><div class="f"><label for="representante">Representante legal</label><input id="representante" type="text" maxlength="80" placeholder="Quien firma por la empresa" ><em id="e_representante" role="alert"></em></div><div class="f"><label for="repDocumento">Cédula del representante</label><input id="repDocumento" type="text" maxlength="15" placeholder="" inputmode="numeric"><em id="e_repDocumento" role="alert"></em></div></div><div class="f"><label for="correo">Correo</label><input id="correo" type="email" maxlength="90" placeholder="" autocomplete="email"><small>Con este correo entrarás a tu cuenta.</small><em id="e_correo" role="alert"></em></div><div class="f"><label for="telefono">Teléfono o WhatsApp</label><input id="telefono" type="tel" maxlength="20" placeholder="" autocomplete="tel"><em id="e_telefono" role="alert"></em></div><div class="f"><label for="direccion">Dirección de notificaciones</label><input id="direccion" type="text" maxlength="120" placeholder="" autocomplete="street-address"><small>La ley nos pide tenerla registrada. No se publica.</small><em id="e_direccion" role="alert"></em></div><div class="f"><label for="ciudad">Ciudad desde donde envías</label><input id="ciudad" type="text" maxlength="60" placeholder="" ><em id="e_ciudad" role="alert"></em></div><div class="f full"><label for="iva">¿Eres responsable de IVA?</label><select id="iva"><option value="">Elige</option><option>No</option><option>Sí</option></select><em id="e_iva" role="alert"></em></div></div></section>
+  <section class="caja"><h2>Tu tienda</h2><p>Con esto revisamos tu solicitud. Los productos los publicas después, desde tu cuenta.</p>
+  <div class="g"><div class="f full"><label for="nombreTienda">Nombre que verán los compradores</label><input id="nombreTienda" type="text" maxlength="60" placeholder="Tu nombre o el de tu negocio" ><em id="e_nombreTienda" role="alert"></em></div>
+  <div class="f full"><span class="leg" id="lcat">¿Qué tipo de productos son?</span><div class="cats" id="cats" role="group" aria-labelledby="lcat"></div><em id="e_cats" role="alert"></em></div>
+  <div class="f full"><label for="productos">Cuéntanos qué vendes</label><textarea id="productos" maxlength="1000" placeholder="Por ejemplo: jabones artesanales de avena, de $12.000 a $25.000. Los hago yo."></textarea><small>Si son alimentos, suplementos o cosméticos, escribe el registro o la notificación sanitaria del INVIMA.</small><em id="e_productos" role="alert"></em></div>
+  <div class="f full"><label for="redes">Página web o redes donde los muestras <i>(opcional)</i></label><input id="redes" type="text" maxlength="200" placeholder="" ><em id="e_redes" role="alert"></em></div></div></section>
+  <section class="caja"><h2>Cuenta para recibir tus ventas</h2><p>Solo la usamos para transferirte.</p>
+  <div class="g"><div class="f"><label for="banco">Banco o billetera</label><select id="banco"><option value="">Elige</option><option>Bancolombia</option><option>Nequi</option><option>Daviplata</option><option>Davivienda</option><option>Banco de Bogotá</option><option>BBVA Colombia</option><option>Banco de Occidente</option><option>Scotiabank Colpatria</option><option>Banco Popular</option><option>Itaú</option><option>Banco Caja Social</option><option>Banco Agrario</option><option>AV Villas</option><option>Banco Pichincha</option><option>Bancamía</option><option>Banco Falabella</option><option>Nu</option><option>Lulo Bank</option><option>Otro</option></select><em id="e_banco" role="alert"></em></div><div class="f"><label for="tipoCuenta">Tipo de cuenta</label><select id="tipoCuenta"><option value="">Elige</option><option>Ahorros</option><option>Corriente</option><option>Billetera digital</option></select><em id="e_tipoCuenta" role="alert"></em></div><div class="f"><label for="numCuenta">Número de cuenta</label><input id="numCuenta" type="text" maxlength="30" placeholder="" inputmode="numeric" autocomplete="off"><em id="e_numCuenta" role="alert"></em></div><div class="f"><label for="titular">Titular, si es otra persona <i>(opcional)</i></label><input id="titular" type="text" maxlength="80" placeholder="" ><em id="e_titular" role="alert"></em></div></div></section>
+  <div class="trampa" aria-hidden="true"><label>No llenes esto<input id="web" tabindex="-1" autocomplete="off"></label></div>
+  <div class="fin"><span></span><button class="btn">Continuar al acuerdo</button></div>
+</form>
+
+<div id="p2" hidden>
+  <section class="caja"><h2 id="t2" tabindex="-1">Lee el acuerdo</h2><p>Es el contrato entre tú y Koneksi. Cuando firmes, te llega una copia en PDF a tu correo.</p>
+  <div class="lee" id="lee" tabindex="0" aria-label="Texto del acuerdo">
+<!-- Este texto es el que se firma. El script del portal lo lee de aquí para hacer el PDF.
+     Si lo cambias: sube data-version y la fecha, y no toques los <span data-v="…"> (se llenan con los porcentajes de la hoja LISTAS). -->
+<article id="acuerdo" data-version="AV-1.0">
+<h2>ACUERDO DE VENDEDOR DE LA TIENDA VIRTUAL</h2>
+<p><i>Koneksi, koneksiapp.com. Versión AV-1.0, 27 de diciembre de 2026.</i></p>
+<p><b>KONEKSI:</b> Alexander Franco Ávila, persona natural con domicilio en Cali, Colombia, que administra la plataforma koneksiapp.com. Correo koneksispa@gmail.com, teléfono 318 809 7131. Su identificación completa y su dirección de notificaciones van en la copia firmada que recibe EL VENDEDOR.</p>
+<p><b>EL VENDEDOR:</b> la persona o empresa que llena y firma el formulario de koneksiapp.com/vender, con los datos que registra ahí.</p>
+<h3>CLÁUSULA PRIMERA. Objeto y naturaleza</h3>
+<p><b>1.1.</b> KONEKSI le permite a EL VENDEDOR publicar y vender sus productos en la tienda virtual koneksiapp.com/tienda, con una cuenta en el portal de la que solo usa «Mi tienda».</p>
+<p><b>1.2.</b> Es un acuerdo <b>comercial entre independientes</b>. No crea vínculo laboral, sociedad, agencia comercial ni exclusividad. EL VENDEDOR decide qué vende, a qué precio y también puede vender por otros medios.</p>
+<p><b>1.3.</b> Este acuerdo no autoriza a EL VENDEDOR a ofrecer servicios como profesional de Koneksi. Para eso existe otro proceso en koneksiapp.com/unirse.</p>
+<h3>CLÁUSULA SEGUNDA. Registro y cuenta</h3>
+<p><b>2.1.</b> EL VENDEDOR es mayor de edad y sus datos son verdaderos. Si firma por una empresa, declara que es su representante legal. KONEKSI puede pedirle documentos para comprobarlo, como el RUT o el certificado de la Cámara de Comercio.</p>
+<p><b>2.2.</b> La cuenta es personal. EL VENDEDOR cuida su clave, responde por lo que se haga con ella y avisa si sus datos cambian.</p>
+<h3>CLÁUSULA TERCERA. Productos y publicación</h3>
+<p><b>3.1.</b> EL VENDEDOR publica sus productos con fotos, descripción, precio, unidades disponibles, costo de envío y días de despacho. Esa información debe ser cierta, completa y estar al día. Los precios incluyen los impuestos que correspondan.</p>
+<p><b>3.2.</b> EL VENDEDOR declara que puede vender legalmente lo que publica, que es auténtico y que tiene los permisos que exija la ley. Los alimentos, suplementos, cosméticos y productos de aseo que lo requieran deben tener registro o notificación sanitaria vigente del INVIMA, y EL VENDEDOR entregará el soporte cuando KONEKSI lo pida.</p>
+<p><b>3.3.</b> No se pueden vender: productos falsificados, robados o de contrabando; medicamentos; armas; tabaco, vapeadores y alcohol; sustancias controladas; animales vivos; contenido sexual; ni productos que prometan curar enfermedades o cuya venta esté prohibida o restringida por la ley.</p>
+<p><b>3.4.</b> EL VENDEDOR conserva los derechos sobre sus fotos, videos, textos y marca, garantiza que puede usarlos y autoriza a KONEKSI a mostrarlos en la plataforma y en sus redes para promocionar la tienda mientras el producto esté publicado.</p>
+<h3>CLÁUSULA CUARTA. Comisión de la tienda</h3>
+<p><b>4.1.</b> KONEKSI cobra una comisión sobre el valor de los productos vendidos, sin incluir el envío. Hoy es del <b><span data-v="comision">—</span></b>, más el IVA del <b><span data-v="iva">—</span></b>, que se calcula sobre la comisión y no sobre el producto. KONEKSI expide la factura de su comisión.</p>
+<p><b>4.2.</b> <b>Ejemplo:</b> si se vende un producto de $100.000, la comisión es <span data-v="ejCom">—</span>, el IVA de la comisión es <span data-v="ejIva">—</span> y EL VENDEDOR recibe <span data-v="ejNeto">—</span>, más el envío completo.</p>
+<p><b>4.3.</b> KONEKSI puede ofrecer planes de membresía opcionales para vender sin comisión hasta un tope de valor y de número de ventas. El precio, los topes y el vencimiento se ven en «Mi tienda» antes de pagar. Sin membresía vigente, o al llegar al tope, aplica la comisión normal.</p>
+<p><b>4.4.</b> Si EL VENDEDOR lo activa en un producto, quien lo recomiende con su enlace gana el porcentaje que EL VENDEDOR haya fijado. Se descuenta de lo que recibe EL VENDEDOR, solo en las ventas que lleguen por ese enlace.</p>
+<h3>CLÁUSULA QUINTA. Recaudo y pago</h3>
+<p><b>5.1.</b> EL VENDEDOR da a KONEKSI un <b>mandato para recaudar</b> a su nombre y por su cuenta lo que pagan los compradores por la pasarela Wompi de koneksiapp.com. Ese dinero es de EL VENDEDOR; KONEKSI lo registra como recibido para terceros.</p>
+<p><b>5.2.</b> De cada venta KONEKSI solo descuenta su comisión, el IVA de la comisión y, si aplica, la comisión de quien recomendó. El envío se transfiere completo.</p>
+<p><b>5.3.</b> El dinero se puede transferir cuando el pedido esté entregado y hayan pasado los <b>5 días hábiles</b> que la ley le da al comprador para retractarse. KONEKSI lo transfiere dentro de los <b>5 días hábiles</b> siguientes, a la cuenta registrada. Los productos digitales siguen el mismo plazo, contado desde la entrega del archivo.</p>
+<p><b>5.4.</b> EL VENDEDOR mantiene al día sus datos bancarios. KONEKSI no responde por transferencias a una cuenta mal informada por EL VENDEDOR.</p>
+<p><b>5.5.</b> EL VENDEDOR cumple sus propias obligaciones tributarias, incluida la factura o documento de venta al comprador cuando esté obligado a expedirlo.</p>
+<h3>CLÁUSULA SEXTA. Despacho y entrega</h3>
+<p><b>6.1.</b> EL VENDEDOR empaca y despacha cada pedido dentro de los días hábiles que anunció, y registra en «Mi tienda» la transportadora y la guía. La entrega no puede pasar de 30 días calendario desde la compra, salvo que el comprador acepte otra fecha.</p>
+<p><b>6.2.</b> Los riesgos del producto son de EL VENDEDOR hasta que el comprador lo recibe.</p>
+<p><b>6.3.</b> Si EL VENDEDOR no puede enviar un pedido, lo cancela de inmediato en «Mi tienda» y KONEKSI le devuelve al comprador el 100 %, incluido el envío.</p>
+<p><b>6.4.</b> Los productos digitales se entregan automáticamente al aprobarse el pago. EL VENDEDOR garantiza que los archivos abren, están completos, no tienen virus y no violan derechos de autor.</p>
+<h3>CLÁUSULA SÉPTIMA. Retracto, garantía y devoluciones</h3>
+<p><b>7.1.</b> EL VENDEDOR acepta y cumple los <a href="https://koneksiapp.com/terminos-tienda" target="_blank" rel="noopener">Términos de la Tienda</a> publicados en koneksiapp.com, que son los que acepta el comprador.</p>
+<p><b>7.2.</b> <b>Retracto:</b> el comprador puede arrepentirse dentro de los 5 días hábiles siguientes a la entrega, con las excepciones del artículo 47 de la Ley 1480 de 2011. EL VENDEDOR recibe el producto y al comprador se le devuelve todo lo que pagó, en máximo 15 días calendario.</p>
+<p><b>7.3.</b> <b>Garantía:</b> EL VENDEDOR responde por la calidad, la idoneidad y la seguridad de lo que vende y por la garantía legal. Si el producto llega dañado, incompleto o distinto, asume la reparación, el cambio o la devolución del dinero, y el transporte.</p>
+<p><b>7.4.</b> Cuando se devuelve el dinero de una venta, KONEKSI no cobra comisión por ella. Si ya le había transferido ese dinero a EL VENDEDOR, este lo reintegra dentro de los 5 días hábiles siguientes, o KONEKSI lo descuenta de sus próximos pagos.</p>
+<p><b>7.5.</b> EL VENDEDOR responde en máximo 3 días hábiles las quejas que KONEKSI le traslade. Si no responde, KONEKSI puede resolverlas con la información que tenga, según los <a href="https://koneksiapp.com/terminos-tienda" target="_blank" rel="noopener">Términos de la Tienda</a>.</p>
+<h3>CLÁUSULA OCTAVA. Datos de los compradores</h3>
+<p><b>8.1.</b> EL VENDEDOR recibe el nombre, el teléfono, el correo y la dirección del comprador solo para despachar y atender ese pedido. No puede usarlos para publicidad, venderlos ni compartirlos, salvo con la transportadora, y debe guardarlos con seguridad (Ley 1581 de 2012).</p>
+<p><b>8.2.</b> EL VENDEDOR le avisa a KONEKSI de inmediato si esos datos se pierden o alguien los usa sin permiso.</p>
+<p><b>8.3.</b> EL VENDEDOR no desvía a los compradores de koneksiapp.com para cobrarles por fuera de la plataforma.</p>
+<h3>CLÁUSULA NOVENA. Opiniones</h3>
+<p><b>9.1.</b> Quien compró y recibió un producto puede calificarlo. EL VENDEDOR puede responder, pero no borrar la opinión, ni publicar o pagar opiniones falsas.</p>
+<h3>CLÁUSULA DÉCIMA. Identificación ante los compradores</h3>
+<p><b>10.1.</b> La ley obliga a KONEKSI a llevar un registro de quienes venden, con su nombre, documento, dirección de notificaciones y teléfono (artículo 53 de la Ley 1480 de 2011). EL VENDEDOR acepta que KONEKSI entregue esos datos a un comprador que quiera presentar una queja o reclamo, y a las autoridades que los pidan.</p>
+<h3>CLÁUSULA DÉCIMA PRIMERA. Responsabilidad</h3>
+<p><b>11.1.</b> KONEKSI administra la plataforma, el recaudo y las devoluciones. EL VENDEDOR es quien vende. Si un comprador o una autoridad le reclama a KONEKSI por un producto, un permiso, un derecho de autor o un incumplimiento de EL VENDEDOR, este asume el costo de ese reclamo. Nada de esto limita los derechos que la ley le da al comprador.</p>
+<h3>CLÁUSULA DÉCIMA SEGUNDA. Suspensión de la tienda</h3>
+<p><b>12.1.</b> KONEKSI puede retirar un producto o cerrar la tienda de inmediato si hay información falsa, productos prohibidos, riesgo para los compradores, quejas graves o pedidos sin despachar. Le informa a EL VENDEDOR el motivo.</p>
+<p><b>12.2.</b> EL VENDEDOR puede dejar de vender cuando quiera, sin penalidad, escribiendo a koneksispa@gmail.com. En cualquier caso termina de enviar lo que ya vendió, atiende las garantías y recibe el dinero de esas ventas en los plazos de este documento.</p>
+<h3>CLÁUSULA DÉCIMA TERCERA. Datos personales de EL VENDEDOR</h3>
+<p><b>13.1.</b> KONEKSI trata los datos de EL VENDEDOR para revisar su solicitud, administrar su cuenta, pagarle, facturar, atender reclamos y cumplir la ley, según la <a href="https://koneksiapp.com/politica-privacidad" target="_blank" rel="noopener">Política de Tratamiento de Datos</a> y la autorización que otorga por separado al firmar.</p>
+<p><b>13.2.</b> EL VENDEDOR puede conocer, actualizar, corregir y pedir que se borren sus datos escribiendo a koneksispa@gmail.com. Si la solicitud no se aprueba, se eliminan en máximo 6 meses.</p>
+<h3>CLÁUSULA DÉCIMA CUARTA. Vigencia, cambios y ley aplicable</h3>
+<p><b>14.1.</b> EL VENDEDOR queda sujeto a este acuerdo <b>desde que KONEKSI aprueba su solicitud</b> y le informa por correo. KONEKSI puede no aprobarla; en ese caso el acuerdo no obliga a ninguna de las partes. Una vez aprobada, rige por término indefinido.</p>
+<p><b>14.2.</b> KONEKSI puede cambiar la comisión u otras condiciones avisando por correo con al menos <b>30 días calendario</b> de anticipación. Si EL VENDEDOR no está de acuerdo, puede retirarse sin penalidad antes de que el cambio empiece. Las ventas ya hechas conservan las condiciones con que se hicieron.</p>
+<p><b>14.3.</b> También hacen parte de este acuerdo los <a href="https://koneksiapp.com/terminos-tienda" target="_blank" rel="noopener">Términos de la Tienda</a> y los <a href="https://koneksiapp.com/terminos" target="_blank" rel="noopener">Términos y Condiciones de Koneksi</a>. Si algo se contradice entre las partes, vale lo que dice este acuerdo.</p>
+<p><b>14.4.</b> Se rige por las leyes de Colombia. Las diferencias se intentan resolver directamente y, si no es posible, ante los jueces de Cali. La firma electrónica es válida según la Ley 527 de 1999 y el Decreto 2364 de 2012.</p>
+</article>
+  </div></section>
+  <div class="fin"><button class="btn sec" onclick="ir(1)">Volver a mis datos</button><button class="btn" onclick="ir(3)">Lo leí, continuar</button></div>
+</div>
+
+<div id="p3" hidden>
+  <section class="caja"><h2 id="t3" tabindex="-1">Acepta y firma</h2><p id="quien"></p>
+<label class="ch"><input type="checkbox" id="cAcu"><span>Leí y acepto el <b>Acuerdo de vendedor</b>, versión <span id="ver"></span>. Entiendo que rige desde que Koneksi apruebe mi solicitud.</span></label><label class="ch"><input type="checkbox" id="cCon"><span>Leí y acepto los <a href="https://koneksiapp.com/terminos-tienda" target="_blank" rel="noopener">Términos de la Tienda</a> y los <a href="https://koneksiapp.com/terminos" target="_blank" rel="noopener">Términos y Condiciones</a> de Koneksi.</span></label><label class="ch"><input type="checkbox" id="cDat"><span>Autorizo a Alexander Franco Ávila (Koneksi) a tratar mis datos de identificación, contacto, cuenta bancaria y firma para revisar mi solicitud, administrar mi cuenta, pagarme y cumplir la ley, según la <a href="https://koneksiapp.com/politica-privacidad" target="_blank" rel="noopener">Política de Tratamiento de Datos</a>. También acepto que entregue mis datos de contacto a un comprador que quiera presentar un reclamo.</span></label><label class="ch"><input type="checkbox" id="cCap"><span>Soy mayor de edad, mis datos son verdaderos y puedo firmar este acuerdo en mi nombre o en el de la empresa que represento.</span></label>
+  <p class="leg" style="margin:1.2rem 0 .4rem">Tu firma</p>
+  <div class="firma"><canvas id="cv" aria-label="Espacio para dibujar tu firma"></canvas><span id="ph">Dibuja tu firma con el dedo o el mouse</span></div>
+  <button class="txt" type="button" onclick="limpiar()">Borrar y firmar de nuevo</button></section>
+  <div class="fin"><button class="btn sec" onclick="ir(2)">Volver al acuerdo</button><button class="btn" id="env" onclick="enviar()">Firmar y enviar</button></div>
+</div>
+<div class="msg" id="msg" role="alert" hidden></div>
+</div>
+
+<div id="listo" class="listo" hidden><h1 tabindex="-1" id="t4">Recibimos tu solicitud</h1><p id="fcorreo"></p><p>La revisamos en máximo 3 días hábiles. Si la aprobamos, te llega otro correo con tu acceso para publicar tus productos.</p><a class="btn" href="https://koneksiapp.com/tienda">Ver la tienda</a></div>
+</main>
+<footer data-kx-legal></footer>
+<script src="kx-legal.js"></script>
+<script>
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbzTn4ZG-xqdhCMLcT7VtSPxNHqaRLYBoPDYKcgIPMSPlDuYFoqCl3V903I4o_8J2l12/exec';   // la misma de koneksi-portal.html
+const $ = id => document.getElementById(id);
+async function api(action, ...args) {
+  const r = await fetch(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, args }) });
+  return r.json();
+}
+const CAMPOS = ['tipoDocumento','documento','nombreLegal','representante','repDocumento','correo','telefono','direccion','ciudad','iva','nombreTienda','productos','redes','banco','tipoCuenta','numCuenta','titular'];
+const GUARDA = 'kx_vender';       // solo mientras la pestaña esté abierta
+const v = id => $(id).value.trim(), dig = s => s.replace(/\D/g, '');
+let INFO = null, REF = '', hayFirma = false;
+
+const elegidas = () => [...document.querySelectorAll('#cats input:checked')].map(x => x.value);
+function guardar() { const d = { cats: elegidas(), ref: REF }; CAMPOS.forEach(k => d[k] = $(k).value); try { sessionStorage.setItem(GUARDA, JSON.stringify(d)); } catch (e) {} }
+function esEmpresa() {
+  const nit = v('tipoDocumento') === 'NIT';
+  $('empresa').hidden = !nit;
+  document.querySelector('label[for=nombreLegal]').textContent = nit ? 'Razón social' : 'Nombre completo';
+  $('nombreLegal').placeholder = nit ? 'Como está en el RUT' : 'Como está en tu documento';
+}
+async function cargar() {
+  const btn = document.querySelector('#p1 .btn');
+  try {
+    INFO = await api('vendedorInfo');
+    if (!INFO.ok) throw new Error(INFO.error);
+  } catch (e) {
+    INFO = null;
+    $('resumen').innerHTML = 'No pudimos cargar la comisión vigente. <button type="button" class="txt" onclick="cargar()">Reintentar</button>';
+    return;
+  }
+  $('resumen').textContent = 'La comisión es del ' + INFO.valores.comision + ' más IVA sobre el producto, sin contar el envío. No hay cuota de ingreso.';
+  document.querySelectorAll('[data-v]').forEach(e => { e.textContent = INFO.valores[e.dataset.v] || e.textContent; });
+  let d = {}; try { d = JSON.parse(sessionStorage.getItem(GUARDA)) || {}; } catch (e) {}
+  if (!$('cats').children.length) INFO.categorias.forEach(c => { const l = document.createElement('label'), i = document.createElement('input'); i.type = 'checkbox'; i.value = c; i.checked = (d.cats || []).includes(c); l.append(i, c); $('cats').append(l); });
+}
+(function() {
+  let d = {}; try { d = JSON.parse(sessionStorage.getItem(GUARDA)) || {}; } catch (e) {}
+  CAMPOS.forEach(k => { if (d[k]) $(k).value = d[k]; });
+  REF = d.ref || Array.from(crypto.getRandomValues(new Uint8Array(10))).map(b => b.toString(16).padStart(2, '0')).join('');
+  $('ver').textContent = $('acuerdo').dataset.version;
+  esEmpresa(); cargar();
+  $('p1').addEventListener('input', () => { if (INFO) guardar(); });
+  $('tipoDocumento').addEventListener('change', esEmpresa);
+})();
+
+function validar() {
+  const nit = v('tipoDocumento') === 'NIT', R = [
+    ['tipoDocumento', v('tipoDocumento'), 'Elige el tipo de documento'], ['documento', dig(v('documento')).length >= 5, 'Revisa el número'], ['nombreLegal', v('nombreLegal').length >= 5, nit ? 'Escribe la razón social' : 'Escribe tu nombre completo'],
+    ['representante', !nit || v('representante').length >= 5, 'Escribe el nombre del representante legal'], ['repDocumento', !nit || dig(v('repDocumento')).length >= 5, 'Revisa la cédula'],
+    ['correo', /^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$/.test(v('correo')), 'Revisa el correo'], ['telefono', dig(v('telefono')).length >= 7, 'Revisa el teléfono'], ['direccion', v('direccion').length >= 6, 'Escribe la dirección'], ['ciudad', v('ciudad'), 'Escribe la ciudad'], ['iva', v('iva'), 'Elige una opción'],
+    ['nombreTienda', v('nombreTienda').length >= 3, 'Escribe el nombre de tu tienda'], ['cats', elegidas().length, 'Elige al menos uno'], ['productos', v('productos').length >= 15, 'Cuéntanos un poco más de lo que vendes'],
+    ['banco', v('banco'), 'Elige el banco'], ['tipoCuenta', v('tipoCuenta'), 'Elige el tipo de cuenta'], ['numCuenta', dig(v('numCuenta')).length >= 6, 'Revisa el número de cuenta']];
+  let primero = null;
+  R.forEach(([id, ok, t]) => { $('e_' + id).textContent = ok ? '' : t; $('e_' + id).parentElement.classList.toggle('mal', !ok); if (!ok && !primero) primero = id; });
+  if (primero) (primero === 'cats' ? document.querySelector('#cats input') || $('productos') : $(primero)).focus();
+  return !primero;
+}
+function decir(t) { $('msg').textContent = t || ''; $('msg').hidden = !t; if (t) $('msg').scrollIntoView({ block: 'nearest' }); }
+function ir(n) {
+  decir('');
+  if (n > 1 && !INFO) { decir('Todavía no cargan las condiciones vigentes. Espera un momento o pulsa «Reintentar» arriba.'); return; }
+  if (n > 1 && !validar()) return;
+  [1, 2, 3].forEach(k => { $('p' + k).hidden = k !== n; const li = document.querySelectorAll('.pasos li')[k - 1]; if (k === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
+  if (n === 3) {
+    const nit = v('tipoDocumento') === 'NIT';
+    $('quien').textContent = nit ? v('representante') + ', C.C. ' + v('repDocumento') + ', firma por ' + v('nombreLegal') + ', NIT ' + v('documento') + '.' : 'Firma ' + v('nombreLegal') + ', ' + v('tipoDocumento').toLowerCase() + ' ' + v('documento') + '.';
+    lienzo();
+  }
+  document.querySelector('.pasos').scrollIntoView();
+  if (n > 1) $('t' + n).focus({ preventScroll: true });
+}
+
+/* ── Firma ── */
+let cx = null, pinta = false;
+function lienzo() {
+  const c = $('cv'), r = c.getBoundingClientRect(), k = Math.min(2, window.devicePixelRatio || 1);
+  if (cx && c.width === Math.round(r.width * k)) return;
+  c.width = Math.round(r.width * k); c.height = Math.round(r.height * k);
+  cx = c.getContext('2d'); cx.scale(k, k); cx.lineWidth = 2.4; cx.lineCap = cx.lineJoin = 'round'; cx.strokeStyle = '#1a0f08';
+  hayFirma = false; $('ph').hidden = false;
+}
+const pos = e => { const r = $('cv').getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+$('cv').addEventListener('pointerdown', e => { pinta = true; $('cv').setPointerCapture(e.pointerId); cx.beginPath(); cx.moveTo(...pos(e)); });
+$('cv').addEventListener('pointermove', e => { if (!pinta) return; cx.lineTo(...pos(e)); cx.stroke(); if (!hayFirma) decir(''); hayFirma = true; $('ph').hidden = true; });
+['pointerup', 'pointercancel'].forEach(t => $('cv').addEventListener(t, () => { pinta = false; }));
+function limpiar() { const c = $('cv'); cx.clearRect(0, 0, c.width, c.height); hayFirma = false; $('ph').hidden = false; }
+window.addEventListener('resize', () => { if (!$('p3').hidden) lienzo(); });
+function firmaPng() { const o = document.createElement('canvas'), c = $('cv'); o.width = 600; o.height = Math.round(600 * c.height / c.width); const x = o.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, o.width, o.height); x.drawImage(c, 0, 0, o.width, o.height); return o.toDataURL('image/png'); }
+
+/* Huella del texto que está en pantalla: el servidor la compara con la del acuerdo publicado */
+async function huella() {
+  const t = $('acuerdo').textContent.replace(/\s+/g, ''), h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
+  return Array.from(new Uint8Array(h)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function enviar() {
+  decir('');
+  if (!['cAcu', 'cCon', 'cDat', 'cCap'].every(k => $(k).checked)) { decir('Marca las cuatro casillas para continuar.'); return; }
+  if (!hayFirma) { decir('Dibuja tu firma en el recuadro.'); return; }
+  const b = $('env'), L = window.KX_LEGAL || {}, d = { ref: REF, web: v('web'), categorias: elegidas() };
+  CAMPOS.forEach(k => d[k] = v(k));
+  b.disabled = true; b.textContent = 'Enviando…';
+  try {
+    d.huella = await huella(); d.firma = firmaPng();
+    d.consentimiento = { acuerdo: true, condiciones: true, datos: true, capacidad: true, terminos: L.versionTerminos || '', terminosTienda: 'TT-1.2', politica: L.versionPolitica || '', navegador: navigator.userAgent.slice(0, 160) };
+    const r = await api('vendedorSolicitar', d);
+    if (!r.ok) throw new Error(r.error);
+    try { sessionStorage.removeItem(GUARDA); } catch (e) {}
+    $('form').hidden = true; $('listo').hidden = false;
+    $('fcorreo').textContent = r.correo === false ? 'Quedó guardada, pero no pudimos enviarte la copia a ' + d.correo + '. Escríbenos a koneksispa@gmail.com y te la mandamos.' : 'Te enviamos la copia del acuerdo firmado a ' + d.correo + '. Mira también en correo no deseado.';
+    window.scrollTo(0, 0); $('t4').focus({ preventScroll: true });
+  } catch (e) {
+    decir(/fetch|JSON|token/i.test(e.message) ? 'No pudimos enviar tu solicitud. Revisa tu conexión y pulsa «Firmar y enviar» otra vez: no se duplica.' : e.message);
+    b.disabled = false; b.textContent = 'Firmar y enviar';
+  }
+}
+</script>
+</body>
+</html>
