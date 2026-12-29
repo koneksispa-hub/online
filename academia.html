@@ -301,6 +301,10 @@ function precio(v, pct, etiqueta) {
   const f = conDesc(v, pct);
   return '<s>' + cop(v) + '</s> <b class="mio">' + (f > 0 ? cop(f) : 'Gratis') + '</b>' + e;
 }
+function dolares(usd, pct) {
+  const v = Math.round((usd || 0) * (100 - (USU && pct > 0 ? pct : 0))) / 100;
+  return v > 0 ? '<br><small>o US$ ' + (v % 1 ? v.toFixed(2).replace('.', ',') : v) + ' con PayPal, en línea</small>' : '';
+}
 function beneficio(pct) {
   if (!(pct > 0)) return '';
   return '<span class="ben-b">🎁 ' + (pct >= 100 ? 'Gratis' : pct + ' % menos') + (USU ? ' con tu cuenta' : ' para usuarios registrados') + '</span>';
@@ -332,7 +336,7 @@ function tarjetaEvento(e, i) {
     + '<div><span class="tag">' + esc(e.tipo || 'Evento') + '</span><h3>' + esc(e.nombre) + '</h3>'
     + '<div class="inf">' + esc(e.fecha) + ', ' + esc(e.hora) + '<br>' + (virtual ? '💻 Virtual' : (ambas ? '📍 Presencial y 💻 virtual' : '📍 Presencial') + (e.direccion ? ', ' + esc(e.direccion) : '')) + '<br>' + cupos + '</div>'
     + quien(e.codigo, e.colaborador) + descripcion(e.descripcion, 'e' + i) + '</div>'
-    + '<div class="pr"><div class="pre">' + precio(e.precio, e.descUsuarios, ambas ? 'presencial' : '') + (ambas ? '<br>' + precio(e.precioVirtual, e.descUsuarios, 'en línea') : '') + '</div>' + beneficio(e.descUsuarios)
+    + '<div class="pr"><div class="pre">' + precio(e.precio, e.descUsuarios, ambas ? 'presencial' : '') + (ambas ? '<br>' + precio(e.precioVirtual, e.descUsuarios, 'en línea') : '') + dolares(e.usdVirtual, e.descUsuarios) + '</div>' + beneficio(e.descUsuarios)
     + '<div>' + (hay ? '<a class="btn btn-sm" href="' + esc(link) + '">Inscribirme</a>' : '<button class="btn btn-sm" disabled>Sin cupos</button>') + '</div></div></article>';
 }
 function duracion(c) {
@@ -344,7 +348,7 @@ function tarjetaServicio(s, k, curso) {
   const link = '/?book=' + encodeURIComponent(s.codigo) + '&svc=' + encodeURIComponent(s.servicio);
   return '<article class="cu"><span class="tag">' + (curso ? 'Siempre abierto' : 'Servicio') + '</span><h3>' + esc(s.servicio) + '</h3>'
     + (duracion(s.config) ? '<div class="inf">' + duracion(s.config) + '</div>' : '') + quien(s.codigo, '') + descripcion(s.descripcion, k)
-    + '<div class="pie"><div class="pre">' + pr.map(x => precio(x[0], s.descUsuarios, x[1])).join('<br>') + '</div>' + beneficio(s.descUsuarios)
+    + '<div class="pie"><div class="pre">' + pr.map(x => precio(x[0], s.descUsuarios, x[1])).join('<br>') + dolares(s.usd, s.descUsuarios) + '</div>' + beneficio(s.descUsuarios)
     + '<a class="btn btn-sm" href="' + esc(link) + '">' + (curso ? 'Elegir fecha y horario' : 'Reservar') + '</a></div></article>';
 }
 

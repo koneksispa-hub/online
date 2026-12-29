@@ -231,6 +231,19 @@ button{cursor:pointer;border:none;background:none;font-family:inherit}
 .team-cta{margin-top:auto;padding-top:.6rem;font-size:.8rem;color:var(--caramel);font-weight:500;letter-spacing:.02em}
 .team-loading,.team-error{grid-column:1/-1;text-align:center;padding:3rem;color:var(--text-muted)}
 
+/* PAYPAL (v18.4) */
+.pp-usd{font-size:.86em;opacity:.85;white-space:nowrap}
+.pp-ov{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);display:flex;align-items:flex-start;justify-content:center;padding:1.2rem;overflow:auto}
+.pp-box{background:var(--surface);color:var(--text);border-radius:16px;padding:1.6rem;width:100%;max-width:460px;margin:auto;position:relative;line-height:1.55;font-size:.92rem}
+.pp-box h2{font-family:var(--fd);font-size:1.6rem;line-height:1.2;margin:0 2rem .8rem 0}
+.pp-box p{margin:0 0 .8rem}
+.pp-box .pp-x{position:absolute;top:.7rem;right:.7rem;width:44px;height:44px;border:0;background:none;color:inherit;font-size:1.1rem;cursor:pointer}
+.pp-box ol{margin:0 0 1rem 1.2rem;padding:0;list-style:decimal}
+.pp-box li{margin-bottom:1rem}
+.pp-box .bw-submit{display:block;text-align:center;text-decoration:none;margin-top:.5rem}
+.pp-box label{display:block;margin:.4rem 0}
+.pp-box .inp{width:100%;min-height:46px;padding:.7rem .9rem;border:1px solid var(--border-s);border-radius:8px;background:var(--bg-alt);color:var(--text);font:inherit;font-size:16px}
+
 /* PAYMENT STEP */
 .bw-pay-box{background:var(--bg-alt);border-radius:12px;padding:1.5rem;display:flex;flex-direction:column;gap:1rem;margin-top:.5rem}
 .bw-pay-amount{display:flex;justify-content:space-between;align-items:center;padding:.85rem 0;border-bottom:1px solid var(--border)}
@@ -1993,7 +2006,7 @@ async function _loadProfExtras(profName,codigo){
         d.services.forEach(s=>{
           const sede=s.precioSede?'Sede: '+_kxuPrecio(s.precioSede,s.descUsuarios):'';
           const dom=s.precioDom?'Dom: '+_kxuPrecio(s.precioDom,s.descUsuarios):'';
-          const vir=s.precioVirtual?'💻 Virtual: '+_kxuPrecio(s.precioVirtual,s.descUsuarios):'';
+          const vir=s.precioVirtual?'💻 Virtual: '+_kxuPrecio(s.precioVirtual,s.descUsuarios)+_ppUsd(s.usd,s.descUsuarios):'';
           html+=`<div class="tmod-extra-svc">
             <span class="tmod-extra-svc-name">${_esc(s.servicio)}${s.descUsuarios>0?' '+_kxuBadge(s.descUsuarios):''}</span>
             <span class="tmod-extra-svc-prices">${sede?'<span>'+sede+'</span>':''}${dom?'<span>'+dom+'</span>':''}${vir?'<span>'+vir+'</span>':''}</span>
@@ -2051,7 +2064,7 @@ async function _loadProfExtras(profName,codigo){
               ${ev.direccion&&ev.formato!=='virtual'?`<span>📍 ${_esc(ev.direccion)}</span>`:ev.formato==='virtual'?'<span>💻 En línea</span>':''}
               <span class="tmod-taller-cupo ${cupoClass}">${cupoTxt}</span>
             </div>
-            <div class="tmod-taller-precio">${_tallerPrecioTxt(ev)}${ev.formato==='ambas'?' <span style="opacity:.8">· en línea: '+(ev.precioVirtual>0?_kxuPrecio(ev.precioVirtual,ev.descUsuarios):'gratis')+'</span>':''}${ev.descUsuarios>0?'<br>'+_kxuBadge(ev.descUsuarios):''}</div>
+            <div class="tmod-taller-precio">${_tallerPrecioTxt(ev)}${ev.formato==='ambas'?' <span style="opacity:.8">· en línea: '+(ev.precioVirtual>0?_kxuPrecio(ev.precioVirtual,ev.descUsuarios):'gratis')+'</span>':''}${_ppUsd(ev.usdVirtual,ev.descUsuarios)}${ev.descUsuarios>0?'<br>'+_kxuBadge(ev.descUsuarios):''}</div>
             <button class="btn-inscribirse" ${lleno?'disabled':''} onclick="abrirInscripcionTaller(${_esc(JSON.stringify(ev))})">
               ${lleno?'Sin cupos disponibles':(_insOpc(ev,'Presencial').montoPagar>0?'Inscribirse y pagar →':'Inscribirse →')}
             </button>
@@ -2179,6 +2192,7 @@ function _insPagoHtml(o,ev){
         <div><span>Valor del evento${ev.formato==='ambas'?(o.virtual?' (virtual)':' (presencial)'):''}</span><strong class="kxu-p">${o.pct?'<s>'+_cop(o.lista)+'</s> ':''}${_cop(o.precio)}</strong></div>
         <div><span>${ev.anticipoPct===100?'Pagas hoy (100 %)':'Pagas hoy (anticipo 50 %)'}</span><strong>${_cop(o.montoPagar)}</strong></div>
         ${ev.anticipoPct===100?'':`<div><span>Saldo el día del evento</span><strong>${_cop(o.precio-o.montoPagar)}</strong></div>`}
+        ${o.virtual&&ev.usdVirtual?`<p>💵 Si estás en el exterior, también puedes pagar <strong>${_ppTxt(ev.usdVirtual,o.pct)}</strong> con PayPal. Lo eliges en el siguiente paso.</p>`:''}
         <p>Tu cupo queda apartado por <strong>45 minutos</strong> y te llevamos a la pasarela segura de <strong>Wompi</strong> para pagar. Si no se registra el pago en ese tiempo, el cupo se libera automáticamente.</p>
       </div>`:'';
 }
@@ -2404,11 +2418,14 @@ async function enviarInscripcion(e){
       if(box)box.innerHTML=`<div class="tmod-ins-ok">
           <div class="ins-check">💳</div>
           <div class="tmod-ins-titulo">${d.pendientePago?'Ya tienes un cupo apartado':'¡Cupo apartado!'}</div>
-          <p>Te estamos llevando a Wompi para pagar <strong>${_cop(d.montoPagar)}</strong>.<br>Tu inscripción queda confirmada cuando el pago sea aprobado.</p>
+          ${d.paypal?`<p>Tu inscripción queda confirmada cuando se registre el pago. ¿Cómo quieres pagar?</p>
+          <a class="btn-inscribirse" style="display:block;text-align:center;text-decoration:none;margin-bottom:.7rem" href="${_esc(d.pagoUrl)}">Pagar ${_cop(d.montoPagar)} con Wompi →</a>
+          <button type="button" class="kxu-btn out" style="width:100%;min-height:44px" onclick="ppAbrir('${_esc(d.paypal.ref)}')">💵 Pagar ${_esc(d.paypal.texto)} con PayPal</button>
+          ${d.limiteTexto?`<div class="pago-limite" style="margin-top:.8rem">⏳ Tienes hasta las <strong>${d.limiteTexto}</strong> para pagar; si no, el cupo se liberará. También te enviamos estos enlaces al correo.</div>`:''}`:`<p>Te estamos llevando a Wompi para pagar <strong>${_cop(d.montoPagar)}</strong>.<br>Tu inscripción queda confirmada cuando el pago sea aprobado.</p>
           ${d.limiteTexto?`<div class="pago-limite">⏳ Tienes hasta las <strong>${d.limiteTexto}</strong> (${d.minutosPago||45} minutos) para pagar; si no, el cupo se liberará.</div>`:''}
-          <p style="font-size:.8rem;margin-top:.8rem">¿No te redirige? <a href="${d.pagoUrl}">Pagar ahora</a></p>
+          <p style="font-size:.8rem;margin-top:.8rem">¿No te redirige? <a href="${d.pagoUrl}">Pagar ahora</a></p>`}
         </div>`;
-      setTimeout(()=>{window.location.href=d.pagoUrl;},2500);
+      if(!d.paypal)setTimeout(()=>{window.location.href=d.pagoUrl;},2500);
       return;
     }
     if(d.ok){
@@ -2958,7 +2975,7 @@ function _catItems(){
   const P=(_catData&&_catData.profesionales)||{};
   ((_catData&&_catData.servicios)||[]).forEach((s,j)=>{
     const p=P[_catNs(s.codigo)];if(!p)return;
-    out.push({k:'p'+j,tipo:'prof',j,nombre:s.servicio,dim:s.dimension||_CAT_OTROS,sede:s.precioSede||0,dom:s.precioDom||0,vir:s.precioVirtual||0,desc:_kxuDe(s),
+    out.push({k:'p'+j,tipo:'prof',j,nombre:s.servicio,dim:s.dimension||_CAT_OTROS,sede:s.precioSede||0,dom:s.precioDom||0,vir:s.precioVirtual||0,usd:s.precioVirtual>0?s.usd||0:0,desc:_kxuDe(s),
       quien:_nomVer(p.nombre),ciudad:p.ciudad||'',pais:p.pais||'',foto:typeof _fotoUrl==='function'?_fotoUrl(p.foto):'',
       meta:_bwCfgTxt(s.config).replace(/^ · /,''),codigo:p.codigo});
   });
@@ -3035,7 +3052,7 @@ function _catPintar(){
             <span class="cat-who">${x.tipo==='koneksi'?'Koneksi Spa':'con '+_catEsc(x.quien)}${x.ciudad?' · 📍 '+_catEsc(x.ciudad):''}</span>
             <span class="cat-price">desde ${_kxuPrecio(min,x.desc)}${x.meta?' · '+_catEsc(x.meta):''}</span>
             ${x.desc>0?`<span>${_kxuBadge(x.desc)}</span>`:''}
-            <span class="cat-mods">${x.sede?'<i>🏢 Sede</i>':''}${x.dom?'<i>🚗 Domicilio</i>':''}${x.vir?'<i class="cat-vir">💻 Virtual</i>':''}</span>
+            <span class="cat-mods">${x.sede?'<i>🏢 Sede</i>':''}${x.dom?'<i>🚗 Domicilio</i>':''}${x.vir?'<i class="cat-vir">💻 Virtual</i>':''}${x.usd?'<i>💵 PayPal</i>':''}</span>
           </span></button>`;
       }).join('')+'</div></div>';
   });
@@ -3091,7 +3108,7 @@ function bwCatPick(k){
   }else{
     const s=_catData.servicios[x.j],p=_catData.profesionales[_catNs(s.codigo)];
     const extra=_catData.servicios.filter(y=>_catNs(y.codigo)===_catNs(s.codigo))
-      .map(y=>({servicio:y.servicio,precioSede:y.precioSede,precioDom:y.precioDom,precioVirtual:y.precioVirtual||0,anticipoPct:y.anticipoPct,config:y.config,descUsuarios:_kxuDe(y)}));
+      .map(y=>({servicio:y.servicio,precioSede:y.precioSede,precioDom:y.precioDom,precioVirtual:y.precioVirtual||0,usd:y.usd||0,anticipoPct:y.anticipoPct,config:y.config,descUsuarios:_kxuDe(y)}));
     Object.assign(bwS,{profesional:p.nombre,_profCodigo:p.codigo,_profSvcs:p.svcs||'—',_extraServices:extra,
       _profDirSede:p.dirSede||'',_trabajaEnKoneksi:p.trabajaEnKoneksi!==false,_svcPrefer:s.servicio,_koneksiIdx:null,
       _catSel:{nombre:s.servicio,quien:_nomVer(p.nombre),ciudad:p.ciudad||'',pais:p.pais||''}});
@@ -3138,7 +3155,7 @@ function bwStep1(c){
       const precio=_kxuPrecio(pv,s.descUsuarios);
       extraRows+=`<button class="bw-svc-btn${bwS._isExtraSvc&&bwS.servicio===s.servicio?' active':''}" onclick="bwPickExtraSvc(${i})">
         <div class="bw-svc-btn-name">${_catEsc(s.servicio)}</div>
-        <div class="bw-svc-btn-meta">${precio}${_bwCfgTxt(s.config)}${s.descUsuarios>0?' '+_kxuBadge(s.descUsuarios):''}</div>
+        <div class="bw-svc-btn-meta">${precio}${bwS.modalidad==='Virtual'?_ppUsd(s.usd,s.descUsuarios):''}${_bwCfgTxt(s.config)}${s.descUsuarios>0?' '+_kxuBadge(s.descUsuarios):''}</div>
       </button>`;
     });
     extraRows+='</div>';
@@ -3173,7 +3190,7 @@ function bwPickExtraSvc(i){
   bwS._svcDur=60;
   bwS._isExtraSvc=true;bwS._svcDesc=Number(s.descUsuarios)||0;
   bwS._cfg=_bwCfgActiva(s.config);bwS._qtyH=1;bwS._qtyP=1;
-  bwS._extraSvcPrice={sede:s.precioSede||0,dom:s.precioDom||0,vir:s.precioVirtual||0,pct:s.anticipoPct===100?100:50};
+  bwS._extraSvcPrice={sede:s.precioSede||0,dom:s.precioDom||0,vir:s.precioVirtual||0,usd:s.usd||0,pct:s.anticipoPct===100?100:50};
   bwS._cachedSlots=null;bwS._slotPage=0;
   bwS.step=2;bwRender();
 }
@@ -3436,6 +3453,7 @@ function bwStep3(c){
   </div>
   ${_bwSedeHtml}
   ${bwS.modalidad==='Virtual'?'<div class="bw-vir-info">💻 <b>Sesión en línea.</b> '+(_bwPct()>=100?'Te':'Cuando se confirme tu pago te')+' enviamos a tu correo el enlace para conectarte (Meet, Zoom u otra plataforma).</div>':''}
+  ${bwS.modalidad==='Virtual'&&bwS._isExtraSvc&&bwS._extraSvcPrice&&bwS._extraSvcPrice.usd&&_bwPct()<100?`<div class="bw-vir-info">💵 <b>¿Estás en el exterior?</b> También puedes pagar en dólares con PayPal${_bwCalc()?'':': '+_ppTxt(bwS._extraSvcPrice.usd,_bwPct())}. Lo eliges en el siguiente paso.</div>`:''}
   ${_bwKxuHtml()}
   <form class="bw-form" onsubmit="bwSubmit(event)">
     <div class="fg"><label>Nombre completo *</label><input id="bwNombre" class="inp" placeholder="Tu nombre" required ${_bwPct()>0&&KXU.pro?'readonly':''} value="${_catEsc(bwS.nombre)}"></div>
@@ -3512,7 +3530,7 @@ async function bwSubmit(e){
     if(data.sesion===false){kxuCerrar();bwRender();document.getElementById('bwFormMsg').innerHTML=`<div class="bw-msg err">${_catEsc(data.error)}</div>`;return;}
     bwS._gratis=!!(data.ok&&data.gratis);bwS._listaSrv=data.precioLista||0;bwS._descSrv=data.descUsuarios||0;
     if(bwS._gratis){bwS.step=5;bwRender();}
-    else if(data.ok){bwS._bookedRow=bwS.slot.row;bwS._anticipoSrv=data.anticipo||0;bwS._valorSrv=data.valor||0;bwS._limitePago=data.limitePago||'';bwS._limiteTexto=data.limiteTexto||'';bwS._minPago=data.minutosPago||45;bwS.step=4;bwRender();}
+    else if(data.ok){bwS._bookedRow=bwS.slot.row;bwS._paypal=data.paypal||null;bwS._anticipoSrv=data.anticipo||0;bwS._valorSrv=data.valor||0;bwS._limitePago=data.limitePago||'';bwS._limiteTexto=data.limiteTexto||'';bwS._minPago=data.minutosPago||45;bwS.step=4;bwRender();}
     else{
       msg.innerHTML=`<div class="bw-msg err">${data.error||'Ocurrió un error. Intenta de nuevo.'}</div>`;
       btn.disabled=false;btn.textContent='Confirmar reserva';
@@ -3553,7 +3571,8 @@ function bwStep4(c){
     </div>
     ${bwS._limitePago?`<div class="pago-limite" id="bwPagoLimite">⏳ Tu horario queda <strong>apartado por ${bwS._minPago} minutos</strong> (hasta las ${bwS._limiteTexto}). Si no se registra el pago, se liberará automáticamente para otra persona.<span class="pago-limite-reloj" id="bwPagoReloj"></span></div>`:''}
     <div id="bwPayMsg"></div>
-    <button class="bw-submit" id="bwPayBtn" onclick="bwPagar()">Pagar ahora →</button>
+    <button class="bw-submit" id="bwPayBtn" onclick="bwPagar()">${bwS._paypal?'Pagar '+anticipoFmt+' con Wompi →':'Pagar ahora →'}</button>
+    ${bwS._paypal?`<button class="kxu-btn out" style="min-height:44px" onclick="ppAbrir('${_catEsc(bwS._paypal.ref)}')">💵 Pagar ${_catEsc(bwS._paypal.texto)} con PayPal</button><small style="color:var(--text-muted);text-align:center">Con PayPal pagas el valor completo del servicio, en dólares.</small>`:''}
   </div>`;
   if(bwS._limitePago)_relojPago(bwS._limitePago,'bwPagoReloj','bwPayBtn');
 }
@@ -3690,6 +3709,60 @@ function _buscarProf(q){
   const parcial=teamData.filter(t=>(n(t.name)+' ').startsWith(k+' '));
   return parcial.length===1?parcial[0]:null;
 }
+
+/* ── v18.4: pago en dólares con el PayPal de quien vende ──
+   PayPal no le avisa a Koneksi: la persona paga, avisa aquí y quien recibió el dinero lo confirma. */
+function _ppTxt(usd,pct){const v=Math.round(usd*(100-(pct||0)))/100;return 'US$ '+(v%1?v.toFixed(2).replace('.',','):v);}
+function _ppUsd(usd,desc){const p=_kxuPct(desc);return usd>0&&p<100?' <span class="pp-usd">o '+_ppTxt(usd,p)+' con PayPal</span>':'';}
+let _ppRef='';
+function ppCerrar(){const o=document.getElementById('ppOv');if(o)o.remove();_ppRef='';}
+async function ppAbrir(ref){
+  ppCerrar();_ppRef=ref;
+  const o=document.createElement('div');o.id='ppOv';o.className='pp-ov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Pago con PayPal');
+  o.innerHTML='<div class="pp-box"><button class="pp-x" onclick="ppCerrar()" aria-label="Cerrar">✕</button><div id="ppCont"><p>Cargando…</p></div></div>';
+  o.addEventListener('keydown',e=>{if(e.key==='Escape')ppCerrar();});
+  document.body.appendChild(o);o.querySelector('.pp-x').focus();
+  let d;
+  try{d=await(await fetch(GAS_CONTACT+'?action=paypalInfo&ref='+encodeURIComponent(ref))).json();}
+  catch(e){d={ok:false,error:'No pudimos conectar. Revisa tu internet y vuelve a intentarlo.'};}
+  if(_ppRef===ref)_ppPintar(d);
+}
+function _ppPintar(d){
+  const c=document.getElementById('ppCont');if(!c)return;
+  if(d.texto)d.texto=d.texto.replace(' ',' ');
+  const E=_catEsc,q='<p><b>'+E(d.concepto||'')+'</b><br>con '+E(d.profesional||'')+'</p>';
+  if(!d.ok){c.innerHTML='<h2>Pago con PayPal</h2><p>'+E(d.error||'No pudimos abrir este pago.')+'</p>';return;}
+  if(d.estado==='pagada'){c.innerHTML='<h2>✅ Tu pago está confirmado</h2>'+q+'<p>Te enviamos la confirmación al correo.</p>';return;}
+  if(d.estado==='cerrada'){c.innerHTML='<h2>Este pago ya se cerró</h2>'+q+'<p>Si tienes alguna duda, escríbenos por <a href="https://wa.me/573188097131" target="_blank" rel="noopener">WhatsApp</a>.</p>';return;}
+  if(d.estado==='avisado'){c.innerHTML=(d.tarde?'<h2>Recibimos tu aviso</h2>'+q+'<p>Tu reserva ya se había liberado. Le avisamos a '+E(d.profesional)+' para que acuerde contigo una nueva fecha o te devuelva el dinero.</p>'
+    :'<h2>⏳ Estamos confirmando tu pago</h2>'+q+'<p>'+E(d.profesional)+' va a revisar que los <b>'+E(d.texto)+'</b> llegaron a su cuenta de PayPal. Tu lugar sigue apartado mientras tanto y te escribimos al correo apenas lo confirme.</p>');return;}
+  const lib=d.estado==='liberada';
+  const forma='<form onsubmit="ppReportar(event)"><label for="ppDato">Nombre de tu cuenta de PayPal o número de la transacción</label><input class="inp" id="ppDato" required minlength="3" maxlength="120" autocomplete="off"><div id="ppMsg" role="alert"></div><button class="bw-submit" id="ppBtn">Ya pagué</button></form>';
+  c.innerHTML=lib?'<h2>Se venció el tiempo para pagar</h2>'+q+'<p>Tu lugar se liberó: <b>no pagues ahora</b>. Haz la reserva de nuevo en koneksiapp.com.</p><p>Si ya habías pagado los '+E(d.texto)+', avísanos aquí:</p>'+forma
+    :'<h2>Paga '+E(d.texto)+' con PayPal</h2>'+q+'<ol><li>Abre PayPal y paga exactamente <b>'+E(d.texto)+'</b>. El dinero llega directo a '+E(d.profesional)+'.<a class="bw-submit" href="'+E(d.url)+'" target="_blank" rel="noopener">Abrir PayPal ↗</a></li><li>Vuelve aquí y avísanos, para no perder tu lugar.'+forma+'</li></ol>'
+    +(d.limiteTexto?'<div class="pago-limite">⏳ Tu lugar está apartado hasta las <strong>'+E(d.limiteTexto)+'</strong>, hora de Colombia. Si no nos avisas antes, se libera.</div>':'');
+}
+async function ppReportar(e){
+  e.preventDefault();
+  const ref=_ppRef,b=document.getElementById('ppBtn'),m=document.getElementById('ppMsg'),dato=document.getElementById('ppDato').value.trim();
+  b.disabled=true;b.textContent='Enviando…';m.innerHTML='';
+  let d;
+  try{d=await(await fetch(GAS_CONTACT,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'paypalReportar',ref,dato})})).json();}
+  catch(x){d={ok:false,error:'No pudimos conectar. Inténtalo de nuevo.'};}
+  if(_ppRef!==ref)return;
+  if(!d.ok){b.disabled=false;b.textContent='Ya pagué';m.innerHTML='<div class="bw-msg err">'+_catEsc(d.error||'No se pudo enviar. Inténtalo de nuevo.')+'</div>';return;}
+  const tarde=d.tarde;
+  try{d=await(await fetch(GAS_CONTACT+'?action=paypalInfo&ref='+encodeURIComponent(ref))).json();}catch(x){d={ok:true,estado:d.estado};}
+  if(_ppRef===ref)_ppPintar(Object.assign(d,{tarde}));
+  clearInterval(_relojTimer);const p=document.getElementById('bwPayBtn');if(p)p.disabled=true;      // ya avisó: no debe pagar también por Wompi
+}
+/* Enlace de los correos: ?paypal=R… */
+(function(){
+  const r=new URLSearchParams(window.location.search).get('paypal');
+  if(!r)return;
+  history.replaceState(null,'',window.location.pathname+window.location.hash);
+  window.addEventListener('DOMContentLoaded',()=>ppAbrir(r));
+})();
 
 /* Detectar regreso desde Wompi (?wompi=ok) y mostrar toast de confirmación */
 (function(){
@@ -4349,7 +4422,7 @@ document.getElementById('ks-input').addEventListener('input', function() {
 <script src="kx-legal.js"></script>
 <script>
 /* Cumplimiento legal: casillas de aceptación (clickwrap) y prueba del consentimiento */
-function _kxVer(){const L=window.KX_LEGAL||{};return{t:L.versionTerminos||'T-1.1',p:L.versionPolitica||'P-2.5'};}
+function _kxVer(){const L=window.KX_LEGAL||{};return{t:L.versionTerminos||'T-1.2',p:L.versionPolitica||'P-2.6'};}
 function _kxConsentHtml(){
   const c=bwS.ck,ch=v=>v?'checked':'';
   return `<div class="kx-consent">

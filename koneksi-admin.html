@@ -253,6 +253,7 @@ select.ver{padding:5px 8px;border-radius:8px;border:1.5px solid var(--border);ba
       <button class="tab" data-v="informe">💰 Informe de ingresos</button>
       <button class="tab" data-v="comisiones">🤝 Comisiones del mes</button>
       <button class="tab" data-v="tienda">🛍️ Tienda <span class="pend-badge" id="tdaBadge" hidden></span></button>
+      <button class="tab" data-v="paypal">💵 PayPal <span class="pend-badge" id="ppBadge" hidden></span></button>
       <button class="tab" data-v="pendientes">💬 Sin responder <span class="pend-badge" id="pendBadge" hidden></span></button>
       <button class="tab" data-v="valoraciones">⭐ Valoraciones</button>
       <button class="tab" data-v="config">⚙️ Configuración</button>
@@ -340,6 +341,15 @@ select.ver{padding:5px 8px;border-radius:8px;border:1.5px solid var(--border);ba
         <button class="btn btn-o btn-sm" onclick="loadTienda()">🔄 Actualizar</button>
       </div>
       <div id="tdaArea"><p class="empty">Cargando…</p></div>
+    </section>
+
+    <!-- PAYPAL (v14) -->
+    <section class="view" id="v-paypal" hidden>
+      <div class="sec-h">
+        <div><h2>Pagos con PayPal</h2><p>Quién puede cobrar en dólares con su enlace de PayPal, cuánto vale la mensualidad y los pagos que faltan por confirmar. El dinero llega directo a cada profesional o vendedor: Koneksi no lo recibe ni lo transfiere.</p></div>
+        <button class="btn btn-o btn-sm" onclick="loadPaypal()">🔄 Actualizar</button>
+      </div>
+      <div id="ppArea"><p class="empty">Cargando…</p></div>
     </section>
 
     <!-- MENSAJES SIN RESPONDER (v6) -->
@@ -440,6 +450,9 @@ const ADMIN_API = 'https://script.google.com/macros/s/AKfycbzcxsyf-wOP9d7bDxBIKe
 /* La misma URL /exec del Apps Script "Koneksi Portal Profesionales" (const GAS_URL en koneksi-portal.html): maneja Moodle */
 const PORTAL_API = 'https://script.google.com/macros/s/AKfycbzTn4ZG-xqdhCMLcT7VtSPxNHqaRLYBoPDYKcgIPMSPlDuYFoqCl3V903I4o_8J2l12/exec';
 
+/* La misma URL del Apps Script de reservas (const API en tienda.html): confirma los pagos de PayPal */
+const RESERVAS_API = 'https://script.google.com/macros/s/AKfycbwHOZmVPMlUmY97GaU7CMoDC9hejIJcLsPGTisk-fAfGxXBfIXoHt1rWd1IX_eWhUSJ/exec';
+
 /* ── Estado ── */
 let AULA = null;         // estado en Moodle por código, o null si no se pudo consultar
 let SES = null;          // { correo, clave, nombre }
@@ -506,7 +519,7 @@ $('loginForm').addEventListener('submit', async e => {
 });
 function logout() {
   try { sessionStorage.removeItem('kx_admin'); } catch (_) {}
-  SES = null; D = null; AULA = null; TDA = null; REP = null; COMM = null; PEND = null; SOLI = null; closeSol(); closeVend();
+  SES = null; D = null; AULA = null; TDA = null; PP = null; REP = null; COMM = null; PEND = null; SOLI = null; closeSol(); closeVend();
   $('app').hidden = true; $('login').hidden = false; $('lgClave').value = ''; $('lgClave').type = 'password'; $('lgEye').querySelector('.eye-on').hidden = false; $('lgEye').querySelector('.eye-off').hidden = true;
 }
 (function restore() {
@@ -524,6 +537,7 @@ function showView(v) {
   if (v === 'pendientes' && !PEND) loadPendientes();
   if ((v === 'tienda' || v === 'config') && !TDA && !TDA_CARGA) loadTienda();
   if (v === 'solicitudes' && !SOLI) loadSolicitudes();
+  if (v === 'paypal' && !PP && !PP_CARGA) loadPaypal();
 }
 
 async function startApp() {
@@ -543,6 +557,7 @@ async function startApp() {
     showView(document.querySelector('.tab.active').dataset.v);
     if (!TDA) loadTienda();
     if (!SOLI) loadSolicitudes();
+    if (!PP && !PP_CARGA) loadPaypal();
   } catch (err) {
     $('globalLoading').innerHTML = '<div class="msg err">' + esc(err.message) + '</div>';
   }
@@ -751,10 +766,10 @@ function renderTienda() {
   $('resRev').innerHTML = nRev ? '<div class="card pad" style="margin-bottom:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span>🛍️ <b>' + nRev + (nRev === 1 ? ' publicación de la tienda espera' : ' publicaciones de la tienda esperan') + ' tu autorización.</b></span><button class="btn btn-p btn-sm" onclick="showView(\'tienda\')">Revisar</button></div>' : '';
   const kp = (l, v, s) => '<div class="card kpi"><div class="l">' + l + '</div><div class="v">' + v + '</div><div class="s">' + s + '</div></div>', h3 = t => '<h3 style="font-family:var(--fd);font-size:1.4rem;margin:22px 0 10px">' + t + '</h3>';
   const tabla = (th, tr) => '<div class="card tbl-wrap"><table class="t"><thead><tr>' + th.map(t => '<th' + (t[0] === '$' ? ' class="r">' + t.slice(1) : '>' + t) + '</th>').join('') + '</tr></thead><tbody>' + tr.join('') + '</tbody></table></div>';
-  let h = '<div class="kpis">' + kp('Vendido este mes', cop(suma(validos, 'subtotal')), validos.length + ' paquetes, sin contar envíos') + kp('Comisión del mes', cop(suma(validos, 'comision')), 'más ' + cop(suma(validos, 'iva')) + ' de IVA') + kp('Por enviar', porEnviar.length, 'los despacha cada vendedor') + kp('Por devolver', devolver.length, cop(suma(devolver, 'total'))) + '</div>';
+  let h = '<div class="kpis">' + kp('Vendido este mes', cop(suma(validos, 'subtotal')), validos.length + ' paquetes, sin contar envíos') + kp('Comisión del mes', cop(suma(validos, 'comision')), 'más ' + cop(suma(validos, 'iva')) + ' de IVA') + kp('Por enviar', porEnviar.length, 'los despacha cada vendedor') + kp('Por devolver', devolver.length, cop(suma(devolver.filter(q => !q.paypal), 'total'))) + '</div>';
 
   h += revHtml(h3);
-  if (devolver.length) h += h3('Devoluciones por hacer') + tabla(['Pedido', 'Comprador', 'Productos', 'Motivo', 'Transacción en Wompi', '$Valor', ''], devolver.map(q => '<tr><td>' + esc(q.id) + '</td><td>' + esc(q.comprador) + '<br><small>' + esc(q.correo) + ' · ' + esc(q.telefono) + '</small></td><td>' + esc(q.productos) + '</td><td>' + esc(q.motivo) + '</td><td>' + esc(q.transaccion) + '</td><td class="r">' + cop(q.total) + '</td><td><button class="btn btn-p btn-sm" onclick="tdaEstado(this,\'' + esc(q.id) + '\',\'Devuelto\')">Ya lo devolví</button></td></tr>'));
+  if (devolver.length) h += h3('Devoluciones por hacer') + tabla(['Pedido', 'Comprador', 'Productos', 'Motivo', 'Transacción en Wompi', '$Valor', ''], devolver.map(q => '<tr><td>' + esc(q.id) + '</td><td>' + esc(q.comprador) + '<br><small>' + esc(q.correo) + ' · ' + esc(q.telefono) + '</small></td><td>' + esc(q.productos) + '</td><td>' + esc(q.motivo) + '</td><td>' + (q.paypal ? '<b>Pagó por PayPal: lo devuelve el vendedor, ' + esc(q.profesional) + '</b>' : esc(q.transaccion)) + '</td><td class="r">' + (q.paypal ? usdTxt(q.usd) : cop(q.total)) + '</td><td><button class="btn btn-p btn-sm" onclick="tdaEstado(this,\'' + esc(q.id) + '\',\'Devuelto\')">' + (q.paypal ? 'Ya lo devolvió' : 'Ya lo devolví') + '</button></td></tr>'));
 
   // Por transferir: entregado, sin transferir y fuera del plazo de retracto
   const listo = Q.filter(q => q.estado === 'Entregado' && !q.transferido && !q.enRetracto), espera = Q.filter(q => q.estado === 'Entregado' && !q.transferido && q.enRetracto), G = {};
@@ -765,8 +780,8 @@ function renderTienda() {
   h += solVendHtml(h3, tabla) + vendHtml(h3, tabla);
 
   h += h3('Todos los pedidos') + (Q.length ? tabla(['Fecha', 'Pedido', 'Vendedor', 'Comprador', 'Productos', 'Estado', '$Productos', '$Envío', '$Comisión', '$IVA', '$Referido', '$Vendedor', ''], Q.map(q => '<tr><td>' + esc(q.fecha) + '</td><td>' + esc(q.id) + '</td><td>' + esc(q.profesional) + '</td><td>' + esc(q.comprador) + '<br><small>' + esc(q.ciudad) + '</small></td><td>' + esc(q.productos) + '</td><td>' + esc(q.estado)
-    + '<br><small>' + (q.transferido ? 'Transferido el ' + esc(q.transferido) : q.enRetracto ? 'Retracto hasta el ' + esc(q.retracto) : q.estado === 'Enviado' ? esc(q.transportadora + (q.guia ? ' · ' + q.guia : '')) : '') + '</small></td><td class="r">' + cop(q.subtotal) + '</td><td class="r">' + cop(q.envio) + '</td><td class="r">' + (q.membresia ? '<small>Membresía</small>' : cop(q.comision)) + '</td><td class="r">' + cop(q.iva) + '</td><td class="r">' + (q.refCodigo ? cop(q.comRef) + '<br><small>' + esc(q.referido) + '</small>' : '') + '</td><td class="r">' + cop(q.neto) + '</td><td>'
-    + (/^(Pagado|Enviado|Entregado)$/.test(q.estado) && !q.transferido ? '<button class="btn btn-o btn-sm" onclick="tdaEstado(this,\'' + esc(q.id) + '\',\'Por devolver\')">Devolver</button>' : '') + '</td></tr>')) : '<div class="card pad">Todavía no hay ventas.</div>');
+    + '<br><small>' + (q.paypal ? 'Pagado al vendedor por PayPal: ' + usdTxt(q.usd) : q.transferido ? 'Transferido el ' + esc(q.transferido) : q.enRetracto ? 'Retracto hasta el ' + esc(q.retracto) : q.estado === 'Enviado' ? esc(q.transportadora + (q.guia ? ' · ' + q.guia : '')) : '') + '</small></td><td class="r">' + cop(q.subtotal) + '</td><td class="r">' + cop(q.envio) + '</td><td class="r">' + (q.paypal ? '<small>PayPal</small>' : q.membresia ? '<small>Membresía</small>' : cop(q.comision)) + '</td><td class="r">' + cop(q.iva) + '</td><td class="r">' + (q.refCodigo ? cop(q.comRef) + '<br><small>' + esc(q.referido) + '</small>' : '') + '</td><td class="r">' + (q.paypal ? usdTxt(q.usd) : cop(q.neto)) + '</td><td>'
+    + (/^(Pagado|Enviado|Entregado)$/.test(q.estado) && (!q.transferido || q.paypal) ? '<button class="btn btn-o btn-sm" onclick="tdaEstado(this,\'' + esc(q.id) + '\',\'Por devolver\')">Devolver</button>' : '') + '</td></tr>')) : '<div class="card pad">Todavía no hay ventas.</div>');
 
   h += h3('Productos') + (TDA.productos.length ? tabla(['', 'Producto', 'Vendedor', '$Precio', 'Quedan', 'Vendidos', 'Comisión a referidos', 'Permitido'], TDA.productos.map(p => '<tr><td><img src="https://lh3.googleusercontent.com/d/' + esc(p.fotos[0] || '') + '=w100" alt="" width="44" height="44" style="object-fit:cover;border-radius:8px;display:block"></td><td><a href="https://koneksiapp.com/tienda?p=' + encodeURIComponent(p.id) + '" target="_blank" rel="noopener">' + esc(p.nombre) + '</a><br><small>' + esc(p.categoria) + (p.registro ? ' · ' + esc(p.registro) : '') + (p.estado === 'Pausado' ? ' · pausado' : '') + '</small></td><td>' + esc(p.profesional) + '</td><td class="r">' + cop(p.precio) + '</td><td>' + (p.disponible == null ? 'Sin límite' : p.disponible) + '</td><td>' + p.vendido + '</td><td>' + (p.comision && p.comision.activa ? 'Profesionales ' + p.comision.pct + ' %<br>Usuarios ' + p.comision.pctUsu + ' %' : 'No')
     + '</td><td>' + (p.revision ? '<small>' + (p.revision === 'pendiente' ? 'Por revisar' : 'Esperando corrección') + '</small></td></tr>' : '<label class="sw"><input type="checkbox"' + (p.bloqueado ? '' : ' checked') + ' aria-label="Permitir ' + esc(p.nombre) + '" onchange="tdaBloquear(this,\'' + esc(p.id) + '\')"><span></span></label></td></tr>'))) : '<div class="card pad">Nadie ha publicado productos.</div>');
@@ -792,6 +807,76 @@ function tdaTransferido(el, cod) {
   if (confirm('¿Ya le transferiste ' + cop(t) + ' a ' + L[0].profesional + '? Le avisaremos por correo.')) tdaAccion(el, 'transferido', { paquetes: L.map(q => q.id) }, 'Transferencia registrada');
 }
 async function tdaBloquear(el, id) { if (!await tdaAccion(el, 'bloquear', { id, si: !el.checked }, el.checked ? 'Producto permitido' : 'Producto retirado de la tienda')) el.checked = !el.checked; }
+
+/* ═════════════ PAYPAL (v14) ═════════════ */
+let PP = null, PP_CARGA = false, PP_Q = '';
+const usdTxt = n => 'US$ ' + (Number(n) % 1 ? Number(n).toFixed(2) : String(Number(n))).replace('.', ',');
+async function loadPaypal() {
+  if (!PP) $('ppArea').innerHTML = '<div class="loading"><div class="spin"></div>Cargando…</div>';
+  PP_CARGA = true;
+  try { PP = await portalApi('paypalAdmin'); renderPaypal(); }
+  catch (e) { PP = null; $('ppArea').innerHTML = '<div class="msg err">' + esc(/v16\.7/.test(e.message) ? 'Falta instalar el script del portal v17.8' : e.message) + '</div>'; }
+  finally { PP_CARGA = false; }
+}
+async function ppAccion(el, accion, d, msg) {
+  el.disabled = true;
+  try { await portalApi('paypalAdminAccion', accion, d); toast(msg, 'ok'); await loadPaypal(); return true; }
+  catch (e) { el.disabled = false; toast(e.message, 'err'); return false; }
+}
+function ppCuenta() {
+  const b = Math.round(+$('ppBase').value || 0), iva = Math.round(b * PP.mensualidad.ivaPct);
+  $('ppCuenta').innerHTML = b ? 'Cada uno paga <b>' + cop(b + iva) + '</b> al mes: ' + cop(b) + ' más ' + cop(iva) + ' de IVA.' : 'En 0 no se ofrece la mensualidad: solo tendrán PayPal los de plan PLUS, los super usuarios y los que habilites aquí.';
+}
+async function ppDecidir(el, ref, accion) {
+  const q = PP.pagos.find(x => x.ref === ref), v = usdTxt(q.usd);
+  const t = accion === 'si' ? '¿Ya viste ' + v + ' de ' + q.comprador + ' en la cuenta de PayPal de ' + q.profesional + '? Al confirmar, le avisamos al comprador y la reserva o el pedido queda pagado.'
+    : accion === 'no' ? '¿El pago no llegó? Se libera la reserva o el pedido y le avisamos al comprador.' : '¿Ya se resolvió este pago tardío con el comprador (nueva fecha o devolución)?';
+  if (!confirm(t)) return;
+  el.disabled = true;
+  try {
+    const r = await (await fetch(RESERVAS_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'paypalDecidir', profCorreo: SES.correo, profClave: SES.clave, ref, accion }) })).json();
+    if (!r.ok) throw new Error(r.error || 'Falta instalar el script de reservas v18.4');
+    toast(accion === 'si' ? 'Pago confirmado' : accion === 'no' ? 'Quedó como no recibido y se liberó' : 'Listo', 'ok'); REP = null;
+  } catch (e) { toast(e.message, 'err'); }
+  await loadPaypal();
+}
+function ppRegistrar(el) {
+  const s = $('ppQuien'); if (!s.value) { toast('Elige a la persona', 'err'); return; }
+  const nota = prompt('Vas a registrar la mensualidad de ' + s.selectedOptions[0].text + ' por ' + cop(PP.mensualidad.valor) + '. ¿Cómo te pagó? (transferencia, comprobante…)');
+  if (nota) ppAccion(el, 'registrar', { codigo: s.value, nota }, 'Mensualidad registrada. Le avisamos por correo.');
+}
+function ppAcceso(sel, codigo) {
+  const p = PP.personas.find(x => x.codigo === codigo);
+  if (sel.value === 'No' && !confirm('¿Bloquear PayPal para ' + p.nombre + '? Sus compradores solo podrán pagar por Wompi, aunque sea PLUS o haya pagado la mensualidad.')) { sel.value = p.acceso; return; }
+  ppAccion(sel, 'acceso', { codigo, valor: sel.value }, 'Acceso a PayPal actualizado').then(ok => { if (!ok) sel.value = p.acceso; });
+}
+function ppPersonas() {
+  const L = PP.personas.filter(p => !PP_Q || norm([p.nombre, p.correo, p.codigo].join(' ')).includes(norm(PP_Q)));
+  $('ppPers').innerHTML = L.map(p => '<tr><td><b>' + esc(p.nombre) + '</b><br><small style="color:var(--muted)">' + (p.solo ? 'Solo tienda' : 'Profesional') + ' · ' + esc(p.codigo) + ' · ' + esc(p.correo) + '</small></td><td>' + verBadge(p.version) + '</td>'
+    + '<td><select class="ver" aria-label="Acceso a PayPal de ' + esc(p.nombre) + '" onchange="ppAcceso(this,\'' + esc(p.codigo) + '\')">' + [['', 'Según su plan o mensualidad'], ['Sí', 'Sí, sin mensualidad'], ['No', 'Bloqueado']].map(([k, t]) => '<option value="' + k + '"' + (p.acceso === k ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></td>'
+    + '<td>' + (p.derecho ? '✅ ' + esc(p.porque) : p.bloqueado ? '⛔ Bloqueado' : '— Sin PayPal') + (p.hasta && !p.incluido ? '<br><small>' + (p.derecho ? 'Pagado hasta el ' : 'Venció el ') + esc(p.hasta) + '</small>' : '') + '</td>'
+    + '<td style="white-space:normal;min-width:170px">' + (p.link ? '<a href="' + esc(p.link) + '" target="_blank" rel="noopener">' + esc(p.link.replace('https://', '')) + '</a>' : '<span style="color:var(--muted)">' + (p.derecho ? 'Falta que lo ponga en su portal' : '') + '</span>') + '</td></tr>').join('') || '<tr><td colspan="5" class="empty">Sin resultados</td></tr>';
+}
+function renderPaypal() {
+  const m = PP.mensualidad, h3 = t => '<h3 style="font-family:var(--fd);font-size:1.4rem;margin:22px 0 10px">' + t + '</h3>', nada = t => '<div class="card pad">' + t + '</div>';
+  const tabla = (th, tr, id) => '<div class="card tbl-wrap"><table class="t"><thead><tr>' + th.map(t => '<th' + (t[0] === '$' ? ' class="r">' + t.slice(1) : '>' + t) + '</th>').join('') + '</tr></thead><tbody' + (id ? ' id="' + id + '"' : '') + '>' + tr + '</tbody></table></div>';
+  const P = PP.pagos.filter(q => q.estado === 'Por confirmar' || q.estado === 'Fuera de tiempo'), N = PP.pagos.filter(q => !P.includes(q) && q.estado !== 'Ofrecido');
+  const quien = q => esc(q.comprador) + '<br><small>' + esc(q.correo) + ' · ' + esc(q.telefono) + '</small>', que = q => '<td style="white-space:normal;min-width:190px">' + esc(q.concepto) + '</td>';
+  $('ppBadge').hidden = !P.length; $('ppBadge').textContent = P.length;
+  const sel = PP.personas.filter(p => !p.incluido && !p.bloqueado);
+  $('ppArea').innerHTML = (PP.instalada ? '' : '<div class="msg err">Falta el archivo privado de la tienda: ejecuta una vez instalarTienda en el script del portal.</div>')
+    + h3('Pagos por confirmar') + '<p style="font-size:.86rem;color:var(--text-mid);margin:-4px 0 10px">El comprador avisó que pagó. PayPal no le informa a Koneksi, así que lo normal es que confirme quien recibió el dinero, desde su portal. Tú también puedes hacerlo si ya lo verificaste con él.</p>'
+    + (P.length ? tabla(['Avisó', 'Para', 'Comprador', 'Qué compró', '$Valor', 'Dato del pago', ''], P.map(q => '<tr><td>' + esc(q.fecha) + '</td><td>' + esc(q.profesional) + '</td><td>' + quien(q) + '</td>' + que(q) + '<td class="r"><b>' + usdTxt(q.usd) + '</b><br><small>' + cop(q.cop) + '</small></td><td style="white-space:normal">' + esc(q.dato) + '</td><td>'
+      + (q.estado === 'Fuera de tiempo' ? '<small style="color:var(--err)">Avisó tarde: ya se había liberado</small><br><button class="btn btn-o btn-sm" onclick="ppDecidir(this,\'' + esc(q.ref) + '\',\'resuelto\')">Ya se resolvió</button>'
+        : '<button class="btn btn-p btn-sm" onclick="ppDecidir(this,\'' + esc(q.ref) + '\',\'si\')">Sí llegó</button> <button class="btn btn-o btn-sm" onclick="ppDecidir(this,\'' + esc(q.ref) + '\',\'no\')">No llegó</button>') + '</td></tr>').join('')) : nada('No hay pagos por confirmar.'))
+    + h3('Mensualidad') + '<div class="card pad" style="max-width:560px"><p style="font-size:.86rem;color:var(--text-mid);margin-bottom:12px">La paga por Wompi, desde su portal, quien no tenga plan PLUS ni sea super usuario. Al aprobarse el pago, PayPal se habilita solo por un mes.</p><div class="field"><label for="ppBase">Valor mensual, sin IVA</label><div class="pct-inp"><b>$</b><input class="inp" type="number" min="0" step="1000" id="ppBase" value="' + m.base + '" oninput="ppCuenta()"></div></div><div class="example" id="ppCuenta"></div><button class="btn btn-p" style="margin-top:12px" onclick="ppAccion(this,\'valor\',{base:Math.round(+$(\'ppBase\').value||0)},\'Valor guardado\')">💾 Guardar valor</button></div>'
+    + h3('Quién puede cobrar con PayPal') + '<input class="inp" id="ppBusca" type="search" placeholder="Buscar por nombre, correo o código" aria-label="Buscar" style="max-width:340px;margin-bottom:10px" value="' + esc(PP_Q) + '" oninput="PP_Q=this.value;ppPersonas()">'
+    + tabla(['Persona', 'Versión', 'Acceso', 'Hoy', 'Enlace'], '', 'ppPers') + '<p style="font-size:.84rem;color:var(--text-mid);margin-top:8px">Se guarda en la hoja Colaborador, columna <b>' + esc((PP.columna || 'link paypal').toUpperCase()) + '</b>. Vacía: solo PLUS y super usuarios. «Sí»: habilitado sin pagar. «No»: bloqueado. «Sí hasta…»: lo escribe el sistema cuando pagan la mensualidad.</p>'
+    + (sel.length && m.base ? '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px;font-size:.86rem"><label for="ppQuien">¿Te pagaron la mensualidad por fuera de Wompi?</label><select class="inp" id="ppQuien" style="width:auto"><option value="">Elige a la persona</option>' + sel.map(p => '<option value="' + esc(p.codigo) + '">' + esc(p.nombre) + '</option>').join('') + '</select><button class="btn btn-o btn-sm" onclick="ppRegistrar(this)">Registrar pago</button></div>' : '')
+    + (PP.mensualidades.length ? h3('Mensualidades pagadas') + tabla(['Fecha', 'Persona', 'Hasta', '$Valor con IVA', 'Pago'], PP.mensualidades.map(x => '<tr><td>' + esc(x.desde) + '</td><td>' + esc(x.nombre) + '</td><td>' + esc(x.hasta) + '</td><td class="r">' + cop(x.valor) + '</td><td>' + esc(x.origen + (x.transaccion ? ', ' + x.transaccion : '')) + '</td></tr>').join('')) : '')
+    + (N.length ? h3('Pagos ya revisados') + tabla(['Fecha', 'Para', 'Comprador', 'Qué compró', '$Valor', 'Resultado'], N.map(q => '<tr><td>' + esc(q.fecha) + '</td><td>' + esc(q.profesional) + '</td><td>' + quien(q) + '</td>' + que(q) + '<td class="r">' + usdTxt(q.usd) + '</td><td>' + esc(q.estado) + '<br><small>' + esc(q.decision + (q.por ? ', ' + q.por : '')) + '</small></td></tr>').join('')) : '');
+  ppCuenta(); ppPersonas();
+}
 
 /* ═════════════ RESUMEN ═════════════ */
 async function renderResumen() {
@@ -940,10 +1025,11 @@ const GRUPOS = [
 const SINO = ['visible', 'pasarela propia', 'trabaja en koneksi', 'super usuario'];
 const LARGOS = ['descripcion', 'servicios'];
 const RO = ['ultimo_acceso', 'valoracion'];
+const esPaypal = k => k.includes('paypal');                          // se manejan en la pestaña PayPal
 
 function fieldHtml(i, header, value, isNew) {
   const k = norm(header), id = 'pf_' + i;
-  const ro = RO.includes(k) || (k === 'codigo' && !isNew);
+  const ro = RO.includes(k) || esPaypal(k) || (k === 'codigo' && !isNew);
   let inp;
   if (SINO.includes(k)) {
     inp = '<select class="inp" id="' + id + '"><option' + (isSi(value) ? ' selected' : '') + '>Sí</option><option' + (!isSi(value) ? ' selected' : '') + '>No</option></select>';
@@ -1081,7 +1167,7 @@ function renderReport() {
   const kp = (l, v, ok) => '<div class="card kpi"><div class="l">' + l + '</div><div class="v' + (ok ? ' ok' : '') + '">' + v + '</div></div>';
   h += '<div class="kpis">' + kp('Pagos recibidos', t.n) + kp('Ingresos recibidos', cop(t.anticipo)) + kp('Comisión', cop(t.comision)) + kp('IVA', cop(t.iva)) + kp('A transferir', cop(t.transferir), 1)
     + ((t.comRef || t.comRefDirecto) ? kp('🤝 Comisiones referidos', cop((t.comRef || 0) + (t.comRefDirecto || 0))) : '') + '</div>';
-  if (!R.rows.length) { $('reportArea').innerHTML = h + '<div class="card empty">No se registraron ingresos de servicios ni eventos en este periodo.</div>' + htmlTiendaRep(R); return; }
+  if (!R.rows.length) { $('reportArea').innerHTML = h + '<div class="card empty">No se registraron ingresos de servicios ni eventos en este periodo.</div>' + htmlTiendaRep(R) + htmlPaypalRep(R); return; }
 
   R.profesionales.forEach(P => {
     const k = P.codigo || norm(P.nombre);
@@ -1104,7 +1190,7 @@ function renderReport() {
     + '<tr class="tot"><td colspan="5">GRAN TOTAL A TRANSFERIR</td><td class="r">' + cop(t.transferir) + '</td></tr></tbody></table></div>'
     + '<p style="font-size:.76rem;color:var(--muted);margin-top:8px">Los eventos grupales se muestran aparte para decidir si se transfiere ahora una parte del anticipo o el total el día después del evento.'
     + ((t.comRef || t.comRefDirecto) ? ' Los valores de cada profesional ya tienen descontadas las comisiones por referidos.' : '') + '</p></div>';
-  h += htmlReferidos(R) + htmlTiendaRep(R);
+  h += htmlReferidos(R) + htmlTiendaRep(R) + htmlPaypalRep(R);
   $('reportArea').innerHTML = h;
 }
 function refCelda(r) {
@@ -1143,6 +1229,7 @@ function htmlTiendaRep(R) {
   h += h3('Ventas del periodo') + (T.ventas.length ? tabla(['Fecha pago', 'Pedido', 'Vendedor', 'Comprador', 'Productos', '$Productos', '$Envío', '$Comisión', '$IVA', '$Com. referido', '$Para el vendedor'], T.ventas.map(v => '<tr' + (v.anulada ? ' style="background:var(--err-lt)"' : '') + '><td>' + v.fecha + '</td><td>' + esc(v.paquete) + '<br>' + mut(esc(v.estado) + (v.anulada ? ': no suma' : '')) + '</td><td>' + esc(v.vendedor) + '</td><td>' + esc(v.comprador) + '</td>' + ancho(esc(v.productos), 180) + r(v.subtotal) + r(v.envio) + (v.membresia ? '<td class="r"><small>Membresía</small></td>' : r(v.comision)) + r(v.iva)
     + '<td class="r">' + (v.refCodigo ? cop(v.comRef) + '<br>' + mut(esc(v.refNombre)) : '—') + '</td><td class="r"><b>' + cop(v.neto) + '</b></td></tr>'), 5, 'TOTAL TIENDA', [t.productos, t.envio, t.comision, t.iva, t.comRef, t.neto]) : nada('No hubo ventas de la tienda en este periodo.'));
   if (T.membresias.length) h += h3('Membresías pagadas') + nada(T.membresias.map(m => esc(m.fecha) + ' · ' + esc(m.vendedor) + ', plan ' + esc(m.plan) + ': <b>' + cop(m.valor) + '</b>').join('<br>') + '<br>Total: <b>' + cop(T.totMembresias) + '</b>, con IVA. Es ingreso de Koneksi.');
+  if ((T.mensualidades || []).length) h += h3('Mensualidades de PayPal') + nada(T.mensualidades.map(m => esc(m.fecha) + ' · ' + esc(m.vendedor) + ', hasta el ' + esc(m.hasta) + ': <b>' + cop(m.valor) + '</b>').join('<br>') + '<br>Total: <b>' + cop(T.totMensualidades) + '</b>, con IVA. Es ingreso de Koneksi.');
   h += h3('Para transferir ya a los vendedores') + (T.transferir.length ? p('Pedidos entregados y con el plazo de retracto vencido, al ' + fmtK(T.hoy) + '. Ya tienen descontadas la comisión, el IVA y la comisión de quien recomendó. Cuando transfieras, pulsa «Ya transferí» en la pestaña Tienda.')
     + tabla(['Vendedor', 'Datos para transferir', 'Pedidos', '$A transferir'], T.transferir.map(P => '<tr><td>' + quien(P) + '</td><td>' + cuenta(P) + '</td>' + ancho(det(P), 220) + '<td class="r"><b style="color:var(--ok);font-size:1rem">' + cop(P.total) + '</b></td></tr>'), 3, 'TOTAL A TRANSFERIR POR LA TIENDA', [T.totTransferir]) : nada('Hoy no hay pagos de la tienda listos para transferir.'));
   if (T.espera.length) h += h3('En espera: todavía no se transfiere') + tabla(['Vendedor', 'Pedidos', '$Le corresponderá'], T.espera.map(P => '<tr><td>' + esc(P.nombre) + '</td>' + ancho(det(P), 220) + r(P.total) + '</tr>'), 2, 'TOTAL EN ESPERA', [T.totEspera]);
@@ -1150,6 +1237,16 @@ function htmlTiendaRep(R) {
   if (K) h += h3('🤝 Comisiones por referidos: a quién pagarle a fin de mes', 1) + (K.personas.length ? p('Acumulado de <b>' + esc(K.mesTxt) + '</b>, de servicios, eventos y tienda. <b style="color:#1565c0">Se pagan juntas una vez al mes, con el informe del día 1.</b> «En espera» son ventas de la tienda sin entregar o en plazo de retracto: se pagan en el mes en que se confirmen.')
     + tabla(['Quién ganó', 'Datos para transferir', '$Servicios y eventos', '$Tienda', '$A pagar a fin de mes', '$En espera'], K.personas.map(P => '<tr><td>' + quien(P) + '</td><td>' + cuenta(P) + '</td>' + r(P.servicios) + r(P.tienda) + '<td class="r"><b style="color:var(--ok);font-size:1rem">' + cop(P.total) + '</b></td>' + r(P.espera) + '</tr>'), 2, 'TOTAL', [K.servicios, K.tienda, K.total, K.espera]) : nada('No hay comisiones por referidos en ' + esc(K.mesTxt) + '.'));
   return h;
+}
+
+/* ── v14: lo que pagaron por PayPal, solo informativo ── */
+function htmlPaypalRep(R) {
+  const L = R.paypal || [];
+  if (!L.length) return '';
+  return '<h3 style="font-family:var(--fd);font-size:1.5rem;margin:28px 0 8px;border-top:2px solid var(--caramel);padding-top:14px">💵 Pagos por PayPal</h3><p style="font-size:.78rem;color:var(--muted);margin-bottom:8px">Solo para información. Llegaron directo a la cuenta de PayPal de cada profesional o vendedor: <b>Koneksi no los recibió, no cobra comisión y no tiene que transferir nada.</b> No están sumados en ningún total de este informe.</p>'
+    + '<div class="card tbl-wrap"><table class="t"><thead><tr><th>Confirmado</th><th>Profesional o vendedor</th><th>Cliente</th><th>Servicio, evento o producto</th><th class="r">Precio en pesos</th><th class="r">Pagado</th></tr></thead><tbody>'
+    + L.map(x => '<tr><td>' + x.fecha + '</td><td>' + esc(x.profesional) + '</td><td>' + esc(x.cliente) + '</td><td style="white-space:normal;min-width:180px">' + esc(x.concepto) + '</td><td class="r">' + cop(x.cop) + '</td><td class="r"><b>' + usdTxt(x.usd) + '</b></td></tr>').join('')
+    + '<tr class="tot"><td colspan="5">TOTAL POR PAYPAL</td><td class="r">' + usdTxt(R.paypalUsd) + '</td></tr></tbody></table></div>';
 }
 
 function printReport() { if (REP) window.print(); }
@@ -1186,6 +1283,7 @@ async function downloadExcel() {
     T.ventas.forEach(v => tda.push([v.fecha, v.paquete, v.estado + (v.anulada ? ' (no suma)' : ''), v.vendedor, v.comprador, v.productos, v.subtotal, v.envio, v.comision, v.iva, v.refNombre, v.comRef, v.neto]));
     tda.push(['TOTAL', '', '', '', '', '', T.tot.productos, T.tot.envio, T.tot.comision, T.tot.iva, '', T.tot.comRef, T.tot.neto], []);
     if (T.membresias.length) { tda.push(['MEMBRESÍAS PAGADAS'], ['Fecha', 'Vendedor', 'Plan', 'Valor con IVA']); T.membresias.forEach(m => tda.push([m.fecha, m.vendedor, m.plan, m.valor])); tda.push([]); }
+    if ((T.mensualidades || []).length) { tda.push(['MENSUALIDADES DE PAYPAL'], ['Fecha', 'Persona', 'Hasta', 'Valor con IVA']); T.mensualidades.forEach(m => tda.push([m.fecha, m.vendedor, m.hasta, m.valor])); tda.push([]); }
     tda.push(['PARA TRANSFERIR YA, al ' + fmtK(T.hoy)], ['Vendedor', 'Código', 'Cédula o NIT', 'Banco', 'Tipo de cuenta', 'N° de cuenta', 'A transferir', 'Pedidos']);
     T.transferir.forEach(P => tda.push([P.nombreCompleto, P.codigo, P.cedula].concat(cta(P), P.total, P.detalle.join(' | '))));
     tda.push(['TOTAL', '', '', '', '', '', T.totTransferir], [], ['EN ESPERA'], ['Vendedor', 'Código', '', '', '', '', 'Le corresponderá', 'Pedidos']);
@@ -1193,6 +1291,7 @@ async function downloadExcel() {
     tda.push(['TOTAL', '', '', '', '', '', T.totEspera]);
   }
   const mes = K ? [['Quién ganó la comisión', 'Código', 'Cédula', 'Banco', 'Tipo de cuenta', 'N° de cuenta', 'Servicios y eventos', 'Tienda', 'A pagar a fin de mes', 'En espera (tienda)']].concat(K.personas.map(P => [P.nombreCompleto, P.codigo, P.cedula].concat(cta(P), P.servicios, P.tienda, P.total, P.espera)), [['TOTAL ' + K.mesTxt, '', '', '', '', '', K.servicios, K.tienda, K.total, K.espera]]) : [];
+  const pp = (REP.paypal || []).length ? [['Confirmado', 'Profesional o vendedor', 'Código', 'Cliente', 'Servicio, evento o producto', 'Precio en pesos', 'Pagado en US$ (directo a su cuenta)']].concat(REP.paypal.map(x => [x.fecha, x.profesional, x.codigo, x.cliente, x.concepto, x.cop, x.usd])) : [];
   const nombre = 'Koneksi_ingresos_' + REP.desde + (REP.hasta !== REP.desde ? '_a_' + REP.hasta : '') + ($('repProf').value ? '_' + $('repProf').value : '');
   try {
     await loadXLSX();
@@ -1211,10 +1310,11 @@ async function downloadExcel() {
     XLSX.utils.book_append_sheet(wb, s3, 'Comisiones referidos');
     if (T) { const s4 = XLSX.utils.aoa_to_sheet(tda); s4['!cols'] = tda[1].map((h, i) => ({ wch: i === 0 ? 30 : 17 })); fmt(s4, [3, 6, 7, 8, 9, 11, 12], '"$"#,##0'); XLSX.utils.book_append_sheet(wb, s4, 'Tienda'); }
     if (K) { const s5 = XLSX.utils.aoa_to_sheet(mes); s5['!cols'] = mes[0].map((h, i) => ({ wch: i === 0 ? 34 : 17 })); fmt(s5, [6, 7, 8, 9], '"$"#,##0'); XLSX.utils.book_append_sheet(wb, s5, 'Comisiones del mes'); }
+    if (pp.length) { const s6 = XLSX.utils.aoa_to_sheet(pp); s6['!cols'] = pp[0].map((h, i) => ({ wch: i === 4 ? 40 : 22 })); fmt(s6, [5], '"$"#,##0'); XLSX.utils.book_append_sheet(wb, s6, 'PayPal'); }
     XLSX.writeFile(wb, nombre + '.xlsx');
   } catch (err) {
     // Respaldo: CSV que abre Excel
-    const csv = '﻿' + detalle.concat([[]], resumen, [[]], refs, [[]], tda, [[]], mes).map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+    const csv = '﻿' + detalle.concat([[]], resumen, [[]], refs, [[]], tda, [[]], mes, [[]], pp).map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(';')).join('\r\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = nombre + '.csv'; a.click();
     toast('Se descargó en CSV (Excel no disponible)', '');
   }
