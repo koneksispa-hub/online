@@ -662,7 +662,9 @@ mic.onclick = function () {
   r.onend = function () { rec = null; mic.setAttribute('aria-pressed', 'false'); $('#texto').placeholder = 'Dale una orden al director'; if (final.trim()) { $('#texto').value = ''; ordenar(final, true); } };
   try { r.start(); } catch (e) { rec = null; mic.setAttribute('aria-pressed', 'false'); }
 };
-function hablar(t) { if (!window.speechSynthesis) return; speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t.slice(0, 700)), v = speechSynthesis.getVoices(); u.lang = 'es-CO'; u.voice = v.filter(function (x) { return x.lang.replace('_', '-') === 'es-CO'; })[0] || v.filter(function (x) { return /^es[-_](MX|US|419)/.test(x.lang); })[0] || v.filter(function (x) { return /^es/.test(x.lang); })[0] || null; speechSynthesis.speak(u); }
+/* La voz del navegador lee "$" como dólares: para hablar, "$1.250.000" pasa a "1250000 pesos". En pantalla no cambia nada. */
+function enPesos(t) { return String(t).replace(/(-\s?)?\$\s?(-)?(\d{1,3}(?:\.\d{3})+|\d+)(?:,\d+)?/g, function (x, m1, m2, n) { n = Number(n.replace(/\./g, '')); return (m1 || m2 ? 'menos ' : '') + n + (n === 1 ? ' peso' : n && n % 1000000 === 0 ? ' de pesos' : ' pesos'); }); }
+function hablar(t) { if (!window.speechSynthesis) return; speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(enPesos(t).slice(0, 700)), v = speechSynthesis.getVoices(); u.lang = 'es-CO'; u.voice = v.filter(function (x) { return x.lang.replace('_', '-') === 'es-CO'; })[0] || v.filter(function (x) { return /^es[-_](MX|US|419)/.test(x.lang); })[0] || v.filter(function (x) { return /^es/.test(x.lang); })[0] || null; speechSynthesis.speak(u); }
 try { $('#leer').checked = localStorage.getItem(ALM + '_voz') === '1'; } catch (e) {} $('#leer').onchange = function () { try { localStorage.setItem(ALM + '_voz', this.checked ? '1' : '0'); } catch (e) {} if (!this.checked && window.speechSynthesis) speechSynthesis.cancel(); };
 
 /* ---------- Equipo, pestañas y avisos ---------- */
