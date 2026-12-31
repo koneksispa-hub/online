@@ -397,7 +397,7 @@
       <div class="contract-box" id="contractBox">
         <div class="contract-title-main">KONEKSI — koneksiapp.com</div>
         <div class="contract-title-main" style="font-size:14px;margin-top:4px;">ACUERDO DE VINCULACIÓN DE PROFESIONAL INDEPENDIENTE</div>
-        <div class="contract-subtitle-main">Plataforma Digital de Servicios de Bienestar · Versión 2.3 — 30 de diciembre de 2026</div>
+        <div class="contract-subtitle-main">Plataforma Digital de Servicios de Bienestar · Versión 2.4 — 30 de diciembre de 2026</div>
         <hr class="c-hr">
 
         <div class="c-h2">I. PARTES DEL ACUERDO</div>
@@ -440,14 +440,14 @@
 
         <div class="c-clause">CLÁUSULA SEXTA. – <span class="c-u">MANDATO PARA EL RECAUDO DE PAGOS</span></div>
         <p class="c-p"><span class="c-b">6.1.</span> EL PROFESIONAL confiere a KONEKSI un <span class="c-b">mandato para recaudar</span>, a nombre y por cuenta de EL PROFESIONAL, los anticipos y pagos que los clientes hagan por la pasarela Wompi de <em>koneksiapp.com</em>.</p>
-        <p class="c-p"><span class="c-b">6.2.</span> Los dineros recaudados <span class="c-b">pertenecen a EL PROFESIONAL</span> y KONEKSI los registra como ingresos recibidos para terceros. KONEKSI solo descuenta su comisión (la normal o la mínima), el IVA de la comisión y, si aplica, la comisión del referido, y transfiere el saldo en los plazos de la Cláusula Quinta.</p>
+        <p class="c-p"><span class="c-b">6.2.</span> Los dineros recaudados <span class="c-b">pertenecen a EL PROFESIONAL</span> y KONEKSI los registra como ingresos recibidos para terceros. KONEKSI solo descuenta su comisión (la normal o la mínima), el IVA de la comisión y, si aplican, la comisión del referido y el costo del numeral 7.3, y transfiere el saldo en los plazos de la Cláusula Quinta.</p>
         <p class="c-p"><span class="c-b">6.3.</span> El anticipo es del 50 % o del 100 % del valor del servicio, según lo que EL PROFESIONAL configure. El saldo, si lo hay, lo cobra EL PROFESIONAL directamente al cliente el día del servicio, antes de iniciar. KONEKSI no responde por saldos no cobrados.</p>
         <p class="c-p"><span class="c-b">6.4.</span> EL PROFESIONAL debe verificar en su portal, antes de iniciar, que la reserva figure como pagada.</p>
 
         <div class="c-clause">CLÁUSULA SÉPTIMA. – <span class="c-u">CANCELACIONES Y DEVOLUCIONES A CLIENTES</span></div>
         <p class="c-p"><span class="c-b">7.1.</span> EL PROFESIONAL acepta que a sus clientes se les aplique la política de cancelación publicada en los Términos y Condiciones de <em>koneksiapp.com</em>: con 24 horas o más de anticipación, reprogramación sin costo una vez o devolución de lo pagado menos el cargo de cancelación, que es el 10 % del valor total o, si es mayor, lo que cobra la pasarela por ese pago; con menos de 24 horas o inasistencia, sin devolución; derecho de retracto del cliente con devolución del 100 % en los casos de la ley.</p>
         <p class="c-p"><span class="c-b">7.2.</span> Del cargo de cancelación, KONEKSI cubre primero lo que le cobró la pasarela por ese pago. Lo que quede del cargo se distribuye entre KONEKSI y EL PROFESIONAL en la misma proporción del tipo de servicio (Cláusulas Tercera o Cuarta). A los anticipos no devueltos se les aplican esas mismas cláusulas, incluida la comisión mínima.</p>
-        <p class="c-p"><span class="c-b">7.3.</span> Si <span class="c-b">EL PROFESIONAL cancela, no se presenta o no puede prestar el servicio</span>, KONEKSI devolverá al cliente el 100 % de lo pagado o lo reprogramará, según elija el cliente. Si el dinero ya fue transferido a EL PROFESIONAL, este deberá reintegrarlo a KONEKSI dentro de los 5 días hábiles siguientes, o KONEKSI podrá descontarlo de sus próximos pagos.</p>
+        <p class="c-p"><span class="c-b">7.3.</span> Si <span class="c-b">EL PROFESIONAL cancela, no se presenta o no puede prestar el servicio</span>, KONEKSI devolverá al cliente el 100 % de lo pagado o lo reprogramará, según elija el cliente. Si el dinero ya fue transferido a EL PROFESIONAL, este deberá reintegrarlo a KONEKSI dentro de los 5 días hábiles siguientes, o KONEKSI podrá descontarlo de sus próximos pagos. Si la causa es de EL PROFESIONAL y KONEKSI devuelve el dinero al cliente, EL PROFESIONAL asume lo que la pasarela le cobró a KONEKSI por ese pago (hoy, el 2,65 % de lo pagado más $700, más IVA), sin recargo. KONEKSI lo descuenta de sus próximos pagos o, si no tiene pagos pendientes, EL PROFESIONAL lo paga dentro de los 5 días hábiles siguientes al aviso. En un evento aplica por cada pago devuelto. No se cobra si el cliente acepta reprogramar.</p>
         <p class="c-p"><span class="c-b">7.4.</span> Las devoluciones al cliente se hacen en máximo 15 días calendario, como exige la Ley 2439 de 2024.</p>
 
         <div class="c-clause">CLÁUSULA OCTAVA. – <span class="c-u">IDONEIDAD, CALIDAD Y RESPONSABILIDAD</span></div>
@@ -878,7 +878,7 @@ async function submitForm() {
     hashCliente = Array.from(new Uint8Array(dig)).map(b => b.toString(16).padStart(2, '0')).join('');
   } catch (e) {}
   const payload = {
-    versionAcuerdo: '2.3',
+    versionAcuerdo: '2.4',
     textoAcuerdo:   textoAcuerdo,
     hashCliente:    hashCliente,
     consentimiento: { acuerdo: true, datos: true, imagen: true, mayorEdad: true, versionPolitica: 'P-2.6',

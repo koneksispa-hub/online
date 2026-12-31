@@ -389,11 +389,13 @@ select.ver{padding:5px 8px;border-radius:8px;border:1.5px solid var(--border);ba
         </div>
         <div class="card pad">
           <h3 style="font-family:var(--fd);font-size:1.35rem;margin-bottom:6px">Calcular una devolución</h3>
-          <p style="font-size:.84rem;color:var(--text-mid);margin-bottom:12px">Para un cliente que cancela con 24 horas o más. El cargo es el 10 % del valor total o, si es mayor, lo que cobra Wompi por ese pago.</p>
+          <p style="font-size:.84rem;color:var(--text-mid);margin-bottom:12px">Te dice cuánto devolver y quién asume lo que cobró Wompi por ese pago. Es para servicios y eventos: en la tienda se calcula y se descuenta solo.</p>
+          <div class="field"><label for="dvQui">Qué pasó</label><select class="inp" id="dvQui" onchange="updDevol()"><option value="c">El cliente cancela con 24 horas o más</option><option value="p">El profesional cancela o no presta el servicio</option><option value="r">El cliente ejerce el retracto</option></select></div>
           <div class="field"><label for="dvVal">Valor total del servicio o evento</label><div class="pct-inp"><input class="inp" type="number" min="0" id="dvVal" oninput="updDevol()"><b>$</b></div></div>
           <div class="field"><label for="dvPag">Lo que pagó por Wompi</label><div class="pct-inp"><input class="inp" type="number" min="0" id="dvPag" oninput="updDevol()"><b>$</b></div></div>
           <div class="example" id="dvRes" aria-live="polite">Escribe los dos valores.</div>
-          <p style="font-size:.8rem;color:var(--muted);margin-top:8px">Devuelve el 100 %, sin cargo, si el cliente pagó hace 5 días hábiles o menos y ejerce el retracto, o si cancela el profesional. Las reservas hechas con los Términos T-1.2 o anteriores pagan solo el 10 %.</p>
+          <p style="font-size:.8rem;color:var(--muted);margin-top:8px">El retracto aplica si el cliente pagó hace 5 días hábiles o menos y el servicio no ha comenzado. Las reservas hechas con los Términos T-1.2 o anteriores pagan solo el 10 %.</p>
+          <div id="dvPro"></div>
         </div>
         <div class="card pad">
           <h3 style="font-family:var(--fd);font-size:1.35rem;margin-bottom:6px">Membresía de la tienda</h3>
@@ -601,6 +603,7 @@ function renderCfgTienda(error) {
 /* ── Comisión mínima: que cada pago cubra lo que cobra Wompi (script del portal v18; la misma cuenta de _tComValor) ── */
 function renderCfgMin(error) {
   const m = TDA && TDA.minimo, c = TDA && TDA.membCfg;
+  renderCancel(m);
   if (!m && !c) { $('cfgMin').innerHTML = '<small style="color:var(--muted)">' + esc(error || 'Falta instalar el script del portal v18') + '</small>'; return; }
   const w = mbCampo('mbWp', 'Wompi cobra, del total pagado', +((m ? m.pct : c.wompiPct) * 100).toFixed(3), '%', 'step="0.01" max="20"') + mbCampo('mbWf', 'Más un valor fijo por pago', m ? m.fijo : c.wompiFijo, '$');
   if (!m) { $('cfgMin').innerHTML = w + '<small style="color:var(--muted)">Falta instalar el script del portal v18</small>'; return; }
@@ -613,12 +616,25 @@ function renderCfgMin(error) {
       + (L.length && !f ? '<button class="btn btn-o btn-sm" style="margin-top:8px" onclick="avisarMin(this)">✉️ Avisarles y empezar en 31 días</button>' : ''))
     + '<p style="font-size:.8rem;color:var(--muted);margin-top:8px">No cambia los pagos ya recibidos, las cubiertas por una membresía ni los pagos por PayPal. Si después subes estos valores, avísales también con 30 días.</p>';
 }
+/* Quién asume ya el costo de Wompi cuando cancela el profesional o el vendedor (portal v18.3) */
+function renderCancel(m) {
+  const C = m && m.canSin, f = C && m.canDesde ? m.canDesde.split('-').reverse().join('/') : '', junto = C && m.activo && !m.desde && m.sinRegir.length;
+  $('dvPro').innerHTML = !C ? '' : '<p style="font-size:.84rem;color:var(--text-mid);margin-top:14px"><b>Cuando cancela el profesional o el vendedor:</b> ' + (f && m.canDesde <= m.hoy ? 'todos asumen el costo de Wompi.'
+    : 'ya lo asume quien firme desde ahora un acuerdo nuevo.' + (!C.length ? '' : f ? ' Los demás, por lo que se pague desde el <b>' + f + '</b>: ' + esc(C.join(', ')) + '.'
+      : ' Falta avisarles a: <b>' + esc(C.join(', ')) + '</b>. ' + (junto ? 'Va en el mismo correo del botón «Avisarles» de la comisión mínima.' : 'Sus acuerdos exigen 30 días de aviso por correo.'))) + '</p>'
+    + (C.length && !f && !junto ? '<button class="btn btn-o btn-sm" style="margin-top:8px" onclick="avisarMin(this)">✉️ Avisarles y empezar en 31 días</button>' : '');
+}
 /* Cargo de cancelación de los Términos T-1.3. La misma cuenta de kx-legal.js */
 function updDevol() {
   const v = +$('dvVal').value || 0, p = +$('dvPag').value || 0, r = $('dvRes');
   if (!(v > 0 && p > 0)) { r.textContent = 'Escribe los dos valores.'; return; }
   if (p > v) { r.textContent = 'Lo pagado no puede ser mayor que el valor total.'; return; }
-  const w = Math.ceil((p * .0265 + 700) * 1.19 - 1e-6), diez = Math.round(v * .1), c = Math.min(p, Math.max(diez, w));
+  const w = Math.ceil((p * .0265 + 700) * 1.19 - 1e-6), q = $('dvQui').value;
+  if (q !== 'c') {
+    r.innerHTML = 'Devuelves al cliente: <b>' + cop(p) + '</b> (100 %)<br>' + (q === 'p' ? 'Descuéntale al profesional de su próximo pago: <b>' + cop(w) + '</b>, lo que cobró Wompi.' : 'Lo que cobró Wompi (<b>' + cop(w) + '</b>) lo asume Koneksi.');
+    return;
+  }
+  const diez = Math.round(v * .1), c = Math.min(p, Math.max(diez, w));
   r.innerHTML = 'Cargo: <b>' + cop(c) + '</b> (' + (diez >= w ? '10 %' : c < w ? 'todo lo pagado' : 'costo de Wompi') + ')<br>Devuelves al cliente: <b>' + cop(p - c) + '</b><br>Después de cubrir a Wompi (' + cop(w) + ') quedan <b>' + cop(Math.max(0, c - w)) + '</b> para repartir con el profesional.';
 }
 function updMin() {
@@ -636,8 +652,8 @@ async function saveMin(b) {
   catch (e) { b.disabled = false; toast(e.message, 'err'); }
 }
 async function avisarMin(b) {
-  const L = TDA.minimo.sinRegir;
-  if (!confirm('Se enviará un correo a ' + L.join(', ') + '. La comisión mínima les empezará a regir en 31 días, con los valores que ya guardaste. ¿Enviar?')) return;
+  const m = TDA.minimo, conMin = m.activo && !m.desde, C = m.canSin && !m.canDesde ? m.canSin : [], L = (conMin ? m.sinRegir : []).concat(C).filter((x, i, a) => a.indexOf(x) === i);
+  if (!confirm('Se enviará un correo a ' + L.join(', ') + '. En 31 días les empezará a regir ' + [conMin && 'la comisión mínima, con los valores que ya guardaste', C.length && 'el costo de Wompi cuando cancela el profesional o el vendedor'].filter(Boolean).join(', y ') + '. ¿Enviar?')) return;
   b.disabled = true;
   try { const r = await portalApi('tiendaAdminAccion', 'minimoAvisar', {}); toast(r.fallaron.length ? 'No salió el correo de: ' + r.fallaron.join(', ') + '. Escríbeles tú; rige desde el ' + r.desde : 'Avisados. Les rige desde el ' + r.desde, r.fallaron.length ? 'err' : 'ok'); await loadTienda(); }
   catch (e) { b.disabled = false; toast(e.message, 'err'); }
@@ -826,13 +842,17 @@ function renderTienda() {
   let h = '<div class="kpis">' + kp('Vendido este mes', cop(suma(validos, 'subtotal')), validos.length + ' paquetes, sin contar envíos') + kp('Comisión del mes', cop(suma(validos, 'comision')), 'más ' + cop(suma(validos, 'iva')) + ' de IVA') + kp('Por enviar', porEnviar.length, 'los despacha cada vendedor') + kp('Por devolver', devolver.length, cop(suma(devolver.filter(q => !q.paypal), 'total'))) + '</div>';
 
   h += revHtml(h3);
-  if (devolver.length) h += h3('Devoluciones por hacer') + tabla(['Pedido', 'Comprador', 'Productos', 'Motivo', 'Transacción en Wompi', '$Valor', ''], devolver.map(q => '<tr><td>' + esc(q.id) + '</td><td>' + esc(q.comprador) + '<br><small>' + esc(q.correo) + ' · ' + esc(q.telefono) + '</small></td><td>' + esc(q.productos) + '</td><td>' + esc(q.motivo) + '</td><td>' + (q.paypal ? '<b>Pagó por PayPal: lo devuelve el vendedor, ' + esc(q.profesional) + '</b>' : esc(q.transaccion)) + '</td><td class="r">' + (q.paypal ? usdTxt(q.usd) : cop(q.total)) + '</td><td><button class="btn btn-p btn-sm" onclick="tdaEstado(this,\'' + esc(q.id) + '\',\'Devuelto\')">' + (q.paypal ? 'Ya lo devolvió' : 'Ya lo devolví') + '</button></td></tr>'));
+  if (devolver.length) h += h3('Devoluciones por hacer') + tabla(['Pedido', 'Comprador', 'Productos', 'Motivo', 'Transacción en Wompi', '$Valor', ''], devolver.map(q => '<tr><td>' + esc(q.id) + '</td><td>' + esc(q.comprador) + '<br><small>' + esc(q.correo) + ' · ' + esc(q.telefono) + '</small></td><td>' + esc(q.productos) + '</td><td>' + esc(q.motivo) + (q.costo ? '<br><small>Wompi: ' + cop(q.costo) + ', lo asume ' + esc(q.profesional) + '</small>' : '') + '</td><td>' + (q.paypal ? '<b>Pagó por PayPal: lo devuelve el vendedor, ' + esc(q.profesional) + '</b>' : esc(q.transaccion)) + '</td><td class="r">' + (q.paypal ? usdTxt(q.usd) : cop(q.total)) + '</td><td><button class="btn btn-p btn-sm" onclick="tdaEstado(this,\'' + esc(q.id) + '\',\'Devuelto\')">' + (q.paypal ? 'Ya lo devolvió' : 'Ya lo devolví') + '</button></td></tr>'));
 
   // Por transferir: entregado, sin transferir y fuera del plazo de retracto
   const listo = Q.filter(q => q.estado === 'Entregado' && !q.transferido && !q.enRetracto), espera = Q.filter(q => q.estado === 'Entregado' && !q.transferido && q.enRetracto), G = {};
   listo.forEach(q => (G[q.codigo] = G[q.codigo] || []).push(q));
-  h += h3('Por transferir a los vendedores') + (listo.length ? tabla(['Vendedor', 'Cuenta', 'Pedidos', '$A transferir', ''], Object.keys(G).map(c => '<tr><td>' + esc(G[c][0].profesional) + '</td><td>' + (esc(TDA.bancos[c]) || '<span style="color:var(--muted)">Falta su cuenta</span>') + '</td><td>' + G[c].map(q => esc(q.id)).join('<br>') + '</td><td class="r"><b>' + cop(suma(G[c], 'neto')) + '</b></td><td><button class="btn btn-p btn-sm" onclick="tdaTransferido(this,\'' + esc(c) + '\')">Ya transferí</button></td></tr>')) : '<div class="card pad">No hay pagos listos para transferir.</div>')
+  h += h3('Por transferir a los vendedores') + (listo.length ? tabla(['Vendedor', 'Cuenta', 'Pedidos', '$A transferir', ''], Object.keys(G).map(c => '<tr><td>' + esc(G[c][0].profesional) + '</td><td>' + (esc(TDA.bancos[c]) || '<span style="color:var(--muted)">Falta su cuenta</span>') + '</td><td>' + G[c].map(q => esc(q.id)).join('<br>') + tdaCargos(c, suma(G[c], 'neto')).map(q => '<br><small style="color:var(--err)">Canceló ' + esc(q.id) + ': −' + cop(q.costo) + '</small>').join('') + '</td><td class="r"><b>' + cop(suma(G[c], 'neto') - suma(tdaCargos(c, suma(G[c], 'neto')), 'costo')) + '</b></td><td><button class="btn btn-p btn-sm" onclick="tdaTransferido(this,\'' + esc(c) + '\')">Ya transferí</button></td></tr>')) : '<div class="card pad">No hay pagos listos para transferir.</div>')
     + (espera.length ? '<p style="font-size:.84rem;color:var(--text-mid);margin-top:8px">En espera: ' + cop(suma(espera, 'neto')) + ' de ' + espera.length + (espera.length === 1 ? ' paquete entregado' : ' paquetes entregados') + '. Se pueden transferir cuando pase el plazo de retracto del comprador (5 días hábiles).</p>' : '');
+
+  const cargos = Q.filter(q => q.costo && !q.costoCobrado);
+  if (cargos.length) h += h3('Costos de cancelación por cobrar') + '<p style="font-size:.84rem;color:var(--text-mid);margin-bottom:8px">Lo que cobró Wompi por pedidos que el vendedor no envió. Se descuenta solo de su próxima transferencia, si alcanza para el costo completo. Usa el botón si te lo paga aparte o si no se lo vas a cobrar.</p>'
+    + tabla(['Vendedor', 'Pedido', 'Motivo', '$Costo', ''], cargos.map(q => '<tr><td>' + esc(q.profesional) + '</td><td>' + esc(q.id) + '</td><td>' + esc(q.motivo) + '</td><td class="r"><b>' + cop(q.costo) + '</b></td><td><button class="btn btn-o btn-sm" onclick="tdaCosto(this,\'' + esc(q.id) + '\')">Quitar de la lista</button></td></tr>'));
 
   h += solVendHtml(h3, tabla) + vendHtml(h3, tabla);
 
@@ -853,15 +873,25 @@ async function tdaAccion(el, accion, d, msg) {
   try { await portalApi('tiendaAdminAccion', accion, d); toast(msg, 'ok'); await loadTienda(); return true; }
   catch (e) { el.disabled = false; toast(e.message, 'err'); return false; }
 }
+/* Lo que se le descuenta en esta transferencia: la misma cuenta de _canAplicar (portal v18.3) */
+function tdaCargos(cod, total) {
+  return TDA.pedidos.filter(q => q.codigo.toLowerCase() === cod.toLowerCase() && q.costo && !q.costoCobrado).sort((a, b) => a.id < b.id ? -1 : 1).filter(q => q.costo <= total && ((total -= q.costo), true));
+}
+function tdaCosto(el, id) {
+  const nota = prompt('¿Cómo te pagó el costo de ' + id + ', o por qué no se lo cobras? Ya no se descontará de sus transferencias.');
+  if (nota) tdaAccion(el, 'costoCobrado', { paquete: id, nota }, 'Listo, ya no está por cobrar');
+}
 function tdaEstado(el, id, estado) {
   let motivo = '';
   if (estado === 'Devuelto') { if (!confirm('¿Ya devolviste el dinero de ' + id + '? Le avisaremos al comprador.')) return; }
   else { motivo = prompt('¿Por qué se devuelve el dinero de ' + id + '? (retracto, no llegó, producto dañado…)'); if (!motivo) return; }
-  tdaAccion(el, 'estado', { paquete: id, estado, motivo }, estado === 'Devuelto' ? 'Devolución registrada' : 'Quedó en «Devoluciones por hacer»');
+  const q = TDA.pedidos.find(x => x.id === id) || {};
+  const vendedor = estado === 'Por devolver' && !!q.costoSi && confirm('¿Se devuelve porque ' + q.profesional + ' no lo envió? Aceptar: asume los ' + cop(q.costoSi) + ' que cobró Wompi, se le avisa y se le descuentan. Cancelar: los asume Koneksi. En los dos casos el pedido queda por devolver.');
+  tdaAccion(el, 'estado', { paquete: id, estado, motivo, vendedor }, estado === 'Devuelto' ? 'Devolución registrada' : 'Quedó en «Devoluciones por hacer»');
 }
 function tdaTransferido(el, cod) {
-  const L = TDA.pedidos.filter(q => q.codigo === cod && q.estado === 'Entregado' && !q.transferido && !q.enRetracto), t = L.reduce((s, q) => s + q.neto, 0);
-  if (confirm('¿Ya le transferiste ' + cop(t) + ' a ' + L[0].profesional + '? Le avisaremos por correo.')) tdaAccion(el, 'transferido', { paquetes: L.map(q => q.id) }, 'Transferencia registrada');
+  const L = TDA.pedidos.filter(q => q.codigo === cod && q.estado === 'Entregado' && !q.transferido && !q.enRetracto), n = L.reduce((s, q) => s + q.neto, 0), t = n - tdaCargos(cod, n).reduce((s, q) => s + q.costo, 0);
+  if (confirm('¿Ya le transferiste ' + cop(t) + ' a ' + L[0].profesional + '? Le avisaremos por correo.')) tdaAccion(el, 'transferido', { paquetes: L.map(q => q.id), total: t }, 'Transferencia registrada');
 }
 async function tdaBloquear(el, id) { if (!await tdaAccion(el, 'bloquear', { id, si: !el.checked }, el.checked ? 'Producto permitido' : 'Producto retirado de la tienda')) el.checked = !el.checked; }
 
@@ -1287,7 +1317,7 @@ function htmlTiendaRep(R) {
     + '<td class="r">' + (v.refCodigo ? cop(v.comRef) + '<br>' + mut(esc(v.refNombre)) : '—') + '</td><td class="r"><b>' + cop(v.neto) + '</b></td></tr>'), 5, 'TOTAL TIENDA', [t.productos, t.envio, t.comision, t.iva, t.comRef, t.neto]) : nada('No hubo ventas de la tienda en este periodo.'));
   if (T.membresias.length) h += h3('Membresías pagadas') + nada(T.membresias.map(m => esc(m.fecha) + ' · ' + esc(m.vendedor) + ', plan ' + esc(m.plan) + ': <b>' + cop(m.valor) + '</b>').join('<br>') + '<br>Total: <b>' + cop(T.totMembresias) + '</b>, con IVA. Es ingreso de Koneksi.');
   if ((T.mensualidades || []).length) h += h3('Mensualidades de PayPal') + nada(T.mensualidades.map(m => esc(m.fecha) + ' · ' + esc(m.vendedor) + ', hasta el ' + esc(m.hasta) + ': <b>' + cop(m.valor) + '</b>').join('<br>') + '<br>Total: <b>' + cop(T.totMensualidades) + '</b>, con IVA. Es ingreso de Koneksi.');
-  h += h3('Para transferir ya a los vendedores') + (T.transferir.length ? p('Pedidos entregados y con el plazo de retracto vencido, al ' + fmtK(T.hoy) + '. Ya tienen descontadas la comisión, el IVA y la comisión de quien recomendó. Cuando transfieras, pulsa «Ya transferí» en la pestaña Tienda.')
+  h += h3('Para transferir ya a los vendedores') + (T.transferir.length ? p('Pedidos entregados y con el plazo de retracto vencido, al ' + fmtK(T.hoy) + '. Ya tienen descontados la comisión, el IVA, la comisión de quien recomendó y lo que cobró Wompi por los pedidos que el vendedor no envió. Cuando transfieras, pulsa «Ya transferí» en la pestaña Tienda.')
     + tabla(['Vendedor', 'Datos para transferir', 'Pedidos', '$A transferir'], T.transferir.map(P => '<tr><td>' + quien(P) + '</td><td>' + cuenta(P) + '</td>' + ancho(det(P), 220) + '<td class="r"><b style="color:var(--ok);font-size:1rem">' + cop(P.total) + '</b></td></tr>'), 3, 'TOTAL A TRANSFERIR POR LA TIENDA', [T.totTransferir]) : nada('Hoy no hay pagos de la tienda listos para transferir.'));
   if (T.espera.length) h += h3('En espera: todavía no se transfiere') + tabla(['Vendedor', 'Pedidos', '$Le corresponderá'], T.espera.map(P => '<tr><td>' + esc(P.nombre) + '</td>' + ancho(det(P), 220) + r(P.total) + '</tr>'), 2, 'TOTAL EN ESPERA', [T.totEspera]);
   if (T.devolver.n) h += '<div class="msg err">Por devolver a compradores: <b>' + cop(T.devolver.total) + '</b> de ' + T.devolver.n + (T.devolver.n === 1 ? ' pedido' : ' pedidos') + '. El detalle está en la pestaña Tienda.</div>';
