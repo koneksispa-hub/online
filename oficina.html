@@ -43,7 +43,8 @@ h1,h2{font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif;font-weight
 .m ul{padding:0;list-style:none;margin-top:8px}
 .m li{padding:8px 0;border-top:1px solid #d5e1dc;display:flex;gap:10px;justify-content:space-between}
 .m li>div{min-width:0}.m li b{font-weight:600;display:block}.m li small{color:var(--suave);font-size:13px;display:block}
-.m li .v{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.m li .v{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;flex:none;text-align:right}
+.m li.tit{border-top:2px solid var(--teal)}.lk{color:var(--teal);font-weight:600;text-decoration:underline;padding:4px 0}
 .m ul.puntos li{display:block}
 .m a{color:var(--teal);font-weight:600}
 .badge{display:inline-block;background:var(--coral);color:#fff;font-size:12px;font-weight:600;border-radius:7px;padding:1px 7px;margin-top:3px}
@@ -201,6 +202,49 @@ function leerGasto(original, hoy) {
   return g;
 }
 
+/* ---------- Preguntas sobre facturas ----------
+   leerPeriodo saca de la frase el día, la semana, el mes o el año. Sin año escrito, una fecha futura es la del año anterior. */
+function finDeMes(a, m) { return new Date(Date.UTC(a, m, 0)).toISOString().slice(0, 10); }
+function leerPeriodo(t, hoy) {
+  var M = MESES.join('|'), A = Number(hoy.slice(0, 4)), m, r = t, dia = function (a, me, d, escrito) { var f = isoDe(a, me, d); return f && f > hoy && !escrito ? isoDe(a - 1, me, d) : f; };
+  function sale(desde, hasta, per, x) { return { desde: desde, hasta: hasta, per: per, resto: r.replace(x, ' ').replace(/\s+/g, ' ').trim() }; }
+  if ((m = t.match(new RegExp('\\b(?:del?|entre|desde)(?: el)? (\\d{1,2})(?: de (' + M + '))?(?: al?| y| hasta)(?: el)? (\\d{1,2}) de (' + M + ')(?: (?:de|del) (\\d{4}))?')))) {
+    var h2 = MESES.indexOf(m[4]) + 1, h1 = m[2] ? MESES.indexOf(m[2]) + 1 : h2, an = m[5] ? Number(m[5]) : h2 > Number(hoy.slice(5, 7)) ? A - 1 : A, x1 = isoDe(h1 > h2 ? an - 1 : an, h1, Number(m[1])), x2 = isoDe(an, h2, Number(m[3]));
+    if (x1 && x2) return sale(x1, x2, 'rango', m[0]);
+  }
+  if ((m = t.match(new RegExp('\\b(?:(?:el |del )?(?:dia )?)(\\d{1,2}|primero) de (' + M + ')(?: (?:de|del) (\\d{4}))?')))) { var f = dia(Number(m[3] || A), MESES.indexOf(m[2]) + 1, m[1] === 'primero' ? 1 : Number(m[1]), m[3]); if (f) return sale(f, f, 'dia', m[0]); }
+  if ((m = t.match(/\b(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{4}))?\b/))) { var g = dia(Number(m[3] || A), Number(m[2]), Number(m[1]), m[3]); if (g) return sale(g, g, 'dia', m[0]); }
+  if ((m = t.match(/\b(?:de )?(anteayer|ayer|hoy)\b/))) { var y = sumarDias(hoy, { anteayer: -2, ayer: -1, hoy: 0 }[m[1]]); return sale(y, y, 'dia', m[0]); }
+  var ds = new Date(hoy + 'T00:00:00Z').getUTCDay(), lunes = sumarDias(hoy, -((ds + 6) % 7));
+  if ((m = t.match(/\b(?:(?:la|de la) )?(semana pasada|pasada semana|semana anterior)\b/))) return sale(sumarDias(lunes, -7), sumarDias(lunes, -1), 'rango', m[0]);
+  if ((m = t.match(/\b(?:de |en )?(?:esta|la) semana\b/))) return sale(lunes, hoy, 'rango', m[0]);
+  if ((m = t.match(/\b(?:de |en )?(?:los )?ultimos (\d{1,3}) dias\b/))) return sale(sumarDias(hoy, 1 - Number(m[1])), hoy, 'rango', m[0]);
+  if ((m = t.match(new RegExp('\\b(?:el )?(' + DIAS_SEM.join('|') + ')(?: pasado)?\\b')))) { var k = (ds - DIAS_SEM.indexOf(m[1]) + 7) % 7; if (!k && /pasado/.test(m[0])) k = 7; var z = sumarDias(hoy, -k); return sale(z, z, 'dia', m[0]); }
+  if ((m = t.match(new RegExp('\\b(?:(?:en|de|del|durante) )?(?:(?:el )?mes de )?(' + M + ')(?: (?:de|del) (\\d{4})| (\\d{4}))?\\b')))) { var me = MESES.indexOf(m[1]) + 1, am = Number(m[2] || m[3]) || (me > Number(hoy.slice(5, 7)) ? A - 1 : A); return sale(isoDe(am, me, 1), finDeMes(am, me), 'mes', m[0]); }
+  if ((m = t.match(/\b(?:(?:en|de|del|durante) )?(?:el )?(mes pasado|mes anterior|pasado mes)\b/))) { var mp = Number(hoy.slice(5, 7)) - 1, ap = A; if (!mp) { mp = 12; ap--; } return sale(isoDe(ap, mp, 1), finDeMes(ap, mp), 'mes', m[0]); }
+  if ((m = t.match(/\b(?:(?:en|de|del|durante) )?(?:este|el) mes\b/))) return sale(hoy.slice(0, 8) + '01', finDeMes(A, Number(hoy.slice(5, 7))), 'mes', m[0]);
+  if ((m = t.match(/\b(?:(?:en|de|del|durante) )?(?:el )?(ano pasado|ano anterior|pasado ano)\b/))) return sale((A - 1) + '-01-01', (A - 1) + '-12-31', 'anio', m[0]);
+  if ((m = t.match(/\b(?:(?:en|de|del|durante) )?(?:todo )?(?:este |el )?ano\b(?: (\d{4}))?/)) || (m = t.match(/\b(?:(?:en|de|del|durante) )?(?:el )?(20\d{2})\b/))) { var aa = Number(m[1]) || A; return sale(aa + '-01-01', aa + '-12-31', 'anio', m[0]); }
+  if ((m = t.match(/\b(?:el|del|dia) (?:dia )?(\d{1,2})\b(?! de)/))) { var w = isoDe(A, Number(hoy.slice(5, 7)), Number(m[1])); if (!w || w > hoy) { var pm = Number(hoy.slice(5, 7)) - 1; w = isoDe(pm ? A : A - 1, pm || 12, Number(m[1])); } if (w) return sale(w, w, 'dia', m[0]); }
+  return { desde: null, hasta: null, per: '', resto: t };
+}
+var SOBRAN = ('para han den das deme denos pasame pasa manda mandame poco mucho a al algo algun alguna algunas alguno algunos almacen ano anos anote aparece aparecen ahi articulo articulos ayudame busca buscame buscar busque cada como compra compramos compras comprado compraron compre compro con contabilidad contador copia copias costado costaron costo costos cual cuales cuando cuanta cuanto cuantos cuesta cuestan da dame dar de del desglose des detallada detallado detalle detalles dia dias digame dile dime dinero director donde durante e el ella en encuentra enlace enlaces entregame entregue entregues entregueme enviame era es esa ese eso esta estan estas este esto estos factura facturas favor fecha fue fueron gastado gastamos gastar gaste gasto gastos ha haber habia hacer hay he hecho hemos hizo hoja hubo incluye item items la las le link links lista lo los lugar mas me mes mi mis mostrar muestra muestrame necesito nos numero o oye pagado pagamos pague pago pasame pedi pedir pesos pide pidele plata podria podrias por porfa porfavor precio precios producto productos puede puedes que quiero quisiera recibo recibos registrada registradas registrado registrados relacion s sa sas saber se sido son soporte soportes su sus supermercado supermercados supertienda supertiendas tengo tenido tiene tienda tiendas tienen total traeme trae trajo tuve tuvimos un una unas uno unos vale valen valio valor valores ver vez y ya yo archivo archivos pdf escaneada escaneadas escaneado digital recientes ultima ultimas ultimo ultimos hasta desde entonces pues cosas').split(' ');
+function leerTema(t) { return t.replace(/[^a-z0-9ñ ]/g, ' ').split(/\s+/).filter(function (w) { return w && SOBRAN.indexOf(w) < 0; }).join(' '); }
+/* Devuelve { intencion, datos } o null si la frase no pregunta por facturas o compras. */
+function leerFacturas(t, hoy) {
+  var fac = /\b(facturas?|recibos?)\b/.test(t), com = /\b(compr(e|o|amos|aron|ado|as?)|mercado)\b/.test(t), gas = /\bgast/.test(t), p = leerPeriodo(t, hoy), copia = /\b(enlaces?|links?|copias?|pdf|soportes?|escanead[oa]s?)\b/.test(t);
+  var num = t.match(/\bfactura (?:numero |nro\.? |no\.? |n[°º] ?)?([a-z]{0,6}[\- ]?\d[a-z0-9\-]{3,})/); if (num && /^(19|20)\d{2}$/.test(num[1])) num = null;
+  var tema = num ? '' : leerTema(p.resto), d = { texto: tema, num: num ? num[1] : '', desde: p.desde, hasta: p.hasta, per: p.per };
+  if (/(donde|en que (lugar|tienda|sitio)|establecimiento).{0,20}(gast|compr)/.test(t) || /(mes a mes|todos los meses|cada mes|por mes)/.test(t)) return null;
+  var items = /\b(items?|articulos|productos|detalle|detallad[oa]|desglose)\b/.test(t) || /\bque (cosas )?(se |me )?(compr|habia|hay|tiene|trae|trajo|incluye|lleve|pague)/.test(t);
+  if ((copia && (fac || com || gas)) || (copia && tema)) return { intencion: 'buscar_facturas', datos: d };
+  if (num || (items && (fac || com) && !/\bque facturas\b/.test(t) && (tema || p.per === 'dia' || p.per === 'rango'))) return { intencion: 'detalle_factura', datos: d };
+  if (fac && (tema || p.per)) return { intencion: 'buscar_facturas', datos: d };
+  if (tema && /(\bcuanto|\bcost|\bprecio|\bvalor\b|\bgast(e|ado|amos|os?)\b.* (en|de)\b|a como)/.test(t) && (gas || com || /\b(costo|costos|costado|costaron|costaba|cuesta|cuestan|vale|valen|valio|precios?|pague|pagado|valor|a como)\b/.test(t)) && !/(masaje|servicio|taller|cita|curso)/.test(t)) return { intencion: 'costo_producto', datos: d };
+  if ((gas || com) && (p.per === 'dia' || p.per === 'rango' || (p.per === 'mes' && /\b(que|cuales|lista|detall\w+|relacion)\b/.test(t)))) return { intencion: tema ? 'costo_producto' : 'gastos_periodo', datos: d };
+  return null;
+}
+
 function interpretar(original, hoy) {
   var t = normalizar(original).replace(/[¿?¡!]/g, ''), a = [], fecha = leerFecha(t, hoy);
   function pon(empleado, intencion, datos) { a.push({ empleado: empleado, intencion: intencion, datos: datos || {} }); }
@@ -250,10 +294,12 @@ function interpretar(original, hoy) {
 
   /* Contador */
   var registrar = /\b(registra|registrar|registrame|anota|anotar|anotame|apunta|apuntar|apuntame|agrega|agregar)\b/.test(t) && (leerMonto(t) || /gasto|compra|pago/.test(t));
-  if (registrar || (/\b(gaste|pague)\b/.test(t) && !/cuant|en que|donde|que mes/.test(t) && leerMonto(t))) {
+  if (registrar || (/\b(gaste|pague)\b/.test(t) && !/cuant|cual|\bque\b|donde|factura/.test(t) && leerMonto(t))) {
     pon('contador', 'registrar_gasto', leerGasto(original, hoy));
   } else {
+    var fa = leerFacturas(bot ? t.replace(/^.*?(?:chat ?bot|\bbot|whats ?app)\b/, '') : t, hoy); if (fa) { pon('contador', fa.intencion, fa.datos); return a; }
     var mesI = -1; MESES.forEach(function (x, i) { if (mesI < 0 && new RegExp('\\b' + x + '\\b').test(t)) mesI = i; });
+    if (mesI + 1 > Number(hoy.slice(5, 7)) && !anioM && !/ano pasado/.test(t)) anio--;
     var finanzas = /(gast|finanz|cuentas|extracto)/.test(t);
     var prod = t.match(/(?:precio|cuanto (?:costo|costaba|vale|valio|cuesta|pague por)|a como)\s*(?:de |del |esta |la |el |las |los |una |un |por )*(.+)$/);
     if (/(ultim|reciente).{0,20}(factura|compra|gasto)|facturas/.test(t)) pon('contador', 'ultimas_facturas');
@@ -388,7 +434,7 @@ function leerSeguro(texto, p, hoy, pedido) {
 function charla(i) {
   return { saludo: { texto: 'Hola, Alexander. Dime qué necesitas y lo reparto en la oficina.' }, gracias: { texto: 'Con gusto. Aquí seguimos.' },
     descanso: { texto: 'Claro. Le aviso al equipo que tome un café.' },
-    ayuda: { texto: 'Esto es lo que podemos hacer:', puntos: ['Yo detengo o reactivo el chatbot de WhatsApp, para todos o con una sola persona.', 'Recepción informa quién escribió, quién pidió un asesor, las citas, las reservas nuevas, los recordatorios enviados y los errores de los flujos.', 'La secretaria envía los correos de tu lista, cada uno con su archivo adjunto, y cotiza seguros: SOAT, vida, vehículo, hogar, salud y empresas.', 'Contabilidad dice cuánto gastaste, dónde, a qué precio compraste algo, y anota gastos nuevos.'] }
+    ayuda: { texto: 'Esto es lo que podemos hacer:', puntos: ['Yo detengo o reactivo el chatbot de WhatsApp, para todos o con una sola persona.', 'Recepción informa quién escribió, quién pidió un asesor, las citas, las reservas nuevas, los recordatorios enviados y los errores de los flujos.', 'La secretaria envía los correos de tu lista, cada uno con su archivo adjunto, y cotiza seguros: SOAT, vida, vehículo, hogar, salud y empresas.', 'Contabilidad dice qué gastaste un día o un mes, qué trae cada factura, cuánto te ha costado un producto, te da los enlaces de las facturas y anota gastos nuevos.'] }
   }[i] || { texto: 'No entendí esa orden. Prueba con "¿quién escribió hoy?", "detén el chatbot" o "¿cuánto gasté este mes?".' };
 }
 
@@ -694,6 +740,7 @@ async function pedir(datos, c) {
 /* ---------- Demostración (datos inventados) ---------- */
 var demo = { pausa: false, nec: [{ canal: 'whatsapp', id: '573000000001', nombre: 'Laura Ejemplo', mensaje: 'Quiero hablar con una persona, por favor', cuando: 'hoy 10:42', pidio: true }, { canal: 'web', id: 'demo2', nombre: 'Visitante de la web', mensaje: '¿Me puede atender un asesor?', cuando: 'hoy 09:15', pidio: true }] };
 var DEMO_CORREOS = [1, 2, 3].map(function (n) { return { t: 'Contacto ' + n, d: 'contacto' + n + '@ejemplo.com, adjunto: Documento ' + n + '.pdf' }; });
+var DEMO_FAC = [{ t: 'Supermercado Ejemplo', d: 'Huevos, arroz, pollo', v: '$86.400' }, { t: 'Ferretería Muestra', d: 'Bombillos', v: '$23.000' }];
 function responderDemo(texto) {
   return interpretar(texto, hoyISO()).map(function (e) {
     var d = e.datos, r = { pausar_bot: function () { if (!d.numero && !d.nombre) demo.pausa = true; return { texto: 'Listo. El chatbot de WhatsApp quedó detenido ' + (d.numero || d.nombre ? 'con ' + (d.nombre || d.numero) : 'para todos los clientes') + '.' }; },
@@ -706,6 +753,7 @@ function responderDemo(texto) {
       gastos_mes: function () { return { texto: 'En ' + MESES[d.mes - 1] + ' de ' + d.anio + ' llevas registrados $1.250.000.' }; }, gastos_anio: function () { return { texto: 'El total de gastos de ' + d.anio + ' es $14.800.000.' }; }, gastos_mes_a_mes: function () { return { texto: 'Gastos de ' + d.anio + ':', lista: [{ t: 'Enero', v: '$1.100.000' }, { t: 'Febrero', v: '$980.000' }, { t: 'Marzo', v: '$1.340.000' }] }; },
       ultimas_facturas: function () { return { texto: 'Estas son las últimas facturas registradas.', lista: [{ t: 'Supermercado Ejemplo', d: 'Mercado', v: '$86.400' }, { t: 'Ferretería Muestra', d: 'Bombillos', v: '$23.000' }] }; }, gastos_lugares: function () { return { texto: 'Donde más gastaste fue en Supermercado Ejemplo.', lista: [{ t: 'Supermercado Ejemplo', d: '5 facturas', v: '$410.000' }] }; },
       precio_producto: function () { return { texto: 'La última vez costó $4.500 en Supermercado Ejemplo. Subió 7 % frente a la compra anterior.' }; }, enviar_correos: function () { return { texto: 'Tengo 3 correos listos de la lista "LISTA DE CORREOS". ¿Los envío?', lista: DEMO_CORREOS, correo: { asunto: 'Información de ejemplo', cuerpo: 'Hola, {nombre}:\n\nTe comparto el documento adjunto.' }, confirmar: { tipo: 'enviar_correos', n: 3, datos: {} } }; }, estado_correos: function () { return { texto: 'Van 0 de 3 correos enviados.', lista: DEMO_CORREOS.map(function (x) { return { t: x.t, d: x.d, badge: 'sin enviar' }; }) }; },
+      gastos_periodo: function () { return { texto: 'Ese día gastaste $109.400 en 2 facturas.', lista: DEMO_FAC }; }, buscar_facturas: function () { return { texto: 'Encontré 2 facturas, por $109.400.', lista: DEMO_FAC }; }, detalle_factura: function () { return { texto: 'La factura de Supermercado Ejemplo tiene 3 ítems y suma $86.400.', lista: [{ t: 'Huevos AA x30', v: '$24.500' }, { t: 'Arroz 5 kg', v: '$22.000' }, { t: 'Pollo', v: '$39.900' }] }; }, costo_producto: function () { return { texto: 'Lo has comprado 3 veces, por $72.000. La última vez costó $24.500 en Supermercado Ejemplo.' }; },
       registrar_gasto: function () { return { texto: 'Revisa el gasto antes de guardarlo.', confirmar: { tipo: 'registrar_gasto', datos: d } }; } }[e.intencion];
     r = r ? r() : charla(e.intencion); r.empleado = e.empleado; r.intencion = e.intencion; return r;
   });
@@ -721,13 +769,13 @@ function burbuja(emp, r) {
   if (r.lista && r.lista.length) {
     var ul = el('ul'); r.lista.forEach(function (x) {
       var li = el('li'), a = el('div'); a.append(el('b', '', x.t)); if (x.d) a.append(el('small', '', x.d)); if (x.badge) a.append(el('span', 'badge' + (/pide|error|no válido|sin archivo|no encuentro|dos archivos/i.test(x.badge) ? '' : ' b2'), x.badge)); li.append(a);
-      var href = x.tel ? 'https://wa.me/' + String(x.tel).replace(/\D/g, '') : /^https:\/\//.test(x.url || '') ? x.url : '', b = el('div', 'v', x.v || ''); if (href) { if (x.v) b.append(el('br')); var h = el('a', '', x.tel ? 'Escribir' : 'Ver'); h.href = href; h.target = '_blank'; h.rel = 'noopener noreferrer'; b.append(h); } if (x.v || href) li.append(b); ul.append(li);
+      var href = x.tel ? 'https://wa.me/' + String(x.tel).replace(/\D/g, '') : /^https:\/\//.test(x.url || '') ? x.url : '', b = el('div', 'v', x.v || ''); if (href) { if (x.v) b.append(el('br')); var h = el('a', '', x.tel ? 'Escribir' : 'Ver'); h.href = href; h.target = '_blank'; h.rel = 'noopener noreferrer'; b.append(h); } if (x.orden && /^Detalle de la factura /.test(x.orden)) { if (x.v || href) b.append(el('br')); var o = el('button', 'lk', 'Ver ítems'); o.type = 'button'; o.onclick = function () { ordenar(x.orden); }; b.append(o); } if (x.titulo) li.className = 'tit'; if (x.v || href || x.orden) li.append(b); ul.append(li);
     }); c.append(ul);
   }
   if (r.correo) { var cr = el('div', 'carta'); cr.append(el('b', '', r.correo.asunto), el('p', '', r.correo.cuerpo)); c.append(cr); }
   if (r.confirmar) c.append(formConfirmar(r.confirmar, m));
   if (!con) c.append(el('div', 'ej', 'Dato inventado de la demostración'));
-  chat.append(m); abajo(); return m;
+  chat.append(m); abajo(); if (m.offsetHeight > chat.clientHeight) chat.scrollTop += m.getBoundingClientRect().top - chat.getBoundingClientRect().top - 8; return m;
 }
 function formConfirmar(p, m) {
   var f = el('form'), g = p.tipo === 'registrar_gasto', co = p.tipo === 'enviar_correos', d = p.datos, i = {};
@@ -846,7 +894,7 @@ function hablar(t) { if (!window.speechSynthesis) return; speechSynthesis.cancel
 try { $('#leer').checked = localStorage.getItem(ALM + '_voz') === '1'; } catch (e) {} $('#leer').onchange = function () { try { localStorage.setItem(ALM + '_voz', this.checked ? '1' : '0'); } catch (e) {} if (!this.checked && window.speechSynthesis) speechSynthesis.cancel(); };
 
 /* ---------- Equipo, pestañas y avisos ---------- */
-var SUG = { director: ['Envía los correos de la lista de contactos', 'Cotiza un seguro', 'Dame el informe del día', 'Detén el chatbot de WhatsApp', 'Reactiva el chatbot', '¿Cómo está el chatbot?', 'Tómense un café'], recepcionista: ['¿Quién escribió hoy?', '¿Alguien pidió un asesor?', '¿Qué citas hay mañana?', '¿Quiénes reservaron hoy?', '¿Qué recordatorios se enviaron hoy?', '¿Hubo errores en los flujos?'], secretaria: ['Cotiza un seguro', 'Cotiza un SOAT', 'Envía los correos de la lista de contactos', '¿Se enviaron los correos?', 'Reenvía los correos'], contador: ['¿Cuánto gasté este mes?', 'Gastos mes a mes', 'Muéstrame las últimas facturas', '¿Dónde gasté más este mes?', '¿Cuánto costó la leche?', 'Registra un gasto de 20 mil en almuerzo'] };
+var SUG = { director: ['Envía los correos de la lista de contactos', 'Cotiza un seguro', 'Dame el informe del día', 'Detén el chatbot de WhatsApp', 'Reactiva el chatbot', '¿Cómo está el chatbot?', 'Tómense un café'], recepcionista: ['¿Quién escribió hoy?', '¿Alguien pidió un asesor?', '¿Qué citas hay mañana?', '¿Quiénes reservaron hoy?', '¿Qué recordatorios se enviaron hoy?', '¿Hubo errores en los flujos?'], secretaria: ['Cotiza un seguro', 'Cotiza un SOAT', 'Envía los correos de la lista de contactos', '¿Se enviaron los correos?', 'Reenvía los correos'], contador: ['¿Cuánto gasté este mes?', '¿Qué gastos tuve ayer?', '¿Cuánto han costado los huevos este año?', 'Dame los enlaces de las facturas de la energía', 'Muéstrame las últimas facturas', 'Gastos mes a mes', '¿Dónde gasté más este mes?', 'Registra un gasto de 20 mil en almuerzo'] };
 var elegido = 'director';
 function elegir(id) { elegido = id; $('#sug').replaceChildren(); SUG[id].forEach(function (s) { var b = el('button', '', s); b.type = 'button'; b.onclick = function () { if (/^Registra/.test(s)) { $('#texto').value = s; $('#texto').focus(); } else ordenar(s); }; $('#sug').append(b); }); $('#sug').scrollLeft = 0; document.querySelectorAll('#equipo button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.id === id); }); }
 Object.keys(ROL).forEach(function (id) { var b = el('button'); b.type = 'button'; b.dataset.id = id; b.append(el('b', '', ROL[id]), el('span')); b.onclick = function () { elegir(id); }; $('#equipo').append(b); });
