@@ -567,7 +567,7 @@ if (jornada() !== 'trabajo') Object.values(gente).forEach(function (g, i) { var 
 var NOMBRE = 'Alexander';
 /* Pega entre las comillas la dirección /exec de tu Apps Script. Desde ese momento la página pide la
    clave del administrador al entrar y desaparece la demostración. La clave NUNCA se escribe aquí. */
-var URL_FIJA = '';
+var URL_FIJA = 'https://script.google.com/macros/s/AKfycbwxhJj05L8wClOOceI11pGOFv3_t_XWJVdgdCSl7JQqG-2uR0LqF_CcvO3YSaz41nGK/exec';
 var ALM = 'oficina_virtual', con = leerCon();
 function leerCon() { try { var c = JSON.parse(localStorage.getItem(ALM) || sessionStorage.getItem(ALM) || 'null'); return c && c.url && c.clave ? c : null; } catch (e) { return null; } }
 function guardarCon(c, recordar) { try { localStorage.removeItem(ALM); sessionStorage.removeItem(ALM); if (c) (recordar ? localStorage : sessionStorage).setItem(ALM, JSON.stringify(c)); } catch (e) {} con = c; }
