@@ -53,7 +53,7 @@ h1,h2{font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif;font-weight
 @keyframes p{to{opacity:.2}}
 .form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .form label,dialog label{font-size:13px;font-weight:600}
-.form input,dialog input[type=url],dialog input[type=password]{display:block;width:100%;margin-top:3px;padding:9px 10px;border:1px solid #a9bdb6;border-radius:9px;background:#fff;font-weight:400;font-size:16px}
+.form input,dialog input[type=url],dialog input[type=password],dialog input[type=text]{display:block;width:100%;margin-top:3px;padding:9px 10px;border:1px solid #a9bdb6;border-radius:9px;background:#fff;font-weight:400;font-size:16px}
 .ancho{grid-column:1/-1}
 .fila{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .bt{background:var(--teal);color:#fff;font-weight:600;padding:9px 14px;border-radius:10px;text-decoration:none;display:inline-block;font-size:14px}
@@ -580,7 +580,7 @@ async function pedir(datos, c) {
     var r = await fetch(c.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ clave: c.clave }, datos)), signal: ctl.signal });
     var j; try { j = JSON.parse(await r.text()); } catch (e) { throw new Error('La dirección respondió algo que no es de la oficina. Revisa que termine en /exec y que el acceso sea para cualquier usuario.'); }
     if (!j.ok && j.error === 'clave' && c === con) { guardarCon(null); if (URL_FIJA) { cerrado(true); chat.replaceChildren(); } abrirCon(); }
-    if (!j.ok) throw new Error(j.mensaje || 'La oficina no pudo responder.'); return j;
+    if (!j.ok) { var x = new Error(j.mensaje || 'La oficina no pudo responder.'); x.codigo = j.error; throw x; } return j;
   } catch (e) { if (e.name === 'AbortError') throw new Error('La oficina tardó demasiado en responder. No sé si la orden se cumplió; revísalo antes de repetirla.'); if (e instanceof TypeError) throw new Error('No pude llegar a la oficina. Revisa tu internet y la dirección en Conexión.'); throw e; }
   finally { clearTimeout(k); }
 }
@@ -637,7 +637,10 @@ function formConfirmar(p, m) {
 }
 var enCurso = 0;
 async function ordenar(t, porVoz) {
-  t = t.trim(); if (!t) return; ver('C'); decirYo(t); var plan = interpretar(t, hoyISO()), soloCharla = plan.every(function (e) { return e.empleado === 'director' && !/_bot$/.test(e.intencion); });
+  t = t.trim(); if (!t) return; ver('C');
+  /* La clave no se cambia por el chat: así nunca queda escrita en la conversación ni en la bitácora. */
+  if (/(cambi|modific|actualiz|nueva|pon)[^.]*(clave|contrase)/i.test(t)) { decirYo('Quiero cambiar la clave'); var av = con ? 'Te abrí el formulario para cambiarla. Escríbela solo ahí, no en el chat.' : 'Primero conecta tus datos. En la demostración no hay clave.'; burbuja('director', { texto: av }); if (porVoz) hablar(av); if (con) abrirClave(); return; }
+  decirYo(t); var plan = interpretar(t, hoyISO()), soloCharla = plan.every(function (e) { return e.empleado === 'director' && !/_bot$/.test(e.intencion); });
   if (plan[0].intencion === 'descanso') recreo();
   var esp = el('div', 'm ella'), cu = el('div', 'cuerpo punt'); esp.append(el('div', 'quien', plan.map(function (e) { return ROL[e.empleado]; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(' y ')), cu); cu.append(el('span'), el('span'), el('span')); cu.setAttribute('aria-label', 'Trabajando'); chat.append(esp); abajo(); enCurso++;
   var pr = con ? pedir({ accion: 'orden', texto: t }) : espera(soloCharla ? 500 : 2200).then(function () { return { resultados: responderDemo(t) }; });
@@ -705,13 +708,41 @@ function abrirCon() {
     u.type = 'url'; u.required = true; u.value = URL_FIJA; u.placeholder = 'https://script.google.com/macros/s/…/exec'; p.type = 'password'; p.required = true; p.autocomplete = 'current-password'; k.type = 'checkbox'; a.append(u); b.append(p); r.append(k, 'Recordar en este equipo (solo si es tuyo)'); er.hidden = true; er.setAttribute('role', 'alert'); z.append(s); if (URL_FIJA) a.hidden = true; else z.append(cerrar); f.append(a, b, r, er, z); d.append(f);
     f.onsubmit = async function (ev) { ev.preventDefault(); er.hidden = true; var c = { url: u.value.trim(), clave: p.value.trim() }; if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(c.url)) { er.textContent = 'La dirección debe empezar por https://script.google.com y terminar en /exec.'; er.hidden = false; return; } s.disabled = true; s.textContent = 'Comprobando…'; try { await pedir({ accion: 'estado' }, c); guardarCon(c, k.checked); cerrado(false); vistos = null; chat.replaceChildren(); burbuja('director', { texto: 'Ya estoy conectado con tus hojas. ¿Qué necesitas, ' + NOMBRE + '?' }); d.close(); refrescar(); } catch (e) { er.textContent = e.message; er.hidden = false; } s.disabled = false; s.textContent = URL_FIJA ? 'Entrar' : 'Conectar'; };
   } else {
+    var cc = el('button', 'bt', 'Cambiar mi clave'), zc = el('div', 'fila'); cc.type = 'button'; cc.onclick = abrirClave; zc.append(cc); d.append(zc, el('h3', '', 'Conexión con n8n'));
     d.append(el('p', '', 'La página está leyendo tus hojas. Con estos pasos en n8n la recepción ve cada mensaje y el director puede detener el chatbot para todos.')); var o = el('ol'), caja = el('div'); d.append(caja);
     pedir({ accion: 'n8n' }).then(function (k) {
       [['En "Agente Humano Spa", abre el nodo "Evaluar Estado" y pega esta línea justo antes de la última, la que empieza por "return".', 'Copiar línea', LINEA], ['En ese mismo flujo, pega este nodo en el lienzo con Ctrl+V y une la salida de "Evaluar Estado" con él, además de la unión que ya tiene.', 'Copiar nodo de WhatsApp', nodo('whatsapp', k)], ['En "Agente Web Koneksi", pega este otro nodo y une también la salida de "Evaluar Estado" con él. Guarda los dos flujos.', 'Copiar nodo del chat web', nodo('web', k)]].forEach(function (x) { var li = el('li', '', x[0]), b = el('button', 'bt s', x[1]), q = el('div', 'fila'); b.onclick = function () { copiar(x[2], b); }; q.append(b); li.append(q); o.append(li); }); caja.append(o);
     }).catch(function (e) { caja.append(el('p', 'error', e.message)); });
     var z2 = el('div', 'fila'), x = el('button', 'bt s', 'Cerrar sesión'); x.onclick = function () { guardarCon(null); vistos = null; chat.replaceChildren(); d.close(); if (URL_FIJA) { location.reload(); return; } inicio(); refrescar(); }; z2.append(x, cerrar); d.append(z2);
   }
-  d.showModal();
+  if (!d.open) d.showModal();
+}
+function abrirClave() {
+  var d = $('#dCon'), h = el('h2', '', 'Cambiar mi clave'), f = el('form'), er = el('p', 'error'), z = el('div', 'fila'), s = el('button', 'bt', 'Guardar clave nueva'), v = el('button', 'bt s', 'Cancelar'), r = el('label', 'chk'), k = el('input'), c = con; h.id = 'hCon'; if (!c) return;
+  var i = [['Clave actual', 'current-password'], ['Clave nueva', 'new-password'], ['Repite la clave nueva', 'new-password']].map(function (x) { var l = el('label', '', x[0]), n = el('input'); n.type = 'password'; n.required = true; n.maxLength = 100; n.autocomplete = x[1]; n.setAttribute('autocapitalize', 'off'); n.spellcheck = false; l.append(n); f.append(l); return n; });
+  k.type = 'checkbox'; k.onchange = function () { i.forEach(function (n) { n.type = k.checked ? 'text' : 'password'; }); }; r.append(k, 'Mostrar lo que escribo');
+  er.hidden = true; er.setAttribute('role', 'alert'); v.type = 'button'; v.onclick = function () { d.close(); }; z.append(s, v); f.append(r, er, z);
+  d.replaceChildren(h, el('p', '', 'Usa al menos 8 caracteres, con letras y números. Las mayúsculas y minúsculas cuentan.'), f);
+  function mal(t, n) { er.textContent = t; er.hidden = false; if (n) n.focus(); }
+  f.onsubmit = async function (ev) {
+    ev.preventDefault(); er.hidden = true; var a = i[0].value.trim(), b = i[1].value.trim();
+    if (b.length < 8) return mal('La clave nueva debe tener al menos 8 caracteres.', i[1]);
+    if (!/\d/.test(b) || !/[^\d\s]/.test(b)) return mal('La clave nueva debe combinar letras y números.', i[1]);
+    if (b !== i[2].value.trim()) return mal('Las dos claves nuevas no coinciden.', i[2]);
+    s.disabled = v.disabled = true; s.textContent = 'Guardando…';
+    try {
+      await pedir({ accion: 'cambiar_clave', nueva: b }, { url: c.url, clave: a });
+      var fijo = false; try { fijo = !!localStorage.getItem(ALM); } catch (e) {} guardarCon({ url: c.url, clave: b }, fijo); d.close();
+      burbuja('director', { texto: 'Listo, tu clave quedó cambiada. La anterior ya no sirve. En tus otros equipos tendrás que entrar con la nueva.' }); avisar('Clave cambiada.');
+    } catch (e) {
+      if (e.codigo === 'clave') mal('La clave actual no es correcta. No se cambió nada.', i[0]);
+      else if (e.codigo === 'accion') mal('Tu Apps Script todavía tiene la versión anterior. Actualiza Codigo.gs y publica una versión nueva. No se cambió nada.');
+      else if (e.codigo) mal(e.message);
+      else mal(e.message + ' Si después tu clave actual no te deja entrar, prueba con la nueva.');
+    }
+    s.disabled = v.disabled = false; s.textContent = 'Guardar clave nueva';
+  };
+  if (!d.open) d.showModal(); i[0].focus();
 }
 $('#bCon').onclick = $('#bDemo').onclick = abrirCon;
 /* Sin clave correcta no se ve la oficina, y el servidor tampoco entrega datos ni cumple órdenes. */
