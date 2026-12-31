@@ -146,7 +146,37 @@ function isoDe(a, m, d) {
   if (f.getUTCMonth() !== m - 1 || f.getUTCDate() !== d) return null;
   return f.toISOString().slice(0, 10);
 }
+/* Pasa las muchas formas de decir una fecha ("30/12/2026", "30 dic", "diciembre 30", "treinta de diciembre del año 2026",
+   "30 de este mes") a una sola: "30 de diciembre de 2026". Lo usan todas las preguntas con fechas. */
+var DIA_LETRAS = ['uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciseis','diecisiete','dieciocho','diecinueve','veinte','veintiuno','veintidos','veintitres','veinticuatro','veinticinco','veintiseis','veintisiete','veintiocho','veintinueve','treinta','treinta y uno'];
+function fechasClaras(t, hoy) {
+  var A = Number(hoy.slice(0, 4)), H = Number(hoy.slice(5, 7)), M = '(' + MESES.join('|') + ')', AB = { ene: 0, feb: 1, mar: 2, abr: 3, may: 4, jun: 5, jul: 6, ago: 7, sep: 8, sept: 8, set: 8, setiembre: 8, oct: 9, nov: 10, dic: 11, dbre: 11, diciembe: 11, dicienbre: 11, novienbre: 10, septienbre: 8 };
+  function c(re, f) { t = t.replace(new RegExp(re, 'g'), f); }
+  function nom(m) { return MESES[Number(m) - 1]; }
+  function fecha(x, d, m, a) { a = a ? (a.length === 2 ? '20' + a : a) : ''; return Number(m) >= 1 && Number(m) <= 12 && Number(d) >= 1 && Number(d) <= 31 ? Number(d) + ' de ' + nom(m) + (a ? ' de ' + a : '') : x; }
+  c('\\bdos mil (veinti\\w+|treinta)\\b', function (x, n) { var k = DIA_LETRAS.indexOf(n); return k < 0 ? x : String(2001 + k); });
+  c('\\b(\\d{1,2})(?:ro|do|er|[°º])(?= )', '$1');
+  c('\\b(' + DIA_LETRAS.slice().reverse().join('|') + '|primero)(?= (?:de |del )(?:mes de |este mes|mes pasado|presente mes|' + MESES.join('|') + '))', function (x) { return x === 'primero' ? '1' : String(DIA_LETRAS.indexOf(x) + 1); });
+  c('\\b(20\\d{2})[-/.](\\d{1,2})[-/.](\\d{1,2})\\b', function (x, a, m, d) { return fecha(x, d, m, a); });
+  c('\\b(\\d{1,2}) ?[-/.] ?(\\d{1,2}) ?[-/.] ?(20\\d{2}|\\d{2})\\b(?![.,]?\\d)', fecha);
+  c('\\b(\\d{1,2}) (?:del? )?(\\d{1,2}) (?:del? (?:ano )?)?(20\\d{2})\\b', function (x, d, m, a, i, todo) { return /\d[ -]?$/.test(todo.slice(0, i)) ? x : fecha(x, d, m, a); });
+  c('\\b((?:el|del|al|dia|y|hasta|desde) )(\\d{1,2})[-/](\\d{1,2})\\b(?![-/.\\d])', function (x, p, d, m) { var f = fecha('', d, m); return f ? p + f : x; });
+  c('\\b(\\d{1,2} (?:del? )?(?:mes de )?)(' + Object.keys(AB).join('|') + ')\\b\\.?', function (x, p, m) { return p + MESES[AB[m]]; });
+  c('\\b(\\d{1,2}) (?:del? )?(?:mes (?:de )?)?' + M + '\\b', '$1 de $2');
+  c('(\\d{1,2} de )?\\b' + M + ' (?:el )?(?:dia )?(\\d{1,2})\\b(?! de ' + M + ')(?![.,/:]?\\d)(?! (?:mil|pesos|millon))', function (x, antes, m, d) { return antes || Number(d) < 1 || Number(d) > 31 ? x : d + ' de ' + m; });
+  c('\\b(\\d{1,2}) (?:de este|del presente|del actual|del) mes(?: actual)?\\b(?! (?:pasado|anterior|de))', function (x, d) { return d + ' de ' + nom(H) + ' de ' + A; });
+  c('\\b(\\d{1,2}) del (?:mes (?:pasado|anterior)|pasado mes)\\b', function (x, d) { return d + ' de ' + nom(H === 1 ? 12 : H - 1) + ' de ' + (H === 1 ? A - 1 : A); });
+  c('\\b' + M + ',? (?:(?:de|del|en|en el|de el) )?(?:ano )?(20\\d{2})\\b', '$1 de $2');
+  c('\\b' + M + ',? (?:de este (?:mismo )?|del? presente |del? actual |del? mismo |de el presente )ano\\b(?: actual)?', '$1 de ' + A);
+  c('\\b' + M + ',? (?:de este ano|del ano (?:actual|presente|en curso|corriente))\\b', '$1 de ' + A);
+  c('\\b' + M + ',? (?:del? )?(?:ano (?:pasado|anterior)|pasado ano)\\b', '$1 de ' + (A - 1));
+  c('\\b(?:antier|antes de ayer|antiayer|antes ayer)\\b', 'anteayer');
+  c('\\b(?:anteayer|ayer|hoy|domingo|lunes|martes|miercoles|jueves|viernes|sabado),? (?:pasado,? )?(?=(?:el |dia )*\\d{1,2} de ' + M + ')', '');
+  c('(\\d{1,2} de ' + M + '(?: de \\d{4})?),? que fue (?:ayer|anteayer|hoy)\\b', '$1');
+  return t;
+}
 function leerFecha(t, hoy) {
+  t = fechasClaras(t, hoy);
   var anio = Number(hoy.slice(0, 4)), m;
   if (/\banteayer\b/.test(t)) return sumarDias(hoy, -2);
   if (/\bayer\b/.test(t)) return sumarDias(hoy, -1);
@@ -187,9 +217,9 @@ function leerMonto(t) {
   return total > 0 ? { valor: Math.round(total), ini: ini, fin: fin } : null;
 }
 function leerGasto(original, hoy) {
-  var t = normalizar(original), monto = leerMonto(t);
+  var t = fechasClaras(normalizar(original), hoy), f = leerFecha(t, hoy); t = t.replace(new RegExp('\\b(?:(?:del?|el|en) )?(?:dia )?(?:\\d{1,2}|primero) de (?:' + MESES.join('|') + ')(?: de \\d{4})?\\b', 'g'), ' ').replace(/\s+/g, ' ').trim(); var monto = leerMonto(t);
   var g = { valor: monto ? monto.valor : 0, descripcion: '', lugar: '', fecha: hoy };
-  var f = leerFecha(t, hoy); if (f && f <= hoy) g.fecha = f;
+  if (f && f <= hoy) g.fecha = f;
   var resto = monto ? t.slice(0, monto.ini) + ' ' + t.slice(monto.fin) : t;
   resto = resto
     .replace(/\b(por favor|oye|hey|contador|director|dile al|pidele al|que)\b/g, ' ')
@@ -206,9 +236,10 @@ function leerGasto(original, hoy) {
    leerPeriodo saca de la frase el día, la semana, el mes o el año. Sin año escrito, una fecha futura es la del año anterior. */
 function finDeMes(a, m) { return new Date(Date.UTC(a, m, 0)).toISOString().slice(0, 10); }
 function leerPeriodo(t, hoy) {
+  t = fechasClaras(t, hoy);
   var M = MESES.join('|'), A = Number(hoy.slice(0, 4)), m, r = t, dia = function (a, me, d, escrito) { var f = isoDe(a, me, d); return f && f > hoy && !escrito ? isoDe(a - 1, me, d) : f; };
   function sale(desde, hasta, per, x) { return { desde: desde, hasta: hasta, per: per, resto: r.replace(x, ' ').replace(/\s+/g, ' ').trim() }; }
-  if ((m = t.match(new RegExp('\\b(?:del?|entre|desde)(?: el)? (\\d{1,2})(?: de (' + M + '))?(?: al?| y| hasta)(?: el)? (\\d{1,2}) de (' + M + ')(?: (?:de|del) (\\d{4}))?')))) {
+  if ((m = t.match(new RegExp('\\b(?:del?|entre|desde)(?: el)?(?: dia)? (\\d{1,2})(?: de (' + M + ')(?: de \\d{4})?)?,?(?: al?| y| hasta)(?: el)?(?: dia)? (\\d{1,2}) de (' + M + ')(?: (?:de|del) (\\d{4}))?')))) {
     var h2 = MESES.indexOf(m[4]) + 1, h1 = m[2] ? MESES.indexOf(m[2]) + 1 : h2, an = m[5] ? Number(m[5]) : h2 > Number(hoy.slice(5, 7)) ? A - 1 : A, x1 = isoDe(h1 > h2 ? an - 1 : an, h1, Number(m[1])), x2 = isoDe(an, h2, Number(m[3]));
     if (x1 && x2) return sale(x1, x2, 'rango', m[0]);
   }
@@ -228,8 +259,8 @@ function leerPeriodo(t, hoy) {
   if ((m = t.match(/\b(?:el|del|dia) (?:dia )?(\d{1,2})\b(?! de)/))) { var w = isoDe(A, Number(hoy.slice(5, 7)), Number(m[1])); if (!w || w > hoy) { var pm = Number(hoy.slice(5, 7)) - 1; w = isoDe(pm ? A : A - 1, pm || 12, Number(m[1])); } if (w) return sale(w, w, 'dia', m[0]); }
   return { desde: null, hasta: null, per: '', resto: t };
 }
-var SOBRAN = ('para han den das deme denos pasame pasa manda mandame poco mucho a al algo algun alguna algunas alguno algunos almacen ano anos anote aparece aparecen ahi articulo articulos ayudame busca buscame buscar busque cada como compra compramos compras comprado compraron compre compro con contabilidad contador copia copias costado costaron costo costos cual cuales cuando cuanta cuanto cuantos cuesta cuestan da dame dar de del desglose des detallada detallado detalle detalles dia dias digame dile dime dinero director donde durante e el ella en encuentra enlace enlaces entregame entregue entregues entregueme enviame era es esa ese eso esta estan estas este esto estos factura facturas favor fecha fue fueron gastado gastamos gastar gaste gasto gastos ha haber habia hacer hay he hecho hemos hizo hoja hubo incluye item items la las le link links lista lo los lugar mas me mes mi mis mostrar muestra muestrame necesito nos numero o oye pagado pagamos pague pago pasame pedi pedir pesos pide pidele plata podria podrias por porfa porfavor precio precios producto productos puede puedes que quiero quisiera recibo recibos registrada registradas registrado registrados relacion s sa sas saber se sido son soporte soportes su sus supermercado supermercados supertienda supertiendas tengo tenido tiene tienda tiendas tienen total traeme trae trajo tuve tuvimos un una unas uno unos vale valen valio valor valores ver vez y ya yo archivo archivos pdf escaneada escaneadas escaneado digital recientes ultima ultimas ultimo ultimos hasta desde entonces pues cosas').split(' ');
-function leerTema(t) { return t.replace(/[^a-z0-9ñ ]/g, ' ').split(/\s+/).filter(function (w) { return w && SOBRAN.indexOf(w) < 0; }).join(' '); }
+var SOBRAN = ('ayer hoy anteayer pasado pasada anterior presente actual mismo misma corriente curso semana fechas dame informame indicame cuentame quisiera hicimos hice tuvieron realice realizado realizados realizaron pagos pagaron exactamente solo solamente para han den das deme denos pasame pasa manda mandame poco mucho a al algo algun alguna algunas alguno algunos almacen ano anos anote aparece aparecen ahi articulo articulos ayudame busca buscame buscar busque cada como compra compramos compras comprado compraron compre compro con contabilidad contador copia copias costado costaron costo costos cual cuales cuando cuanta cuanto cuantos cuesta cuestan da dame dar de del desglose des detallada detallado detalle detalles dia dias digame dile dime dinero director donde durante e el ella en encuentra enlace enlaces entregame entregue entregues entregueme enviame era es esa ese eso esta estan estas este esto estos factura facturas favor fecha fue fueron gastado gastamos gastar gaste gasto gastos ha haber habia hacer hay he hecho hemos hizo hoja hubo incluye item items la las le link links lista lo los lugar mas me mes mi mis mostrar muestra muestrame necesito nos numero o oye pagado pagamos pague pago pasame pedi pedir pesos pide pidele plata podria podrias por porfa porfavor precio precios producto productos puede puedes que quiero quisiera recibo recibos registrada registradas registrado registrados relacion s sa sas saber se sido son soporte soportes su sus supermercado supermercados supertienda supertiendas tengo tenido tiene tienda tiendas tienen total traeme trae trajo tuve tuvimos un una unas uno unos vale valen valio valor valores ver vez y ya yo archivo archivos pdf escaneada escaneadas escaneado digital recientes ultima ultimas ultimo ultimos hasta desde entonces pues cosas').split(' ');
+function leerTema(t) { return t.replace(/[^a-z0-9ñ ]/g, ' ').split(/\s+/).filter(function (w) { return w && !/^\d+$/.test(w) && SOBRAN.indexOf(w) < 0 && MESES.indexOf(w) < 0 && DIAS_SEM.indexOf(w) < 0; }).join(' '); }
 /* Devuelve { intencion, datos } o null si la frase no pregunta por facturas o compras. */
 function leerFacturas(t, hoy) {
   var fac = /\b(facturas?|recibos?)\b/.test(t), com = /\b(compr(e|o|amos|aron|ado|as?)|mercado)\b/.test(t), gas = /\bgast/.test(t), p = leerPeriodo(t, hoy), copia = /\b(enlaces?|links?|copias?|pdf|soportes?|escanead[oa]s?)\b/.test(t);
