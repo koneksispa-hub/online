@@ -103,6 +103,15 @@ dialog ol{padding-left:20px}dialog li{margin-bottom:9px}
  #barra{left:12px;right:12px;top:8px}#barra h2,#cifras{display:none}#demo{font-size:12.5px;padding:5px 10px;max-width:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.form textarea{display:block;width:100%;margin-top:3px;padding:10px;border:1px solid #a9bdb6;border-radius:9px;background:#fff;color:inherit;font:400 15px/1.5 Figtree,system-ui,sans-serif;resize:vertical;min-height:130px}
+.falta{color:#7a4b00;font-size:13px;font-weight:600}.form [hidden]{display:none}
+.tira{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mini{display:block;padding:0;width:100%;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px #b9cbc4}.mini:hover{box-shadow:0 0 0 2px var(--teal)}
+.lam{container-type:inline-size;position:relative;width:100%;aspect-ratio:16/9;background:#fff;color:#123c46;overflow:hidden;text-align:left;line-height:1.2;font-family:Calibri,Carlito,Figtree,sans-serif}.lam.osc{background:#123c46;color:#fff}
+.lam .ti{position:absolute;left:5.62%;width:88.7%;bottom:76.6%;font-weight:700;line-height:1.05}.lam .cu{position:absolute;left:5.62%;top:27.3%;width:88.7%}.lam .pu{position:relative;padding-left:2.8cqw;margin-bottom:1.25cqw}.lam .pu:before{content:"•";position:absolute;left:0;color:#e3a93b}
+.lam .dos{display:grid;grid-template-columns:1fr 1fr;gap:4.7cqw}.lam .st{font-weight:700;margin-bottom:1.25cqw}.lam .dat{align-items:center;top:30.6%;height:45.3%}.lam .da{font-weight:700;line-height:1}
+.lam.por .ti{left:7.1%;width:79.5%;bottom:46.7%}.lam .su{position:absolute;left:7.1%;top:56%;width:72%;color:#e3a93b}.lam .nu{position:absolute;right:5.6%;bottom:4%;font-size:1.25cqw;color:#5b7078}
+.lam [contenteditable]:hover{outline:1px dashed #a9bdb6}.lam [contenteditable]:focus{outline:2px solid var(--oro);outline-offset:3px}
+#dLam{width:min(1000px,calc(100vw - 24px));padding:0 18px 18px;background:#dfeae5}.nec b{display:block}#dLam .cab{position:sticky;top:0;z-index:2;background:#dfeae5;padding:14px 0 8px;display:flex;justify-content:space-between;align-items:center;gap:12px}.lams{display:grid;gap:14px;overflow-x:auto}.lams .lam{box-shadow:0 0 0 1px #c9d8d2;min-width:600px}
 </style>
 </head>
 <body>
@@ -113,7 +122,7 @@ dialog ol{padding-left:20px}dialog li{margin-bottom:9px}
   <div id="chat" class="vista" role="tabpanel" aria-labelledby="tC" aria-live="polite" tabindex="0"></div>
   <div id="necesitan" class="vista" role="tabpanel" aria-labelledby="tN" tabindex="0" hidden></div>
   <div id="sug"></div>
-  <form id="orden"><input id="texto" autocomplete="off" maxlength="500" placeholder="Dale una orden al director" aria-label="Orden para el director">
+  <form id="orden"><input id="texto" autocomplete="off" maxlength="2000" placeholder="Dale una orden al director" aria-label="Orden para el director">
     <button type="button" id="mic" aria-pressed="false" aria-label="Dar la orden con la voz"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     <button id="enviar" aria-label="Enviar la orden"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
   <label class="voz"><input type="checkbox" id="leer"> Leer siempre las respuestas en voz alta</label>
@@ -123,6 +132,7 @@ dialog ol{padding-left:20px}dialog li{margin-bottom:9px}
   <div id="barra"><div><h2 id="saludo"></h2><div id="cifras"></div></div><div id="demo">Demostración con datos inventados. <button id="bDemo">Conectar mis datos</button></div></div>
 </main>
 <dialog id="dCon" aria-labelledby="hCon"></dialog>
+<dialog id="dLam" aria-label="Láminas de la presentación"></dialog>
 <div id="aviso" role="status" hidden></div>
 <script>
 'use strict';
@@ -488,8 +498,119 @@ function leerEnvio(texto, pedido) {
 function charla(i) {
   return { saludo: { texto: 'Hola, Alexander. Dime qué necesitas y lo reparto en la oficina.' }, gracias: { texto: 'Con gusto. Aquí seguimos.' },
     descanso: { texto: 'Claro. Le aviso al equipo que tome un café.' },
-    ayuda: { texto: 'Esto es lo que podemos hacer:', puntos: ['Yo detengo o reactivo el chatbot de WhatsApp, para todos o con una sola persona.', 'Recepción informa quién escribió, quién pidió un asesor, las citas, las reservas nuevas, los recordatorios enviados y los errores de los flujos.', 'La secretaria envía los correos de tu lista, cada uno con su archivo adjunto, y cotiza seguros: SOAT, vida, vehículo, hogar, salud y empresas. También envía la cotización en PDF por correo.', 'Contabilidad dice qué gastaste un día o un mes, qué trae cada factura, cuánto te ha costado un producto, te da los enlaces de las facturas y anota gastos nuevos.'] }
+    ayuda: { texto: 'Esto es lo que podemos hacer:', puntos: ['Yo detengo o reactivo el chatbot de WhatsApp, para todos o con una sola persona.', 'Recepción informa quién escribió, quién pidió un asesor, las citas, las reservas nuevas, los recordatorios enviados y los errores de los flujos.', 'La secretaria envía los correos de tu lista, cada uno con su archivo adjunto, y cotiza seguros: SOAT, vida, vehículo, hogar, salud y empresas. También envía la cotización en PDF por correo.', 'La secretaria también redacta cartas, correos y presentaciones de PowerPoint. Te muestra el borrador y no envía nada hasta que lo apruebes.', 'Contabilidad dice qué gastaste un día o un mes, qué trae cada factura, cuánto te ha costado un producto, te da los enlaces de las facturas y anota gastos nuevos.'] }
   }[i] || { texto: 'No entendí esa orden. Prueba con "¿quién escribió hoy?", "detén el chatbot" o "¿cuánto gasté este mes?".' };
+}
+
+/* ---------- Documentos: arma Word (.docx) y PowerPoint (.pptx) sin servicios externos ----------
+   Vive en la página (para descargar) y en Apps Script (para adjuntar al correo). */
+var DOCS = (function () {
+  var TINTA = '123C46', ACENTO = 'E3A93B', CLARO = 'F3F7F5', GRIS = '5B7078', W = 12192000, H = 6858000, IN = 914400;
+  function x_(s) { return String(s == null ? '' : s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function utf8_(s) {
+    var o = []; s = String(s);
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i); if (c >= 0xd800 && c < 0xdc00 && i + 1 < s.length) c = 0x10000 + ((c - 0xd800) << 10) + (s.charCodeAt(++i) - 0xdc00);
+      if (c < 128) o.push(c); else if (c < 2048) o.push(192 | c >> 6, 128 | c & 63); else if (c < 65536) o.push(224 | c >> 12, 128 | c >> 6 & 63, 128 | c & 63); else o.push(240 | c >> 18, 128 | c >> 12 & 63, 128 | c >> 6 & 63, 128 | c & 63);
+    } return o;
+  }
+  var T = null;
+  function crc_(b) { if (!T) { T = []; for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ c >>> 1 : c >>> 1; T[n] = c >>> 0; } } var r = 0xffffffff; for (var i = 0; i < b.length; i++) r = T[(r ^ b[i]) & 255] ^ r >>> 8; return (r ^ 0xffffffff) >>> 0; }
+  /* ZIP sin compresión: es lo que son por dentro .docx y .pptx. Devuelve bytes de 0 a 255. */
+  function zip_(files) {
+    var out = [], dir = [], n16 = function (a, v) { a.push(v & 255, v >>> 8 & 255); }, n32 = function (a, v) { a.push(v & 255, v >>> 8 & 255, v >>> 16 & 255, v >>> 24 & 255); }, mete = function (a, b) { for (var i = 0; i < b.length; i++) a.push(b[i]); };
+    files.forEach(function (f) {
+      var nom = utf8_(f[0]), d = utf8_(f[1]), c = crc_(d), pos = out.length, cab = [];
+      n16(cab, 20); n16(cab, 2048); n16(cab, 0); n16(cab, 0); n16(cab, 0x5c21); n32(cab, c); n32(cab, d.length); n32(cab, d.length); n16(cab, nom.length); n16(cab, 0);
+      n32(out, 0x04034b50); mete(out, cab); mete(out, nom); mete(out, d);
+      n32(dir, 0x02014b50); n16(dir, 20); mete(dir, cab); n16(dir, 0); n16(dir, 0); n16(dir, 0); n32(dir, 0); n32(dir, pos); mete(dir, nom);
+    });
+    var ini = out.length; mete(out, dir); n32(out, 0x06054b50); n16(out, 0); n16(out, 0); n16(out, files.length); n16(out, files.length); n32(out, dir.length); n32(out, ini); n16(out, 0); return out;
+  }
+  var XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', PK = 'http://schemas.openxmlformats.org/package/2006/';
+  function rels_(l) { return XML + '<Relationships xmlns="' + PK + 'relationships">' + l.map(function (r, i) { return '<Relationship Id="rId' + (i + 1) + '" Type="' + REL + '/' + r[0] + '" Target="' + r[1] + '"/>'; }).join('') + '</Relationships>'; }
+  function tipos_(l) { return XML + '<Types xmlns="' + PK + 'content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' + l.map(function (t) { return '<Override PartName="' + t[0] + '" ContentType="application/vnd.openxmlformats-officedocument.' + t[1] + '+xml"/>'; }).join('') + '</Types>'; }
+
+  /* Un texto con "## título" y "- viñeta" pasa a bloques; lo demás son párrafos. */
+  function bloques(t) { return String(t || '').replace(/\r/g, '').split('\n').map(function (l) { var m; l = l.replace(/\*\*/g, ''); if ((m = l.match(/^#{1,4}\s+(.*)/))) return ['h', m[1]]; if ((m = l.match(/^\s*[-•*]\s+(.*)/))) return ['li', m[1]]; return ['p', l]; }); }
+  function docx(titulo, texto, conTitulo) {
+    var p = function (e, t, a) { return '<w:p>' + (e ? '<w:pPr><w:pStyle w:val="' + e + '"/>' + (a || '') + '</w:pPr>' : '') + (t ? '<w:r><w:t xml:space="preserve">' + x_(t) + '</w:t></w:r>' : '') + '</w:p>'; };
+    var cuerpo = (conTitulo ? p('Title', titulo) : '') + bloques(texto).map(function (b) { return b[0] === 'h' ? p('Heading1', b[1]) : b[0] === 'li' ? p('ListParagraph', b[1], '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>') : p('', b[1]); }).join('');
+    var N = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"', est = function (id, n, q, r, base) { return '<w:style w:type="paragraph" w:styleId="' + id + '"><w:name w:val="' + n + '"/>' + (base === 0 ? '' : '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/>') + '<w:qFormat/><w:pPr>' + q + '</w:pPr><w:rPr>' + r + '</w:rPr></w:style>'; };
+    return zip_([['[Content_Types].xml', tipos_([['/word/document.xml', 'wordprocessingml.document.main'], ['/word/styles.xml', 'wordprocessingml.styles'], ['/word/numbering.xml', 'wordprocessingml.numbering']])], ['_rels/.rels', rels_([['officeDocument', 'word/document.xml']])], ['word/_rels/document.xml.rels', rels_([['styles', 'styles.xml'], ['numbering', 'numbering.xml']])],
+      ['word/document.xml', XML + '<w:document ' + N + '><w:body>' + cuerpo + '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>'],
+      ['word/styles.xml', XML + '<w:styles ' + N + '><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri" w:eastAsia="Calibri"/><w:sz w:val="23"/><w:szCs w:val="23"/><w:lang w:val="es-CO"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="80" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>' +
+        est('Title', 'Title', '<w:spacing w:after="240"/>', '<w:b/><w:color w:val="' + TINTA + '"/><w:sz w:val="40"/><w:szCs w:val="40"/>') + est('Heading1', 'heading 1', '<w:keepNext/><w:spacing w:before="240" w:after="80"/><w:outlineLvl w:val="0"/>', '<w:b/><w:color w:val="' + TINTA + '"/><w:sz w:val="27"/><w:szCs w:val="27"/>') + est('ListParagraph', 'List Paragraph', '<w:ind w:left="720"/><w:contextualSpacing/>', '') + '</w:styles>'],
+      ['word/numbering.xml', XML + '<w:numbering ' + N + '><w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="hybridMultilevel"/><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="•"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="567" w:hanging="283"/></w:pPr></w:lvl></w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num></w:numbering>']]);
+  }
+
+  /* Presentación: { titulo, subtitulo, laminas: [{ tipo: puntos|columnas|dato|cierre, titulo, texto, dato, puntos, columnas }] } */
+  var NS = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="' + REL + '" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
+  var CAJA = { titulo: [0.75, 0.6, 11.83, 1.15], cuerpo: [0.75, 2.05, 11.83, 4.55], izq: [0.75, 2.05, 5.6, 4.55], der: [6.98, 2.05, 5.6, 4.55], dato: [0.75, 2.3, 5.6, 3.4], txt: [6.98, 2.3, 5.6, 3.4], pt: [0.95, 2.0, 10.6, 2.0], ps: [0.95, 4.2, 9.6, 1.4] };
+  function xfrm_(c) { return '<a:xfrm><a:off x="' + Math.round(c[0] * IN) + '" y="' + Math.round(c[1] * IN) + '"/><a:ext cx="' + Math.round(c[2] * IN) + '" cy="' + Math.round(c[3] * IN) + '"/></a:xfrm>'; }
+  function marco_(id, n, ph, c, cuerpo, ls) { return '<p:sp><p:nvSpPr><p:cNvPr id="' + id + '" name="' + n + '"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph ' + ph + '/></p:nvPr></p:nvSpPr><p:spPr>' + (c ? xfrm_(c) : '') + '</p:spPr><p:txBody>' + (ls || '<a:bodyPr/><a:lstStyle/>') + cuerpo + '</p:txBody></p:sp>'; }
+  function arbol_(s) { return '<p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>' + s + '</p:spTree>'; }
+  function fondo_(c) { return '<p:bg><p:bgPr><a:solidFill><a:schemeClr val="' + c + '"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>'; }
+  function nivel_(sz, color, o) { o = o || {}; return '<a:lvl1pPr marL="' + (o.v ? 342900 : 0) + '" indent="' + (o.v ? -342900 : 0) + '" algn="l"><a:lnSpc><a:spcPct val="' + (o.ln || 100) + '000"/></a:lnSpc><a:spcBef><a:spcPts val="' + (o.bef || 0) + '"/></a:spcBef>' + (o.v ? '<a:buClr><a:schemeClr val="accent1"/></a:buClr><a:buFont typeface="Arial"/><a:buChar char="•"/>' : '<a:buNone/>') + '<a:defRPr sz="' + sz + '" b="' + (o.b ? 1 : 0) + '" kern="1200"><a:solidFill><a:schemeClr val="' + color + '"/></a:solidFill><a:latin typeface="' + (o.f || '+mn-lt') + '"/><a:ea typeface="+mn-ea"/><a:cs typeface="+mn-cs"/></a:defRPr></a:lvl1pPr>'; }
+  function est_(anc, sz, col, o) { return '<a:bodyPr lIns="0" tIns="0" rIns="0" bIns="0" anchor="' + anc + '"><a:normAutofit/></a:bodyPr><a:lstStyle>' + nivel_(sz, col, o) + '</a:lstStyle>'; }
+  var VACIO = '<a:p><a:r><a:rPr lang="es-CO"/><a:t>Texto</a:t></a:r></a:p>', NUMERO = '<a:p><a:fld id="{B6F15528-21DE-4FAA-801E-634DDDAF4B2B}" type="slidenum"><a:rPr lang="es-CO"/><a:t>‹#›</a:t></a:fld></a:p>', PIE = [11.58, 6.88, 1, 0.35];
+  function num_(id, conPos) { return marco_(id, 'Número', 'type="sldNum" sz="quarter" idx="12"', conPos ? PIE : null, NUMERO, conPos ? '<a:bodyPr lIns="0" tIns="0" rIns="0" bIns="0" anchor="ctr"/><a:lstStyle><a:lvl1pPr algn="r"><a:defRPr sz="1200"><a:solidFill><a:schemeClr val="tx2"/></a:solidFill></a:defRPr></a:lvl1pPr></a:lstStyle>' : null); }
+  var LAY = [
+    ['Portada', 'title', 'tx1', function () { return marco_(2, 'Título', 'type="ctrTitle"', CAJA.pt, VACIO, est_('b', 4800, 'bg1', { b: 1, f: '+mj-lt', ln: 95 })) + marco_(3, 'Subtítulo', 'type="subTitle" idx="1"', CAJA.ps, VACIO, est_('t', 2200, 'accent1')); }],
+    ['Título y puntos', 'obj', '', function () { return marco_(2, 'Título', 'type="title"', CAJA.titulo, VACIO) + marco_(3, 'Contenido', 'idx="1"', CAJA.cuerpo, VACIO) + num_(4, 1); }],
+    ['Dos columnas', 'twoObj', '', function () { return marco_(2, 'Título', 'type="title"', CAJA.titulo, VACIO) + marco_(3, 'Izquierda', 'sz="half" idx="1"', CAJA.izq, VACIO) + marco_(4, 'Derecha', 'sz="half" idx="2"', CAJA.der, VACIO) + num_(5, 1); }],
+    ['Dato', 'obj', '', function () { return marco_(2, 'Título', 'type="title"', CAJA.titulo, VACIO) + marco_(3, 'Dato', 'type="body" idx="13"', CAJA.dato, VACIO, est_('ctr', 8000, 'tx1', { b: 1, f: '+mj-lt', ln: 90 })) + marco_(4, 'Explicación', 'type="body" idx="1"', CAJA.txt, VACIO, est_('ctr', 2400, 'tx1', { bef: 900 })) + num_(5, 1); }],
+    ['Cierre', 'obj', 'tx1', function () { return marco_(2, 'Título', 'type="title"', CAJA.titulo, VACIO, est_('b', 3600, 'bg1', { b: 1, f: '+mj-lt', ln: 95 })) + marco_(3, 'Contenido', 'idx="1"', CAJA.cuerpo, VACIO, est_('t', 2400, 'bg1', { v: 1, bef: 1200 })); }]];
+  function parr_(t, sz, extra) { return '<a:p>' + (extra || '') + '<a:r><a:rPr lang="es-CO"' + (sz ? ' sz="' + sz + '"' : '') + (extra ? ' b="1"' : '') + ' dirty="0"/><a:t>' + x_(t) + '</a:t></a:r></a:p>'; }
+  /* Tamaño de letra según la cantidad de texto, para que nada se salga de la lámina. */
+  function tam(l, ancho) { var n = 0, por = function (pt) { return ancho * 72 / (pt * 0.5); }, alto = function (pt) { return l.reduce(function (s, t) { return s + Math.ceil((String(t).length + 2) / por(pt)) * pt * 1.2 + 12; }, 0); }; for (n = 30; n > 14 && alto(n) > (n > 24 ? 3.4 : 4.4) * 72; n -= 2); return n; }
+  function tamTitulo(t, portada) { var n = String(t).length; return portada ? (n > 90 ? 32 : n > 55 ? 40 : 48) : (n > 90 ? 26 : n > 60 ? 30 : 36); }
+  function limpiar(d) {
+    var s = function (v, n) { return String(v == null ? '' : v).replace(/\*\*/g, '').replace(/\s+/g, ' ').trim().slice(0, n); }, l = function (a, k, n) { return (Array.isArray(a) ? a : []).map(function (v) { return s(v, n); }).filter(Boolean).slice(0, k); };
+    return { titulo: s(d.titulo, 140) || 'Presentación', subtitulo: s(d.subtitulo, 180), laminas: (Array.isArray(d.laminas) ? d.laminas : []).slice(0, 20).map(function (y) {
+      var o = { tipo: /^(columnas|dato|cierre)$/.test(y.tipo) ? y.tipo : 'puntos', titulo: s(y.titulo, 140), texto: s(y.texto, 400), dato: s(y.dato, 24), puntos: l(y.puntos, 7, 260), columnas: (Array.isArray(y.columnas) ? y.columnas : []).slice(0, 2).map(function (c) { return { titulo: s(c.titulo, 80), puntos: l(c.puntos, 6, 200) }; }) };
+      if (o.tipo === 'columnas' && o.columnas.length < 2) { o.tipo = 'puntos'; o.columnas.forEach(function (c) { o.puntos = o.puntos.concat(c.puntos); }); } if (o.tipo === 'dato' && !o.dato) o.tipo = 'puntos';
+      if (o.tipo === 'puntos' && !o.puntos.length && o.texto) o.puntos = [o.texto]; return o;
+    }).filter(function (o) { return o.titulo || o.puntos.length; }) };
+  }
+  function lamina_(o, i) {
+    var tit = marco_(2, 'Título', 'type="title"', null, parr_(o.titulo, tamTitulo(o.titulo) * 100)), num = num_(9);
+    if (o.tipo === 'columnas') { var z = Math.min(tam([o.columnas[0].titulo].concat(o.columnas[0].puntos), 5.2), tam([o.columnas[1].titulo].concat(o.columnas[1].puntos), 5.2), 24) * 100, col = function (c, id, ph) { return marco_(id, id === 3 ? 'Izquierda' : 'Derecha', ph, null, (c.titulo ? parr_(c.titulo, z, '<a:pPr marL="0" indent="0"><a:buNone/></a:pPr>') : '') + (c.puntos.map(function (t) { return parr_(t, z); }).join('') || (c.titulo ? '' : '<a:p/>'))); }; return [3, tit + col(o.columnas[0], 3, 'sz="half" idx="1"') + col(o.columnas[1], 4, 'sz="half" idx="2"') + num]; }
+    if (o.tipo === 'dato') { var e = [o.texto].concat(o.puntos).filter(Boolean); return [4, tit + marco_(3, 'Dato', 'type="body" idx="13"', null, parr_(o.dato, (o.dato.length > 14 ? 44 : o.dato.length > 8 ? 60 : 88) * 100)) + marco_(4, 'Explicación', 'type="body" idx="1"', null, e.length ? e.map(function (t) { return parr_(t, Math.min(24, tam(e, 5.6)) * 100); }).join('') : '<a:p/>') + num]; }
+    var l = (o.texto && o.puntos[0] !== o.texto ? [o.texto] : []).concat(o.puntos), k = tam(l, 11.4) * 100;
+    return [o.tipo === 'cierre' ? 5 : 2, tit + marco_(3, 'Contenido', 'idx="1"', null, l.length ? l.map(function (t, j) { return j === 0 && t === o.texto && o.puntos.length > 0 && o.puntos[0] !== o.texto ? '<a:p><a:pPr marL="0" indent="0"><a:buNone/></a:pPr><a:r><a:rPr lang="es-CO" sz="' + k + '" dirty="0"/><a:t>' + x_(t) + '</a:t></a:r></a:p>' : parr_(t, k); }).join('') : '<a:p/>') + (o.tipo === 'cierre' ? '' : num)];
+  }
+  function pptx(d) {
+    d = limpiar(d); var L = [[1, marco_(2, 'Título', 'type="ctrTitle"', null, parr_(d.titulo, tamTitulo(d.titulo, 1) * 100)) + marco_(3, 'Subtítulo', 'type="subTitle" idx="1"', null, d.subtitulo ? parr_(d.subtitulo) : '<a:p/>')]].concat(d.laminas.map(lamina_)), f = [], P = 'presentationml.';
+    var ct = [['/ppt/presentation.xml', P + 'presentation.main'], ['/ppt/slideMasters/slideMaster1.xml', P + 'slideMaster'], ['/ppt/theme/theme1.xml', 'theme'], ['/ppt/presProps.xml', P + 'presProps']].concat(LAY.map(function (z, i) { return ['/ppt/slideLayouts/slideLayout' + (i + 1) + '.xml', P + 'slideLayout']; }), L.map(function (z, i) { return ['/ppt/slides/slide' + (i + 1) + '.xml', P + 'slide']; }));
+    f.push(['[Content_Types].xml', tipos_(ct)], ['_rels/.rels', rels_([['officeDocument', 'ppt/presentation.xml']])]);
+    f.push(['ppt/presentation.xml', XML + '<p:presentation ' + NS + ' saveSubsetFonts="1"><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst>' + L.map(function (z, i) { return '<p:sldId id="' + (256 + i) + '" r:id="rId' + (i + 4) + '"/>'; }).join('') + '</p:sldIdLst><p:sldSz cx="' + W + '" cy="' + H + '"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>']);
+    f.push(['ppt/_rels/presentation.xml.rels', rels_([['slideMaster', 'slideMasters/slideMaster1.xml'], ['theme', 'theme/theme1.xml'], ['presProps', 'presProps.xml']].concat(L.map(function (z, i) { return ['slide', 'slides/slide' + (i + 1) + '.xml']; })))], ['ppt/presProps.xml', XML + '<p:presentationPr ' + NS + '/>']);
+    f.push(['ppt/slideMasters/slideMaster1.xml', XML + '<p:sldMaster ' + NS + '><p:cSld>' + fondo_('bg1') + arbol_(marco_(2, 'Título', 'type="title"', CAJA.titulo, VACIO, '<a:bodyPr lIns="0" tIns="0" rIns="0" bIns="0" anchor="b"><a:normAutofit/></a:bodyPr><a:lstStyle/>') + marco_(3, 'Contenido', 'type="body" idx="1"', CAJA.cuerpo, VACIO, '<a:bodyPr lIns="0" tIns="0" rIns="0" bIns="0" anchor="t"><a:normAutofit/></a:bodyPr><a:lstStyle/>') + marco_(4, 'Número', 'type="sldNum" sz="quarter" idx="4"', PIE, NUMERO)) + '</p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst>' + LAY.map(function (z, i) { return '<p:sldLayoutId id="' + (2147483649 + i) + '" r:id="rId' + (i + 1) + '"/>'; }).join('') + '</p:sldLayoutIdLst><p:txStyles><p:titleStyle>' + nivel_(3600, 'tx1', { b: 1, f: '+mj-lt', ln: 95 }) + '</p:titleStyle><p:bodyStyle>' + nivel_(2400, 'tx1', { v: 1, bef: 1200 }) + '</p:bodyStyle><p:otherStyle>' + nivel_(1800, 'tx1') + '</p:otherStyle></p:txStyles></p:sldMaster>']);
+    f.push(['ppt/slideMasters/_rels/slideMaster1.xml.rels', rels_(LAY.map(function (z, i) { return ['slideLayout', '../slideLayouts/slideLayout' + (i + 1) + '.xml']; }).concat([['theme', '../theme/theme1.xml']]))]);
+    LAY.forEach(function (y, i) { f.push(['ppt/slideLayouts/slideLayout' + (i + 1) + '.xml', XML + '<p:sldLayout ' + NS + ' type="' + y[1] + '" preserve="1"><p:cSld name="' + y[0] + '">' + (y[2] ? fondo_(y[2]) : '') + arbol_(y[3]()) + '</p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>'], ['ppt/slideLayouts/_rels/slideLayout' + (i + 1) + '.xml.rels', rels_([['slideMaster', '../slideMasters/slideMaster1.xml']])]); });
+    L.forEach(function (y, i) { f.push(['ppt/slides/slide' + (i + 1) + '.xml', XML + '<p:sld ' + NS + '><p:cSld>' + arbol_(y[1]) + '</p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>'], ['ppt/slides/_rels/slide' + (i + 1) + '.xml.rels', rels_([['slideLayout', '../slideLayouts/slideLayout' + y[0] + '.xml']])]); });
+    var c = function (n, v) { return '<a:' + n + '><a:srgbClr val="' + v + '"/></a:' + n + '>'; }, fu = function (n) { return '<a:' + n + '><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/></a:' + n + '>'; }, sf = '<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>', ln = '<a:ln w="9525">' + sf + '</a:ln>', ef = '<a:effectStyle><a:effectLst/></a:effectStyle>';
+    f.push(['ppt/theme/theme1.xml', XML + '<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Oficina"><a:themeElements><a:clrScheme name="Oficina">' + c('dk1', TINTA) + c('lt1', 'FFFFFF') + c('dk2', GRIS) + c('lt2', CLARO) + c('accent1', ACENTO) + c('accent2', '2E7D7A') + c('accent3', 'C4573A') + c('accent4', '5C7FA3') + c('accent5', '8AA66B') + c('accent6', GRIS) + c('hlink', '1B6E8C') + c('folHlink', GRIS) + '</a:clrScheme><a:fontScheme name="Oficina">' + fu('majorFont') + fu('minorFont') + '</a:fontScheme><a:fmtScheme name="Oficina"><a:fillStyleLst>' + sf + sf + sf + '</a:fillStyleLst><a:lnStyleLst>' + ln + ln + ln + '</a:lnStyleLst><a:effectStyleLst>' + ef + ef + ef + '</a:effectStyleLst><a:bgFillStyleLst>' + sf + sf + sf + '</a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>']);
+    return zip_(f);
+  }
+  return { docx: docx, pptx: pptx, bloques: bloques, limpiar: limpiar, tam: tam, tamTitulo: tamTitulo,
+    MIME: { docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' } };
+})();
+/* Lo que falta completar en un borrador: [entre corchetes]. */
+function huecos(t) { return (String(t || '').match(/\[[^\[\]\n]{2,60}\]/g) || []).filter(function (x, i, a) { return a.indexOf(x) === i; }); }
+
+/* ¿Piden redactar algo? Devuelve { tipo, pedido, correo } o null. "pedido" va vacío si falta decir de qué se trata. */
+function leerRedaccion(texto) {
+  var t = normalizar(texto), V = '\\b(?:redact\\w*|escrib(?:e|a|ir|eme|ame|irme|as)|haz(?:me|le)?|haga(?:me)?|hacer(?:me)?|prepara\\w*|elabora\\w*|crea(?:r|me|rme)?|cree|genera(?:r|me)?|arma(?:r|me)?|dise[nñ]a(?:r|me)?|necesito|quiero|quisiera)\\b[^.]{0,45}?\\b', tipo = null, m;
+  if (new RegExp(V + '(?:presentacion(?:es)?|diapositivas?|laminas|power ?point|pptx?)\\b').test(t) || /^\W*(una )?presentacion (en|de) power ?point/.test(t)) tipo = 'presentacion';
+  else if (new RegExp(V + 'cartas?\\b').test(t) || /^\W*(una )?carta (para|de|a|al|dirigida)\b/.test(t)) tipo = 'carta';
+  else if (new RegExp(V + '(?:correo|email|e-mail|mail)\\b').test(t) || /\b(envia|enviar|enviale|manda|mandar|mandale)\b (un|otro) (correo|email|e-mail|mail)\b/.test(t)) tipo = 'correo';
+  else if (new RegExp(V + '(?:documento|comunicado|memorando|circular|oficio|(?:informe|texto|escrito)\\b.{0,60}\\ben word)\\b').test(t)) tipo = 'documento';
+  if (!tipo || (tipo === 'correo' && /\b(lista de|contactos|la lista|adjuntos)\b/.test(t)) || (/\bcotiz/.test(t) && /\bpor correo\b|\bal correo\b/.test(t)) || (tipo === 'correo' && /\b(por|al) (correo|email)\b/.test(t) && !/\bun (correo|email)\b/.test(t))) return null;
+  m = String(texto).match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/); var dir = m ? m[0].toLowerCase().replace(/\.+$/, '') : leerEnvio(texto).correo || '';
+  var resto = t.replace(/\S+@\S+/g, ' ').replace(/[^a-z0-9ñ ]/g, ' ').split(/\s+/).filter(function (w) { return w && !/^(redact\w*|escrib\w*|haz(me|le)?|haga(me)?|hacer(me)?|prepara\w*|elabora\w*|crea\w*|genera\w*|arma\w*|disena\w*|necesito|quiero|quisiera|que|me|le|la|el|un|una|por|favor|porfa|secretaria|dile|pidele|a|al|carta|correo|electronico|email|mail|documento|presentacion|diapositivas?|laminas|power|point|powerpoint|en|de|para|word|envia\w*|manda\w*|alguien|algo|tema|especifico|sobre|puedes|podrias|oye|ayudame|nueva|nuevo|otra|otro)$/.test(w); });
+  return { tipo: tipo, pedido: resto.length >= (tipo === 'presentacion' ? 1 : 2) ? String(texto).trim() : '', correo: correoValido(dir) ? dir : '' };
 }
 
 /* ================= ESCENA: oficina isométrica ================= */
@@ -769,6 +890,154 @@ function recreo() { Object.values(gente).forEach(function (g, i) { g.orden++; g.
 Object.values(gente).forEach(function (g, i) { g.sig = 3500 + i * 5000; });
 if (jornada() !== 'trabajo') Object.values(gente).forEach(function (g, i) { var l = LUGAR[['sofaA', 'puffA', 'puffB', 'sofaB'][i]], d = jornada() === 'noche'; g.x = l.p[0]; g.y = l.p[1]; g.z = l.z; g.dir = l.dir; g.sitio = l; l.de = g; g.pose = d ? 'dormido' : 'sentado'; g.estado = d ? 'Durmiendo una siesta' : 'Descansando'; g.sig = 25000 + i * 15000; });
 
+/* ---------- La secretaria redacta: borrador a la vista, cambios y aprobación ---------- */
+var bor = null;
+var DEMO_BOR = {
+  correo: { asunto: 'Asunto de ejemplo', cuerpo: 'Buen día:\n\nEste es un correo de ejemplo. Con tus datos conectados, aquí aparece el texto que pediste.\n\nCordialmente,\nAlexander' },
+  carta: { titulo: 'Carta de ejemplo', cuerpo: 'Señores\nEmpresa de Ejemplo\n\nApreciados señores:\n\nEsta es una carta de ejemplo. Con tus datos conectados, aquí aparece el texto que pediste.\n\nCordialmente,\n\nAlexander' },
+  documento: { titulo: 'Documento de ejemplo', cuerpo: 'Con tus datos conectados, aquí aparece el texto que pediste.\n\n## Primer tema\n- Un punto\n- Otro punto' },
+  presentacion: { titulo: 'Presentación de ejemplo', subtitulo: 'Con tus datos conectados, el contenido es sobre tu tema', laminas: [{ tipo: 'puntos', titulo: 'Cada lámina dice una idea', texto: '', dato: '', puntos: ['Un punto corto', 'Otro punto corto', 'Un punto más'], columnas: [] }, { tipo: 'columnas', titulo: 'También hay láminas para comparar', texto: '', dato: '', puntos: [], columnas: [{ titulo: 'Antes', puntos: ['Todo a mano'] }, { titulo: 'Ahora', puntos: ['Lo pides por voz'] }] }, { tipo: 'cierre', titulo: 'Pide la tuya', texto: '', dato: '', puntos: ['Conecta tus datos', 'Di el tema'], columnas: [] }] }
+};
+function idNuevo() { return (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random()).slice(0, 40); }
+function bajar(nombre, partes, mime) { var a = el('a'), u = URL.createObjectURL(new Blob(partes, { type: mime })); a.href = u; a.download = nombre; document.body.append(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); }
+function nombreArchivo(b, ext) { return (b.titulo || 'Documento').replace(/[\\\/:*?"<>|\[\]]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) + '.' + ext; }
+/* Copia en el servidor: así el borrador sigue pendiente aunque se cierre la página. */
+function guardarBor(y) { if (!con || y.fin) return; clearTimeout(y.reloj); y.reloj = setTimeout(function () { if (y.ocupado || y.fin || !y.leer) return; pedir({ accion: 'guardar_borrador', id: y.id, tipo: y.tipo, borrador: y.leer(), correo: y.correo }).catch(function () {}); }, 2500); }
+function finBorrador(y, estado) { clearTimeout(y.reloj); if (y.fin) return; y.fin = true; if (con) pedir({ accion: 'cerrar_borrador', id: y.id, estado: estado }).then(refrescar, function () { y.fin = false; }); }
+async function abrirGuardado(id) {
+  ver('C'); if (bor && bor.id === id && bor.leer) { bor.activo = true; $('#chat .bor') && $('#chat .bor').scrollIntoView({ block: 'start' }); return; }
+  try {
+    var r = await pedir({ accion: 'abrir_borrador', id: id }); if (bor) bor.cerrar('Sigue guardado en "Te necesitan".'); if (cot && cot.quitar) cot.quitar();
+    bor = { tipo: r.tipo, pedido: r.pedido, correo: r.correo, activo: true, historial: [], id: r.id, b: r.borrador, cerrar: function () {} }; if (r.borrador) pintarBorrador(bor); else escribir('');
+  } catch (e) { avisar(e.message); refrescar(); }
+}
+var avisados = null;
+function avisarBorradores(l) {
+  var n = l.filter(function (x) { return x.estado !== 'escribiendo' && !(bor && bor.id === x.id); }), nuevos = n.filter(function (x) { return !avisados || avisados.indexOf(x.id) < 0; }); avisados = l.filter(function (x) { return x.estado !== 'escribiendo'; }).map(function (x) { return x.id; }); if (!nuevos.length) return;
+  var t = nuevos.length === 1 ? 'Tengo un borrador listo para que lo revises.' : 'Tengo ' + nuevos.length + ' borradores para que los revises.', m = burbuja('secretaria', { texto: t }), z = el('div', 'fila'), b = el('button', 'bt', nuevos.length === 1 ? 'Revisar' : 'Ver en Te necesitan'); b.type = 'button'; b.onclick = function () { if (nuevos.length === 1) abrirGuardado(nuevos[0].id); else ver('N'); }; z.append(b); m.querySelector('.cuerpo').append(z); decir(gente.secretaria, t, 6000);
+}
+function tarjetaBorrador(x) {
+  var d = el('div', 'nec'), f = el('div', 'fila'), T = { correo: 'Correo', carta: 'Carta', documento: 'Documento', presentacion: 'Presentación' }[x.tipo] || 'Borrador', esc = x.estado === 'escribiendo';
+  d.append(el('b', '', x.titulo || T), el('small', '', T + ', ' + x.cuando), el('div')); d.lastChild.append(el('span', 'badge' + (x.estado === 'por revisar' ? '' : ' b2'), esc ? 'la secretaria lo está escribiendo' : x.estado === 'por revisar' ? 'por revisar' : 'no se pudo terminar'));
+  var a = el('button', 'bt', x.estado === 'no se pudo' ? 'Intentar de nuevo' : 'Revisar'), b = el('button', 'bt s', 'Descartar'); a.type = b.type = 'button'; if (!esc) f.append(a); f.append(b);
+  a.onclick = function () { abrirGuardado(x.id); }; b.onclick = async function () { b.disabled = true; try { if (bor && bor.id === x.id && bor.descartar) bor.descartar(); else { await pedir({ accion: 'cerrar_borrador', id: x.id, estado: 'descartado' }); refrescar(); } } catch (e) { b.disabled = false; avisar(e.message); } }; d.append(f); return d;
+}
+function di(t, voz) { burbuja('secretaria', { texto: t }); dice(t, voz); }
+
+function empezarRedaccion(r, voz) {
+  if (cot && cot.quitar) cot.quitar(); if (ultima) ultima.oferta = false;
+  if (bor) bor.cerrar();
+  bor = { tipo: r.tipo, pedido: r.pedido, correo: r.correo, activo: true, espera: !r.pedido, historial: [], id: idNuevo(), cerrar: function () {} };
+  if (bor.espera) { di({ correo: 'Claro. ¿Para quién es el correo y qué debe decir?', carta: 'Claro. ¿A quién va dirigida la carta y qué debe decir?', documento: 'Claro. ¿De qué trata el documento y qué debe incluir?', presentacion: 'Claro. ¿Cuál es el tema de la presentación y para quién es?' }[r.tipo], voz); return; }
+  escribir('', voz);
+}
+async function escribir(cambio, voz) {
+  var y = bor, esp = el('div', 'm ella'), cu = el('div', 'cuerpo punt'); if (y.ocupado) { di('Espera un momento, estoy escribiendo.', voz); return; }
+  y.ocupado = true; if (cambio) y.leer(); if (y.bloquear) y.bloquear(true);
+  esp.append(el('div', 'quien', ROL.secretaria), cu); cu.append(el('span'), el('span'), el('span')); cu.setAttribute('aria-label', 'Escribiendo'); chat.append(esp); abajo(); enCurso++;
+  var pr = con ? pedir({ accion: 'redactar', id: y.id, correo: y.correo, tipo: y.tipo, pedido: y.pedido, cambio: cambio, borrador: cambio ? y.b : null }, null, 100000) : espera(2200).then(function () { return { borrador: JSON.parse(JSON.stringify(cambio ? y.b : DEMO_BOR[y.tipo])) }; });
+  repartir([{ empleado: 'secretaria', intencion: 'redactar' }], pr);
+  try {
+    var r = await pr; esp.remove(); if (bor !== y) { enCurso--; return; }
+    if (cambio) y.historial.push(y.b); y.b = r.borrador; y.cerrar(cambio ? 'Versión anterior.' : ''); y.ocupado = false; pintarBorrador(y);
+    dice(cambio ? 'Listo, hice el cambio. Revísalo.' : 'Aquí está el borrador. Revísalo y dime si lo apruebas o si cambio algo.', voz);
+  } catch (e) {
+    esp.remove(); y.ocupado = false; if (y.bloquear) y.bloquear(false);
+    var t = e.codigo === 'accion' ? 'Para redactar falta actualizar Codigo.gs en tu Apps Script y publicar una versión nueva.' : e.message, m = burbuja('secretaria', { texto: t, fallo: true });
+    m.querySelector('.cuerpo').append(otra('Intentar de nuevo', function () { if (bor === y) escribir(cambio); })); dice(t, voz);
+  }
+  enCurso--; refrescar();
+}
+function pintarBorrador(y) {
+  var T = y.tipo, m = burbuja('secretaria', { texto: ' ' }), c = m.querySelector('.cuerpo'), f = el('form', 'form bor'), i = {}, ej = m.querySelector('.ej'); if (ej) ej.remove();
+  c.firstChild.textContent = { correo: 'Este es el borrador del correo.', carta: 'Este es el borrador de la carta.', documento: 'Este es el borrador del documento.', presentacion: 'Este es el borrador de la presentación.' }[T] + (T === 'presentacion' ? ' Toca una lámina para verla en grande y corregir el texto.' : ' Puedes corregirlo aquí mismo o pedirme cambios.');
+  f.noValidate = true;
+  function campo(k, eti, v, area) { var l = el('label', 'ancho', eti), n = el(area ? 'textarea' : 'input'); n.name = k; n.value = v || ''; n.autocomplete = 'off'; if (k === 'correo') { n.inputMode = 'email'; n.autocapitalize = 'none'; n.spellcheck = false; } if (area) { n.rows = 6; n.oninput = function () { n.style.height = 'auto'; n.style.height = Math.min(n.scrollHeight + 4, 460) + 'px'; }; } l.append(n); f.append(l); i[k] = n; return l; }
+  function bt(t, s, fn) { var b = el('button', 'bt' + (s ? ' s' : ''), t); b.type = 'button'; b.onclick = fn; return b; }
+  if (T === 'correo') { campo('correo', 'Para', y.correo); campo('asunto', 'Asunto', y.b.asunto); campo('cuerpo', 'Mensaje', y.b.cuerpo, true); }
+  else if (T === 'presentacion') { var t = el('div', 'tira ancho'); f.append(t); y.refrescar = function () { t.replaceChildren(); laminasDe(y.b).forEach(function (q, k) { var z = el('button', 'mini'); z.type = 'button'; z.setAttribute('aria-label', 'Ver la lámina ' + (k + 1) + ' en grande'); z.append(q); z.onclick = function () { verLaminas(y, k); }; t.append(z); }); }; y.refrescar(); }
+  else { campo('titulo', T === 'carta' ? 'Nombre del archivo' : 'Título', y.b.titulo); campo('cuerpo', T === 'carta' ? 'Carta' : 'Documento', y.b.cuerpo, true); }
+  var av = el('p', 'falta ancho'), er = el('p', 'error ancho'), z1 = el('div', 'fila ancho'), z2 = el('div', 'fila ancho'), env, LC; er.hidden = true; er.setAttribute('role', 'alert');
+  if (T !== 'correo') { LC = campo('correo', 'Enviar al correo', y.correo); LC.hidden = !y.correo; }
+  if (T === 'carta' || T === 'documento') z1.append(bt('Descargar Word', false, function () { bajarWord(); }), bt('Descargar PDF', false, function () { bajarPdf(); }));
+  if (T === 'presentacion') z1.append(bt('Descargar PowerPoint', false, function () { bajarPpt(); }));
+  env = bt(T === 'correo' ? 'Aprobar y enviar' : 'Enviar por correo', T !== 'correo', function () { if (LC && LC.hidden) { LC.hidden = false; env.textContent = 'Aprobar y enviar'; i.correo.focus(); } else y.enviar(); }); if (LC && !LC.hidden) env.textContent = 'Aprobar y enviar'; z1.append(env);
+  var LP = el('label', 'ancho', '¿Qué le cambio?'), ca = el('input'), pd = bt('Pedir el cambio', true, function () { var v = ca.value.trim(); if (!v) { ca.focus(); return; } decirYo(v); y.activo = true; escribir(v); }); ca.placeholder = 'Más corta, otro tono, agrega algo'; ca.maxLength = 1000; ca.name = 'cambio'; LP.append(ca);
+  ca.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); pd.click(); } };
+  z2.append(pd); if (y.historial.length) z2.append(bt('Volver al anterior', true, function () { y.b = y.historial.pop(); y.correo = i.correo ? i.correo.value.trim() : y.correo; y.cerrar('Versión descartada.'); pintarBorrador(y); guardarBor(y); }));
+  z2.append(bt('Descartar', true, function () { y.descartar(); }));
+  f.append(av, er, z1, LP, z2); if (!con) f.append(el('div', 'ej ancho', 'Texto inventado de la demostración')); c.append(f);
+  function error(t) { er.textContent = t; er.hidden = !t; }
+  function revisar() { y.leer(); var h = huecos(textoBor(y)); av.textContent = h.length ? 'Falta completar: ' + h.slice(0, 4).join(', ') + (h.length > 4 ? ' y ' + (h.length - 4) + ' más' : '') + '.' : ''; av.hidden = !h.length; }
+  y.leer = function () { if (i.asunto) y.b.asunto = i.asunto.value; if (i.titulo) y.b.titulo = i.titulo.value; if (i.cuerpo) y.b.cuerpo = i.cuerpo.value; if (i.correo) y.correo = i.correo.value.trim(); return y.b; };
+  y.revisar = revisar; y.bloquear = function (q) { f.querySelectorAll('button,input,textarea').forEach(function (n) { n.disabled = q; }); };
+  y.cerrar = function (t) { if (f.isConnected) f.replaceWith(el('div', 'ej', t || '')); y.bloquear = null; };
+  y.descartar = function () { if (y.ocupado) return; finBorrador(y, 'descartado'); y.cerrar('Descartado. No se envió nada.'); if (bor === y) bor = null; };
+  y.paraCorreo = function (d) { if (LC) LC.hidden = false; i.correo.value = y.correo = d; env.textContent = 'Aprobar y enviar'; error(''); };
+  y.word = bajarWord; y.pdf = bajarPdf; y.ppt = bajarPpt;
+  function bajarWord() { y.leer(); bajar(nombreArchivo(y.b, 'docx'), [new Uint8Array(DOCS.docx(y.b.titulo, y.b.cuerpo, T === 'documento'))], DOCS.MIME.docx); finBorrador(y, 'aprobado'); }
+  function bajarPpt() { bajar(nombreArchivo(y.b, 'pptx'), [new Uint8Array(DOCS.pptx(y.b))], DOCS.MIME.pptx); finBorrador(y, 'aprobado'); }
+  async function bajarPdf() {
+    if (!con) return error('En la demostración no se genera el PDF. El Word sí.'); if (y.ocupado) return; y.leer(); error(''); y.ocupado = true; y.bloquear(true);
+    try { var r = await pedir({ accion: 'pdf_borrador', tipo: T, borrador: y.b }); bajar(r.archivo, [Uint8Array.from(atob(r.pdf), function (q) { return q.charCodeAt(0); })], 'application/pdf'); finBorrador(y, 'aprobado'); } catch (e) { error(e.message); }
+    y.ocupado = false; if (y.bloquear) y.bloquear(false);
+  }
+  y.enviar = async function (voz) {
+    if (y.ocupado) return; y.leer(); error(''); y.activo = true;
+    if (!correoValido(y.correo)) { if (LC) LC.hidden = false; env.textContent = 'Aprobar y enviar'; error(y.correo ? 'Revisa el correo: no parece válido.' : '¿A qué correo lo envío? Escríbelo aquí o dímelo.'); i.correo.focus(); dice(er.textContent, voz); return; }
+    var h = huecos(textoBor(y)); if (h.length) { error('Falta completar ' + h.slice(0, 3).join(', ') + '. No envié nada.'); dice(er.textContent, voz); return; }
+    if (T === 'correo' && (!y.b.asunto.trim() || !y.b.cuerpo.trim())) { error('Faltan el asunto o el mensaje.'); return; }
+    y.ocupado = true; y.bloquear(true); env.textContent = 'Enviando…'; enCurso++;
+    var pr = con ? pedir({ accion: 'enviar_borrador', id: y.id, tipo: T, borrador: y.b, correo: y.correo }) : espera(1500).then(function () { return { enviados: 1, texto: 'En la demostración no sale ningún correo. Con tus datos conectados, aquí se enviaría a ' + y.correo + '.' }; });
+    repartir([{ empleado: 'secretaria', intencion: 'enviar_correos' }], pr);
+    try { var r = await pr; y.ocupado = false; if (T === 'correo') { y.cerrar(r.repetida ? 'Ya se había enviado.' : 'Aprobado y enviado.'); burbuja('secretaria', { texto: r.texto, correo: { asunto: y.b.asunto, cuerpo: y.b.cuerpo } }); if (bor === y) bor = null; } else { y.bloquear(false); env.textContent = 'Aprobar y enviar'; burbuja('secretaria', { texto: r.texto }); } if (r.enviados) volarSobres(1); dice(r.texto, voz); }
+    catch (e) { y.ocupado = false; if (y.bloquear) y.bloquear(false); env.textContent = 'Intentar de nuevo'; error(e.codigo === 'accion' ? 'Falta actualizar Codigo.gs en tu Apps Script y publicar una versión nueva.' : e.message + (e.codigo ? '' : ' Si vuelves a intentar, no sale repetido.')); dice(er.textContent, voz); }
+    enCurso--; refrescar();
+  };
+  f.onsubmit = function (e) { e.preventDefault(); }; f.addEventListener('input', function (e) { if (e.target.name === 'cambio') return; error(''); revisar(); guardarBor(y); }); revisar();
+  requestAnimationFrame(function () { if (i.cuerpo) i.cuerpo.oninput(); m.scrollIntoView({ block: 'start' }); });
+}
+function textoBor(y) { return y.tipo === 'presentacion' ? [y.b.titulo, y.b.subtitulo].concat(y.b.laminas.map(function (l) { return [l.titulo, l.texto, l.dato].concat(l.puntos, l.columnas.map(function (c) { return c.titulo + ' ' + c.puntos.join(' '); })).join(' '); })).join(' ') : (y.b.asunto || '') + ' ' + (y.b.titulo || '') + ' ' + y.b.cuerpo; }
+
+/* Las láminas en pantalla usan las mismas medidas del PowerPoint. "editar" permite corregir el texto tocándolo. */
+function laminasDe(b, editar) {
+  function pt(n) { return (n / 9.6).toFixed(3) + 'cqw'; }
+  function t(cl, o, k, n) { var e = el('div', cl, o[k]); e.style.fontSize = pt(n); if (editar) { e.contentEditable = 'true'; e.spellcheck = true; e.oninput = function () { o[k] = e.textContent.replace(/\s+/g, ' ').trim(); }; e.onkeydown = function (v) { if (v.key === 'Enter') { v.preventDefault(); e.blur(); } }; e.onpaste = function (v) { v.preventDefault(); document.execCommand('insertText', false, v.clipboardData.getData('text/plain').replace(/\s+/g, ' ')); }; } return e; }
+  function puntos(a, n) { return a.map(function (z, k) { return t('pu', a, k, n); }); }
+  var p = el('div', 'lam osc por'); p.append(t('ti', b, 'titulo', DOCS.tamTitulo(b.titulo, 1))); if (b.subtitulo) p.append(t('su', b, 'subtitulo', 22));
+  return [p].concat(b.laminas.map(function (l, k) {
+    var s = el('div', 'lam' + (l.tipo === 'cierre' ? ' osc' : '')), c = el('div', 'cu'); s.append(t('ti', l, 'titulo', DOCS.tamTitulo(l.titulo)), c);
+    if (l.tipo === 'columnas') { c.classList.add('dos'); var n = Math.min(DOCS.tam([l.columnas[0].titulo].concat(l.columnas[0].puntos), 5.2), DOCS.tam([l.columnas[1].titulo].concat(l.columnas[1].puntos), 5.2), 24); l.columnas.forEach(function (q) { var d = el('div'); if (q.titulo) d.append(t('st', q, 'titulo', n)); puntos(q.puntos, n).forEach(function (x) { d.append(x); }); c.append(d); }); }
+    else if (l.tipo === 'dato') { c.classList.add('dos', 'dat'); var d2 = el('div'); if (l.texto) d2.append(t('', l, 'texto', 24)); puntos(l.puntos, 22).forEach(function (x) { d2.append(x); }); c.append(t('da', l, 'dato', l.dato.length > 14 ? 44 : l.dato.length > 8 ? 60 : 88), d2); }
+    else { var int = l.texto && l.puntos[0] !== l.texto, g = DOCS.tam((int ? [l.texto] : []).concat(l.puntos), 11.4); if (int) c.append(t('', l, 'texto', g)); puntos(l.puntos, g).forEach(function (x) { c.append(x); }); }
+    if (l.tipo !== 'cierre') s.append(el('div', 'nu', String(k + 2))); return s;
+  }));
+}
+function verLaminas(y, k) {
+  var d = $('#dLam'), z = el('div', 'lams'), ls = laminasDe(y.b, true), h = el('div', 'cab'), x = el('button', 'bt', 'Listo'); x.type = 'button'; x.onclick = function () { d.close(); };
+  h.append(el('h2', '', 'Presentación'), x); ls.forEach(function (l) { z.append(l); }); d.replaceChildren(h, el('p', '', 'Toca un texto para corregirlo.'), z);
+  d.onclose = function () { if (y.refrescar) y.refrescar(); if (y.revisar) y.revisar(); guardarBor(y); }; d.showModal(); if (k) ls[k].scrollIntoView({ block: 'center' });
+}
+
+/* Con un borrador abierto, lo que se escribe o dicta es la respuesta a la secretaria, salvo que sea otra orden reconocible. */
+function respuestaBorrador(t, voz) {
+  var r = leerRedaccion(t), n = normalizar(t).replace(/[¿?¡!.]/g, '').trim(), y = bor, no = /^(cancela(r|lo|la)?|descarta(r|lo|la)?|olvidal[oa]|dejal[oa]|borral[oa]|ya no( lo| la)? ?(quiero)?|no importa)$/.test(n);
+  if (y && y.activo && !y.ocupado && no) { decirYo(t); if (y.espera) bor = null; else y.descartar(); di('Listo, lo dejo. No se envió nada.', voz); return true; }
+  if (y && y.espera && y.activo) { decirYo(t); y.pedido = { correo: 'Un correo electrónico. ', carta: 'Una carta. ', documento: 'Un documento. ', presentacion: 'Una presentación. ' }[y.tipo] + t; var e0 = leerEnvio(t).correo; if (correoValido(e0)) y.correo = e0; y.espera = false; escribir('', voz); return true; }
+  var cambia = /\b(cambia\w*|cambio|agrega\w*|anade\w*|anad\w*|quita\w*|elimina\w*|borra\w*|pon(le|lo|la|er|ga)?|incluye\w*|corrige\w*|corregi\w*|traduce\w*|resume\w*|acorta\w*|alarga\w*|mejora\w*|reemplaza\w*|ajusta\w*|modifica\w*|haz(lo|la)|hagal[oa]|mas (cort|larg|formal|amable|simpl|clar|brev|seri|detall|cordial)\w*|menos \w+)\b/.test(n);
+  if (r && !(y && y.activo && !y.espera && cambia && /\b(la|el|esta|este|al?) (carta|correo|documento|presentacion)\b/.test(n))) { decirYo(t); empezarRedaccion(r, voz); return true; }
+  if (!y || !y.b || !y.leer) return false;
+  if (y.ocupado) { if (!y.activo) return false; decirYo(t); di('Espera un momento, ya casi termino.', voz); return true; }
+  if (/\bcotizacion\b/.test(n) && !y.activo) return false;
+  var env = /\b(envia|manda|enviar|mandar|enviame|mandame)(se)?(l[oa]|me l[oa])?\b/.test(n) && !/\b(correos|cotizacion|pdf de la cotizacion|lista)\b/.test(n), dir = leerEnvio(t).correo;
+  if (y.activo && dir && correoValido(dir) && (env || n.split(' ').length < 12)) { decirYo(t); y.activo = true; y.paraCorreo(dir); y.leer(); di('Va para ' + dir + '. Revisa que esté bien escrito y toca "Aprobar y enviar", o dime "apruebo y envíalo".', voz); return true; }
+  var ap = /^(si |listo |perfecto |ok |bueno |dale )*(lo |la )?(apruebo|aprobad[oa]|aprueb\w+)\b/.test(n) || /^(si|listo|perfecto|ok|okay|dale|esta (bien|perfect\w+|excelente|lista?o?)|me gusta|quedo (bien|perfect\w+)|asi esta bien|excelente)( gracias| asi)?$/.test(n);
+  if (y.activo && !cambia && (env || ap)) { decirYo(t); if (y.tipo === 'correo' || env) { y.leer(); var hu = huecos(textoBor(y)); if (!correoValido(y.correo)) { y.paraCorreo(y.correo || ''); di('¿A qué correo lo envío?', voz); } else if (hu.length) di('Antes falta completar ' + hu.slice(0, 3).join(', ') + '. Dime qué pongo ahí.', voz); else y.enviar(voz); } else di(y.tipo === 'presentacion' ? 'Qué bueno. Toca "Descargar PowerPoint" o dime a qué correo la envío.' : 'Qué bueno. Puedes descargarla en Word o en PDF, o dime a qué correo la envío.'.replace(/descargarla|la envío/g, function (q) { return y.tipo === 'documento' ? q.replace('la', 'lo') : q; }), voz); return true; }
+  if (y.activo && !cambia && /\b(descarga\w*|baja(r|la|lo|me|mela)?|dame|damela|damelo|en word|en pdf|power ?point|guarda\w*)\b/.test(n) && y.tipo !== 'correo' && interpretar(t, hoyISO())[0].intencion === 'desconocida') { decirYo(t); if (y.tipo === 'presentacion') y.ppt(); else if (/pdf/.test(n)) y.pdf(); else y.word(); di('Lo dejé en tus descargas.', voz); return true; }
+  if (y.activo && (cambia || interpretar(t, hoyISO())[0].intencion === 'desconocida') && !/\b(chat ?bot|gasto|seguro)\b/.test(cambia ? '' : n)) { decirYo(t); escribir(t, voz); return true; }
+  return false;
+}
+
 /* ================= APLICACIÓN ================= */
 var NOMBRE = 'Alexander';
 /* Pega entre las comillas la dirección /exec de tu Apps Script. Desde ese momento la página pide la
@@ -780,8 +1049,8 @@ function guardarCon(c, recordar) { try { localStorage.removeItem(ALM); sessionSt
 function hoyISO() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date()); }
 function avisar(t) { var a = $('#aviso'); a.textContent = t; a.hidden = false; clearTimeout(avisar.t); avisar.t = setTimeout(function () { a.hidden = true; }, 4500); }
 
-async function pedir(datos, c) {
-  c = c || con; var ctl = new AbortController(), k = setTimeout(function () { ctl.abort(); }, 60000);
+async function pedir(datos, c, ms) {
+  c = c || con; var ctl = new AbortController(), k = setTimeout(function () { ctl.abort(); }, ms || 60000);
   try {
     var r = await fetch(c.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ clave: c.clave }, datos)), signal: ctl.signal });
     var j; try { j = JSON.parse(await r.text()); } catch (e) { throw new Error('La dirección respondió algo que no es de la oficina. Revisa que termine en /exec y que el acceso sea para cualquier usuario.'); }
@@ -986,6 +1255,7 @@ async function ordenar(t, porVoz) {
   t = t.trim(); if (!t) return; ver('C');
   /* La clave no se cambia por el chat: así nunca queda escrita en la conversación ni en la bitácora. */
   if (/(cambi|modific|actualiz|nueva|pon)[^.]*(clave|contrase)/i.test(t)) { decirYo('Quiero cambiar la clave'); var av = con ? 'Te abrí el formulario para cambiarla. Escríbela solo ahí, no en el chat.' : 'Primero conecta tus datos. En la demostración no hay clave.'; burbuja('director', { texto: av }); if (porVoz) hablar(av); if (con) abrirClave(); return; }
+  if (respuestaBorrador(t, porVoz)) return; if (bor) bor.activo = false;
   if (respuestaEnvio(t, porVoz) || respuestaSeguro(t, porVoz)) return; quiere = null; if (ultima) ultima.oferta = false;
   decirYo(t); var plan = pideEnvioCot(t) && /cotiz/.test(normalizar(t)) ? [{ empleado: 'secretaria', intencion: 'cotizar_seguro', datos: { producto: productoSeguro(t) } }] : interpretar(t, hoyISO()), soloCharla = plan.every(function (e) { return e.empleado === 'director' && !/_bot$/.test(e.intencion); });
   if (plan[0].intencion === 'cotizar_seguro') { if (pideEnvioCot(t)) quiere = leerEnvio(t); var ps = plan[0].datos.producto; if (ps) abrirSeguro(ps, leerSeguro(t, ps, hoyISO()), porVoz); else { if (cot) cot.quitar(); elegirSeguro(porVoz); } return; }
@@ -1016,15 +1286,16 @@ function hablar(t) { if (!window.speechSynthesis) return; speechSynthesis.cancel
 try { $('#leer').checked = localStorage.getItem(ALM + '_voz') === '1'; } catch (e) {} $('#leer').onchange = function () { try { localStorage.setItem(ALM + '_voz', this.checked ? '1' : '0'); } catch (e) {} if (!this.checked && window.speechSynthesis) speechSynthesis.cancel(); };
 
 /* ---------- Equipo, pestañas y avisos ---------- */
-var SUG = { director: ['Envía los correos de la lista de contactos', 'Cotiza un seguro', 'Dame el informe del día', 'Detén el chatbot de WhatsApp', 'Reactiva el chatbot', '¿Cómo está el chatbot?', 'Tómense un café'], recepcionista: ['¿Quién escribió hoy?', '¿Alguien pidió un asesor?', '¿Qué citas hay mañana?', '¿Quiénes reservaron hoy?', '¿Qué recordatorios se enviaron hoy?', '¿Hubo errores en los flujos?'], secretaria: ['Cotiza un seguro', 'Cotiza un SOAT', 'Envía los correos de la lista de contactos', '¿Se enviaron los correos?', 'Reenvía los correos'], contador: ['¿Cuánto gasté este mes?', '¿Qué gastos tuve ayer?', '¿Cuánto han costado los huevos este año?', 'Dame los enlaces de las facturas de la energía', 'Muéstrame las últimas facturas', 'Gastos mes a mes', '¿Dónde gasté más este mes?', 'Registra un gasto de 20 mil en almuerzo'] };
+var SUG = { director: ['Envía los correos de la lista de contactos', 'Cotiza un seguro', 'Redacta una carta', 'Dame el informe del día', 'Detén el chatbot de WhatsApp', 'Reactiva el chatbot', '¿Cómo está el chatbot?', 'Tómense un café'], recepcionista: ['¿Quién escribió hoy?', '¿Alguien pidió un asesor?', '¿Qué citas hay mañana?', '¿Quiénes reservaron hoy?', '¿Qué recordatorios se enviaron hoy?', '¿Hubo errores en los flujos?'], secretaria: ['Redacta un correo', 'Redacta una carta', 'Haz una presentación en PowerPoint', 'Cotiza un seguro', 'Cotiza un SOAT', 'Envía los correos de la lista de contactos', '¿Se enviaron los correos?', 'Reenvía los correos'], contador: ['¿Cuánto gasté este mes?', '¿Qué gastos tuve ayer?', '¿Cuánto han costado los huevos este año?', 'Dame los enlaces de las facturas de la energía', 'Muéstrame las últimas facturas', 'Gastos mes a mes', '¿Dónde gasté más este mes?', 'Registra un gasto de 20 mil en almuerzo'] };
 var elegido = 'director';
 function elegir(id) { elegido = id; $('#sug').replaceChildren(); SUG[id].forEach(function (s) { var b = el('button', '', s); b.type = 'button'; b.onclick = function () { if (/^Registra/.test(s)) { $('#texto').value = s; $('#texto').focus(); } else ordenar(s); }; $('#sug').append(b); }); $('#sug').scrollLeft = 0; document.querySelectorAll('#equipo button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.id === id); }); }
 Object.keys(ROL).forEach(function (id) { var b = el('button'); b.type = 'button'; b.dataset.id = id; b.append(el('b', '', ROL[id]), el('span')); b.onclick = function () { elegir(id); }; $('#equipo').append(b); });
 setInterval(function () { document.querySelectorAll('#equipo button').forEach(function (b) { var s = b.lastChild, t = gente[b.dataset.id].estado; if (s.textContent !== t) s.textContent = t; }); $('#mundo').classList.toggle('noche', noche() > .5); }, 400);
 function ver(k) { ['C', 'N'].forEach(function (x) { $('#t' + x).setAttribute('aria-selected', x === k); }); chat.hidden = k !== 'C'; $('#necesitan').hidden = k !== 'N'; if (k === 'C') abajo(); }
 $('#tC').onclick = function () { ver('C'); }; $('#tN').onclick = function () { ver('N'); };
-function pintarNec(l) {
-  var c = $('#necesitan'), n = $('#nNec'); c.replaceChildren(); n.hidden = !l.length; n.textContent = l.length; if (!l.length) { c.append(el('p', '', 'Nadie espera a una persona en este momento. Aquí aparecerán los clientes que pidan un asesor.')); return; }
+function pintarNec(l, bs) {
+  var c = $('#necesitan'), n = $('#nNec'), k = l.length + bs.length; c.replaceChildren(); n.hidden = !k; n.textContent = k; if (!k) { c.append(el('p', '', 'No hay nada pendiente. Aquí aparecerán los clientes que pidan un asesor y los borradores de la secretaria por revisar.')); return; }
+  bs.forEach(function (x) { c.append(tarjetaBorrador(x)); });
   l.forEach(function (x) {
     var d = el('div', 'nec'); d.append(el('b', '', x.nombre)); if (x.mensaje) d.append(el('p', '', x.mensaje)); d.append(el('small', '', (x.canal === 'web' ? 'Chat web' : 'WhatsApp') + (x.cuando ? ', ' + x.cuando : ''))); d.append(el('div')); d.lastChild.append(el('span', 'badge' + (x.pidio ? '' : ' b2'), x.pidio ? 'pide asesor' : 'la llevas tú')); var f = el('div', 'fila');
     if (x.canal === 'whatsapp') { var a = el('a', 'bt', 'Escribirle'); a.href = 'https://wa.me/' + String(x.id).replace(/\D/g, ''); a.target = '_blank'; a.rel = 'noopener noreferrer'; f.append(a); }
@@ -1037,7 +1308,7 @@ async function refrescar() {
   var h = reloj().h; $('#saludo').textContent = (h < 12 ? 'Buenos días, ' : h < 18.5 ? 'Buenas tardes, ' : 'Buenas noches, ') + NOMBRE; $('#demo').hidden = !!con; var e, yo = ++turno;
   if (con) { try { e = await pedir({ accion: 'estado' }); if (yo !== turno) return; refrescar.mal = false; } catch (x) { if (!refrescar.mal) avisar(x.message); refrescar.mal = true; return; } }
   else e = { necesitan: demo.nec, botPausado: demo.pausa, cifras: { contactos: 6, citas: 3, gastos: '$1.250.000', errores: 0 } };
-  robots.whatsapp.pausa = e.botPausado; pintarNec(e.necesitan); var c = $('#cifras'), q = e.cifras; c.replaceChildren();
+  robots.whatsapp.pausa = e.botPausado; pintarNec(e.necesitan, e.borradores || []); avisarBorradores(e.borradores || []); var c = $('#cifras'), q = e.cifras; c.replaceChildren();
   [[q.contactos, 'escribieron hoy'], [q.citas, q.citas === 1 ? 'cita hoy' : 'citas hoy'], [q.gastos, 'en gastos este mes'], [q.errores, 'errores en 24 horas']].forEach(function (p) { if (p[0] == null) return; var s = el('span'); s.append(el('b', '', p[0]), ' ' + p[1]); c.append(s); });
   var ids = e.necesitan.filter(function (x) { return x.pidio; }).map(function (x) { return x.canal + x.id + x.cuando; }); if (vistos) { var nuevo = e.necesitan.filter(function (x) { return x.pidio && vistos.indexOf(x.canal + x.id + x.cuando) < 0; }); if (nuevo.length) { var t = nuevo[0].nombre + ' pidió hablar con un asesor.'; decir(gente.recepcionista, t, 7000); avisar(t); burbuja('recepcionista', { texto: t, lista: nuevo.map(function (x) { return { t: x.nombre, d: x.mensaje, badge: 'pide asesor', tel: x.canal === 'whatsapp' ? x.id : '' }; }) }); if ($('#leer').checked) hablar(t); } } vistos = ids;
 }
@@ -1063,7 +1334,7 @@ function abrirCon() {
     pedir({ accion: 'n8n' }).then(function (k) {
       [['En "Agente Humano Spa", abre el nodo "Evaluar Estado" y pega esta línea justo antes de la última, la que empieza por "return".', 'Copiar línea', LINEA], ['En ese mismo flujo, pega este nodo en el lienzo con Ctrl+V y une la salida de "Evaluar Estado" con él, además de la unión que ya tiene.', 'Copiar nodo de WhatsApp', nodo('whatsapp', k)], ['En "Agente Web Koneksi", pega este otro nodo y une también la salida de "Evaluar Estado" con él. Guarda los dos flujos.', 'Copiar nodo del chat web', nodo('web', k)]].forEach(function (x) { var li = el('li', '', x[0]), b = el('button', 'bt s', x[1]), q = el('div', 'fila'); b.onclick = function () { copiar(x[2], b); }; q.append(b); li.append(q); o.append(li); }); caja.append(o);
     }).catch(function (e) { caja.append(el('p', 'error', e.message)); });
-    var z2 = el('div', 'fila'), x = el('button', 'bt s', 'Cerrar sesión'); x.onclick = function () { guardarCon(null); vistos = null; chat.replaceChildren(); d.close(); if (URL_FIJA) { location.reload(); return; } inicio(); refrescar(); }; z2.append(x, cerrar); d.append(z2);
+    var z2 = el('div', 'fila'), x = el('button', 'bt s', 'Cerrar sesión'); x.onclick = function () { guardarCon(null); vistos = avisados = bor = null; chat.replaceChildren(); d.close(); if (URL_FIJA) { location.reload(); return; } inicio(); refrescar(); }; z2.append(x, cerrar); d.append(z2);
   }
   if (!d.open) d.showModal();
 }
