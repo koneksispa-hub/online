@@ -2168,6 +2168,12 @@ function _esc(str){
   return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 function _cop(n){return '$'+Number(n||0).toLocaleString('es-CO');}
+/* Cargo de cancelación en pesos (la cuenta está en kx-legal.js) */
+function _cargoTxt(total,pagado){
+  const c=total>0&&pagado>0&&window.kxCargoCancel?kxCargoCancel(total,pagado):0,r=Math.round(total*.1);
+  return c>r?`un cargo de cancelación de <strong>${_cop(c)}</strong>, que es ${c<pagado?'lo que cobra la pasarela Wompi por tu pago':'el valor que pagaste'}`
+    :c?`un cargo de cancelación de <strong>${_cop(c)}</strong> (10 % del valor total)`:'el <strong>cargo de cancelación</strong> de los Términos';
+}
 function _tallerPrecioTxt(ev){
   if(!(ev.precio>0))return '🎁 <strong>Gratuito</strong>';
   const o=_insOpc(ev,'Presencial'),pr='<strong>'+_kxuPrecio(ev.precio,ev.descUsuarios)+'</strong>';
@@ -2194,6 +2200,7 @@ function _insPagoHtml(o,ev){
         ${ev.anticipoPct===100?'':`<div><span>Saldo el día del evento</span><strong>${_cop(o.precio-o.montoPagar)}</strong></div>`}
         ${o.virtual&&ev.usdVirtual?`<p>💵 Si estás en el exterior, también puedes pagar <strong>${_ppTxt(ev.usdVirtual,o.pct)}</strong> con PayPal. Lo eliges en el siguiente paso.</p>`:''}
         <p>Tu cupo queda apartado por <strong>45 minutos</strong> y te llevamos a la pasarela segura de <strong>Wompi</strong> para pagar. Si no se registra el pago en ese tiempo, el cupo se libera automáticamente.</p>
+        <p>Si cancelas con 24 horas o más de anticipación, te devolvemos lo pagado menos ${_cargoTxt(o.precio,o.montoPagar)}. Con menos de 24 horas no hay devolución. Si ejerces el retracto o cancela el organizador, te devolvemos el 100 %. <a href="https://koneksiapp.com/terminos#cancelacion" target="_blank" rel="noopener">Ver condiciones</a></p>
       </div>`:'';
 }
 let _insAsis='Presencial';
@@ -3554,6 +3561,7 @@ function bwStep4(c){
     const svc=SERVICES.find(s=>(s.name||s.nombre||'')=== bwS.servicio);
     anticipo=svc?(bwS.modalidad==='Domicilio'?Math.round((svc.priceDom||0)/2):Math.round((svc.priceSede||0)/2)):0;
   }
+  const valorCar=bwS._valorSrv||(pctAnt===100?anticipo:anticipo*2);
   const anticipoFmt = anticipo ? '$'+anticipo.toLocaleString('es-CO') : '—';
   c.innerHTML=`
   <p class="bw-label">${pctAnt===100?'Pago del servicio':'Pago del anticipo'}</p>
@@ -3565,7 +3573,7 @@ function bwStep4(c){
     ${bwS._descSrv>0?`<div class="kxu-box ok" style="margin:.8rem 0">🎁 Precio de ${_kxuPor()}: <b>${_cop(bwS._valorSrv)}</b> en vez de ${_cop(bwS._listaSrv)}</div>`:''}
     <div class="bw-pay-policy">
       <p>Para consolidar tu reserva debes realizar el pago del <strong>${pctAnt===100?'100 % (valor total)':'50 % del valor total'}</strong> del servicio.</p>
-      <p><strong>Con 24 horas o más</strong> de anticipación puedes reprogramar una vez sin costo o pedir la devolución del anticipo menos el <strong>10 % del valor total del servicio</strong>. Escríbenos al WhatsApp <strong>318 809 7131</strong>.</p>
+      <p><strong>Con 24 horas o más</strong> de anticipación puedes reprogramar una vez sin costo o pedir la devolución de lo pagado menos ${_cargoTxt(valorCar,anticipo)}. Escríbenos al WhatsApp <strong>318 809 7131</strong>.</p>
       <p><strong>Con menos de 24 horas</strong> o si no asistes, no hay devolución del anticipo. Si cancela el profesional, te devolvemos el <strong>100 %</strong>.</p>
       <p>Tienes <strong>derecho de retracto</strong> dentro de los 5 días hábiles siguientes al pago si el servicio no ha comenzado (devolución del 100 % en máximo 15 días calendario). <a href="https://koneksiapp.com/terminos#cancelacion" target="_blank" rel="noopener">Ver condiciones completas</a>.</p>
     </div>
@@ -4422,7 +4430,7 @@ document.getElementById('ks-input').addEventListener('input', function() {
 <script src="kx-legal.js"></script>
 <script>
 /* Cumplimiento legal: casillas de aceptación (clickwrap) y prueba del consentimiento */
-function _kxVer(){const L=window.KX_LEGAL||{};return{t:L.versionTerminos||'T-1.2',p:L.versionPolitica||'P-2.6'};}
+function _kxVer(){const L=window.KX_LEGAL||{};return{t:L.versionTerminos||'T-1.3',p:L.versionPolitica||'P-2.6'};}
 function _kxConsentHtml(){
   const c=bwS.ck,ch=v=>v?'checked':'';
   return `<div class="kx-consent">

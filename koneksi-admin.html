@@ -383,6 +383,19 @@ select.ver{padding:5px 8px;border-radius:8px;border:1.5px solid var(--border);ba
           <button class="btn btn-p" style="margin-top:12px" onclick="saveCfg()">💾 Guardar porcentajes</button>
         </div>
         <div class="card pad">
+          <h3 style="font-family:var(--fd);font-size:1.35rem;margin-bottom:6px">Comisión mínima</h3>
+          <p style="font-size:.84rem;color:var(--text-mid);margin-bottom:12px">Wompi cobra un valor fijo por cada pago. En pagos pequeños la comisión normal no lo cubre: ahí se cobra lo que cueste Wompi más la utilidad que definas. Vale para servicios, eventos y tienda.</p>
+          <div id="cfgMin"><small style="color:var(--muted)">Cargando…</small></div>
+        </div>
+        <div class="card pad">
+          <h3 style="font-family:var(--fd);font-size:1.35rem;margin-bottom:6px">Calcular una devolución</h3>
+          <p style="font-size:.84rem;color:var(--text-mid);margin-bottom:12px">Para un cliente que cancela con 24 horas o más. El cargo es el 10 % del valor total o, si es mayor, lo que cobra Wompi por ese pago.</p>
+          <div class="field"><label for="dvVal">Valor total del servicio o evento</label><div class="pct-inp"><input class="inp" type="number" min="0" id="dvVal" oninput="updDevol()"><b>$</b></div></div>
+          <div class="field"><label for="dvPag">Lo que pagó por Wompi</label><div class="pct-inp"><input class="inp" type="number" min="0" id="dvPag" oninput="updDevol()"><b>$</b></div></div>
+          <div class="example" id="dvRes" aria-live="polite">Escribe los dos valores.</div>
+          <p style="font-size:.8rem;color:var(--muted);margin-top:8px">Devuelve el 100 %, sin cargo, si el cliente pagó hace 5 días hábiles o menos y ejerce el retracto, o si cancela el profesional. Las reservas hechas con los Términos T-1.2 o anteriores pagan solo el 10 %.</p>
+        </div>
+        <div class="card pad">
           <h3 style="font-family:var(--fd);font-size:1.35rem;margin-bottom:6px">Membresía de la tienda</h3>
           <p style="font-size:.84rem;color:var(--text-mid);margin-bottom:12px">Cada vendedor puede pagar un plan mensual y vender sin comisión hasta el tope. Quien no lo pague, llegue al tope o lo deje vencer paga la comisión normal de la tienda.</p>
           <div id="cfgMemb"><small style="color:var(--muted)">Cargando…</small></div>
@@ -583,7 +596,51 @@ function renderCfgTienda(error) {
   $('cfgTda').disabled = !TDA; $('cfgTda').placeholder = '';
   $('cfgTda').value = TDA ? +(TDA.comision * 100).toFixed(2) : '';
   $('cfgTdaMsg').textContent = error || '';
-  updEjemplo(); renderCfgMemb(error);
+  renderCfgMin(error); updEjemplo(); renderCfgMemb(error);
+}
+/* ── Comisión mínima: que cada pago cubra lo que cobra Wompi (script del portal v18; la misma cuenta de _tComValor) ── */
+function renderCfgMin(error) {
+  const m = TDA && TDA.minimo, c = TDA && TDA.membCfg;
+  if (!m && !c) { $('cfgMin').innerHTML = '<small style="color:var(--muted)">' + esc(error || 'Falta instalar el script del portal v18') + '</small>'; return; }
+  const w = mbCampo('mbWp', 'Wompi cobra, del total pagado', +((m ? m.pct : c.wompiPct) * 100).toFixed(3), '%', 'step="0.01" max="20"') + mbCampo('mbWf', 'Más un valor fijo por pago', m ? m.fijo : c.wompiFijo, '$');
+  if (!m) { $('cfgMin').innerHTML = w + '<small style="color:var(--muted)">Falta instalar el script del portal v18</small>'; return; }
+  const f = m.desde && m.desde.split('-').reverse().join('/'), L = m.sinRegir;
+  $('cfgMin').innerHTML = '<label style="display:flex;gap:10px;align-items:center;font-size:.9rem;margin-bottom:12px;cursor:pointer"><span class="sw"><input type="checkbox" id="mnAct"' + (m.activo ? ' checked' : '') + '><span></span></span>Cobrar la comisión mínima</label>'
+    + w + mbCampo('mnUt', 'Utilidad mínima por cada pago', m.util, '$')
+    + '<div class="field"><label for="mnDe">Ver el ejemplo de</label><select class="inp" id="mnDe" onchange="updMin()"><option value="s">Servicio con anticipo del 50 %</option><option value="s1">Servicio pagado completo</option><option value="e">Evento pagado completo</option><option value="t">Venta de la tienda, sin envío</option></select></div><div class="example" id="mnEj" style="overflow-x:auto"></div>'
+    + '<button class="btn btn-p" style="margin-top:12px" onclick="saveMin(this)">💾 Guardar comisión mínima</button>'
+    + (!m.activo ? '' : '<p style="font-size:.84rem;color:var(--text-mid);margin-top:14px">' + (f && m.desde <= m.hoy ? 'Se le aplica a todos los profesionales y vendedores.' : 'Ya se te aplica a ti y a quien firme desde ahora un acuerdo nuevo.' + (!L.length ? '' : f ? ' A quienes firmaron uno anterior, desde el <b>' + f + '</b>: ' + esc(L.join(', ')) + '.' : ' Falta avisarles a quienes firmaron uno anterior: <b>' + esc(L.join(', ')) + '</b>. Sus acuerdos exigen 30 días de aviso por correo.')) + '</p>'
+      + (L.length && !f ? '<button class="btn btn-o btn-sm" style="margin-top:8px" onclick="avisarMin(this)">✉️ Avisarles y empezar en 31 días</button>' : ''))
+    + '<p style="font-size:.8rem;color:var(--muted);margin-top:8px">No cambia los pagos ya recibidos, las cubiertas por una membresía ni los pagos por PayPal. Si después subes estos valores, avísales también con 30 días.</p>';
+}
+/* Cargo de cancelación de los Términos T-1.3. La misma cuenta de kx-legal.js */
+function updDevol() {
+  const v = +$('dvVal').value || 0, p = +$('dvPag').value || 0, r = $('dvRes');
+  if (!(v > 0 && p > 0)) { r.textContent = 'Escribe los dos valores.'; return; }
+  if (p > v) { r.textContent = 'Lo pagado no puede ser mayor que el valor total.'; return; }
+  const w = Math.ceil((p * .0265 + 700) * 1.19 - 1e-6), diez = Math.round(v * .1), c = Math.min(p, Math.max(diez, w));
+  r.innerHTML = 'Cargo: <b>' + cop(c) + '</b> (' + (diez >= w ? '10 %' : c < w ? 'todo lo pagado' : 'costo de Wompi') + ')<br>Devuelves al cliente: <b>' + cop(p - c) + '</b><br>Después de cubrir a Wompi (' + cop(w) + ') quedan <b>' + cop(Math.max(0, c - w)) + '</b> para repartir con el profesional.';
+}
+function updMin() {
+  if (!$('mnEj')) return;
+  const wp = (+$('mbWp').value || 0) / 100, wf = +$('mbWf').value || 0, ut = +$('mnUt').value || 0, iva = +$('cfgIva').value / 100 || TDA.iva, de = $('mnDe').value, p = +$({ t: 'cfgTda', e: 'cfgTal' }[de] || 'cfgGen').value / 100 || 0, parte = de === 's' ? .5 : 1;
+  $('mnEj').innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:.76rem;font-variant-numeric:tabular-nums"><thead><tr>' + ['Valor', 'Wompi', 'Comisión', 'Te queda', de === 't' ? 'Vendedor' : 'Profesional'].map((t, i) => '<th style="text-align:' + (i ? 'right' : 'left') + ';padding:3px 0 3px 4px;white-space:nowrap">' + t + '</th>').join('') + '</tr></thead><tbody>'
+    + [3000, 5000, 10000, 20000, 50000, 100000].map(v => {
+      const a = v * parte, w = Math.round((a * wp + wf) * (1 + iva)), n = Math.round(v * p), c = Math.max(n, Math.min(Math.ceil((a * wp + wf) * (1 + iva) + ut), Math.floor(a / (1 + iva))));
+      return '<tr>' + [cop(v), cop(w), cop(c) + (c > n ? ' *' : ''), cop(c - w), cop(v - c - Math.round(c * iva))].map((t, i) => '<td style="text-align:' + (i ? 'right' : 'left') + ';padding:3px 0 3px 4px;white-space:nowrap">' + t + '</td>').join('') + '</tr>'; }).join('')
+    + '</tbody></table><small>* Comisión mínima. ' + (de === 's' ? 'Lo del profesional incluye el saldo que le paga el cliente. ' : '') + 'El IVA de la comisión se descuenta aparte y se declara: no cuenta como utilidad.</small>';
+}
+async function saveMin(b) {
+  b.disabled = true;
+  try { await portalApi('tiendaAdminAccion', 'minimo', { activa: $('mnAct').checked, util: $('mnUt').value, wompiPct: $('mbWp').value, wompiFijo: $('mbWf').value }); toast('Comisión mínima guardada', 'ok'); await loadTienda(); }
+  catch (e) { b.disabled = false; toast(e.message, 'err'); }
+}
+async function avisarMin(b) {
+  const L = TDA.minimo.sinRegir;
+  if (!confirm('Se enviará un correo a ' + L.join(', ') + '. La comisión mínima les empezará a regir en 31 días, con los valores que ya guardaste. ¿Enviar?')) return;
+  b.disabled = true;
+  try { const r = await portalApi('tiendaAdminAccion', 'minimoAvisar', {}); toast(r.fallaron.length ? 'No salió el correo de: ' + r.fallaron.join(', ') + '. Escríbeles tú; rige desde el ' + r.desde : 'Avisados. Les rige desde el ' + r.desde, r.fallaron.length ? 'err' : 'ok'); await loadTienda(); }
+  catch (e) { b.disabled = false; toast(e.message, 'err'); }
 }
 /* ── Membresía de la tienda: general en LISTAS y planes en PLANES TIENDA (script del portal v17.3) ── */
 let MB = [];                                                            // planes que se están editando
@@ -595,7 +652,6 @@ function renderCfgMemb(error) {
   $('cfgMemb').innerHTML = '<label style="display:flex;gap:10px;align-items:center;font-size:.9rem;margin-bottom:12px;cursor:pointer"><span class="sw"><input type="checkbox" id="mbAct"' + (c.activa ? ' checked' : '') + '><span></span></span>Ofrecer membresías a los vendedores</label>'
     + mbCampo('mbUt', 'Utilidad deseada', +(c.utilidad * 100).toFixed(2), '%', 'step="0.1" max="90"')
     + '<label style="display:flex;gap:8px;align-items:center;font-size:.86rem;margin:-4px 0 12px;cursor:pointer"><input type="checkbox" id="mbIva" style="width:18px;height:18px"' + (c.sumaIva ? ' checked' : '') + ' onchange="updMemb()">Sumarle el IVA al valor de los planes</label>'
-    + '<details style="margin-bottom:14px;font-size:.86rem"><summary style="cursor:pointer;color:var(--caramel-dk)">Lo que cobra Wompi por cada venta</summary><div style="margin-top:10px">' + mbCampo('mbWp', 'Porcentaje', +(c.wompiPct * 100).toFixed(3), '%', 'step="0.01" max="20"') + mbCampo('mbWf', 'Valor fijo', c.wompiFijo, '$') + '</div></details>'
     + '<div id="mbPlanes"></div><button class="btn btn-o btn-sm" id="mbMas" onclick="mbAgregar()">➕ Agregar otro plan</button>'
     + '<div><button class="btn btn-p" style="margin-top:14px" onclick="saveMemb(this)">💾 Guardar membresías</button></div><p style="font-size:.8rem;color:var(--muted);margin-top:8px">Los cambios aplican a las membresías que se paguen desde ahora. Las que ya están pagadas conservan su tope hasta vencerse.</p>';
   pintarPlanes();
@@ -626,6 +682,7 @@ function cuentasMemb(pl) {
   return { costo, sug, paga, sin, cobro, com, util: sin - costo };
 }
 function updMemb() {
+  updMin();
   if (!$('mbPlanes')) return;
   leerPlanes();
   MB.forEach((pl, k) => {
@@ -788,7 +845,7 @@ function renderTienda() {
 
   h += opinHtml(h3, tabla);
 
-  h += '<p style="font-size:.84rem;color:var(--text-mid);margin-top:18px">Comisión de la tienda: <b>' + pctTxt(TDA.comision) + '</b> sobre el valor de los productos, sin el envío, más IVA de ' + pctTxt(TDA.iva) + ' sobre la comisión. Se cambia en <b>Configuración</b> y se aplica a los pedidos nuevos.</p>';
+  h += '<p style="font-size:.84rem;color:var(--text-mid);margin-top:18px">Comisión de la tienda: <b>' + pctTxt(TDA.comision) + '</b> sobre el valor de los productos, sin el envío, más IVA de ' + pctTxt(TDA.iva) + ' sobre la comisión' + (TDA.minimo && TDA.minimo.activo ? ', con un mínimo que cubre lo que cobra Wompi' : '') + '. Se cambia en <b>Configuración</b> y se aplica a los pedidos nuevos.</p>';
   $('tdaArea').innerHTML = h;
 }
 async function tdaAccion(el, accion, d, msg) {
@@ -1174,7 +1231,7 @@ function renderReport() {
     const filas = R.rows.filter(r => (r.codigo || norm(r.profesional)) === k);
     h += '<div class="prof-block" style="margin-bottom:18px"><h3 style="font-family:var(--fd);font-size:1.35rem;margin:6px 0">' + esc(P.nombre) + ' ' + verBadge(P.version) + (P.exento ? ' <span class="badge b-on">Pasarela propia · sin descuento</span>' : '') + '</h3>'
       + '<div class="card tbl-wrap"><table class="t"><thead><tr><th>Fecha pago</th><th>Fecha cita</th><th>Cliente</th><th>Servicio / evento</th><th>Tipo</th><th class="r">Valor servicio</th><th class="r">Anticipo recibido</th><th class="r">% Com.</th><th class="r">Comisión</th><th class="r">IVA</th><th class="r">A descontar</th><th class="r">Com. referido</th><th class="r">A transferir</th></tr></thead><tbody>'
-      + filas.map(r => '<tr><td>' + r.fechaPago + '</td><td>' + r.fechaCita + ' ' + esc(r.hora) + '</td><td>' + esc(r.cliente) + '</td><td>' + esc(r.servicio) + '</td><td>' + r.tipo + '</td><td class="r">' + cop(r.valor) + '</td><td class="r">' + cop(r.anticipo) + '</td><td class="r">' + pctTxt(r.pct) + '</td><td class="r">' + cop(r.comision) + '</td><td class="r">' + cop(r.iva) + '</td><td class="r">' + cop(r.descontar) + '</td><td class="r">' + refCelda(r) + '</td><td class="r"><b>' + cop(r.transferir) + '</b></td></tr>').join('')
+      + filas.map(r => '<tr><td>' + r.fechaPago + '</td><td>' + r.fechaCita + ' ' + esc(r.hora) + '</td><td>' + esc(r.cliente) + '</td><td>' + esc(r.servicio) + '</td><td>' + r.tipo + '</td><td class="r">' + cop(r.valor) + '</td><td class="r">' + cop(r.anticipo) + '</td><td class="r">' + (r.minima ? 'Mínima' : pctTxt(r.pct)) + '</td><td class="r">' + cop(r.comision) + '</td><td class="r">' + cop(r.iva) + '</td><td class="r">' + cop(r.descontar) + '</td><td class="r">' + refCelda(r) + '</td><td class="r"><b>' + cop(r.transferir) + '</b></td></tr>').join('')
       + '<tr class="sub"><td colspan="5">Subtotal ' + esc(P.nombre) + '</td><td class="r">' + cop(P.total.valor) + '</td><td class="r">' + cop(P.total.anticipo) + '</td><td></td><td class="r">' + cop(P.total.comision) + '</td><td class="r">' + cop(P.total.iva) + '</td><td class="r">' + cop(P.total.descontar) + '</td><td class="r">' + cop((P.total.comRef || 0) + (P.total.comRefDirecto || 0)) + '</td><td class="r">' + cop(P.total.transferir) + '</td></tr>'
       + '</tbody></table></div></div>';
   });
@@ -1267,7 +1324,7 @@ async function downloadExcel() {
   if (!REP) return;
   const detalle = [['Fecha pago', 'Fecha cita', 'Hora', 'Profesional', 'Código', 'Versión', 'Cliente', 'Servicio / evento', 'Tipo', 'Valor servicio', 'Anticipo recibido', '% Comisión', 'Comisión', 'IVA', 'A descontar', 'A transferir', 'Saldo por cobrar al cliente', 'Referido por', '% Com. referido', 'Com. referido (Koneksi)', 'Com. referido (paga el dueño)']];
   const verDe = {}; REP.profesionales.forEach(P => verDe[P.codigo || norm(P.nombre)] = P.version);
-  REP.rows.forEach(r => detalle.push([r.fechaPago, r.fechaCita, r.hora, r.profesional, r.codigo, verDe[r.codigo || norm(r.profesional)] || '', r.cliente, r.servicio, r.tipo, r.valor, r.anticipo, r.pct, r.comision, r.iva, r.descontar, r.transferir, r.saldoCliente, r.refCodigo ? r.refNombre + ' (' + r.refCodigo + ')' : '', r.refCodigo ? r.refPct : '', r.comRef || 0, r.comRefDirecto || 0]));
+  REP.rows.forEach(r => detalle.push([r.fechaPago, r.fechaCita, r.hora, r.profesional, r.codigo, verDe[r.codigo || norm(r.profesional)] || '', r.cliente, r.servicio, r.tipo, r.valor, r.anticipo, r.minima ? 'Mínima' : r.pct, r.comision, r.iva, r.descontar, r.transferir, r.saldoCliente, r.refCodigo ? r.refNombre + ' (' + r.refCodigo + ')' : '', r.refCodigo ? r.refPct : '', r.comRef || 0, r.comRefDirecto || 0]));
   const t = REP.totales;
   detalle.push(['TOTAL', '', '', '', '', '', '', '', '', t.valor, t.anticipo, '', t.comision, t.iva, t.descontar, t.transferir, '', '', '', t.comRef || 0, t.comRefDirecto || 0]);
   const resumen = [['Nombre completo', 'Cédula', 'Versión', 'Pasarela propia', 'Banco', 'Tipo de cuenta', 'N° de cuenta', 'Teléfono', 'Correo', 'Pagos servicios', 'A transferir por servicios', 'Inscripciones eventos', 'A transferir por eventos grupales', 'Gran total a transferir']];
@@ -1614,6 +1671,7 @@ function renderConfig() {
 }
 ['cfgGen', 'cfgTal', 'cfgTda', 'cfgIva'].forEach(id => $(id).addEventListener('input', updEjemplo));
 function updEjemplo() {
+  updMin();
   const g = +$('cfgGen').value / 100 || 0, t = +$('cfgTal').value / 100 || 0, iva = +$('cfgIva').value / 100 || 0;
   const ej = (valor, ant, p) => { const com = Math.round(valor * p), i = Math.round(com * iva); return 'comisión ' + cop(com) + ' + IVA ' + cop(i) + ' = descontar <b>' + cop(com + i) + '</b> → transferir <b>' + cop(ant - com - i) + '</b>'; };
   $('cfgEjemplo').innerHTML = '<b>Ejemplo servicio</b> de $100.000 con anticipo de $50.000: ' + ej(100000, 50000, g)

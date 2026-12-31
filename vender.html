@@ -112,9 +112,9 @@ input[type=checkbox],input[type=radio]{width:20px;height:20px;flex:none;accent-c
   <div class="lee" id="lee" tabindex="0" aria-label="Texto del acuerdo">
 <!-- Este texto es el que se firma. El script del portal lo lee de aquí para hacer el PDF.
      Si lo cambias: sube data-version y la fecha, y no toques los <span data-v="…"> (se llenan con los porcentajes de la hoja LISTAS). -->
-<article id="acuerdo" data-version="AV-1.0">
+<article id="acuerdo" data-version="AV-1.1">
 <h2>ACUERDO DE VENDEDOR DE LA TIENDA VIRTUAL</h2>
-<p><i>Koneksi, koneksiapp.com. Versión AV-1.0, 27 de diciembre de 2026.</i></p>
+<p><i>Koneksi, koneksiapp.com. Versión AV-1.1, 30 de diciembre de 2026.</i></p>
 <p><b>KONEKSI:</b> Alexander Franco Ávila, persona natural con domicilio en Cali, Colombia, que administra la plataforma koneksiapp.com. Correo koneksispa@gmail.com, teléfono 318 809 7131. Su identificación completa y su dirección de notificaciones van en la copia firmada que recibe EL VENDEDOR.</p>
 <p><b>EL VENDEDOR:</b> la persona o empresa que llena y firma el formulario de koneksiapp.com/vender, con los datos que registra ahí.</p>
 <h3>CLÁUSULA PRIMERA. Objeto y naturaleza</h3>
@@ -134,9 +134,11 @@ input[type=checkbox],input[type=radio]{width:20px;height:20px;flex:none;accent-c
 <p><b>4.2.</b> <b>Ejemplo:</b> si se vende un producto de $100.000, la comisión es <span data-v="ejCom">—</span>, el IVA de la comisión es <span data-v="ejIva">—</span> y EL VENDEDOR recibe <span data-v="ejNeto">—</span>, más el envío completo.</p>
 <p><b>4.3.</b> KONEKSI puede ofrecer planes de membresía opcionales para vender sin comisión hasta un tope de valor y de número de ventas. El precio, los topes y el vencimiento se ven en «Mi tienda» antes de pagar. Sin membresía vigente, o al llegar al tope, aplica la comisión normal.</p>
 <p><b>4.4.</b> Si EL VENDEDOR lo activa en un producto, quien lo recomiende con su enlace gana el porcentaje que EL VENDEDOR haya fijado. Se descuenta de lo que recibe EL VENDEDOR, solo en las ventas que lleguen por ese enlace.</p>
+<p><b>4.5.</b> <b>Comisión mínima.</b> La pasarela Wompi le cobra a KONEKSI por cada pago el <span data-v="wPct">—</span> del total pagado, con envío, más <span data-v="wFijo">—</span>, más IVA. Cuando la comisión del numeral 4.1 no alcanza a cubrir ese costo más <span data-v="minUtil">—</span>, la comisión de esa venta es la suma de los dos, más el IVA de la comisión. Si en un mismo pago hay varios paquetes, el costo y ese valor se reparten según el total de cada uno.</p>
+<p><b>4.6.</b> <b>Ejemplo de comisión mínima:</b> si se vende un producto de $5.000 sin envío, la comisión es <span data-v="minCom">—</span>, el IVA de la comisión es <span data-v="minIva">—</span> y EL VENDEDOR recibe <span data-v="minNeto">—</span>. Con los valores de hoy, <span data-v="minTope">—</span>.</p>
 <h3>CLÁUSULA QUINTA. Recaudo y pago</h3>
 <p><b>5.1.</b> EL VENDEDOR da a KONEKSI un <b>mandato para recaudar</b> a su nombre y por su cuenta lo que pagan los compradores por la pasarela Wompi de koneksiapp.com. Ese dinero es de EL VENDEDOR; KONEKSI lo registra como recibido para terceros.</p>
-<p><b>5.2.</b> De cada venta KONEKSI solo descuenta su comisión, el IVA de la comisión y, si aplica, la comisión de quien recomendó. El envío se transfiere completo.</p>
+<p><b>5.2.</b> De cada venta KONEKSI solo descuenta su comisión, el IVA de la comisión y, si aplica, la comisión de quien recomendó. El envío se transfiere completo; solo si la comisión mínima y su IVA superan el valor de los productos, la diferencia sale del envío.</p>
 <p><b>5.3.</b> El dinero se puede transferir cuando el pedido esté entregado y hayan pasado los <b>5 días hábiles</b> que la ley le da al comprador para retractarse. KONEKSI lo transfiere dentro de los <b>5 días hábiles</b> siguientes, a la cuenta registrada. Los productos digitales siguen el mismo plazo, contado desde la entrega del archivo.</p>
 <p><b>5.4.</b> EL VENDEDOR mantiene al día sus datos bancarios. KONEKSI no responde por transferencias a una cuenta mal informada por EL VENDEDOR.</p>
 <p><b>5.5.</b> EL VENDEDOR cumple sus propias obligaciones tributarias, incluida la factura o documento de venta al comprador cuando esté obligado a expedirlo.</p>
@@ -222,7 +224,7 @@ async function cargar() {
     $('resumen').innerHTML = 'No pudimos cargar la comisión vigente. <button type="button" class="txt" onclick="cargar()">Reintentar</button>';
     return;
   }
-  $('resumen').textContent = 'La comisión es del ' + INFO.valores.comision + ' más IVA sobre el producto, sin contar el envío. No hay cuota de ingreso.';
+  $('resumen').textContent = 'La comisión es del ' + INFO.valores.comision + ' más IVA sobre el producto, sin contar el envío. En ventas pequeñas hay un mínimo que cubre el costo del pago en línea. No hay cuota de ingreso.';
   document.querySelectorAll('[data-v]').forEach(e => { e.textContent = INFO.valores[e.dataset.v] || e.textContent; });
   let d = {}; try { d = JSON.parse(sessionStorage.getItem(GUARDA)) || {}; } catch (e) {}
   if (!$('cats').children.length) INFO.categorias.forEach(c => { const l = document.createElement('label'), i = document.createElement('input'); i.type = 'checkbox'; i.value = c; i.checked = (d.cats || []).includes(c); l.append(i, c); $('cats').append(l); });
@@ -295,7 +297,7 @@ async function enviar() {
   b.disabled = true; b.textContent = 'Enviando…';
   try {
     d.huella = await huella(); d.firma = firmaPng();
-    d.consentimiento = { acuerdo: true, condiciones: true, datos: true, capacidad: true, terminos: L.versionTerminos || '', terminosTienda: 'TT-1.2', politica: L.versionPolitica || '', navegador: navigator.userAgent.slice(0, 160) };
+    d.consentimiento = { acuerdo: true, condiciones: true, datos: true, capacidad: true, terminos: L.versionTerminos || '', terminosTienda: 'TT-1.5', politica: L.versionPolitica || '', navegador: navigator.userAgent.slice(0, 160) };
     const r = await api('vendedorSolicitar', d);
     if (!r.ok) throw new Error(r.error);
     try { sessionStorage.removeItem(GUARDA); } catch (e) {}

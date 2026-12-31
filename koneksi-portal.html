@@ -3606,7 +3606,8 @@ function renderIngresoReport(r) {
   document.getElementById('rptNetoNota').textContent = r.exento
     ? 'Plan PLUS con pasarela propia: sin comisión de Koneksi' + (hayRef ? '; las comisiones por referidos las pagas directamente.' : '.')
     : 'Valor total − comisión Koneksi (' + pctT(cfg.comGen) + ' servicios · ' + pctT(cfg.comTal) + ' eventos) − IVA ' + pctT(cfg.iva)
-      + ' de esa comisión' + (hayRef ? ' − comisiones por referidos.' : '.');
+      + ' de esa comisión' + (hayRef ? ' − comisiones por referidos.' : '.')
+      + ((r.rows || []).some(function(x) { return x.minima; }) ? ' En los pagos marcados «Mínima» se aplicó la comisión mínima de tu acuerdo, que cubre lo que cobra Wompi.' : '');
 
   // ── Por modalidad ──
   const modWrap     = document.getElementById('rptByModalidad');
@@ -3665,8 +3666,8 @@ function renderIngresoReport(r) {
             + (row.paypal ? '<td class="rpt-valor"><b>' + _ppT(row.usd) + '</b></td><td class="rpt-valor" colspan="3" style="color:var(--text2)">Por PayPal, directo a tu cuenta. Sin comisión de Koneksi y sin sumar en el total.</td></tr>' : ''
             + '<td class="rpt-valor">'           + _fmt$$(row.valor)      + '</td>'
             + '<td class="rpt-valor" style="color:var(--text2)">' + (row.comKoneksi ? '-' + _fmt$$(row.comKoneksi + row.iva)
-                + '<br><small style="color:var(--text3)">' + (Math.round((row.pctKoneksi || 0) * 1000) / 10).toLocaleString('es-CO')
-                + ' %: ' + _fmt$$(row.comKoneksi) + '<br>IVA: ' + _fmt$$(row.iva) + '</small>' : '—') + '</td>'
+                + '<br><small style="color:var(--text3)">' + (row.minima ? 'Mínima' : (Math.round((row.pctKoneksi || 0) * 1000) / 10).toLocaleString('es-CO') + ' %')
+                + ': ' + _fmt$$(row.comKoneksi) + '<br>IVA: ' + _fmt$$(row.iva) + '</small>' : '—') + '</td>'
             + '<td class="rpt-valor">'           + com                    + '</td>'
             + '<td class="rpt-valor"><b>'        + _fmt$$(row.neto != null ? row.neto : row.valor) + '</b></td>'
             + '</tr>');
@@ -4619,11 +4620,19 @@ function confirmarPaypal(id) {
 }
 
 // ── Mi tienda (v16.7) ────────────────────────────────────────
-let TDA = null, TDA_FORM = null, TDA_SUBE = 0, TDA_OPI = false;       // TDA_FORM: producto que se está editando
+let TDA = null, TDA_FORM = null, TDA_SUBE = 0, TDA_OPI = false, TDA_PED = false;       // TDA_FORM: producto que se está editando
 const TDA_WEB = 'https://koneksiapp.com/tienda';
 function _tdaV(id) { return document.getElementById(id).value.trim(); }
 function _tdaCop(n) { return '$' + Math.round(n || 0).toLocaleString('es-CO'); }
-function _tdaCaja(t, h) { return '<div class="perfil-section"><h3>' + t + '</h3>' + h + '</div>'; }
+function _tdaCaja(t, h, id) { return '<div class="perfil-section"' + (id ? ' id="' + id + '"' : '') + '><h3>' + t + '</h3>' + h + '</div>'; }
+/* Comisión de Koneksi por una unidad, con la mínima que cubre lo que cobra Wompi. La misma cuenta de _tComValor en los scripts */
+function _tdaComi(n) {
+  const m = TDA.minimo, normal = Math.round(n * TDA.comision);
+  if (!m || !(n > 0)) return { com: normal, neto: n - normal - Math.round(normal * TDA.iva), min: false };
+  const fis = TDA_FORM && TDA_FORM.tipo !== 'digital', e = function(id) { const x = document.getElementById(id); return fis && x ? Number(x.value) || 0 : 0; }, tot = n + Math.max(e('tdaEL'), e('tdaEN'));
+  const c = Math.max(normal, Math.min(Math.ceil((tot * m.pct + m.fijo) * (1 + TDA.iva) + m.util), Math.floor(tot / (1 + TDA.iva))));
+  return { com: c, neto: n - c - Math.round(c * TDA.iva), min: c > normal };
+}
 function _tdaP(t) { return '<p style="font-size:.85rem;color:var(--text2);line-height:1.55;margin:0 0 12px">' + t + '</p>'; }
 
 function cargarTienda() {
@@ -4634,7 +4643,8 @@ function cargarTienda() {
     if (!r) { if (!TDA) c.innerHTML = '<div class="com-empty">No pudimos abrir tu tienda. <button class="btn btn-secondary btn-sm" onclick="cargarTienda()">Reintentar</button></div>'; return; }
     // Con cupo de membresía las cuentas de la página van sin comisión; comBase conserva el % normal
     r.comBase = r.comision; r.colecciones = r.colecciones || []; r.opiniones = r.opiniones || [];
-    if (r.membresia && r.membresia.mia && r.membresia.mia.cubre) r.comision = 0;
+    r.minBase = r.minimo;
+    if (r.membresia && r.membresia.mia && r.membresia.mia.cubre) { r.comision = 0; r.minimo = null; }
     TDA = r; pintarTienda();
   });
 }
@@ -4690,7 +4700,7 @@ function aceptarTienda() {
   if (_tdaV('acLegal').length < 5 || _tdaV('acDoc').length < 5 || _tdaV('acTel').length < 7 || !_tdaV('acCiu') || _tdaV('acDir').length < 6) { toast('Completa tu nombre, documento, teléfono, ciudad y dirección', 'err'); return; }
   b.disabled = true; b.textContent = 'Guardando…';
   runGAS('tiendaAceptar', [SESSION.correo, SESSION.clave, { legal: _tdaV('acLegal'), documento: _tdaV('acDoc'), telefono: _tdaV('acTel'), ciudad: _tdaV('acCiu'), direccion: _tdaV('acDir'), huella: TDA_ACU,
-    consentimiento: { acuerdo: true, condiciones: true, datos: true, terminos: L.versionTerminos || '', terminosTienda: 'TT-1.2', politica: L.versionPolitica || '', navegador: navigator.userAgent.slice(0, 160) } }], function(r) {
+    consentimiento: { acuerdo: true, condiciones: true, datos: true, terminos: L.versionTerminos || '', terminosTienda: 'TT-1.5', politica: L.versionPolitica || '', navegador: navigator.userAgent.slice(0, 160) } }], function(r) {
     if (!r) { b.disabled = false; b.textContent = 'Acepto las condiciones'; return; }
     toast('Listo. Ya puedes publicar. Te enviamos la copia por correo.', 'ok', 7000);
     TDA = null; cargarTienda(); window.scrollTo(0, 0);
@@ -4702,6 +4712,7 @@ function _tdaFaltaAcuerdo() {
   return true;
 }
 
+function _tdaMinTxt(m) { return (Math.round(m.pct * 10000) / 100).toLocaleString('es-CO') + ' % del total más ' + _tdaCop(m.fijo) + ', más IVA) más ' + _tdaCop(m.util); }
 function _tdaPct(n) { return (Math.round(n * 1000) / 10).toLocaleString('es-CO') + ' %'; }
 /* ── Membresía mensual (v17.2): sin comisión hasta el tope ── */
 function _tdaMembresia(r) {
@@ -4880,7 +4891,7 @@ function _tdaProductos(r) {
   return _tdaCaja('Mis productos', (r.visible ? '' : _tdaP('⚠️ Tu perfil está oculto en Koneksi, así que tus productos tampoco se ven. Escríbele a Koneksi para activarlo.'))
     + (r.productos.length ? r.productos.map(function(p) {
       const est = p.bloqueado ? 'Retirado por Koneksi' : p.revision ? _tdaRev(p.revision) : p.estado === 'Pausado' ? 'Pausado: no se ve en la tienda' : p.disponible === 0 ? 'Agotado' : 'A la venta';
-      return '<div class="tda-it"><img src="https://lh3.googleusercontent.com/d/' + esc(p.fotos[0] || '') + '=w200" alt=""><div><b>' + esc(p.nombre) + '</b><br>' + _tdaCop(p.precio) + (p.precioUsd ? ' o ' + _ppT(p.precioUsd) + ' por PayPal' : '') + ' · ' + est + '<br>' + (cols[p.coleccion] ? 'En ' + esc(cols[p.coleccion]) + (p.subcategoria ? ' › ' + esc(p.subcategoria) : '') + '<br>' : '') + _tdaMotivo(p)
+      return '<div class="tda-it"><img src="https://lh3.googleusercontent.com/d/' + esc(p.fotos[0] || '') + '=w200" alt=""><div><b>' + esc(p.nombre) + '</b><br>' + '<b>' + _tdaCop(p.precio) + ' COP' + (p.precioUsd ? ' o ' + _ppT(p.precioUsd).replace('US$ ', '$') + ' USD con PayPal' : '') + '</b>' + ' · ' + est + '<br>' + (cols[p.coleccion] ? 'En ' + esc(cols[p.coleccion]) + (p.subcategoria ? ' › ' + esc(p.subcategoria) : '') + '<br>' : '') + _tdaMotivo(p)
         + (p.tipo === 'digital' ? '⬇️ Digital, entrega automática' : p.disponible == null ? 'Sin límite de unidades' : 'Quedan ' + p.disponible) + ' · Vendidos: ' + p.vendido + _tdaVarTxt(p) + _tdaOferta(p, true)
         + '<div class="tda-ac"><button class="btn btn-secondary btn-sm" onclick="editarProducto(\'' + esc(p.id) + '\')">Editar</button>'
         + '<button class="btn btn-secondary btn-sm" onclick="estadoProducto(this,\'' + esc(p.id) + '\',\'' + (p.estado === 'Pausado' ? 'Activo' : 'Pausado') + '\')">' + (p.estado === 'Pausado' ? 'Volver a vender' : 'Pausar') + '</button>'
@@ -4888,7 +4899,7 @@ function _tdaProductos(r) {
     }).join('') : _tdaP('Todavía no tienes productos. Agrega el primero' + (r.revisa ? '. Koneksi lo revisa y, cuando lo autorice, aparece en la tienda.' : ': en unos dos minutos aparece en la tienda.')))
     + '<div class="tda-ac" style="margin-top:14px"><button class="btn btn-primary btn-sm" onclick="editarProducto(\'\')">➕ Agregar producto</button>'
     + '<button class="btn btn-secondary btn-sm" onclick="copiarTienda()">🔗 Copiar enlace de mi tienda</button><button class="btn btn-secondary btn-sm" onclick="cargarTienda()">🔄 Actualizar</button></div>'
-    + '<small class="com-help">' + (r.comision !== r.comBase ? 'Tu membresía cubre la comisión de Koneksi mientras tengas cupo. ' : 'De cada venta, Koneksi descuenta ' + _tdaPct(r.comBase) + ' sobre los productos, más IVA de esa comisión. ') + 'El envío es todo para ti. Koneksi te transfiere después de la entrega y del plazo de retracto del comprador (5 días hábiles).</small>');
+    + '<small class="com-help">' + (r.comision !== r.comBase ? 'Tu membresía cubre la comisión de Koneksi mientras tengas cupo. ' : 'De cada venta, Koneksi descuenta ' + _tdaPct(r.comBase) + ' sobre los productos, más IVA de esa comisión' + (r.minBase ? ', con un mínimo que cubre lo que cobra Wompi por cada pago (' + _tdaMinTxt(r.minBase) + ')' : '') + '. ' + (r.minDesde ? 'Desde el ' + r.minDesde + ' habrá una comisión mínima en ventas pequeñas; te enviamos el detalle al correo. ' : '')) + 'El envío es todo para ti. Koneksi te transfiere después de la entrega y del plazo de retracto del comprador (5 días hábiles).</small>');
 }
 
 function _tdaVarTxt(p) {
@@ -4968,20 +4979,23 @@ function _tdaPedidos(L) {
   const EST = { 'Pagado': '📦 Por enviar', 'Enviado': '🚚 Enviado', 'Entregado': '✅ Entregado', 'Por devolver': q => q.paypal ? '↩️ Cancelado: devuelve tú el dinero por PayPal' : '↩️ Cancelado: Koneksi devolverá el dinero', 'Devuelto': '↩️ Dinero devuelto' };
   let EST_D = '';
   const orden = { 'Pagado': 0, 'Enviado': 1 }, S = L.slice().sort(function(a, b) { return (a.estado in orden ? orden[a.estado] : 2) - (b.estado in orden ? orden[b.estado] : 2); });
-  return _tdaCaja('Mis pedidos', S.map(function(q) {
+  // Se ven 3: primero lo que falta despachar y lo que va en camino, luego lo más reciente
+  const V = TDA_PED ? S : S.slice(0, 3), faltan = S.filter(function(q) { return q.estado === 'Pagado'; }).length;
+  return _tdaCaja('Mis pedidos', (S.length > 3 && faltan ? _tdaP('Tienes <b>' + faltan + (faltan === 1 ? ' pedido' : ' pedidos') + ' por enviar</b>. Salen primero en la lista.') : '') + V.map(function(q) {
     if (q.digital) EST_D = q.estado === 'Entregado' ? '⬇️ Digital: entregado automáticamente' : ''; else EST_D = '';
     const id = esc(q.id), activo = q.estado === 'Pagado' || q.estado === 'Enviado';
     return '<div class="tda-ped"><b>' + (EST_D || (typeof EST[q.estado] === 'function' ? EST[q.estado](q) : EST[q.estado]) || esc(q.estado)) + '</b> · ' + id + ' · ' + esc(q.fecha) + '<br><b>' + esc(q.productos) + '</b><br>'
       + (activo ? 'Enviar a: ' + esc(q.comprador) + (q.documento ? ' (doc. ' + esc(q.documento) + ')' : '') + ', ' + esc(q.direccion) + ', ' + esc(q.ciudad) + ', ' + esc(q.departamento) + '. Tel. ' + esc(q.telefono) + (q.notas ? '<br>Notas: ' + esc(q.notas) : '') + '<br>' : 'Comprador: ' + esc(q.comprador) + ', ' + esc(q.digital ? q.correo : q.ciudad) + '<br>')
       + (q.transportadora ? esc(q.transportadora) + (q.guia ? ', guía ' + esc(q.guia) : '') + (q.enviado ? ', enviado el ' + esc(q.enviado) : '') + '<br>' : '')
-      + (q.paypal ? (/devolver|Devuelto/.test(q.estado) ? 'Te pagaron <b>' + _ppT(q.usd) + '</b> por PayPal: la devolución la haces tú desde tu cuenta de PayPal' : 'Te pagaron <b>' + _ppT(q.usd) + '</b> por PayPal, directo a tu cuenta y sin comisión de Koneksi') : /devolver|Devuelto/.test(q.estado) ? '' : 'Productos ' + _tdaCop(q.subtotal) + (q.digital ? '' : ' + envío ' + _tdaCop(q.envio)) + (q.membresia ? ' · sin comisión, por tu membresía' : ' − comisión e IVA ' + _tdaCop(q.comision + q.iva)) + (q.refCodigo ? ' − te recomendó ' + esc(q.referido) + ' ' + _tdaCop(q.comRef) : '') + ' = <b>recibes ' + _tdaCop(q.neto) + '</b>' + (q.transferido ? ' · transferido el ' + esc(q.transferido) : ''))
+      + (q.paypal ? (/devolver|Devuelto/.test(q.estado) ? 'Te pagaron <b>' + _ppT(q.usd) + '</b> por PayPal: la devolución la haces tú desde tu cuenta de PayPal' : 'Te pagaron <b>' + _ppT(q.usd) + '</b> por PayPal, directo a tu cuenta y sin comisión de Koneksi') : /devolver|Devuelto/.test(q.estado) ? '' : 'Productos ' + _tdaCop(q.subtotal) + (q.digital ? '' : ' + envío ' + _tdaCop(q.envio)) + (q.membresia ? ' · sin comisión, por tu membresía' : (q.minima ? ' − comisión mínima e IVA ' : ' − comisión e IVA ') + _tdaCop(q.comision + q.iva)) + (q.refCodigo ? ' − te recomendó ' + esc(q.referido) + ' ' + _tdaCop(q.comRef) : '') + ' = <b>recibes ' + _tdaCop(q.neto) + '</b>' + (q.transferido ? ' · transferido el ' + esc(q.transferido) : ''))
       + (activo ? '<div class="tda-ac"><button class="btn btn-' + (q.estado === 'Pagado' ? 'primary' : 'secondary') + ' btn-sm" onclick="tdaMostrar(\'env-' + id + '\')">' + (q.estado === 'Pagado' ? 'Ya lo envié' : 'Corregir guía') + '</button>'
         + (q.estado === 'Enviado' ? '<button class="btn btn-primary btn-sm" onclick="accionPedido(this,\'' + id + '\',\'entregado\')">Ya lo recibieron</button>' : '<button class="btn btn-secondary btn-sm" onclick="tdaMostrar(\'can-' + id + '\')">No puedo enviarlo</button>') + '</div>'
         + '<form id="env-' + id + '" hidden style="margin-top:10px" onsubmit="event.preventDefault();accionPedido(this.querySelector(\'button\'),\'' + id + '\',\'enviar\',{transportadora:this.t.value,guia:this.g.value})"><div class="tda-dos"><div class="field"><label>Transportadora<input name="t" maxlength="60" required placeholder="O escribe Entrega propia" value="' + esc(q.transportadora) + '"></label></div><div class="field"><label>Número de guía<input name="g" maxlength="60" value="' + esc(q.guia) + '"></label></div></div><button class="btn btn-primary btn-sm">Guardar y avisar al comprador</button></form>'
         + '<form id="can-' + id + '" hidden style="margin-top:10px" onsubmit="event.preventDefault();accionPedido(this.querySelector(\'button\'),\'' + id + '\',\'cancelar\',{motivo:this.m.value})"><div class="field"><label>¿Por qué no puedes enviarlo?<input name="m" maxlength="200" minlength="5" required></label><small>' + (q.paypal ? 'Te pagó por PayPal: debes devolverle el dinero desde tu cuenta de PayPal.' : 'Koneksi le devolverá el dinero al comprador.') + ' Si se te agotó, corrige también las unidades del producto.</small></div><button class="btn btn-danger btn-sm">Cancelar este pedido</button></form>' : '')
       + '</div>';
-  }).join(''));
+  }).join('') + (S.length > 3 ? '<div class="tda-ac" style="margin-top:12px"><button class="btn btn-secondary btn-sm" aria-expanded="' + TDA_PED + '" onclick="verPedidos()">' + (TDA_PED ? 'Ver solo los 3 primeros' : 'Ver los ' + S.length + ' pedidos') + '</button></div>' : ''), 'tdaPeds');
 }
+function verPedidos() { TDA_PED = !TDA_PED; pintarTienda(); if (!TDA_PED) document.getElementById('tdaPeds').scrollIntoView({ block: 'center' }); }
 function tdaMostrar(id) { const f = document.getElementById(id); f.hidden = !f.hidden; if (!f.hidden) f.querySelector('input').focus(); }
 function accionPedido(btn, id, accion, d) {
   btn.disabled = true;
@@ -5022,10 +5036,10 @@ function editarProducto(id, col) {
     + '<div class="tda-ac"><label class="btn btn-secondary btn-sm">📷 Agregar fotos<input type="file" id="tdaInF" accept="image/*" multiple style="display:none" onchange="subirFotosTda(this)"></label>'
     + '<label class="btn btn-secondary btn-sm">🎬 Agregar video<input type="file" id="tdaInV" accept="video/*" style="display:none" onchange="subirVideoTda(this)"></label></div>'
     + '<small id="tdaProg">Hasta ' + TDA.fotosMax + ' fotos y un video de máximo 100 MB. La primera foto es la portada.</small></div>'
-    + '<div class="tda-dos"><div class="field"><label for="tdaPre">Precio</label><input id="tdaPre"' + num + ' required value="' + v(f.precio) + '" oninput="calcTda()"></div>'
+    + '<div class="tda-dos"><div class="field"><label for="tdaPre">Precio en pesos colombianos (COP)</label><input id="tdaPre"' + num + ' required value="' + v(f.precio) + '" oninput="calcTda()"></div>'
     + '<div class="field" id="tdaInvBox"><label for="tdaInv">Unidades disponibles</label><input id="tdaInv"' + num + ' value="' + v(f.disponible) + '"><small>Vacío = sin límite (lo haces por encargo)</small></div></div>'
     + '<small class="com-help" id="tdaCalc" style="margin:-8px 0 14px"></small>'
-    + '<div class="field con-pp"><label for="tdaUsd">💵 Precio en dólares con PayPal (opcional)</label><input id="tdaUsd" inputmode="decimal" maxlength="8" placeholder="Ej: 20" value="' + _ppCampo(f.precioUsd) + '"><small>Vacío = solo Wompi. Con PayPal el comprador paga solo este valor por unidad: si es un producto físico, incluye aquí el envío. La tienda despacha únicamente dentro de Colombia.</small></div>'
+    + '<div class="field con-pp"><label for="tdaUsd">💵 Precio en dólares (USD) con PayPal (opcional)</label><input id="tdaUsd" inputmode="decimal" maxlength="8" placeholder="Ej: 20" value="' + _ppCampo(f.precioUsd) + '"><small>Vacío = solo Wompi. Con PayPal el comprador paga solo este valor por unidad: si es un producto físico, incluye aquí el envío. La tienda despacha únicamente dentro de Colombia.</small></div>'
     + '<div class="field"><label for="tdaCat">Categoría</label><select id="tdaCat" required><option value="">Selecciona</option>' + TDA.categorias.map(function(c) { return '<option' + (c === f.categoria ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></div>'
     + (TDA.colecciones.length ? '<div class="tda-dos"><div class="field"><label for="tdaCol">Colección</label><select id="tdaCol" onchange="subcatTda()"><option value="">Ninguna: se ve suelto</option>' + TDA.colecciones.map(function(c) { return '<option value="' + esc(c.id) + '"' + (c.id === f.coleccion ? ' selected' : '') + '>' + esc(c.nombre) + '</option>'; }).join('') + '</select></div><div class="field" id="tdaSubBox"><label for="tdaSub">Subcategoría</label><select id="tdaSub"></select></div></div>' : '')
     + '<div class="field"><label for="tdaDes">Descripción</label><textarea id="tdaDes" maxlength="1500" required placeholder="Qué es, contenido o medidas, cómo se usa y precauciones">' + v(f.descripcion) + '</textarea></div>'
@@ -5034,8 +5048,8 @@ function editarProducto(id, col) {
     + '<small class="com-help" id="tdaProgA">PDF, ZIP, video, audio, Word, Excel, PowerPoint o imagen. Hasta ' + TDA.archMax + ' archivos de máximo 100 MB cada uno.</small>'
     + '<div class="field" style="margin:14px 0 0"><label for="tdaEnl">O pega un enlace (opcional)</label><input id="tdaEnl" type="url" maxlength="500" value="' + v(f.enlace) + '" placeholder="https://"><small>Útil para archivos de más de 100 MB. Revisa que se pueda abrir sin pedir permiso.</small></div></div>'
     + '<div id="tdaFis"><div class="tda-var" id="tdaVar"></div>'
-    + '<div class="tda-dos"><div class="field"><label for="tdaEL">Envío en ' + (TDA.ciudad ? esc(TDA.ciudad) : 'tu ciudad') + '</label><input id="tdaEL"' + num + ' value="' + v(f.envioLocal) + '"></div>'
-    + '<div class="field"><label for="tdaEN">Envío al resto del país</label><input id="tdaEN"' + num + ' value="' + v(f.envioNacional) + '"></div></div>'
+    + '<div class="tda-dos"><div class="field"><label for="tdaEL">Envío en ' + (TDA.ciudad ? esc(TDA.ciudad) : 'tu ciudad') + '</label><input id="tdaEL"' + num + ' value="' + v(f.envioLocal) + '" oninput="calcTda()"></div>'
+    + '<div class="field"><label for="tdaEN">Envío al resto del país</label><input id="tdaEN"' + num + ' value="' + v(f.envioNacional) + '" oninput="calcTda()"></div></div>'
     + '<small class="com-help" style="margin:-8px 0 14px">0 = envío gratis. Vacío = no envías allá.</small>'
     + '<div class="tda-dos"><div class="field"><label for="tdaEU">El envío se cobra</label><select id="tdaEU"><option value="">Una vez por pedido</option><option value="1"' + (f.envioUnidad ? ' selected' : '') + '>Por cada unidad</option></select></div>'
     + '<div class="field"><label for="tdaDia">Días hábiles para despachar</label><input id="tdaDia" type="number" min="1" max="20" required value="' + v(f.dias) + '"></div></div>'
@@ -5136,11 +5150,11 @@ function subirArchivosTda(input) {
 }
 function cerrarProducto() { TDA_FORM = null; pintarTienda(); }
 function calcTda() {
-  const n = Number(_tdaV('tdaPre')) || 0, com = Math.round(n * TDA.comision), iva = Math.round(com * TDA.iva);
-  document.getElementById('tdaCalc').textContent = n > 0 ? 'Por cada unidad recibes ' + _tdaCop(n - com - iva) + (TDA_FORM.tipo === 'digital' ? '.' : ', más el envío.') + (TDA.comision !== TDA.comBase ? ' Sin comisión, mientras tu membresía tenga cupo.' : '') : '';
+  const n = Number(_tdaV('tdaPre')) || 0, u = _tdaComi(n);
+  document.getElementById('tdaCalc').textContent = n > 0 ? 'Por cada unidad recibes ' + _tdaCop(u.neto) + (TDA_FORM.tipo === 'digital' ? '.' : ', más el envío.') + (TDA.comision !== TDA.comBase ? ' Sin comisión, mientras tu membresía tenga cupo.' : '') + (u.min ? ' Se descuenta la comisión mínima de ' + _tdaCop(u.com) + ' más IVA, que cubre el costo del pago en línea. Con un precio más alto pesa menos.' : '') : '';
   if (n > 0 && document.getElementById('tdsBox')) {
-    const d = _dscTdaAplica(), pct = Math.max(d.usu, d.prof), m = _tdaRebaja(n, pct), c = Math.round(m * TDA.comision);
-    if (pct) document.getElementById('tdaCalc').textContent += ' Con el descuento de ' + pct + ' %, recibes ' + _tdaCop(m - c - Math.round(c * TDA.iva)) + '.';
+    const d = _dscTdaAplica(), pct = Math.max(d.usu, d.prof), m = _tdaRebaja(n, pct);
+    if (pct) document.getElementById('tdaCalc').textContent += ' Con el descuento de ' + pct + ' %, recibes ' + _tdaCop(_tdaComi(m).neto) + '.';
   }
   if (document.getElementById('tdaComBox')) comResumen('tdaCom');
 }
@@ -5360,7 +5374,8 @@ function cerrarIpr() { if (_iprEnviando) return; document.getElementById('iprMod
 function _iprPago() {
   const o = _iprOpc(_iprEv, _iprAsis);
   document.getElementById('iprPago').innerHTML = '💳 Precio: ' + _iprPrecioHtml(o)
-    + (o.precio && o.pagar < o.precio ? ' · hoy pagas el anticipo de ' + _copR(o.pagar) + ' y el saldo el día del evento' : '');
+    + (o.precio && o.pagar < o.precio ? ' · hoy pagas el anticipo de ' + _copR(o.pagar) + ' y el saldo el día del evento' : '')
+    + (o.precio && window.kxCargoCancel ? '<br><small>Si cancelas con 24 horas o más, te devolvemos lo pagado menos un cargo de cancelación de ' + _copR(kxCargoCancel(o.precio, o.pagar)) + '. <a href="https://koneksiapp.com/terminos#cancelacion" target="_blank" rel="noopener">Ver condiciones</a></small>' : '');
   document.getElementById('iprBtn').textContent = o.precio ? 'Continuar al pago ' + _copR(o.pagar) : 'Confirmar inscripción';
 }
 function enviarIpr(e) {
@@ -5449,7 +5464,7 @@ function comResumen(P) {
   else if (hasta) vig = 'hasta el ' + _isoTxt(hasta);
   else vig = 'desde el ' + _isoTxt(desde);
   if (P === 'tdaCom') {
-    const a = pct, b = parseFloat(_comEl(P, 'PctUsu').value) || 0, pr = Number((document.getElementById('tdaPre') || {}).value) || 0, neto = pr - Math.round(pr * TDA.comision) - Math.round(Math.round(pr * TDA.comision) * TDA.iva);
+    const a = pct, b = parseFloat(_comEl(P, 'PctUsu').value) || 0, pr = Number((document.getElementById('tdaPre') || {}).value) || 0, neto = _tdaComi(pr).neto;
     const lin = function(q, x) { return x ? q + ': ' + x + ' %' + (pr ? ', gana ' + _tdaCop(pr * x / 100) + ' por unidad y tú recibes ' + _tdaCop(neto - Math.round(pr * x / 100)) : '') + '. ' : q + ': no participan. '; };
     res.textContent = a || b ? '💰 ' + lin('Profesionales', a) + lin('Usuarios registrados', b) + 'Vigencia ' + vig + '.' : 'Escribe al menos un porcentaje.';
     return;
