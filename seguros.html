@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Koneksi Seguros | Cotiza SOAT, vida, vehículo, hogar y salud</title>
+<meta name="description" content="Cotiza tu seguro en Koneksi Seguros: comparamos el mercado y recibes tres propuestas en una sola cotización.">
+<meta name="theme-color" content="#1238C4">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NiA3MCI+PHBhdGggZmlsbD0iIzEyMzhDNCIgZD0iTTMzIDIgNjAgMTF2MjNjMCAxNy0xMSAyOC0yNyAzNEMxNyA2MiA2IDUxIDYgMzRWMTFaIi8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+PHBhdGggZD0iTTIzIDE5djMwIi8+PHBhdGggZD0iTTQ1IDE5YzAgOS01IDE1LTEyIDE1Ii8+PHBhdGggZD0iTTMzIDM0YzcgMCAxMiA2IDEyIDE1Ii8+PC9nPjxjaXJjbGUgY3g9IjMzIiBjeT0iMzQiIHI9IjUuNSIgZmlsbD0iI0ZGQ0IxRiIvPjwvc3ZnPg==">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+:root{--rey:#1238C4;--hondo:#0A2383;--tinta:#101A3F;--gris:#56608A;--cielo:#E8EDFF;--linea:#C4CFF2;--placa:#FFCB1F;--error:#B3261E;--titulo:"Young Serif",Georgia,serif;--texto:"DM Sans",system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font:400 1rem/1.55 var(--texto);color:var(--tinta);background:#fff}
+h1,h2,h3{font-family:var(--titulo);font-weight:400;line-height:1.12;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:var(--rey)}
+.ancho{width:min(1160px,100% - 2.5rem);margin-inline:auto}
+:focus-visible{outline:3px solid var(--placa);outline-offset:2px;box-shadow:0 0 0 2px var(--tinta)}
+
+.barra{background:var(--rey);color:#fff}
+.barra .ancho{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:1.1rem}
+.barra svg{display:block;height:50px;width:auto}
+.barra nav{display:flex;gap:1.6rem}
+.barra nav a{color:#fff;text-decoration:none;padding:.4rem 0}
+.barra nav a:hover{text-decoration:underline;text-underline-offset:.35em}
+
+.inicio{background:linear-gradient(var(--rey) 0 calc(100% - 9rem),#fff 0)}
+.inicio .ancho{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:3.5rem;padding-block:2.5rem 0;align-items:start}
+.lema{color:#fff;padding-bottom:11rem;position:sticky;top:0;padding-top:.5rem}
+.lema h1{font-size:clamp(2.2rem,4.4vw,3.5rem)}
+.lema>p{margin-top:1.1rem;font-size:1.12rem;max-width:36ch;color:#DDE5FF}
+.elegir{list-style:none;margin:2.2rem 0 0;padding:0;border-top:1px solid #ffffff55}
+.elegir button{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:1rem;text-align:left;background:none;border:0;border-bottom:1px solid #ffffff55;color:#fff;font:500 1.12rem/1.3 var(--texto);padding:.85rem .2rem;cursor:pointer}
+.elegir small{font-size:.88rem;font-weight:400;color:#DDE5FF;text-align:right}
+.elegir button:hover{background:#ffffff14}
+.elegir button[aria-pressed=true]{background:#fff;color:var(--hondo);padding-inline:.9rem}
+.elegir button[aria-pressed=true] small{color:var(--gris)}
+
+.hoja{background:#fff;border:1px solid var(--linea);border-top:8px solid var(--hondo);padding:2rem 2.2rem 2.2rem}
+.hoja h2{font-size:1.75rem}
+.hoja>p,.hoja form>p.ayuda{color:var(--gris);margin-top:.4rem}
+fieldset{border:0;margin:1.8rem 0 0;padding:0;min-width:0}
+legend{font-weight:700;font-size:1.05rem;padding:0;margin-bottom:.8rem}
+.campos{display:grid;grid-template-columns:1fr 1fr;gap:1rem 1.1rem}
+.campo{display:flex;flex-direction:column;gap:.3rem;min-width:0}
+.campo.todo{grid-column:1/-1}
+.campo label{font-weight:500;font-size:.95rem}
+.campo small{color:var(--gris);font-size:.85rem;line-height:1.35}
+input,select{font:inherit;color:inherit;width:100%;min-height:46px;padding:.5rem .75rem;border:1px solid #8391C7;border-radius:4px;background:#fff}
+input:hover,select:hover{border-color:var(--rey)}
+input[type=checkbox]{width:20px;min-height:20px;height:20px;margin:.15rem 0 0;accent-color:var(--rey);flex:none}
+.mal input,.mal select{border:2px solid var(--error)}
+.campo .falla,.permiso .falla{color:var(--error);font-size:.88rem;font-weight:500}
+.permiso{display:grid;grid-template-columns:auto 1fr;gap:0 .7rem;margin-top:.9rem;font-size:.93rem}
+.permiso .falla{grid-column:2}
+.trampa{position:absolute;left:-9999px}
+.boton{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:.6rem 1.5rem;border-radius:4px;border:2px solid var(--rey);background:var(--rey);color:#fff;font:700 1rem/1.2 var(--texto);text-decoration:none;cursor:pointer}
+.boton:hover{background:var(--hondo);border-color:var(--hondo)}
+.boton.claro{background:#fff;color:var(--rey)}
+.boton.claro:hover{background:var(--cielo)}
+.boton[disabled]{background:var(--gris);border-color:var(--gris);cursor:progress}
+form .boton{margin-top:1.5rem;width:100%}
+.estado{margin-top:.9rem;font-weight:500}
+.estado.error{color:var(--error)}
+
+#resultado{padding-block:4rem 1rem;scroll-margin-top:0}
+#resultado h2,.pasos h2{font-size:clamp(1.8rem,3.4vw,2.5rem)}
+#resultado .aviso{margin-top:.7rem;max-width:68ch}
+.previa{background:#FFF1C2;padding:.8rem 1rem;margin-top:1rem;max-width:75ch}
+.cotizacion{border:1px solid var(--linea);border-top:8px solid var(--rey);margin-top:1.8rem;padding:1.6rem 1.8rem}
+.cabeza{display:flex;justify-content:space-between;align-items:center;gap:1rem;color:var(--gris);font-size:.93rem;text-align:right;padding-bottom:1.2rem;border-bottom:1px solid var(--linea)}
+.cabeza svg{height:52px;width:auto;flex:none}
+.opciones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.propuesta{padding:1.4rem 1.5rem .6rem;border-left:1px solid var(--linea)}
+.propuesta:first-child{border-left:0;padding-left:0}
+.propuesta:last-child{padding-right:0}
+.propuesta h3{font-size:1.4rem}
+.propuesta .plan{color:var(--gris);font-size:.93rem}
+.propuesta .precio{font-size:1.6rem;font-weight:700;line-height:1.2;color:var(--hondo);margin:1rem 0 .2rem;font-variant-numeric:tabular-nums}
+.propuesta .precio span{font-size:.95rem;font-weight:500;display:block;color:var(--gris)}
+.propuesta .menor{display:inline-block;background:var(--placa);color:#111;font-size:.88rem;font-weight:700;padding:.15rem .55rem;margin-top:.4rem}
+p.nota{font-size:.88rem;color:var(--gris);margin-top:.9rem}
+.cierre{border-top:1px solid var(--linea);margin-top:1rem;padding-top:.2rem}
+dl{margin:.9rem 0 0}
+dl div{display:flex;justify-content:space-between;gap:1rem;padding:.4rem 0;border-bottom:1px solid var(--linea);font-size:.93rem}
+dt{color:var(--gris)}
+dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.seguir{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.6rem}
+
+.soat{background:var(--cielo);margin-top:4rem;padding-block:4rem}
+.soat .ancho{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:1.8rem 3.5rem;align-items:start}
+.soat h2{font-size:clamp(2rem,3.8vw,2.9rem)}
+.soat .entrada{margin-top:.8rem;max-width:58ch}
+.soat header{grid-column:1/-1}
+.soat fieldset:first-child{margin-top:0}
+.recibo{position:sticky;top:1.5rem}
+.placa{background:var(--placa);border:5px solid #111;border-radius:14px;text-align:center;padding:1.1rem 1rem .5rem;position:relative}
+.placa::before,.placa::after{content:"";position:absolute;top:12px;width:12px;height:12px;border-radius:50%;background:#111}
+.placa::before{left:18%}.placa::after{right:18%}
+.placa label{display:block;font-size:.95rem;font-weight:500;color:#111}
+.placa input{background:none;border:0;text-align:center;font:700 clamp(2.9rem,6.5vw,4.6rem)/1 "Arial Narrow","Helvetica Neue Condensed",Impact,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#111;padding:0;min-height:1.15em}
+.placa input::placeholder{color:#11111166}
+.placa small{display:block;color:#111}
+.cuenta{background:#fff;border:1px solid var(--linea);margin-top:1.2rem;padding:1.4rem}
+.cuenta .total{font-size:2.3rem;font-weight:700;line-height:1.1;color:var(--hondo);font-variant-numeric:tabular-nums}
+.cuenta p.nota{font-size:.9rem;color:var(--gris);margin-top:.9rem}
+
+.pasos{padding-block:4.5rem}
+.pasos ol{margin:1.8rem 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;counter-reset:p}
+.pasos li{counter-increment:p;border-top:3px solid var(--rey);padding-top:1rem}
+.pasos li b{display:block;font-size:1.12rem;margin-bottom:.2rem}
+.pasos li b::before{content:counter(p) ". "}
+footer{background:var(--hondo);color:#DDE5FF;padding-block:2.5rem;font-size:.93rem}
+footer a{color:#fff}
+footer .ancho{display:grid;gap:1rem}
+footer p{max-width:85ch}
+
+@media(max-width:900px){
+ .inicio .ancho,.soat .ancho{grid-template-columns:minmax(0,1fr);gap:2rem}
+ .lema{padding-bottom:0;position:static}
+ .elegir{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;border:0;margin-top:1.6rem}
+ .elegir button{border:1px solid #ffffff77;height:100%;padding:.75rem .9rem}
+ .elegir small{display:none}
+ .opciones,.pasos ol{grid-template-columns:minmax(0,1fr)}
+ .propuesta,.propuesta:first-child,.propuesta:last-child{border-left:0;padding:1.4rem 0 1.2rem}
+ .propuesta+.propuesta{border-top:3px solid var(--rey)}
+ .recibo{position:static}
+ .soat form{order:2}
+}
+@media(max-width:560px){
+ .ancho{width:calc(100% - 2rem)}
+ .barra nav a:not(.fijo){display:none}
+ .barra svg{height:42px}
+ .hoja{padding:1.4rem 1.1rem 1.6rem}
+ .campos{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{
+ body>*:not(main),main>*:not(#resultado),#resultado>.ancho>*:not(.cotizacion){display:none!important}
+ #resultado{padding:0}.ancho{width:100%}
+ .cotizacion{border-width:8px 0 0;margin:0;padding:1rem 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .opciones{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .propuesta,.propuesta+.propuesta,.propuesta:first-child,.propuesta:last-child{padding:1rem .7rem;border-top:0}
+ .propuesta .precio{font-size:1.2rem}
+ .propuesta dl div{display:block}.propuesta dd{text-align:left}
+}
+</style>
+</head>
+<body>
+<header class="barra"><div class="ancho">
+  <a href="#cotizar" aria-label="Koneksi Seguros, inicio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 244 70" role="img" aria-label="Koneksi Seguros"><path fill="#fff" d="M33 2 60 11v23c0 17-11 28-27 34C17 62 6 51 6 34V11Z"/><g fill="none" stroke="#1238C4" stroke-width="6" stroke-linecap="round"><path d="M23 19v30"/><path d="M45 19c0 9-5 15-12 15"/><path d="M33 34c7 0 12 6 12 15"/></g><circle cx="33" cy="34" r="5.5" fill="#FFCB1F"/><path fill="#fff" d="M107.0 37.6Q107.6 37.6 107.6 38.2V39.4Q107.6 40.0 107.0 40.0H94.7Q94.1 40.0 94.1 39.4V38.2Q94.1 37.6 94.7 37.6H95.0Q95.9 37.6 96.5 37.1Q97.1 36.6 97.1 35.7Q97.1 34.8 96.4 33.8L90.6 25.6L87.2 29.2V33.8Q87.2 37.6 89.8 37.6H90.1Q90.7 37.6 90.7 38.2V39.4Q90.7 40.0 90.1 40.0H77.8Q77.2 40.0 77.2 39.4V38.2Q77.2 37.6 77.8 37.6H78.1Q80.8 37.6 80.8 33.8V16.2Q80.8 12.4 78.1 12.4H77.8Q77.2 12.4 77.2 11.8V10.6Q77.2 10.0 77.8 10.0H90.1Q90.7 10.0 90.7 10.6V11.8Q90.7 12.4 90.1 12.4H89.8Q87.2 12.4 87.2 16.2V24.1L96.2 14.1Q96.5 13.8 96.6 13.6Q96.6 13.3 96.6 13.1Q96.6 12.4 95.8 12.4H95.0Q94.5 12.4 94.5 11.8V10.6Q94.5 10.0 95.1 10.0H105.2Q105.8 10.0 105.8 10.6V11.8Q105.8 12.4 105.3 12.4H104.8Q103.6 12.4 102.7 12.9Q101.8 13.4 100.4 15.0L94.5 21.4L102.8 33.8Q103.7 35.2 104.3 36.0Q104.8 36.8 105.2 37.1Q105.6 37.4 105.9 37.5Q106.2 37.6 106.8 37.6ZM119.2 19.5Q121.4 19.5 123.4 20.4Q125.3 21.3 126.7 22.8Q128.1 24.4 128.9 26.3Q129.7 28.2 129.7 30.2Q129.7 33.2 128.3 35.5Q126.9 37.8 124.6 39.2Q122.3 40.5 119.6 40.5Q117.4 40.5 115.4 39.6Q113.5 38.8 112.1 37.3Q110.7 35.8 109.9 33.8Q109.1 31.9 109.1 29.8Q109.1 26.8 110.5 24.5Q111.8 22.2 114.1 20.8Q116.4 19.5 119.2 19.5ZM120.9 37.3Q121.6 37.3 122.6 36.9Q123.5 36.5 124.2 35.5Q124.9 34.5 124.9 32.7Q124.9 31.3 124.3 29.6Q123.8 27.9 122.9 26.3Q121.9 24.8 120.7 23.7Q119.4 22.7 117.9 22.7Q116.3 22.7 115.1 23.9Q113.9 25.2 113.9 27.3Q113.9 28.6 114.4 30.4Q115.0 32.1 115.9 33.7Q116.8 35.2 118.1 36.3Q119.4 37.3 120.9 37.3ZM154.0 27.0V33.8Q154.0 36.0 154.7 36.8Q155.4 37.6 156.6 37.6H156.9Q157.5 37.6 157.5 38.2V39.4Q157.5 40.0 156.9 40.0H146.3Q145.7 40.0 145.7 39.4V38.2Q145.7 37.6 146.3 37.6H146.6Q147.4 37.6 147.9 36.8Q148.4 36.0 148.4 33.8V27.0Q148.4 25.0 147.8 24.0Q147.2 23.0 145.6 23.0Q144.6 23.0 143.6 23.5Q142.6 24.0 141.8 24.8Q141.0 25.6 140.7 26.4V33.8Q140.7 35.4 141.4 36.5Q142.1 37.6 143.2 37.6H143.3Q143.9 37.6 143.9 38.2V39.4Q143.9 40.0 143.3 40.0H132.1Q131.5 40.0 131.5 39.4V38.2Q131.5 37.6 132.1 37.6H132.2Q133.6 37.6 134.4 36.5Q135.1 35.4 135.1 33.8V28.8Q135.1 27.7 134.9 26.7Q134.8 25.7 134.3 25.0Q133.8 24.3 132.7 24.2Q132.2 24.1 132.2 23.6V22.3Q132.2 21.9 132.8 21.8Q135.7 21.3 137.7 20.4Q139.8 19.5 140.6 18.9Q140.8 18.8 140.9 18.8H141.0Q141.0 18.8 141.0 18.8Q141.0 18.9 141.0 19.2L140.3 24.1Q140.9 23.2 141.8 22.1Q142.7 21.0 144.1 20.3Q145.4 19.5 147.2 19.5Q149.4 19.5 150.8 20.1Q152.1 20.8 152.8 21.8Q153.5 22.9 153.8 24.2Q154.0 25.6 154.0 27.0ZM165.1 32.8Q165.8 34.5 167.3 35.8Q168.8 37.2 171.1 37.2Q172.4 37.2 173.8 36.4Q175.2 35.7 176.2 34.2Q176.4 34.0 176.6 34.0Q176.8 34.0 177.0 34.1Q177.2 34.2 178.2 34.8Q178.3 34.9 178.3 35.1Q178.3 35.4 178.1 35.8Q177.0 37.9 175.0 39.2Q173.1 40.5 170.0 40.5Q166.7 40.5 164.3 39.0Q161.9 37.6 160.6 35.1Q159.3 32.7 159.3 29.8Q159.3 27.0 160.1 25.1Q161.0 23.1 162.3 21.9Q163.7 20.6 165.4 20.1Q167.1 19.5 168.8 19.5Q170.8 19.5 172.4 20.3Q173.9 21.0 174.9 22.2Q176.0 23.4 176.5 24.8Q177.1 26.1 177.1 27.3Q177.1 27.6 176.7 27.8ZM171.1 27.1Q171.1 25.2 170.2 24.0Q169.2 22.7 167.8 22.7Q166.2 22.7 165.2 24.0Q164.3 25.3 164.3 27.3Q164.3 27.9 164.3 28.8Q164.4 29.6 164.6 30.4ZM203.2 37.6Q203.7 37.6 203.7 38.2V39.4Q203.7 40.0 203.1 40.0H193.3Q192.7 40.0 192.7 39.4V38.2Q192.7 37.6 193.2 37.6H193.8Q194.2 37.6 194.5 37.4Q194.9 37.3 194.9 37.0Q194.9 36.7 194.6 36.4L189.3 30.7L188.4 31.4V33.8Q188.4 35.4 188.6 36.2Q188.7 37.0 189.2 37.3Q189.6 37.6 190.6 37.6Q191.2 37.6 191.2 38.2V39.4Q191.2 40.0 190.6 40.0H179.9Q179.3 40.0 179.3 39.4V38.2Q179.3 37.6 179.9 37.6Q181.4 37.6 182.1 36.5Q182.8 35.4 182.8 33.8V18.8Q182.8 17.7 182.7 16.7Q182.6 15.7 182.1 15.0Q181.6 14.3 180.4 14.2Q180.0 14.2 180.0 13.7V12.3Q180.0 12.1 180.1 12.0Q180.3 11.9 180.6 11.8Q183.8 10.8 185.5 9.7Q187.3 8.7 188.1 8.1Q188.2 8.0 188.3 8.0H188.4Q188.4 8.0 188.4 8.1V27.9L193.3 23.5Q193.6 23.2 193.6 22.9Q193.6 22.4 192.8 22.4H191.6Q191.1 22.4 191.1 21.8V20.6Q191.1 20.0 191.7 20.0H200.6Q201.2 20.0 201.2 20.6V21.8Q201.2 22.4 200.7 22.4H200.2Q199.0 22.4 198.1 23.0Q197.2 23.6 195.7 25.0L192.6 27.8L201.2 36.4Q201.8 37.0 202.2 37.3Q202.6 37.6 203.0 37.6ZM222.0 26.2Q221.8 26.3 221.6 26.3Q221.4 26.3 221.1 26.0Q219.3 23.8 217.4 22.8Q215.4 21.9 214.0 21.9Q212.9 21.9 212.0 22.4Q211.2 22.8 211.2 24.0Q211.2 24.8 211.8 25.4Q212.5 26.0 213.5 26.4Q214.6 26.7 215.6 27.0Q217.2 27.4 218.8 27.8Q220.4 28.3 221.7 29.1Q223.0 29.9 223.8 31.0Q224.6 32.2 224.6 34.0Q224.6 35.8 223.6 37.3Q222.6 38.8 220.7 39.7Q218.8 40.5 216.2 40.5Q215.0 40.5 213.8 40.2Q212.6 39.9 211.6 39.4Q211.4 39.3 211.2 39.3Q211.0 39.3 211.0 39.6Q211.0 39.7 211.0 39.9Q211.1 40.2 211.1 40.2Q211.1 40.6 210.6 40.6H209.2Q208.8 40.6 208.5 40.2L205.1 33.7Q205.0 33.5 205.0 33.4Q205.0 33.1 205.3 32.9L206.5 32.2Q206.8 32.0 206.9 32.0Q207.1 32.0 207.3 32.4Q209.3 35.3 211.6 36.6Q214.0 37.8 216.4 37.8Q220.2 37.8 220.2 35.5Q220.2 34.5 219.3 33.8Q218.4 33.1 217.0 32.7Q215.6 32.2 214.2 31.9Q211.6 31.3 210.1 30.5Q208.6 29.6 207.8 28.7Q207.1 27.8 206.8 26.8Q206.6 25.9 206.6 25.0Q206.6 22.6 208.4 21.0Q210.2 19.5 213.4 19.5Q215.3 19.5 216.7 20.0Q218.2 20.5 218.7 20.8Q218.9 20.9 219.0 20.9Q219.1 20.9 219.1 20.7Q219.1 20.6 219.0 20.2Q218.9 20.0 218.9 19.9Q218.9 19.8 218.9 19.8Q218.9 19.4 219.4 19.4H220.4Q221.0 19.4 221.1 19.8L223.1 24.9Q223.2 25.1 223.2 25.3Q223.2 25.6 222.9 25.7ZM238.3 37.6Q238.9 37.6 238.9 38.2V39.4Q238.9 40.0 238.2 40.0H226.9Q226.2 40.0 226.2 39.4V38.2Q226.2 37.6 226.8 37.6H226.9Q228.4 37.6 229.1 36.5Q229.8 35.4 229.8 33.8V29.6Q229.8 28.6 229.7 27.7Q229.5 26.8 229.0 26.1Q228.6 25.4 227.4 25.3Q227.0 25.3 227.0 24.8V23.4Q227.0 23.2 227.1 23.1Q227.3 23.0 227.6 22.9Q230.7 21.9 232.4 20.8Q234.1 19.7 234.9 18.8Q235.0 18.8 235.1 18.8H235.2Q235.3 18.8 235.3 18.8V33.8Q235.3 35.4 236.0 36.5Q236.7 37.6 238.2 37.6ZM232.6 10.4Q233.6 10.4 234.6 11.4Q235.6 12.4 235.6 13.4Q235.6 14.4 234.6 15.4Q233.6 16.4 232.6 16.4Q231.6 16.4 230.6 15.4Q229.6 14.4 229.6 13.4Q229.6 12.4 230.6 11.4Q231.6 10.4 232.6 10.4Z"/><path fill="#fff" d="M83.0 62.2Q81.5 62.2 80.3 61.7Q79.2 61.1 78.5 60.1Q77.9 59.1 77.9 57.8H80.0Q80.0 58.6 80.4 59.2Q80.7 59.8 81.4 60.2Q82.1 60.6 83.0 60.6Q83.9 60.6 84.5 60.3Q85.1 60.0 85.4 59.5Q85.7 59.0 85.7 58.4Q85.7 57.6 85.4 57.2Q85.1 56.7 84.5 56.4Q83.9 56.1 83.2 55.8Q82.4 55.6 81.6 55.3Q79.9 54.8 79.1 53.9Q78.3 53.0 78.3 51.7Q78.3 50.5 78.9 49.6Q79.4 48.7 80.5 48.2Q81.5 47.8 82.8 47.8Q84.2 47.8 85.2 48.3Q86.2 48.8 86.8 49.6Q87.4 50.5 87.4 51.7H85.3Q85.3 51.2 85.0 50.6Q84.7 50.1 84.2 49.8Q83.6 49.5 82.8 49.5Q82.1 49.4 81.6 49.7Q81.0 49.9 80.7 50.4Q80.4 50.8 80.4 51.5Q80.4 52.1 80.7 52.5Q81.0 52.9 81.5 53.2Q82.0 53.5 82.7 53.7Q83.4 53.9 84.2 54.2Q85.3 54.5 86.1 55.0Q86.9 55.5 87.4 56.3Q87.8 57.1 87.8 58.3Q87.8 59.3 87.3 60.2Q86.7 61.1 85.7 61.7Q84.6 62.2 83.0 62.2ZM95.3 62.2Q93.8 62.2 92.7 61.6Q91.6 60.9 91.0 59.7Q90.4 58.6 90.4 57.0Q90.4 55.4 91.0 54.2Q91.6 53.0 92.7 52.3Q93.8 51.7 95.3 51.7Q96.8 51.7 97.9 52.3Q98.9 53.0 99.5 54.1Q100.1 55.2 100.1 56.5Q100.1 56.7 100.1 56.9Q100.1 57.2 100.0 57.4H91.8V56.0H98.1Q98.0 54.8 97.2 54.1Q96.5 53.3 95.3 53.3Q94.5 53.3 93.8 53.7Q93.1 54.1 92.7 54.8Q92.3 55.5 92.3 56.6V57.1Q92.3 58.3 92.7 59.0Q93.1 59.8 93.8 60.2Q94.5 60.6 95.3 60.6Q96.2 60.6 96.9 60.2Q97.5 59.7 97.8 59.0H99.8Q99.5 59.9 98.9 60.7Q98.3 61.4 97.4 61.8Q96.5 62.2 95.3 62.2ZM107.0 66.6Q105.6 66.6 104.6 66.3Q103.5 65.9 102.9 65.2Q102.3 64.5 102.3 63.5Q102.3 62.9 102.6 62.4Q102.8 61.8 103.4 61.3Q103.9 60.8 104.8 60.4L105.9 61.3Q104.9 61.7 104.6 62.2Q104.2 62.8 104.2 63.3Q104.2 63.9 104.6 64.3Q104.9 64.7 105.6 64.9Q106.2 65.1 107.0 65.1Q107.8 65.1 108.4 64.8Q108.9 64.6 109.3 64.2Q109.6 63.8 109.6 63.3Q109.6 62.6 109.1 62.2Q108.6 61.8 107.3 61.7Q106.1 61.6 105.3 61.5Q104.5 61.3 104.0 61.1Q103.5 60.9 103.1 60.7Q102.7 60.4 102.4 60.2V59.7L104.4 57.7L106.0 58.2L103.9 60.2L104.3 59.3Q104.5 59.5 104.7 59.6Q104.9 59.8 105.3 59.9Q105.6 60.0 106.2 60.0Q106.8 60.1 107.7 60.2Q109.1 60.3 109.9 60.7Q110.7 61.0 111.1 61.7Q111.5 62.3 111.5 63.2Q111.5 64.1 111.0 64.9Q110.5 65.6 109.6 66.1Q108.6 66.6 107.0 66.6ZM107.0 58.9Q105.7 58.9 104.8 58.4Q103.9 57.9 103.5 57.1Q103.0 56.3 103.0 55.3Q103.0 54.3 103.5 53.5Q104.0 52.7 104.9 52.2Q105.7 51.7 107.0 51.7Q108.3 51.7 109.1 52.2Q110.0 52.7 110.5 53.5Q111.0 54.3 111.0 55.3Q111.0 56.3 110.5 57.1Q110.0 57.9 109.1 58.4Q108.3 58.9 107.0 58.9ZM107.0 57.3Q108.0 57.3 108.6 56.8Q109.1 56.3 109.1 55.3Q109.1 54.3 108.6 53.8Q108.0 53.3 107.0 53.3Q106.0 53.3 105.4 53.8Q104.8 54.3 104.8 55.3Q104.8 56.3 105.4 56.8Q106.0 57.3 107.0 57.3ZM108.6 53.5 108.2 51.9H112.3V53.3ZM118.6 62.2Q117.4 62.2 116.6 61.8Q115.7 61.3 115.2 60.3Q114.8 59.3 114.8 57.9V51.9H116.8V57.7Q116.8 59.1 117.4 59.8Q118.0 60.5 119.1 60.5Q119.9 60.5 120.6 60.2Q121.2 59.8 121.6 59.1Q121.9 58.4 121.9 57.3V51.9H123.9V62.0H122.1L122.0 60.3Q121.5 61.2 120.7 61.7Q119.8 62.2 118.6 62.2ZM127.3 62.0V51.9H129.1L129.2 53.8Q129.6 53.1 130.1 52.7Q130.6 52.2 131.4 51.9Q132.1 51.7 133.0 51.7V53.8H132.3Q131.7 53.8 131.1 53.9Q130.6 54.1 130.2 54.5Q129.7 54.8 129.5 55.4Q129.3 56.1 129.3 57.0V62.0ZM140.1 62.2Q138.7 62.2 137.5 61.6Q136.4 60.9 135.8 59.7Q135.1 58.5 135.1 57.0Q135.1 55.4 135.8 54.2Q136.4 53.0 137.6 52.3Q138.7 51.7 140.1 51.7Q141.6 51.7 142.7 52.3Q143.8 53.0 144.5 54.2Q145.1 55.4 145.1 57.0Q145.1 58.5 144.5 59.7Q143.8 60.9 142.7 61.6Q141.5 62.2 140.1 62.2ZM140.1 60.5Q140.9 60.5 141.6 60.1Q142.2 59.7 142.7 58.9Q143.1 58.1 143.1 57.0Q143.1 55.8 142.7 55.0Q142.3 54.2 141.6 53.8Q140.9 53.4 140.1 53.4Q139.3 53.4 138.7 53.8Q138.0 54.2 137.6 55.0Q137.2 55.8 137.2 57.0Q137.2 58.1 137.6 58.9Q138.0 59.7 138.6 60.1Q139.3 60.5 140.1 60.5ZM152.0 62.2Q150.7 62.2 149.7 61.8Q148.7 61.4 148.2 60.6Q147.6 59.9 147.5 58.9H149.5Q149.6 59.3 149.9 59.7Q150.2 60.1 150.7 60.4Q151.2 60.6 152.0 60.6Q152.6 60.6 153.0 60.4Q153.5 60.2 153.7 59.9Q153.9 59.6 153.9 59.2Q153.9 58.6 153.6 58.4Q153.3 58.1 152.8 57.9Q152.3 57.7 151.5 57.6Q150.8 57.4 150.2 57.2Q149.5 57.0 149.0 56.7Q148.5 56.4 148.2 55.9Q147.9 55.4 147.9 54.7Q147.9 53.8 148.4 53.1Q148.8 52.5 149.7 52.1Q150.5 51.7 151.7 51.7Q153.4 51.7 154.4 52.5Q155.4 53.3 155.6 54.7H153.7Q153.5 54.1 153.0 53.7Q152.5 53.3 151.7 53.3Q150.8 53.3 150.3 53.6Q149.9 54.0 149.9 54.5Q149.9 54.9 150.1 55.2Q150.4 55.5 150.9 55.7Q151.4 55.9 152.2 56.0Q153.2 56.2 154.1 56.5Q154.9 56.8 155.4 57.4Q155.9 58.0 155.9 59.1Q155.9 60.0 155.4 60.7Q154.9 61.4 154.0 61.8Q153.2 62.2 152.0 62.2Z"/></svg></a>
+  <nav aria-label="Principal"><a href="#cotizar">Cotizar</a><a href="#soat" class="fijo">SOAT</a><a href="https://koneksiapp.com/">Ir a Koneksi</a></nav>
+</div></header>
+
+<main>
+<section class="inicio" id="cotizar"><div class="ancho">
+  <div class="lema">
+    <h1>Tres propuestas de seguro en una sola cotización</h1>
+    <p>Elige qué quieres proteger. Comparamos el mercado y te enviamos las tres mejores propuestas que encontremos.</p>
+    <ul class="elegir" id="elegir"></ul>
+  </div>
+  <div class="hoja"><h2 id="tituloForm"></h2><p id="subForm"></p><form id="formGeneral" novalidate></form></div>
+</div></section>
+
+<section id="resultado" hidden tabindex="-1" aria-live="polite"><div class="ancho">
+  <h2 id="resTitulo"></h2><p class="aviso" id="resAviso"></p><p class="previa" id="resPrevia" hidden></p>
+  <article class="cotizacion"><div class="cabeza" id="cabeza"></div><div class="opciones" id="opciones"></div><div class="cierre"><p class="nota" id="cierre"></p></div></article>
+  <div class="seguir" id="seguir"></div>
+</div></section>
+
+<section class="soat" id="soat"><div class="ancho">
+  <header>
+    <h2>SOAT: mira cuánto pagas</h2>
+    <p class="entrada">El Gobierno fija la tarifa según el tipo de vehículo, el cilindraje y la antigüedad. Ten a mano la tarjeta de propiedad.</p>
+  </header>
+  <form id="formSoat" novalidate></form>
+  <aside class="recibo" aria-label="Valor del SOAT">
+    <div class="placa"><label for="s_placa">Placa del vehículo</label><input id="s_placa" name="placa" form="formSoat" maxlength="6" placeholder="ABC123" autocomplete="off" spellcheck="false"><small>Déjala vacía si es nuevo</small></div>
+    <div class="cuenta" id="cuenta" aria-live="polite"></div>
+  </aside>
+</div></section>
+
+<section class="pasos"><div class="ancho"><h2>Qué pasa después de cotizar</h2>
+  <ol>
+    <li><b>Recibes la cotización</b>Un solo PDF con las tres propuestas, para compararlas.</li>
+    <li><b>El asesor las revisa</b>Recibe la misma cotización y confirma el valor final contigo.</li>
+    <li><b>Decides</b>La aseguradora expide la póliza cuando aceptas. Cotizar no te compromete.</li>
+  </ol></div></section>
+</main>
+
+<footer><div class="ancho">
+  <p>Koneksi Seguros no es una compañía aseguradora. Las cotizaciones son informativas y no implican aceptación del riesgo ni expedición de la póliza, que dependen de cada aseguradora.</p>
+  <p><a href="https://koneksiapp.com/terminos">Términos</a> &nbsp; <a href="https://koneksiapp.com/politica-privacidad">Política de datos</a> &nbsp; <a href="https://koneksiapp.com/quejas">Quejas y reclamos</a> &nbsp; <a href="https://www.superfinanciera.gov.co/">Superintendencia Financiera</a></p>
+</div></footer>
+
+<template id="logoAzul"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 244 70" role="img" aria-label="Koneksi Seguros"><path fill="#1238C4" d="M33 2 60 11v23c0 17-11 28-27 34C17 62 6 51 6 34V11Z"/><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M23 19v30"/><path d="M45 19c0 9-5 15-12 15"/><path d="M33 34c7 0 12 6 12 15"/></g><circle cx="33" cy="34" r="5.5" fill="#FFCB1F"/><path fill="#0A2383" d="M107.0 37.6Q107.6 37.6 107.6 38.2V39.4Q107.6 40.0 107.0 40.0H94.7Q94.1 40.0 94.1 39.4V38.2Q94.1 37.6 94.7 37.6H95.0Q95.9 37.6 96.5 37.1Q97.1 36.6 97.1 35.7Q97.1 34.8 96.4 33.8L90.6 25.6L87.2 29.2V33.8Q87.2 37.6 89.8 37.6H90.1Q90.7 37.6 90.7 38.2V39.4Q90.7 40.0 90.1 40.0H77.8Q77.2 40.0 77.2 39.4V38.2Q77.2 37.6 77.8 37.6H78.1Q80.8 37.6 80.8 33.8V16.2Q80.8 12.4 78.1 12.4H77.8Q77.2 12.4 77.2 11.8V10.6Q77.2 10.0 77.8 10.0H90.1Q90.7 10.0 90.7 10.6V11.8Q90.7 12.4 90.1 12.4H89.8Q87.2 12.4 87.2 16.2V24.1L96.2 14.1Q96.5 13.8 96.6 13.6Q96.6 13.3 96.6 13.1Q96.6 12.4 95.8 12.4H95.0Q94.5 12.4 94.5 11.8V10.6Q94.5 10.0 95.1 10.0H105.2Q105.8 10.0 105.8 10.6V11.8Q105.8 12.4 105.3 12.4H104.8Q103.6 12.4 102.7 12.9Q101.8 13.4 100.4 15.0L94.5 21.4L102.8 33.8Q103.7 35.2 104.3 36.0Q104.8 36.8 105.2 37.1Q105.6 37.4 105.9 37.5Q106.2 37.6 106.8 37.6ZM119.2 19.5Q121.4 19.5 123.4 20.4Q125.3 21.3 126.7 22.8Q128.1 24.4 128.9 26.3Q129.7 28.2 129.7 30.2Q129.7 33.2 128.3 35.5Q126.9 37.8 124.6 39.2Q122.3 40.5 119.6 40.5Q117.4 40.5 115.4 39.6Q113.5 38.8 112.1 37.3Q110.7 35.8 109.9 33.8Q109.1 31.9 109.1 29.8Q109.1 26.8 110.5 24.5Q111.8 22.2 114.1 20.8Q116.4 19.5 119.2 19.5ZM120.9 37.3Q121.6 37.3 122.6 36.9Q123.5 36.5 124.2 35.5Q124.9 34.5 124.9 32.7Q124.9 31.3 124.3 29.6Q123.8 27.9 122.9 26.3Q121.9 24.8 120.7 23.7Q119.4 22.7 117.9 22.7Q116.3 22.7 115.1 23.9Q113.9 25.2 113.9 27.3Q113.9 28.6 114.4 30.4Q115.0 32.1 115.9 33.7Q116.8 35.2 118.1 36.3Q119.4 37.3 120.9 37.3ZM154.0 27.0V33.8Q154.0 36.0 154.7 36.8Q155.4 37.6 156.6 37.6H156.9Q157.5 37.6 157.5 38.2V39.4Q157.5 40.0 156.9 40.0H146.3Q145.7 40.0 145.7 39.4V38.2Q145.7 37.6 146.3 37.6H146.6Q147.4 37.6 147.9 36.8Q148.4 36.0 148.4 33.8V27.0Q148.4 25.0 147.8 24.0Q147.2 23.0 145.6 23.0Q144.6 23.0 143.6 23.5Q142.6 24.0 141.8 24.8Q141.0 25.6 140.7 26.4V33.8Q140.7 35.4 141.4 36.5Q142.1 37.6 143.2 37.6H143.3Q143.9 37.6 143.9 38.2V39.4Q143.9 40.0 143.3 40.0H132.1Q131.5 40.0 131.5 39.4V38.2Q131.5 37.6 132.1 37.6H132.2Q133.6 37.6 134.4 36.5Q135.1 35.4 135.1 33.8V28.8Q135.1 27.7 134.9 26.7Q134.8 25.7 134.3 25.0Q133.8 24.3 132.7 24.2Q132.2 24.1 132.2 23.6V22.3Q132.2 21.9 132.8 21.8Q135.7 21.3 137.7 20.4Q139.8 19.5 140.6 18.9Q140.8 18.8 140.9 18.8H141.0Q141.0 18.8 141.0 18.8Q141.0 18.9 141.0 19.2L140.3 24.1Q140.9 23.2 141.8 22.1Q142.7 21.0 144.1 20.3Q145.4 19.5 147.2 19.5Q149.4 19.5 150.8 20.1Q152.1 20.8 152.8 21.8Q153.5 22.9 153.8 24.2Q154.0 25.6 154.0 27.0ZM165.1 32.8Q165.8 34.5 167.3 35.8Q168.8 37.2 171.1 37.2Q172.4 37.2 173.8 36.4Q175.2 35.7 176.2 34.2Q176.4 34.0 176.6 34.0Q176.8 34.0 177.0 34.1Q177.2 34.2 178.2 34.8Q178.3 34.9 178.3 35.1Q178.3 35.4 178.1 35.8Q177.0 37.9 175.0 39.2Q173.1 40.5 170.0 40.5Q166.7 40.5 164.3 39.0Q161.9 37.6 160.6 35.1Q159.3 32.7 159.3 29.8Q159.3 27.0 160.1 25.1Q161.0 23.1 162.3 21.9Q163.7 20.6 165.4 20.1Q167.1 19.5 168.8 19.5Q170.8 19.5 172.4 20.3Q173.9 21.0 174.9 22.2Q176.0 23.4 176.5 24.8Q177.1 26.1 177.1 27.3Q177.1 27.6 176.7 27.8ZM171.1 27.1Q171.1 25.2 170.2 24.0Q169.2 22.7 167.8 22.7Q166.2 22.7 165.2 24.0Q164.3 25.3 164.3 27.3Q164.3 27.9 164.3 28.8Q164.4 29.6 164.6 30.4ZM203.2 37.6Q203.7 37.6 203.7 38.2V39.4Q203.7 40.0 203.1 40.0H193.3Q192.7 40.0 192.7 39.4V38.2Q192.7 37.6 193.2 37.6H193.8Q194.2 37.6 194.5 37.4Q194.9 37.3 194.9 37.0Q194.9 36.7 194.6 36.4L189.3 30.7L188.4 31.4V33.8Q188.4 35.4 188.6 36.2Q188.7 37.0 189.2 37.3Q189.6 37.6 190.6 37.6Q191.2 37.6 191.2 38.2V39.4Q191.2 40.0 190.6 40.0H179.9Q179.3 40.0 179.3 39.4V38.2Q179.3 37.6 179.9 37.6Q181.4 37.6 182.1 36.5Q182.8 35.4 182.8 33.8V18.8Q182.8 17.7 182.7 16.7Q182.6 15.7 182.1 15.0Q181.6 14.3 180.4 14.2Q180.0 14.2 180.0 13.7V12.3Q180.0 12.1 180.1 12.0Q180.3 11.9 180.6 11.8Q183.8 10.8 185.5 9.7Q187.3 8.7 188.1 8.1Q188.2 8.0 188.3 8.0H188.4Q188.4 8.0 188.4 8.1V27.9L193.3 23.5Q193.6 23.2 193.6 22.9Q193.6 22.4 192.8 22.4H191.6Q191.1 22.4 191.1 21.8V20.6Q191.1 20.0 191.7 20.0H200.6Q201.2 20.0 201.2 20.6V21.8Q201.2 22.4 200.7 22.4H200.2Q199.0 22.4 198.1 23.0Q197.2 23.6 195.7 25.0L192.6 27.8L201.2 36.4Q201.8 37.0 202.2 37.3Q202.6 37.6 203.0 37.6ZM222.0 26.2Q221.8 26.3 221.6 26.3Q221.4 26.3 221.1 26.0Q219.3 23.8 217.4 22.8Q215.4 21.9 214.0 21.9Q212.9 21.9 212.0 22.4Q211.2 22.8 211.2 24.0Q211.2 24.8 211.8 25.4Q212.5 26.0 213.5 26.4Q214.6 26.7 215.6 27.0Q217.2 27.4 218.8 27.8Q220.4 28.3 221.7 29.1Q223.0 29.9 223.8 31.0Q224.6 32.2 224.6 34.0Q224.6 35.8 223.6 37.3Q222.6 38.8 220.7 39.7Q218.8 40.5 216.2 40.5Q215.0 40.5 213.8 40.2Q212.6 39.9 211.6 39.4Q211.4 39.3 211.2 39.3Q211.0 39.3 211.0 39.6Q211.0 39.7 211.0 39.9Q211.1 40.2 211.1 40.2Q211.1 40.6 210.6 40.6H209.2Q208.8 40.6 208.5 40.2L205.1 33.7Q205.0 33.5 205.0 33.4Q205.0 33.1 205.3 32.9L206.5 32.2Q206.8 32.0 206.9 32.0Q207.1 32.0 207.3 32.4Q209.3 35.3 211.6 36.6Q214.0 37.8 216.4 37.8Q220.2 37.8 220.2 35.5Q220.2 34.5 219.3 33.8Q218.4 33.1 217.0 32.7Q215.6 32.2 214.2 31.9Q211.6 31.3 210.1 30.5Q208.6 29.6 207.8 28.7Q207.1 27.8 206.8 26.8Q206.6 25.9 206.6 25.0Q206.6 22.6 208.4 21.0Q210.2 19.5 213.4 19.5Q215.3 19.5 216.7 20.0Q218.2 20.5 218.7 20.8Q218.9 20.9 219.0 20.9Q219.1 20.9 219.1 20.7Q219.1 20.6 219.0 20.2Q218.9 20.0 218.9 19.9Q218.9 19.8 218.9 19.8Q218.9 19.4 219.4 19.4H220.4Q221.0 19.4 221.1 19.8L223.1 24.9Q223.2 25.1 223.2 25.3Q223.2 25.6 222.9 25.7ZM238.3 37.6Q238.9 37.6 238.9 38.2V39.4Q238.9 40.0 238.2 40.0H226.9Q226.2 40.0 226.2 39.4V38.2Q226.2 37.6 226.8 37.6H226.9Q228.4 37.6 229.1 36.5Q229.8 35.4 229.8 33.8V29.6Q229.8 28.6 229.7 27.7Q229.5 26.8 229.0 26.1Q228.6 25.4 227.4 25.3Q227.0 25.3 227.0 24.8V23.4Q227.0 23.2 227.1 23.1Q227.3 23.0 227.6 22.9Q230.7 21.9 232.4 20.8Q234.1 19.7 234.9 18.8Q235.0 18.8 235.1 18.8H235.2Q235.3 18.8 235.3 18.8V33.8Q235.3 35.4 236.0 36.5Q236.7 37.6 238.2 37.6ZM232.6 10.4Q233.6 10.4 234.6 11.4Q235.6 12.4 235.6 13.4Q235.6 14.4 234.6 15.4Q233.6 16.4 232.6 16.4Q231.6 16.4 230.6 15.4Q229.6 14.4 229.6 13.4Q229.6 12.4 230.6 11.4Q231.6 10.4 232.6 10.4Z"/><path fill="#0A2383" d="M83.0 62.2Q81.5 62.2 80.3 61.7Q79.2 61.1 78.5 60.1Q77.9 59.1 77.9 57.8H80.0Q80.0 58.6 80.4 59.2Q80.7 59.8 81.4 60.2Q82.1 60.6 83.0 60.6Q83.9 60.6 84.5 60.3Q85.1 60.0 85.4 59.5Q85.7 59.0 85.7 58.4Q85.7 57.6 85.4 57.2Q85.1 56.7 84.5 56.4Q83.9 56.1 83.2 55.8Q82.4 55.6 81.6 55.3Q79.9 54.8 79.1 53.9Q78.3 53.0 78.3 51.7Q78.3 50.5 78.9 49.6Q79.4 48.7 80.5 48.2Q81.5 47.8 82.8 47.8Q84.2 47.8 85.2 48.3Q86.2 48.8 86.8 49.6Q87.4 50.5 87.4 51.7H85.3Q85.3 51.2 85.0 50.6Q84.7 50.1 84.2 49.8Q83.6 49.5 82.8 49.5Q82.1 49.4 81.6 49.7Q81.0 49.9 80.7 50.4Q80.4 50.8 80.4 51.5Q80.4 52.1 80.7 52.5Q81.0 52.9 81.5 53.2Q82.0 53.5 82.7 53.7Q83.4 53.9 84.2 54.2Q85.3 54.5 86.1 55.0Q86.9 55.5 87.4 56.3Q87.8 57.1 87.8 58.3Q87.8 59.3 87.3 60.2Q86.7 61.1 85.7 61.7Q84.6 62.2 83.0 62.2ZM95.3 62.2Q93.8 62.2 92.7 61.6Q91.6 60.9 91.0 59.7Q90.4 58.6 90.4 57.0Q90.4 55.4 91.0 54.2Q91.6 53.0 92.7 52.3Q93.8 51.7 95.3 51.7Q96.8 51.7 97.9 52.3Q98.9 53.0 99.5 54.1Q100.1 55.2 100.1 56.5Q100.1 56.7 100.1 56.9Q100.1 57.2 100.0 57.4H91.8V56.0H98.1Q98.0 54.8 97.2 54.1Q96.5 53.3 95.3 53.3Q94.5 53.3 93.8 53.7Q93.1 54.1 92.7 54.8Q92.3 55.5 92.3 56.6V57.1Q92.3 58.3 92.7 59.0Q93.1 59.8 93.8 60.2Q94.5 60.6 95.3 60.6Q96.2 60.6 96.9 60.2Q97.5 59.7 97.8 59.0H99.8Q99.5 59.9 98.9 60.7Q98.3 61.4 97.4 61.8Q96.5 62.2 95.3 62.2ZM107.0 66.6Q105.6 66.6 104.6 66.3Q103.5 65.9 102.9 65.2Q102.3 64.5 102.3 63.5Q102.3 62.9 102.6 62.4Q102.8 61.8 103.4 61.3Q103.9 60.8 104.8 60.4L105.9 61.3Q104.9 61.7 104.6 62.2Q104.2 62.8 104.2 63.3Q104.2 63.9 104.6 64.3Q104.9 64.7 105.6 64.9Q106.2 65.1 107.0 65.1Q107.8 65.1 108.4 64.8Q108.9 64.6 109.3 64.2Q109.6 63.8 109.6 63.3Q109.6 62.6 109.1 62.2Q108.6 61.8 107.3 61.7Q106.1 61.6 105.3 61.5Q104.5 61.3 104.0 61.1Q103.5 60.9 103.1 60.7Q102.7 60.4 102.4 60.2V59.7L104.4 57.7L106.0 58.2L103.9 60.2L104.3 59.3Q104.5 59.5 104.7 59.6Q104.9 59.8 105.3 59.9Q105.6 60.0 106.2 60.0Q106.8 60.1 107.7 60.2Q109.1 60.3 109.9 60.7Q110.7 61.0 111.1 61.7Q111.5 62.3 111.5 63.2Q111.5 64.1 111.0 64.9Q110.5 65.6 109.6 66.1Q108.6 66.6 107.0 66.6ZM107.0 58.9Q105.7 58.9 104.8 58.4Q103.9 57.9 103.5 57.1Q103.0 56.3 103.0 55.3Q103.0 54.3 103.5 53.5Q104.0 52.7 104.9 52.2Q105.7 51.7 107.0 51.7Q108.3 51.7 109.1 52.2Q110.0 52.7 110.5 53.5Q111.0 54.3 111.0 55.3Q111.0 56.3 110.5 57.1Q110.0 57.9 109.1 58.4Q108.3 58.9 107.0 58.9ZM107.0 57.3Q108.0 57.3 108.6 56.8Q109.1 56.3 109.1 55.3Q109.1 54.3 108.6 53.8Q108.0 53.3 107.0 53.3Q106.0 53.3 105.4 53.8Q104.8 54.3 104.8 55.3Q104.8 56.3 105.4 56.8Q106.0 57.3 107.0 57.3ZM108.6 53.5 108.2 51.9H112.3V53.3ZM118.6 62.2Q117.4 62.2 116.6 61.8Q115.7 61.3 115.2 60.3Q114.8 59.3 114.8 57.9V51.9H116.8V57.7Q116.8 59.1 117.4 59.8Q118.0 60.5 119.1 60.5Q119.9 60.5 120.6 60.2Q121.2 59.8 121.6 59.1Q121.9 58.4 121.9 57.3V51.9H123.9V62.0H122.1L122.0 60.3Q121.5 61.2 120.7 61.7Q119.8 62.2 118.6 62.2ZM127.3 62.0V51.9H129.1L129.2 53.8Q129.6 53.1 130.1 52.7Q130.6 52.2 131.4 51.9Q132.1 51.7 133.0 51.7V53.8H132.3Q131.7 53.8 131.1 53.9Q130.6 54.1 130.2 54.5Q129.7 54.8 129.5 55.4Q129.3 56.1 129.3 57.0V62.0ZM140.1 62.2Q138.7 62.2 137.5 61.6Q136.4 60.9 135.8 59.7Q135.1 58.5 135.1 57.0Q135.1 55.4 135.8 54.2Q136.4 53.0 137.6 52.3Q138.7 51.7 140.1 51.7Q141.6 51.7 142.7 52.3Q143.8 53.0 144.5 54.2Q145.1 55.4 145.1 57.0Q145.1 58.5 144.5 59.7Q143.8 60.9 142.7 61.6Q141.5 62.2 140.1 62.2ZM140.1 60.5Q140.9 60.5 141.6 60.1Q142.2 59.7 142.7 58.9Q143.1 58.1 143.1 57.0Q143.1 55.8 142.7 55.0Q142.3 54.2 141.6 53.8Q140.9 53.4 140.1 53.4Q139.3 53.4 138.7 53.8Q138.0 54.2 137.6 55.0Q137.2 55.8 137.2 57.0Q137.2 58.1 137.6 58.9Q138.0 59.7 138.6 60.1Q139.3 60.5 140.1 60.5ZM152.0 62.2Q150.7 62.2 149.7 61.8Q148.7 61.4 148.2 60.6Q147.6 59.9 147.5 58.9H149.5Q149.6 59.3 149.9 59.7Q150.2 60.1 150.7 60.4Q151.2 60.6 152.0 60.6Q152.6 60.6 153.0 60.4Q153.5 60.2 153.7 59.9Q153.9 59.6 153.9 59.2Q153.9 58.6 153.6 58.4Q153.3 58.1 152.8 57.9Q152.3 57.7 151.5 57.6Q150.8 57.4 150.2 57.2Q149.5 57.0 149.0 56.7Q148.5 56.4 148.2 55.9Q147.9 55.4 147.9 54.7Q147.9 53.8 148.4 53.1Q148.8 52.5 149.7 52.1Q150.5 51.7 151.7 51.7Q153.4 51.7 154.4 52.5Q155.4 53.3 155.6 54.7H153.7Q153.5 54.1 153.0 53.7Q152.5 53.3 151.7 53.3Q150.8 53.3 150.3 53.6Q149.9 54.0 149.9 54.5Q149.9 54.9 150.1 55.2Q150.4 55.5 150.9 55.7Q151.4 55.9 152.2 56.0Q153.2 56.2 154.1 56.5Q154.9 56.8 155.4 57.4Q155.9 58.0 155.9 59.1Q155.9 60.0 155.4 60.7Q154.9 61.4 154.0 61.8Q153.2 62.2 152.0 62.2Z"/></svg></template>
+
+<script>
+/* ============ CONFIGURACIÓN ============
+   Pega aquí la URL /exec de tu implementación de Apps Script.
+   Mientras esté vacía, la página funciona en vista previa y no envía correos. */
+const API_URL = '';
+
+// Prima de cada una de las 37 categorías (pesos, sin ADRES ni RUNT).
+// 2026: tarifas máximas vigentes. 2027: proyecto de circular de la Superfinanciera (dic. 2026), pendiente de expedición.
+var SOAT_TARIFAS = {
+  runt: 2400, adres: 0.52, descuentoLimpio: 0.10,
+  anios: {
+    '2026': { estado: 'vigente', primas: { 100: 80100, 110: 167000, 120: 224300, 130: 499400, 140: 253000, 150: 253000, 211: 520000, 212: 625400, 221: 621200, 222: 736200, 231: 728900, 232: 836600, 310: 582900, 320: 842400, 330: 1065500, 410: 656000, 420: 827500, 430: 992300, 511: 292700, 512: 388500, 521: 356800, 522: 444100, 531: 416900, 532: 494700, 611: 523000, 612: 668000, 621: 700600, 622: 841600, 711: 183900, 712: 230000, 721: 228700, 722: 282900, 731: 295400, 732: 346700, 810: 441400, 910: 436300, 920: 633500 } },
+    '2027': { estado: 'propuesta', primas: { 100: 85100, 110: 177500, 120: 238400, 130: 516600, 140: 268900, 150: 268900, 211: 537900, 212: 647000, 221: 642600, 222: 761600, 231: 754000, 232: 865400, 310: 603000, 320: 871400, 330: 1102300, 410: 678600, 420: 856000, 430: 1026500, 511: 302800, 512: 401900, 521: 369100, 522: 459400, 531: 431300, 532: 511700, 611: 541000, 612: 691000, 621: 724700, 622: 870600, 711: 195400, 712: 244400, 721: 243100, 722: 300700, 731: 314000, 732: 368500, 810: 469200, 910: 463700, 920: 673400 } }
+  }
+};
+
+function codigoSoat(d, anio) {
+  var cc = Number(d.cc), ton = Number(d.toneladas), pas = Number(d.pasajeros), modelo = Number(d.modelo);
+  var viejo = anio - modelo >= 10 ? 2 : 1;
+  var rango = !cc ? 0 : cc < 1500 ? 1 : cc <= 2500 ? 2 : 3;
+  switch (d.clase) {
+    case 'ciclomotor': return cc > 50 ? 110 : 100;
+    case 'moto': return !cc ? 0 : cc < 100 ? 110 : cc <= 200 ? 120 : 130;
+    case 'motocarro': return 140;
+    case 'motocarro5': return 150;
+    case 'campero': return rango && modelo ? 200 + rango * 10 + viejo : 0;
+    case 'carga': return !ton ? 0 : ton < 5 ? 310 : ton <= 15 ? 320 : 330;
+    case 'oficial': return rango ? 400 + rango * 10 : 0;
+    case 'familiar': return rango && modelo ? 500 + rango * 10 + viejo : 0;
+    case 'familiar6': return cc && modelo ? 600 + (cc < 2500 ? 10 : 20) + viejo : 0;
+    case 'taxi': return rango && modelo ? 700 + rango * 10 + viejo : 0;
+    case 'bus': return 810;
+    case 'intermunicipal': return !pas ? 0 : pas < 10 ? 910 : 920;
+  }
+  return 0;
+}
+
+function calcularSoat(d, tarifas) {
+  var pedido = String(d.inicio || '').slice(0, 4);
+  var anios = Object.keys(tarifas.anios).sort();
+  var anio = tarifas.anios[pedido] ? pedido : anios[anios.length - 1];
+  var codigo = codigoSoat(d, Number(anio));
+  if (!codigo) return null;
+  var tabla = tarifas.anios[anio];
+  var plena = Number(tabla.primas[codigo]);
+  if (!plena) return null;
+  var limpio = d.combustible === 'electrico' || d.combustible === 'gas';
+  var descuento = limpio ? Math.round(plena * tarifas.descuentoLimpio / 100) * 100 : 0;
+  var adres = Math.floor(plena * tarifas.adres / 100 + 1e-6) * 100; // Se trunca a la centena, como en las tablas oficiales.
+  return { codigo: codigo, anio: anio, estado: tabla.estado, plena: plena, descuento: descuento, adres: adres, runt: tarifas.runt, total: plena - descuento + adres + tarifas.runt };
+}
+
+
+const URL_TERMINOS = 'https://koneksiapp.com/terminos', URL_DATOS = 'https://koneksiapp.com/politica-privacidad';
+const AÑO = new Date().getFullYear();
+const si_no = ['No', 'Sí'], sexo = ['Femenino', 'Masculino'];
+// [clave, etiqueta, tipo o lista de opciones, {req, ayuda, min, max, todo}]
+const PRODUCTOS = {
+  vida: { nombre: 'Vida', resumen: 'Para tu familia', titulo: 'Seguro de vida', sub: 'El básico de vida es obligatorio. Las otras coberturas son opcionales.',
+    grupos: [['Sobre ti', [
+      ['edad', 'Edad', 'number', { req: 1, min: 18, max: 85 }], ['sexo', 'Sexo', sexo, { req: 1 }],
+      ['ocupacion', 'Ocupación', ['Empleado de oficina', 'Comerciante o ventas', 'Independiente o profesional liberal', 'Salud o bienestar', 'Educación', 'Transporte o conducción', 'Construcción o industria', 'Agricultura', 'Seguridad o fuerza pública', 'Hogar', 'Estudiante', 'Pensionado', 'Otra'], { req: 1 }],
+      ['fuma', '¿Fumas?', [...si_no, 'Prefiero no decir'], { req: 1 }]]],
+      ['Valores asegurados', [
+      ['valor', 'Básico de vida', 'dinero', { req: 1, min: 1000000, ayuda: 'Lo que recibirían tus beneficiarios.' }], ['accidental', 'Adicional por muerte accidental', 'dinero', {}],
+      ['itp', 'Incapacidad total y permanente', 'dinero', {}], ['graves', 'Enfermedades graves', 'dinero', {}],
+      ['incremento', 'Incremento anual', ['Sin incremento', 'IPC', '5 %', '10 %'], { req: 1, todo: 1, ayuda: 'Cuánto crece cada año el valor asegurado. También sube la prima.' }]]]] },
+  vehiculo: { nombre: 'Vehículo', resumen: 'Todo riesgo, carro o moto', titulo: 'Seguro de vehículo', sub: 'Es el seguro voluntario. El SOAT se cotiza aparte, más abajo.',
+    grupos: [['El vehículo', [
+      ['tipo', 'Tipo', ['Automóvil', 'Campero o camioneta', 'Motocicleta', 'Carga', 'Taxi'], { req: 1 }], ['modelo', 'Modelo (año)', 'number', { req: 1, min: 1980, max: AÑO + 1 }],
+      ['marca', 'Marca', 'text', { req: 1 }], ['linea', 'Línea y versión', 'text', { req: 1 }], ['placa', 'Placa', 'text', { ayuda: 'Opcional si es nuevo.' }],
+      ['uso', 'Uso', ['Particular', 'Trabajo', 'Servicio público'], { req: 1 }], ['valor', 'Valor comercial', 'dinero', { req: 1, min: 1000000 }], ['edad', 'Edad del conductor principal', 'number', { req: 1, min: 16, max: 100 }],
+      ['cobertura', 'Cobertura', ['Todo riesgo', 'Pérdida total y terceros', 'Solo daños a terceros'], { req: 1, todo: 1 }]]]] },
+  hogar: { nombre: 'Hogar', resumen: 'Vivienda y contenidos', titulo: 'Seguro de hogar', sub: 'Protege la vivienda, lo que tienes dentro, o ambas.',
+    grupos: [['La vivienda', [
+      ['vivienda', 'Tipo de vivienda', ['Apartamento', 'Casa en conjunto', 'Casa independiente', 'Finca'], { req: 1 }], ['relacion', 'Eres', ['Propietario', 'Arrendatario', 'Arrendador'], { req: 1 }],
+      ['estrato', 'Estrato', ['1', '2', '3', '4', '5', '6'], { req: 1 }], ['construccion', 'Año de construcción', 'number', { min: 1900, max: AÑO }],
+      ['valor', 'Valor del inmueble', 'dinero', { req: 1, min: 1000000 }], ['contenidos', 'Valor de los contenidos', 'dinero', { ayuda: 'Muebles, electrodomésticos y equipos.' }]]]] },
+  salud: { nombre: 'Salud', resumen: 'Para ti o tu familia', titulo: 'Seguro de salud', sub: 'No escribas diagnósticos aquí. La aseguradora los pide después, de forma privada.',
+    grupos: [['Quiénes se aseguran', [
+      ['grupo', '¿A quién cubre?', ['Solo a mí', 'Mi pareja y yo', 'Mi familia'], { req: 1 }], ['nivel', 'Nivel de cobertura', ['Básico', 'Intermedio', 'Alto'], { req: 1 }],
+      ['edad', 'Tu edad', 'number', { req: 1, min: 18, max: 90 }], ['sexo', 'Sexo', sexo, { req: 1 }],
+      ['beneficiarios', 'Edades de las demás personas', 'text', { todo: 1, ayuda: 'Por ejemplo: 34, 8 y 5.' }]]]] },
+  empresas: { nombre: 'Empresas', resumen: 'Equipo, local y contratos', titulo: 'Seguro para empresas', sub: 'Para tu equipo, tu local o los contratos que firmas.',
+    grupos: [['La empresa', [
+      ['empresa', 'Nombre de la empresa', 'text', { req: 1 }], ['actividad', 'Actividad económica', 'text', { req: 1 }], ['empleados', 'Número de empleados', 'number', { req: 1, min: 1, max: 100000 }],
+      ['necesidad', 'Seguro que necesitas', ['Vida grupo para empleados', 'Accidentes personales', 'Multirriesgo del negocio', 'Responsabilidad civil', 'Cumplimiento de contratos'], { req: 1 }], ['valor', 'Valor por asegurar', 'dinero', { todo: 1, ayuda: 'Un aproximado es suficiente.' }]]]] }
+};
+const CLASES = [['familiar', 'Automóvil familiar (hasta 5 pasajeros)'], ['campero', 'Campero o camioneta'], ['moto', 'Motocicleta'], ['ciclomotor', 'Ciclomotor (hasta 50 c.c. o 4 kW)'], ['motocarro', 'Motocarro, tricimoto o cuadriciclo'], ['motocarro5', 'Motocarro de 5 pasajeros'], ['familiar6', 'Particular de 6 o más pasajeros'], ['taxi', 'Taxi, auto de negocio o microbús urbano'], ['bus', 'Bus o buseta urbana'], ['intermunicipal', 'Intermunicipal o escolar'], ['carga', 'Carga o mixto'], ['oficial', 'Oficial especial o ambulancia']];
+const SOAT = [['El vehículo', [
+  ['clase', 'Tipo de vehículo', CLASES, { req: 1, todo: 1 }],
+  ['cc', 'Cilindraje (c.c.)', 'number', { req: 1, min: 20, max: 20000 }], ['toneladas', 'Capacidad de carga (toneladas)', 'number', { req: 1, min: .1, max: 100, paso: 'any' }], ['pasajeros', 'Número de pasajeros', 'number', { req: 1, min: 1, max: 80 }],
+  ['modelo', 'Modelo (año)', 'number', { req: 1, min: 1940, max: AÑO + 1 }],
+  ['combustible', 'Combustible', [['gasolina', 'Gasolina, diésel o híbrido'], ['electrico', 'Eléctrico'], ['gas', 'Dedicado a gas natural']], { req: 1 }],
+  ['inicio', 'Inicio del nuevo SOAT', 'date', { req: 1, ayuda: 'El día después de que vence el actual.' }]]]];
+const CONTACTO = ['Tus datos', [
+  ['nombre', 'Nombre', 'text', { req: 1, auto: 'given-name' }], ['apellido', 'Apellido', 'text', { req: 1, auto: 'family-name' }],
+  ['correo', 'Correo electrónico', 'email', { req: 1, auto: 'email', ayuda: 'Aquí llega la cotización.' }], ['whatsapp', 'WhatsApp', 'tel', { req: 1, auto: 'tel' }],
+  ['tipoDoc', 'Tipo de documento', ['Cédula de ciudadanía', 'Cédula de extranjería', 'NIT', 'Pasaporte'], {}], ['documento', 'Número de documento', 'text', {}],
+  ['ciudad', 'Ciudad', 'text', { req: 1, todo: 1, auto: 'address-level2' }]]];
+const ASEG_PREVIA = { soat: ['Seguros del Estado', 'La Previsora Seguros', 'Seguros Mundial'], vida: ['Seguros de Vida del Estado', 'Seguros Bolívar', 'SURA'], vehiculo: ['Seguros del Estado', 'Seguros Bolívar', 'SURA'], hogar: ['Seguros Bolívar', 'SURA', 'Mapfre'], salud: ['SURA', 'Seguros Bolívar', 'AXA Colpatria'], empresas: ['Seguros del Estado', 'SURA', 'Seguros Bolívar'] };
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const pesos = n => (n < 0 ? '-' : '') + '$' + Math.round(Math.abs(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const soloNum = s => String(s).replace(/\D/g, '');
+let tarifas = SOAT_TARIFAS, actual = 'vida', ultima = null;
+
+/* ---------- Formularios ---------- */
+function campoHTML(p, [k, et, tipo, o]) {
+  const id = p + k, com = `id="${id}" name="${k}"${o.req ? ' required' : ''}${o.auto ? ` autocomplete="${o.auto}"` : ''} aria-describedby="${id}_a"`;
+  let c;
+  if (Array.isArray(tipo)) c = `<select ${com}><option value="">Seleccionar</option>${tipo.map(x => Array.isArray(x) ? `<option value="${x[0]}">${x[1]}</option>` : `<option>${x}</option>`).join('')}</select>`;
+  else if (tipo === 'dinero') c = `<input type="text" inputmode="numeric" data-dinero data-min="${o.min || 0}" placeholder="$" autocomplete="off" ${com}>`;
+  else c = `<input type="${tipo}"${o.min != null ? ` min="${o.min}"` : ''}${o.max != null ? ` max="${o.max}"` : ''}${o.paso ? ` step="${o.paso}"` : ''}${tipo === 'text' ? ' maxlength="60"' : ''} ${com}>`;
+  return `<div class="campo${o.todo ? ' todo' : ''}"><label for="${id}">${et}${o.req ? '' : ' (opcional)'}</label>${c}<small id="${id}_a">${o.ayuda || ''}</small></div>`.replace(/<small id="[^"]*"><\/small>/, '').replace(o.ayuda ? '' : ` aria-describedby="${id}_a"`, '');
+}
+function formHTML(p, grupos, sensible, boton) {
+  const g = ([t, cs], tipo) => `<fieldset data-grupo="${tipo}"><legend>${t}</legend><div class="campos">${cs.map(c => campoHTML(p, c)).join('')}</div></fieldset>`;
+  return grupos.map(x => g(x, 'datos')).join('') + g(CONTACTO, 'contacto') +
+    `<div class="trampa" aria-hidden="true"><label>No llenar<input name="web" tabindex="-1" autocomplete="off"></label></div>
+    <div class="permiso"><input type="checkbox" id="${p}t" required><label for="${p}t">Acepto los <a href="${URL_TERMINOS}" target="_blank" rel="noopener">términos y condiciones</a>.</label></div>
+    <div class="permiso"><input type="checkbox" id="${p}d" required><label for="${p}d">Autorizo el <a href="${URL_DATOS}" target="_blank" rel="noopener">tratamiento de mis datos</a> para cotizar y que los reciban Koneksi y el asesor de seguros.${sensible ? ' Los datos de salud, como si fumo, son sensibles y no estoy obligado a darlos.' : ''}</label></div>
+    <button class="boton" type="submit">${boton}</button><p class="estado" role="status"></p>`;
+}
+function elegir(k, mover) {
+  actual = k;
+  const p = PRODUCTOS[k];
+  // Conserva los datos de contacto al cambiar de seguro.
+  const previos = {}; document.querySelectorAll('#formGeneral [data-grupo=contacto] [name]').forEach(i => previos[i.name] = i.value);
+  $('#elegir').innerHTML = Object.entries(PRODUCTOS).map(([i, x]) => `<li><button type="button" data-k="${i}" aria-pressed="${i === k}">${x.nombre}<small>${x.resumen}</small></button></li>`).join('') + '<li><button type="button" data-k="soat" aria-pressed="false">SOAT<small>Precio al instante</small></button></li>';
+  $('#tituloForm').textContent = p.titulo; $('#subForm').textContent = p.sub;
+  $('#formGeneral').innerHTML = formHTML('g_', p.grupos, k === 'vida', 'Ver mis tres propuestas');
+  Object.entries(previos).forEach(([n, v]) => { $('#g_' + n).value = v; });
+  if (mover && matchMedia('(max-width:900px)').matches) $('.hoja').scrollIntoView();
+}
+$('#elegir').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.k === 'soat') return $('#soat').scrollIntoView();
+  elegir(b.dataset.k, true); $(`#elegir [data-k=${b.dataset.k}]`).focus({ preventScroll: true });
+});
+document.addEventListener('input', e => {
+  const i = e.target;
+  if (i.matches('[data-dinero]')) { const n = soloNum(i.value).slice(0, 12); i.value = n ? pesos(Number(n)) : ''; }
+  if (i.name === 'placa') { const p = i.selectionStart; i.value = i.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); i.setSelectionRange(p, p); }
+  const c = i.closest('.mal'); if (c) { c.classList.remove('mal'); c.querySelector('.falla')?.remove(); i.removeAttribute('aria-invalid'); }
+});
+function revisar(form) {
+  form.querySelectorAll('.falla').forEach(x => x.remove()); form.querySelectorAll('.mal').forEach(x => x.classList.remove('mal'));
+  let primero = null;
+  [...form.elements].filter(i => i.name !== 'web' && i.matches('input,select') && !i.disabled).forEach(i => {
+    let m = ''; const v = i.validity;
+    if (i.type === 'checkbox') { if (!i.checked) m = 'Marca esta casilla para continuar.'; }
+    else if (v.badInput) m = 'Escribe solo números.';
+    else if (i.required && !i.value.trim()) m = i.tagName === 'SELECT' ? 'Elige una opción.' : 'Completa este dato.';
+    else if (v.typeMismatch) m = 'Escribe un correo válido, como nombre@correo.com.';
+    else if (v.stepMismatch) m = 'Escribe un número entero.';
+    else if (v.rangeUnderflow) m = i.type === 'date' ? 'Elige una fecha desde hoy.' : `El mínimo es ${i.min}.`;
+    else if (v.rangeOverflow) m = `El máximo es ${i.max}.`;
+    else if (i.dataset.dinero !== undefined && i.value && Number(soloNum(i.value)) < Number(i.dataset.min)) m = `El mínimo es ${pesos(i.dataset.min)}.`;
+    else if (i.type === 'tel' && soloNum(i.value).length < 7) m = 'Escribe el número completo.';
+    if (!m) return;
+    const c = i.closest('.campo,.permiso'); if (!c) return;
+    c.classList.add('mal'); i.setAttribute('aria-invalid', 'true'); c.insertAdjacentHTML('beforeend', `<span class="falla">${m}</span>`); primero ??= i;
+  });
+  primero?.focus();
+  return !primero;
+}
+function leer(form, grupo) {
+  const o = {};
+  form.querySelectorAll(`[data-grupo=${grupo}] [name]`).forEach(i => { if (!i.disabled && i.value !== '') o[i.name] = i.dataset.dinero !== undefined ? Number(soloNum(i.value)) : i.value.trim(); });
+  return o;
+}
+
+/* ---------- SOAT en vivo ---------- */
+const fs = $('#formSoat');
+fs.innerHTML = formHTML('s_', SOAT, false, 'Enviarme la cotización');
+const local = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+$('#s_inicio').min = $('#s_inicio').value = local; $('#s_combustible').value = 'gasolina'; $('#s_clase').value = 'familiar';
+const datosSoat = () => ({ ...leer(fs, 'datos'), placa: $('#s_placa').value });
+function verSoat() {
+  const c = $('#s_clase').value, elec = $('#s_combustible').value === 'electrico';
+  const usa = { cc: ['familiar', 'campero', 'moto', 'familiar6', 'taxi', 'oficial'].includes(c) && !elec, toneladas: c === 'carga', pasajeros: c === 'intermunicipal' };
+  Object.entries(usa).forEach(([k, v]) => { const i = $('#s_' + k); i.disabled = !v; i.closest('.campo').hidden = !v; });
+  const s = calcularSoat(datosSoat(), tarifas), caja = $('#cuenta');
+  if (!s) {
+    const sinRango = elec && ['familiar', 'campero', 'moto', 'familiar6', 'taxi', 'oficial'].includes(c);
+    caja.innerHTML = `<p><b>${sinRango ? 'El asesor confirma tu categoría' : 'Completa los datos del vehículo'}</b></p><p class="nota">${sinRango ? 'En un vehículo eléctrico la categoría sale de la tarjeta de propiedad. Envía la cotización y te confirman el valor con el 10 % de descuento.' : 'El valor aparece aquí apenas tengamos lo necesario.'}</p>`;
+    return;
+  }
+  caja.innerHTML = `<p>Total a pagar</p><p class="total">${pesos(s.total)}</p><dl>${filas([['Prima', s.plena], ...(s.descuento ? [['Descuento eléctrico o gas', -s.descuento]] : []), ['Contribución ADRES (52 %)', s.adres], ['Tasa RUNT', s.runt], ])}<div><dt>Categoría</dt><dd>${s.codigo}</dd></div></dl>
+    <p class="nota">${s.estado === 'propuesta' ? `<b>Tarifa ${esc(s.anio)} propuesta.</b> La Superintendencia Financiera aún debe expedir la definitiva.` : `Tarifa máxima ${esc(s.anio)} de la Superintendencia Financiera, igual para todas las aseguradoras.`}</p>`;
+}
+const filas = f => f.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${pesos(b)}</dd></div>`).join('');
+fs.addEventListener('input', verSoat); fs.addEventListener('change', verSoat);
+
+/* ---------- Envío ---------- */
+const intentos = new WeakMap();
+async function enviar(form, producto) {
+  if (!revisar(form)) return;
+  const boton = $('button[type=submit]', form), estado = $('.estado', form), texto = boton.textContent;
+  const cuerpo = { producto, acepta: true, web: form.elements.web.value, contacto: leer(form, 'contacto'), datos: producto === 'soat' ? datosSoat() : leer(form, 'datos') };
+  // El mismo formulario reintentado conserva su id: así no se duplican correos.
+  const huella = JSON.stringify(cuerpo), previo = intentos.get(form);
+  cuerpo.id = previo?.huella === huella ? previo.id : (crypto.randomUUID?.() ?? Date.now() + '-' + Math.random().toString(36).slice(2));
+  intentos.set(form, { huella, id: cuerpo.id });
+  boton.disabled = true; boton.textContent = 'Comparando el mercado…'; estado.className = 'estado';
+  estado.textContent = API_URL && producto !== 'soat' ? 'Puede tardar hasta un minuto. No cierres esta página.' : '';
+  try {
+    let r;
+    if (!API_URL) r = previa(cuerpo);
+    else {
+      const resp = await fetch(API_URL, { method: 'POST', body: JSON.stringify(cuerpo), signal: AbortSignal.timeout(150000) });
+      r = await resp.json();
+      if (!r.ok) throw Object.assign(new Error(r.error), { visible: true });
+    }
+    estado.textContent = ''; mostrar(r, cuerpo);
+  } catch (e) {
+    estado.className = 'estado error';
+    estado.textContent = e.visible ? e.message : 'No pudimos conectar con el cotizador. Revisa tu internet y vuelve a intentarlo: tus datos siguen aquí.';
+  } finally { boton.disabled = false; boton.textContent = texto; }
+}
+$('#formGeneral').addEventListener('submit', e => { e.preventDefault(); enviar(e.target, actual); });
+fs.addEventListener('submit', e => { e.preventDefault(); enviar(fs, 'soat'); });
+
+function previa({ producto, datos }) {
+  const s = producto === 'soat' && calcularSoat(datos, tarifas);
+  return { ok: true, previa: true, numero: 'Vista previa', fecha: local, validez: 15, correos: {}, profesional: {}, opciones: ASEG_PREVIA[producto].map(a => s
+    ? { tipo: 'regulada', aseguradora: a, plan: `SOAT ${s.anio}, categoría ${s.codigo}`, anualMin: s.total, anualMax: s.total, desglose: [['Prima', s.plena], ...(s.descuento ? [['Descuento eléctrico o gas (10 %)', -s.descuento]] : []), ['Contribución ADRES (52 %)', s.adres], ['Tasa RUNT', s.runt]], coberturas: 'Gastos médicos, incapacidad permanente, muerte y gastos funerarios, y transporte de víctimas, con los topes de ley.', nota: 'Es la tarifa máxima fijada por la Superintendencia Financiera, igual para todas las aseguradoras.' + (s.estado === 'propuesta' ? ` La tarifa ${s.anio} es una propuesta y puede cambiar.` : '') }
+    : { tipo: 'pendiente', aseguradora: a, plan: '', desglose: [], coberturas: '', nota: 'El asesor te confirma el valor de esta aseguradora con los datos que enviaste.' }) };
+}
+
+/* ---------- Resultado ---------- */
+const rango = (a, b) => a === b ? pesos(a) : `${pesos(a)} a ${pesos(b)}`;
+function precio(o) {
+  if (o.tipo === 'pendiente') return 'Precio por confirmar';
+  return o.periodicidad === 'mensual' ? `${rango(o.publicadoMin, o.publicadoMax)}<span>al mes</span>` : `${rango(o.anualMin, o.anualMax)}<span>al año</span>`;
+}
+function mostrar(r, pedido) {
+  ultima = r;
+  const titulo = pedido.producto === 'soat' ? 'SOAT' : PRODUCTOS[pedido.producto].titulo, c = r.correos;
+  $('#resTitulo').textContent = `Tu cotización de ${titulo === 'SOAT' ? titulo : titulo.toLowerCase()}`;
+  const copias = [c.profesional && 'tu asesor', c.admin && 'Koneksi'].filter(Boolean).join(' y ');
+  $('#resAviso').textContent = r.previa ? '' : (c.cliente ? `Enviamos la cotización ${r.numero} a ${pedido.contacto.correo}.` : `Tu cotización ${r.numero} quedó registrada, pero el correo no salió. Guárdala aquí como PDF.`) + (copias ? ` También la recibió ${copias}.`.replace(/recibió (.* y )/, 'recibieron $1') : '');
+  $('#resPrevia').hidden = !r.previa; $('#resPrevia').textContent = 'Vista previa: la página aún no está conectada, así que no se envió ningún correo ni se buscaron precios.';
+  $('#cabeza').innerHTML = `${$('#logoAzul').innerHTML}<span>Cotización ${esc(r.numero)}<br>${esc(r.fecha)}</span>`;
+  $('#opciones').innerHTML = r.opciones.map(o => `<section class="propuesta">
+    <h3>${esc(o.aseguradora)}</h3><p class="plan">${esc(o.plan || titulo)}</p>
+    <p class="precio">${precio(o)}</p>${o.menor ? '<p class="menor">Menor precio para lo que pediste</p>' : ''}
+    ${o.valorAsegurado ? `<p class="nota"><b>Valor asegurado.</b> ${pesos(o.valorAsegurado)}</p>` : ''}
+    ${o.desglose.length ? `<dl>${filas(o.desglose)}</dl>` : ''}
+    ${o.coberturas ? `<p class="nota"><b>Coberturas.</b> ${esc(o.coberturas)}</p>` : ''}
+    <p class="nota">${esc(o.nota)}${/^https:\/\//.test(o.fuente || '') ? ` <a href="${esc(o.fuente)}" target="_blank" rel="noopener nofollow">Ver la fuente</a>` : ''}</p></section>`).join('');
+  $('#cierre').textContent = `Preparada para ${pedido.contacto.nombre} ${pedido.contacto.apellido}. Válida por ${Number(r.validez)} días y sujeta a aprobación de cada aseguradora. El asesor confirma el valor final.`;
+  const wa = soloNum(r.profesional?.whatsapp || '');
+  $('#seguir').innerHTML = '<button class="boton claro" type="button" id="guardar">Guardar como PDF</button>' + (wa ? `<a class="boton" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(`Hola, acabo de cotizar en Koneksi Seguros. Mi cotización es la ${r.numero}.`)}">Escribir al asesor por WhatsApp</a>` : '');
+  const s = $('#resultado'); s.hidden = false; s.scrollIntoView(); s.focus({ preventScroll: true });
+}
+$('#seguir').addEventListener('click', e => {
+  if (!e.target.closest('#guardar')) return;
+  const t = document.title; document.title = `Cotizacion ${ultima.numero} Koneksi Seguros`; print(); document.title = t;
+});
+
+/* ---------- Inicio ---------- */
+// Enlaces directos: ?seguro=vida, vehiculo, hogar, salud, empresas o soat
+const pedidoUrl = new URLSearchParams(location.search).get('seguro');
+elegir(Object.hasOwn(PRODUCTOS, pedidoUrl) ? pedidoUrl : 'vida'); verSoat();
+if (pedidoUrl === 'soat') $('#soat').scrollIntoView();
+if (API_URL) fetch(API_URL).then(r => r.json()).then(r => { if (r.ok && r.soat?.anios) { tarifas = r.soat; verSoat(); } }).catch(() => {});
+</script>
+</body>
+</html>
