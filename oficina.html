@@ -431,10 +431,33 @@ function leerSeguro(texto, p, hoy, pedido) {
   return d;
 }
 
+/* ---------- Enviar la cotización en PDF: a quién y a qué correo ---------- */
+function correoValido(c) { return /^[^\s@,;<>"'()]+@[^\s@,;<>"'()]+\.[a-z]{2,}$/i.test(String(c || '')) && c.length <= 100 && c.indexOf('..') < 0; }
+/* "Envíala a…", "genera el PDF de la cotización", "mándasela por correo". No toca "envía los correos de la lista". */
+function pideEnvioCot(texto) {
+  var t = normalizar(texto); if (/\bcorreos\b/.test(t)) return false;
+  return /\b(envia|enviar|manda|mandar|enviame|mandame|genera|generar|generame|haz|hazme|hacer|crea|saca|pasa|descarga)\w*\b[^.]*\b(cotizacion|propuestas?|pdf)\b/.test(t) || /\b(envia|manda|enviar|mandar)(se)?(la|lo)s?\b/.test(t) || /\bcotiza\w*\b.*\b(envia|manda|enviar|mandar|pdf|por correo|al correo)/.test(t);
+}
+/* Saca el nombre y el correo de una frase escrita o dictada ("ana punto gomez arroba gmail punto com"). */
+function leerEnvio(texto, pedido) {
+  var o = {}, t = String(texto || '').replace(/[¿?¡!]/g, ' ');
+  if (/\barroba\b/i.test(t) || /@/.test(t)) {
+    t = t.replace(/\s*\barroba\b\s*/gi, '@').replace(/\s*@\s*/g, '@').replace(/\s+gui[oó]n\s+bajo\s+/gi, '_').replace(/\s+gui[oó]n\s+/gi, '-').replace(/\s+punto\s+/gi, '.');
+    var m = t.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/) || t.match(/[\w.+-]+@[\w.-]+/);
+    if (m) { o.correo = m[0].toLowerCase().replace(/\.+$/, ''); t = t.replace(m[0], ' ; '); }
+  }
+  var L = "([A-Za-zÁÉÍÓÚÜÑáéíóúüñ.'&-]+(?:\\s+[A-Za-zÁÉÍÓÚÜÑáéíóúüñ.'&-]+){0,6})", n = null;
+  ['(?:a nombre del?|a nombre es|el nombre es|nombre:?|dirigid[ao] a|se llama)\\s+(?:la señora |el señor |don |doña )?', '\\b(?:env[ií]a|manda|m[aá]nda|enviar|mandar)(?:se)?l[ao]\\s+a\\s+'].concat(pedido ? ['\\bpara\\s+'] : []).some(function (r) { n = t.match(new RegExp(r + L, 'i')); return n; });
+  var x = n ? n[1] : pedido === 'nombre' || (o.correo && pedido) ? t.replace(/;/g, ' ') : '';
+  x = x.replace(/^\s*(es|a|se|la|el|para|de)\s+(?=\S)/i, '').replace(/\s+(y\b|con\b|al?\s+(el\s+|su\s+|este\s+)?correo|al?$|su\s+correo|el\s+correo|correo|en\s+pdf|por\s+correo|que\b).*$/i, '').replace(/[^\p{L}\p{M} .'&-]/gu, ' ').replace(/\s+/g, ' ').trim();
+  if (x.length >= 2 && !/^(el|la|un|una|este|mi|su|al|correo|pdf|cliente|vida|salud|hogar|vehiculo|carro|moto|soat|casa|por correo|en pdf)\b/i.test(x)) o.nombre = x.replace(/(^|\s)(\p{Ll})/gu, function (z, a, b) { return a + b.toUpperCase(); }).replace(/\s(De|Del|La|Las|Los|Y)(?=\s)/g, function (z) { return z.toLowerCase(); }).slice(0, 80);
+  return o;
+}
+
 function charla(i) {
   return { saludo: { texto: 'Hola, Alexander. Dime qué necesitas y lo reparto en la oficina.' }, gracias: { texto: 'Con gusto. Aquí seguimos.' },
     descanso: { texto: 'Claro. Le aviso al equipo que tome un café.' },
-    ayuda: { texto: 'Esto es lo que podemos hacer:', puntos: ['Yo detengo o reactivo el chatbot de WhatsApp, para todos o con una sola persona.', 'Recepción informa quién escribió, quién pidió un asesor, las citas, las reservas nuevas, los recordatorios enviados y los errores de los flujos.', 'La secretaria envía los correos de tu lista, cada uno con su archivo adjunto, y cotiza seguros: SOAT, vida, vehículo, hogar, salud y empresas.', 'Contabilidad dice qué gastaste un día o un mes, qué trae cada factura, cuánto te ha costado un producto, te da los enlaces de las facturas y anota gastos nuevos.'] }
+    ayuda: { texto: 'Esto es lo que podemos hacer:', puntos: ['Yo detengo o reactivo el chatbot de WhatsApp, para todos o con una sola persona.', 'Recepción informa quién escribió, quién pidió un asesor, las citas, las reservas nuevas, los recordatorios enviados y los errores de los flujos.', 'La secretaria envía los correos de tu lista, cada uno con su archivo adjunto, y cotiza seguros: SOAT, vida, vehículo, hogar, salud y empresas. También envía la cotización en PDF por correo.', 'Contabilidad dice qué gastaste un día o un mes, qué trae cada factura, cuánto te ha costado un producto, te da los enlaces de las facturas y anota gastos nuevos.'] }
   }[i] || { texto: 'No entendí esa orden. Prueba con "¿quién escribió hoy?", "detén el chatbot" o "¿cuánto gasté este mes?".' };
 }
 
@@ -836,11 +859,79 @@ function respuestaSeguro(t, voz) {
   cot.poner(d); cot.seguir(voz); return true;
 }
 var SEGURO_DEMO = [1, 2, 3].map(function (n) { return { aseguradora: 'Aseguradora ' + n, plan: 'Plan de ejemplo', precio: '$' + (80 + n * 15) + '.000 al mes', desglose: [], coberturas: '', nota: 'Precio inventado para la demostración.', fuente: '', menor: n === 1 }; });
+/* ---------- Enviar la cotización en PDF ---------- */
+var ultima = null, quiere = null; // Última cotización { p, pase, m, sin } y lo que ya se dijo sobre a quién va.
+function ofrecerEnvio(p, r, m) {
+  if (con && !r.pase) return false; ultima = { p: p, pase: r.pase || 'demo', m: m };
+  var u = ultima, b = el('button', 'bt', 'Enviar en PDF por correo'); b.type = 'button'; b.onclick = function () { abrirEnvio(u, {}); };
+  m.querySelector('.cot:last-of-type .fila').prepend(b); u.oferta = true; return true;
+}
+function abrirEnvio(u, datos, voz) {
+  if (cot && cot.quitar) cot.quitar(); u.oferta = false;
+  var m = burbuja('secretaria', { texto: 'La cotización de ' + SEGURO_TITULO[u.p] + ' va en PDF. ¿A nombre de quién la dirijo y a qué correo la envío?' }), f = el('form', 'form'), i = {}, L = {}; m.querySelector('.ej') && m.querySelector('.ej').remove(); f.noValidate = true;
+  [['nombre', 'Nombre de la persona', 'text'], ['correo', 'Correo', 'email']].forEach(function (c) { var l = el('label', 'ancho', c[1]), n = el('input'); n.type = c[2] === 'email' ? 'text' : c[2]; if (c[2] === 'email') n.inputMode = 'email'; n.name = c[0]; n.autocomplete = 'off'; n.autocapitalize = c[0] === 'nombre' ? 'words' : 'none'; n.spellcheck = false; n.maxLength = c[0] === 'nombre' ? 80 : 100; l.append(n); f.append(l); i[c[0]] = n; L[c[0]] = l; });
+  var er = el('p', 'error ancho'), z = el('div', 'fila ancho'), s = el('button', 'bt', 'Enviar'), v = el('button', 'bt s', 'Ver el PDF'), x = el('button', 'bt s', 'Cancelar'), yo, ocupado = false; er.hidden = true; er.setAttribute('role', 'alert'); v.type = x.type = 'button'; z.append(s, v, x); f.append(er, z);
+  function leer() { return { nombre: i.nombre.value.replace(/\s+/g, ' ').trim(), correo: i.correo.value.trim() }; }
+  function mal(d, solo) { return d.nombre.length < 2 ? ['nombre', 'Escribe el nombre de la persona.'] : !solo && !correoValido(d.correo) ? ['correo', d.correo ? 'Revisa el correo: no parece válido.' : 'Escribe el correo.'] : null; }
+  function error(t, k) { er.textContent = t; er.hidden = false; if (k) { L[k].classList.add('mal'); i[k].focus(); } }
+  function limpia() { er.hidden = true; L.nombre.classList.remove('mal'); L.correo.classList.remove('mal'); }
+  function bloquea(q) { ocupado = q; s.disabled = v.disabled = x.disabled = i.nombre.disabled = i.correo.disabled = q; }
+  function cerrar(t) { if (cot === yo) cot = null; f.replaceWith(el('div', 'ej', t)); }
+  f.oninput = limpia; x.onclick = function () { cerrar('Cancelado. No se envió nada.'); };
+  v.onclick = async function () {
+    limpia(); var d = leer(), e = mal(d, true); if (e) return error(e[1], e[0]); if (!con) return error('En la demostración no se genera el PDF.');
+    bloquea(true); v.textContent = 'Generando…';
+    try {
+      var r = await pedir({ accion: 'pdf_cotizacion', pase: u.pase, nombre: d.nombre }), b = Uint8Array.from(atob(r.pdf), function (c) { return c.charCodeAt(0); }), h = URL.createObjectURL(new Blob([b], { type: 'application/pdf' }));
+      var a = z.parentNode.querySelector('.verpdf') || el('a', 'verpdf ancho'); if (a.href) URL.revokeObjectURL(a.href); a.href = h; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Abrir ' + r.archivo; f.insertBefore(a, z);
+    } catch (q) { error(q.codigo === 'accion' ? 'Falta actualizar Codigo.gs en tu Apps Script y publicar una versión nueva.' : q.message); }
+    bloquea(false); v.textContent = 'Ver el PDF';
+  };
+  async function enviar(voz) {
+    if (ocupado) return; limpia(); var d = leer(), e = mal(d); if (e) { error(e[1], e[0]); return; }
+    bloquea(true); s.textContent = 'Enviando…'; enCurso++;
+    var pr = con ? pedir({ accion: 'enviar_cotizacion', pase: u.pase, nombre: d.nombre, correo: d.correo }) : espera(1500).then(function () { return { enviados: 1, texto: 'En la demostración no sale ningún correo. Con tus datos conectados, aquí se enviaría la cotización a ' + d.nombre + '.' }; });
+    repartir([{ empleado: 'secretaria', intencion: 'enviar_correos' }], pr);
+    try { var r = await pr; cerrar(r.repetida ? 'Ya se había enviado.' : 'Confirmado.'); burbuja('secretaria', { texto: r.texto }); if (r.enviados) volarSobres(1); dice(r.texto, voz); }
+    catch (q) { bloquea(false); s.textContent = 'Intentar de nuevo'; error(q.codigo === 'accion' ? 'Falta actualizar Codigo.gs en tu Apps Script y publicar una versión nueva.' : q.message + (q.codigo ? '' : ' Si vuelves a intentar, no sale repetida.')); dice(er.textContent, voz); }
+    enCurso--;
+  }
+  f.onsubmit = function (ev) { ev.preventDefault(); enviar(); };
+  m.querySelector('.cuerpo').append(f);
+  function sigue(voz, primero) {
+    var d = leer(), e = mal(d), t; yo.pedido = e ? e[0] : '';
+    if (!e) t = 'Va para ' + d.nombre + ', al correo ' + d.correo + '. Revisa que esté bien escrito y oprime Enviar, o dime "envíala".'; else t = e[0] === 'nombre' ? '¿A nombre de quién va la cotización?' : (d.correo ? e[1] + ' ' : '') + '¿A qué correo la envío?';
+    if (!primero || !e) burbuja('secretaria', { texto: t }); dice(t, voz);
+  }
+  function poner(d) { limpia(); if (d.nombre) i.nombre.value = d.nombre; if (d.correo) i.correo.value = d.correo; }
+  yo = cot = { envio: true, quitar: function () { if (!ocupado) cerrar('No se envió nada.'); }, cancelar: function () { if (!ocupado) cerrar('Cancelado. No se envió nada.'); }, ocupado: function () { return ocupado; },
+    responder: function (t, voz) {
+      var n = normalizar(t); if (!mal(leer()) && /^(si|dale|listo|claro|correcto|ok|okay|esta bien|envia|enviar|enviala|enviasela|mandala|mandasela|confirmo|confirmado)\b/.test(n) && !/@|arroba/.test(n)) { enviar(voz); return; }
+      var d = leerEnvio(t, yo.pedido || 'nombre'); if (!d.nombre && !d.correo) { burbuja('secretaria', { texto: 'No entendí. Dime el nombre de la persona y su correo.' }); dice('No entendí. Dime el nombre de la persona y su correo.', voz); return; } poner(d); sigue(voz);
+    } };
+  poner(datos); sigue(voz, true); m.scrollIntoView({ block: 'start' });
+}
+/* Atiende "envíala por correo a…", y el "sí" o el "no" a la oferta. Devuelve true si la frase era sobre eso. */
+function respuestaEnvio(t, voz) {
+  var n = normalizar(t);
+  if (cot && cot.envio) {
+    if (cot.ocupado()) { decirYo(t); burbuja('secretaria', { texto: 'Espera un momento, estoy enviando la cotización.' }); return true; }
+    if (/^(cancela|cancelar|cancelalo|cancelala|olvidalo|dejalo|dejala|ya no|no importa|no)\b/.test(n)) { decirYo(t); cot.cancelar(); burbuja('secretaria', { texto: 'Listo, no envié nada.' }); return true; }
+    if (!/@|\barroba\b/.test(n) && !pideEnvioCot(t) && interpretar(t, hoyISO())[0].intencion !== 'desconocida') return false;
+    decirYo(t); cot.responder(t, voz); return true;
+  }
+  if (!ultima || cot) return false;
+  if (ultima.oferta && /^(si|claro|dale|listo|bueno|ok|okay|por favor|hazlo)\b/.test(n) && n.split(' ').length < 9) { decirYo(t); abrirEnvio(ultima, leerEnvio(t), voz); return true; }
+  if (ultima.oferta && /^no( gracias| por ahora| senora?)?\W*$/.test(n)) { decirYo(t); ultima.oferta = false; burbuja('secretaria', { texto: 'Está bien. Si la necesitas, dime "envía la cotización".' }); return true; }
+  var otro = productoSeguro(t); if (pideEnvioCot(t) && !/\bcotiza(r|me|le)?\b/.test(n) && (!otro || otro === ultima.p)) { decirYo(t); abrirEnvio(ultima, leerEnvio(t), voz); return true; }
+  return false;
+}
 async function pedirSeguro(p, d, voz) {
   var esp = el('div', 'm ella'), cu = el('div', 'cuerpo punt'); esp.append(el('div', 'quien', ROL.secretaria), cu); cu.append(el('span'), el('span'), el('span')); cu.setAttribute('aria-label', 'Cotizando'); chat.append(esp); abajo(); enCurso++;
   var pr = con ? pedir({ accion: 'cotizar', producto: p, datos: d }) : espera(1800).then(function () { return { texto: 'Estas son las 3 cotizaciones de ' + SEGURO_TITULO[p] + '.', opciones: SEGURO_DEMO, detalle: [] }; });
   repartir([{ empleado: 'secretaria', intencion: 'cotizar_seguro' }], pr);
-  try { var r = await pr; esp.remove(); pintarSeguro(p, d, r); dice(r.voz || r.texto, voz); }
+  try { var r = await pr; esp.remove(); var mm = pintarSeguro(p, d, r), of = ofrecerEnvio(p, r, mm), q = quiere; quiere = null;
+    if (of && q) { dice(r.voz || r.texto, voz && 0); abrirEnvio(ultima, q, voz); } else { if (of) mm.querySelector('.cot:last-of-type').insertBefore(el('div', '', '¿La genero en PDF y la envío por correo?'), mm.querySelector('.cot:last-of-type .fila')); dice((r.voz || r.texto) + (of ? ' ¿La genero en PDF y la envío por correo?' : ''), voz); } }
   catch (e) { esp.remove(); var t = e.codigo === 'accion' ? 'Para cotizar falta actualizar Codigo.gs en tu Apps Script y publicar una versión nueva.' : e.message, m = burbuja('secretaria', { texto: t, fallo: true }); m.querySelector('.cuerpo').append(otra('Intentar de nuevo', function () { abrirSeguro(p, d); })); dice(t, voz); }
   enCurso--;
 }
@@ -855,7 +946,7 @@ function pintarSeguro(p, d, r) {
     if (/^https:\/\//.test(x.fuente)) { var a = el('a', '', 'Ver la fuente'); a.href = x.fuente; a.target = '_blank'; a.rel = 'noopener noreferrer'; q.append(a); } c.append(q);
   });
   var fin = el('div', 'cot'); ['plan', 'desglose', 'coberturas', 'nota'].forEach(function (k) { var t = partes(o[0], k); if (t && igual(k)) fin.append(el('small', '', t)); });
-  if (r.detalle.length) fin.append(el('small', '', 'Datos usados: ' + r.detalle.map(function (x) { return x[0] + ': ' + x[1]; }).join('; ') + '.')); fin.append(otra('Cambiar un dato', function () { abrirSeguro2(p, d); })); c.append(fin); if (ej) c.append(ej); m.scrollIntoView({ block: 'start' });
+  if (r.detalle.length) fin.append(el('small', '', 'Datos usados: ' + r.detalle.map(function (x) { return x[0] + ': ' + x[1]; }).join('; ') + '.')); fin.append(otra('Cambiar un dato', function () { abrirSeguro2(p, d); })); c.append(fin); if (ej) c.append(ej); m.scrollIntoView({ block: 'start' }); return m;
 }
 /* Reabre el formulario lleno: se vacía a propósito el primer dato para que no cotice solo. */
 function abrirSeguro2(p, d) { var c = SEGURO_CAMPOS[p][0][0], v = {}, x = {}; Object.keys(d).forEach(function (k) { if (k !== c) v[k] = d[k]; }); abrirSeguro(p, v); x[c] = d[c]; if (cot) cot.poner(x); }
@@ -864,9 +955,9 @@ async function ordenar(t, porVoz) {
   t = t.trim(); if (!t) return; ver('C');
   /* La clave no se cambia por el chat: así nunca queda escrita en la conversación ni en la bitácora. */
   if (/(cambi|modific|actualiz|nueva|pon)[^.]*(clave|contrase)/i.test(t)) { decirYo('Quiero cambiar la clave'); var av = con ? 'Te abrí el formulario para cambiarla. Escríbela solo ahí, no en el chat.' : 'Primero conecta tus datos. En la demostración no hay clave.'; burbuja('director', { texto: av }); if (porVoz) hablar(av); if (con) abrirClave(); return; }
-  if (respuestaSeguro(t, porVoz)) return;
-  decirYo(t); var plan = interpretar(t, hoyISO()), soloCharla = plan.every(function (e) { return e.empleado === 'director' && !/_bot$/.test(e.intencion); });
-  if (plan[0].intencion === 'cotizar_seguro') { var ps = plan[0].datos.producto; if (ps) abrirSeguro(ps, leerSeguro(t, ps, hoyISO()), porVoz); else { if (cot) cot.quitar(); elegirSeguro(porVoz); } return; }
+  if (respuestaEnvio(t, porVoz) || respuestaSeguro(t, porVoz)) return; quiere = null; if (ultima) ultima.oferta = false;
+  decirYo(t); var plan = pideEnvioCot(t) && /cotiz/.test(normalizar(t)) ? [{ empleado: 'secretaria', intencion: 'cotizar_seguro', datos: { producto: productoSeguro(t) } }] : interpretar(t, hoyISO()), soloCharla = plan.every(function (e) { return e.empleado === 'director' && !/_bot$/.test(e.intencion); });
+  if (plan[0].intencion === 'cotizar_seguro') { if (pideEnvioCot(t)) quiere = leerEnvio(t); var ps = plan[0].datos.producto; if (ps) abrirSeguro(ps, leerSeguro(t, ps, hoyISO()), porVoz); else { if (cot) cot.quitar(); elegirSeguro(porVoz); } return; }
   if (plan[0].intencion === 'descanso') recreo();
   var esp = el('div', 'm ella'), cu = el('div', 'cuerpo punt'); esp.append(el('div', 'quien', plan.map(function (e) { return ROL[e.empleado]; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(' y ')), cu); cu.append(el('span'), el('span'), el('span')); cu.setAttribute('aria-label', 'Trabajando'); chat.append(esp); abajo(); enCurso++;
   var pr = con ? pedir({ accion: 'orden', texto: t }) : espera(soloCharla ? 500 : 2200).then(function () { return { resultados: responderDemo(t) }; });
