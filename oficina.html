@@ -53,8 +53,10 @@ h1,h2{font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif;font-weight
 @keyframes p{to{opacity:.2}}
 .form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .form label,dialog label{font-size:13px;font-weight:600}
-.form input,dialog input[type=url],dialog input[type=password],dialog input[type=text]{display:block;width:100%;margin-top:3px;padding:9px 10px;border:1px solid #a9bdb6;border-radius:9px;background:#fff;font-weight:400;font-size:16px}
+.form input,.form select,dialog input[type=url],dialog input[type=password],dialog input[type=text]{display:block;width:100%;margin-top:3px;padding:9px 10px;border:1px solid #a9bdb6;border-radius:9px;background:#fff;font-weight:400;font-size:16px}
 .ancho{grid-column:1/-1}
+.form label{min-width:0}.form label.mal input,.form label.mal select{border-color:#a32c1b;box-shadow:0 0 0 1px #a32c1b}
+.cot{border-top:1px solid #d5e1dc;margin-top:10px;padding-top:9px}.cot b{font-weight:600}.cot small{display:block;color:var(--suave);font-size:13px}.cot .pr{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}.cot .pr.no{font-size:14px;font-weight:600;color:var(--suave)}
 .fila{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .bt{background:var(--teal);color:#fff;font-weight:600;padding:9px 14px;border-radius:10px;text-decoration:none;display:inline-block;font-size:14px}
 .bt:hover{background:#173a40}.bt.s{background:#fff;color:var(--teal);box-shadow:inset 0 0 0 1px #a9bdb6}.bt.s:hover{background:var(--burbuja)}
@@ -235,6 +237,9 @@ function interpretar(original, hoy) {
     if (!/(error|fall)/.test(t)) { pon('secretaria', 'estado_correos'); return a; }
   }
 
+  /* Secretaria: cotizaciones de seguros */
+  if (esCotizacion(t)) { pon('secretaria', 'cotizar_seguro', { producto: productoSeguro(t) }); return a; }
+
   /* Informe completo */
   if (/(informe|resumen|reporte|novedades|como (va|vamos|estuvo))/.test(t) && /(dia|general|oficina|completo|jornada|todo|novedades|hoy)/.test(t) &&
       !/(gast|factura|cita|error|recordatorio|se (han )?comunic|escrib|reserv)/.test(t)) {
@@ -279,10 +284,111 @@ function interpretar(original, hoy) {
   return a;
 }
 
+/* ---------- Seguros: qué datos pide la secretaria y cómo los entiende ----------
+   [clave, etiqueta, tipo u opciones, pregunta, {req, min, max, si}]. Vive en la página y en Apps Script. */
+var SEGURO_TITULO = { soat: 'SOAT', vida: 'seguro de vida', vehiculo: 'seguro de vehículo', hogar: 'seguro de hogar', salud: 'seguro de salud', empresas: 'seguro para empresas' };
+var CLASES_CC = ['familiar', 'campero', 'moto', 'familiar6', 'taxi', 'oficial'];
+var SEGURO_CAMPOS = {
+  soat: [
+    ['clase', 'Tipo de vehículo', [['familiar', 'Automóvil familiar (hasta 5 pasajeros)'], ['campero', 'Campero o camioneta'], ['moto', 'Motocicleta'], ['ciclomotor', 'Ciclomotor (hasta 50 c.c. o 4 kW)'], ['motocarro', 'Motocarro, tricimoto o cuadriciclo'], ['motocarro5', 'Motocarro de 5 pasajeros'], ['familiar6', 'Particular de 6 o más pasajeros'], ['taxi', 'Taxi, auto de negocio o microbús urbano'], ['bus', 'Bus o buseta urbana'], ['intermunicipal', 'Intermunicipal o escolar'], ['carga', 'Carga o mixto'], ['oficial', 'Oficial especial o ambulancia']], '¿Qué tipo de vehículo es?', { req: 1, todo: 1 }],
+    ['cc', 'Cilindraje (c.c.)', 'number', '¿Qué cilindraje tiene?', { req: 1, min: 20, max: 20000, si: function (d) { return CLASES_CC.indexOf(d.clase) >= 0 && d.combustible !== 'electrico'; } }],
+    ['toneladas', 'Capacidad (toneladas)', 'number', '¿Cuántas toneladas carga?', { req: 1, min: 0.1, max: 100, si: function (d) { return d.clase === 'carga'; } }],
+    ['pasajeros', 'Número de pasajeros', 'number', '¿Para cuántos pasajeros es?', { req: 1, min: 1, max: 80, si: function (d) { return d.clase === 'intermunicipal'; } }],
+    ['modelo', 'Modelo (año)', 'number', '¿De qué año es el modelo?', { req: 1, min: 1940, max: 'anio' }],
+    ['combustible', 'Combustible', [['gasolina', 'Gasolina, diésel o híbrido'], ['electrico', 'Eléctrico'], ['gas', 'Dedicado a gas natural']], '¿Qué combustible usa?', { req: 1, inicial: 'gasolina' }],
+    ['inicio', 'Inicio del nuevo SOAT', 'date', '¿Desde qué fecha lo necesitas?', { req: 1, inicial: 'hoy' }]],
+  vida: [
+    ['edad', 'Edad', 'number', '¿Qué edad tiene la persona?', { req: 1, min: 18, max: 85 }], ['sexo', 'Sexo', ['Femenino', 'Masculino'], '¿Es hombre o mujer?', { req: 1 }],
+    ['fuma', '¿Fuma?', ['No', 'Sí', 'Prefiero no decir'], '¿Fuma?', { req: 1 }], ['valor', 'Básico de vida', 'dinero', '¿Por cuánto dinero sería el seguro?', { req: 1, min: 1000000 }],
+    ['accidental', 'Muerte accidental (opcional)', 'dinero', '', {}], ['itp', 'Incapacidad total (opcional)', 'dinero', '', {}], ['graves', 'Enfermedades graves (opcional)', 'dinero', '', {}]],
+  vehiculo: [
+    ['tipo', 'Tipo', ['Automóvil', 'Campero o camioneta', 'Motocicleta', 'Carga', 'Taxi'], '¿Qué tipo de vehículo es?', { req: 1 }],
+    ['cobertura', 'Cobertura', ['Todo riesgo', 'Pérdida total y terceros', 'Solo daños a terceros'], '¿Qué cobertura quieres: todo riesgo, pérdida total y terceros, o solo daños a terceros?', { req: 1 }],
+    ['valor', 'Valor comercial', 'dinero', '¿Cuánto vale el vehículo?', { req: 1, min: 1000000 }], ['edad', 'Edad del conductor', 'number', '¿Qué edad tiene el conductor?', { req: 1, min: 16, max: 100 }]],
+  hogar: [
+    ['estrato', 'Estrato', ['1', '2', '3', '4', '5', '6'], '¿De qué estrato es la vivienda?', { req: 1 }], ['valor', 'Valor del inmueble', 'dinero', '¿Cuánto vale el inmueble?', { req: 1, min: 1000000 }]],
+  salud: [
+    ['grupo', '¿A quién cubre?', ['Solo a mí', 'Mi pareja y yo', 'Mi familia'], '¿A quién cubre: a una persona, a la pareja o a la familia?', { req: 1 }],
+    ['nivel', 'Nivel de cobertura', ['Básico', 'Intermedio', 'Alto'], '¿Qué nivel quieres: básico, intermedio o alto?', { req: 1 }], ['edad', 'Edad', 'number', '¿Qué edad tiene la persona?', { req: 1, min: 18, max: 90 }]],
+  empresas: [
+    ['necesidad', 'Seguro que necesita', ['Vida grupo para empleados', 'Accidentes personales', 'Multirriesgo del negocio', 'Responsabilidad civil', 'Cumplimiento de contratos'], '¿Qué seguro necesita la empresa?', { req: 1, todo: 1 }], ['valor', 'Valor por asegurar', 'dinero', '¿Cuál es el valor por asegurar?', { req: 1, min: 1000000 }]]
+};
+function camposSeguro(p, d) { return SEGURO_CAMPOS[p].filter(function (c) { return !c[4].si || c[4].si(d); }); }
+function vacio_(v) { return v === undefined || v === null || v === ''; }
+function malSeguro(c, v, hoy) {
+  if (vacio_(v)) return c[4].req ? 'Falta este dato: ' + c[1].toLowerCase() + '.' : '';
+  if (Array.isArray(c[2])) return c[2].some(function (x) { return (Array.isArray(x) ? x[0] : x) === String(v); }) ? '' : 'Elige una opción de ' + c[1].toLowerCase() + '.';
+  if (c[2] === 'date') return !/^\d{4}-\d{2}-\d{2}$/.test(v) ? 'Revisa la fecha.' : v < hoy ? 'La fecha debe ser de hoy en adelante.' : '';
+  var n = Number(v), max = c[4].max === 'anio' ? Number(hoy.slice(0, 4)) + 1 : c[4].max, m = function (x) { return c[2] === 'dinero' ? '$' + String(x).replace(/\B(?=(\d{3})+(?!\d))/g, '.') : x; };
+  if (!isFinite(n) || (c[2] === 'number' && c[0] !== 'toneladas' && n % 1)) return c[1] + ': escribe un número entero.';
+  if (c[4].min && n < c[4].min) return c[1] + ': el mínimo es ' + m(c[4].min) + '.';
+  if (max && n > max) return c[1] + ': el máximo es ' + m(max) + '.';
+  return '';
+}
+function faltaSeguro(p, d, hoy) { return camposSeguro(p, d).filter(function (c) { return malSeguro(c, d[c[0]], hoy); }); }
+
+function productoSeguro(texto) {
+  var t = normalizar(texto);
+  if (/\bsoat\b/.test(t)) return 'soat';
+  if (/\b(empresas?|negocio|empresarial|empleados|multirriesgo|responsabilidad civil|cumplimiento)\b/.test(t)) return 'empresas';
+  if (/\bvida\b/.test(t)) return 'vida';
+  if (/\b(salud|medic[oa]|medicina prepagada)\b/.test(t)) return 'salud';
+  if (/\b(hogar|casa|vivienda|apartamento|apto|inmueble)\b/.test(t)) return 'hogar';
+  if (/\b(vehiculos?|carros?|autos?|automovil|motos?|motocicleta|camionetas?|campero|taxi|camion|todo riesgo)\b/.test(t)) return 'vehiculo';
+  return null;
+}
+function esCotizacion(t) {
+  if (/\b(gaste|gastado|gastos?|pague|costo|facturas?|registra|registrar|anota|anotar)\b/.test(t) && !/coti[zc]/.test(t)) return false;
+  if (!/\b(soat|polizas?|seguros?)\b/.test(t) || /\b(estoy|estar|estas|esta) segur/.test(t)) return /coti[zc]/.test(t) && (!!productoSeguro(t) || /^\W*(\w+ ){0,3}cotiza(r|me|cion)?( (algo|una cotizacion))?\W*$/.test(t));
+  return /cotiz|cotic|cuanto (me )?(cuesta|vale|sale|costaria|valdria|saldria|cobran)|precios?\b|\b(quiero|quisiera|necesito|dame|averigua|averiguame|busca|buscame|consulta|consultame)\b/.test(t);
+}
+/* Lee los datos que vengan en una frase. "pedido" es el campo por el que se acaba de preguntar: acepta la respuesta suelta. */
+function leerSeguro(texto, p, hoy, pedido) {
+  var t = normalizar(texto).replace(/[¿?¡!]/g, '').replace(/\b(un|cien|doscientos|trescientos|cuatrocientos|quinientos) (?=millon)/g, function (x, n) { return { un: 1, cien: 100, doscientos: 200, trescientos: 300, cuatrocientos: 400, quinientos: 500 }[n] + ' '; }), d = {}, m, hay = {}; SEGURO_CAMPOS[p].forEach(function (c) { hay[c[0]] = c; });
+  function pon(k, v) { if (hay[k] && !vacio_(v) && d[k] === undefined) d[k] = v; }
+  function num(x) { return Number(/^\d{1,3}([.,]\d{3})+$/.test(x) ? x.replace(/[.,]/g, '') : x.replace(',', '.')); }
+  var resto = t;
+  function quita(re) { var x = resto.match(re); if (x) resto = resto.replace(x[0], ' ; '); return x; }
+  if (p === 'soat') {
+    var clase = /ciclomotor/.test(t) ? 'ciclomotor' : /(motocarro|tricimoto|cuadriciclo)/.test(t) ? (/5 pasajeros/.test(t) ? 'motocarro5' : 'motocarro') : /\bmoto(s|cicletas?)?\b/.test(t) ? 'moto' : /\b(camionetas?|campero)\b/.test(t) ? 'campero' : /\b(taxi|microbus)\b/.test(t) ? 'taxi' : /(ambulancia|oficial)/.test(t) ? 'oficial' : /(intermunicipal|escolar)/.test(t) ? 'intermunicipal' : /\b(bus|buseta)\b/.test(t) ? 'bus' : /\b(carga|camion|volqueta|furgon)\b/.test(t) ? 'carga' : /\b(carros?|autos?|automovil|familiar)\b/.test(t) ? (/\b([6-9]|1\d) (pasajeros|puestos)/.test(t) ? 'familiar6' : 'familiar') : '';
+    pon('clase', clase);
+    if ((m = quita(/(\d[\d.,]*)\s*toneladas?/))) pon('toneladas', num(m[1]));
+    if ((m = quita(/(\d+)\s*(pasajeros|puestos)/)) && clase === 'intermunicipal' || (m && pedido === 'pasajeros')) pon('pasajeros', Number(m[1]));
+    if ((m = quita(/(\d[.,]\d)\s*(litros?|l)\b/))) pon('cc', Math.round(Number(m[1].replace(',', '.')) * 1000));
+    if ((m = quita(/(\d[\d.,]*)\s*(c\.? ?c\b\.?|centimetros( cubicos)?)/) || quita(/cilindraje\s*(?:de |es |: ?)*(\d[\d.,]*\d)/))) pon('cc', num(m[1]));
+    if ((m = quita(/modelo\s*(?:del? |es |: ?|ano )*((?:19|20)\d{2})\b/) || quita(/\bdel? (?:ano )?((?:19|20)\d{2})\b(?! ?cc)/))) pon('modelo', Number(m[1]));
+    if ((m = quita(/\bmoto(?:cicleta)? (?:de |una )?(\d{2,4})\b/))) { if (/^(19[4-9]|20[0-3])\d$/.test(m[1]) && d.modelo === undefined) pon('modelo', Number(m[1])); else pon('cc', Number(m[1])); }
+    pon('combustible', /electric/.test(t) ? 'electrico' : /(gas natural|a gas\b|gnv)/.test(t) ? 'gas' : /(gasolina|diesel|acpm|hibrid)/.test(t) ? 'gasolina' : '');
+    var f = leerFecha(resto, hoy); if (f) { if (f < hoy && !/\d{4}/.test(resto)) f = (Number(f.slice(0, 4)) + 1) + f.slice(4); pon('inicio', f); }
+    if (d.modelo === undefined && pedido !== 'cc' && (m = resto.match(/\b(19[4-9]\d|20[0-3]\d)\b/)) && !f) { pon('modelo', Number(m[1])); resto = resto.replace(m[0], ' '); }
+  } else {
+    if ((m = quita(/(\d{1,3})\s*anos/) || quita(/edad\s*(?:es |de |: ?)*(\d{1,3})\b/))) pon('edad', Number(m[1]));
+    if ((m = quita(/estrato\s*(?:es |: ?)*([1-6])\b/))) pon('estrato', m[1]);
+    quita(/modelo\s*(?:del? )?\d{4}/);
+    pon('sexo', /\b(mujer|femenino|senora|ella)\b/.test(t) ? 'Femenino' : /\b(hombre|masculino|senor)\b/.test(t) ? 'Masculino' : '');
+    pon('fuma', /prefier\w+ no decir/.test(t) ? 'Prefiero no decir' : /\bno (es )?fum|sin fumar|nunca (ha )?fum/.test(t) ? 'No' : /\bfum/.test(t) ? 'Sí' : '');
+    pon('tipo', /\bmoto(s|cicletas?)?\b/.test(t) ? 'Motocicleta' : /\b(camionetas?|campero)\b/.test(t) ? 'Campero o camioneta' : /\btaxi\b/.test(t) ? 'Taxi' : /\b(carga|camion|furgon)\b/.test(t) ? 'Carga' : /\b(carros?|autos?|automovil)\b/.test(t) ? 'Automóvil' : '');
+    pon('cobertura', /todo riesgo/.test(t) ? 'Todo riesgo' : /perdida total/.test(t) ? 'Pérdida total y terceros' : /terceros/.test(t) ? 'Solo daños a terceros' : '');
+    pon('grupo', /\b(familia|hijos?|hijas?)\b/.test(t) ? 'Mi familia' : /\b(pareja|espos[oa]|novi[oa])\b/.test(t) ? 'Mi pareja y yo' : /\b(para mi|solo a mi|solo yo|a mi|una persona|una sola persona|individual)\b/.test(t) ? 'Solo a mí' : '');
+    pon('nivel', /\bbasic[oa]\b/.test(t) ? 'Básico' : /\b(intermedi[oa]|medi[oa])\b/.test(t) ? 'Intermedio' : /\balt[oa]\b/.test(t) ? 'Alto' : '');
+    pon('necesidad', /vida/.test(t) ? 'Vida grupo para empleados' : /accidentes/.test(t) ? 'Accidentes personales' : /multirriesgo/.test(t) ? 'Multirriesgo del negocio' : /responsabilidad/.test(t) ? 'Responsabilidad civil' : /(cumplimiento|contratos?)/.test(t) ? 'Cumplimiento de contratos' : '');
+    var monto = leerMonto(resto.replace(/millon(es)? de pesos/g, 'millones')); if (monto && monto.valor >= 1000000) pon('valor', monto.valor);
+  }
+  var c = pedido && hay[pedido];
+  if (c && d[pedido] === undefined) {
+    if (Array.isArray(c[2])) c[2].forEach(function (x) { var v = Array.isArray(x) ? x : [x, x], n = normalizar(v[1]); if (t.replace(/[.,]/g, '') === n || (n.length > 3 && t.indexOf(n) >= 0)) pon(pedido, v[0]); });
+    if (pedido === 'estrato' && (m = t.match(/\b[1-6]\b/))) pon('estrato', m[0]);
+    if (pedido === 'fuma' && d.fuma === undefined) pon('fuma', /^no\b/.test(t) ? 'No' : /^si\b/.test(t) ? 'Sí' : '');
+    if (c[2] === 'number' && (m = resto.match(/\d[\d.,]*/))) pon(pedido, num(m[0].replace(/[.,]$/, '')));
+    if (c[2] === 'dinero' && (m = leerMonto(resto))) pon(pedido, m.valor);
+  }
+  return d;
+}
+
 function charla(i) {
   return { saludo: { texto: 'Hola, Alexander. Dime qué necesitas y lo reparto en la oficina.' }, gracias: { texto: 'Con gusto. Aquí seguimos.' },
     descanso: { texto: 'Claro. Le aviso al equipo que tome un café.' },
-    ayuda: { texto: 'Esto es lo que podemos hacer:', puntos: ['Yo detengo o reactivo el chatbot de WhatsApp, para todos o con una sola persona.', 'Recepción informa quién escribió, quién pidió un asesor, las citas, las reservas nuevas, los recordatorios enviados y los errores de los flujos.', 'La secretaria envía los correos de tu lista, cada uno con su archivo adjunto.', 'Contabilidad dice cuánto gastaste, dónde, a qué precio compraste algo, y anota gastos nuevos.'] }
+    ayuda: { texto: 'Esto es lo que podemos hacer:', puntos: ['Yo detengo o reactivo el chatbot de WhatsApp, para todos o con una sola persona.', 'Recepción informa quién escribió, quién pidió un asesor, las citas, las reservas nuevas, los recordatorios enviados y los errores de los flujos.', 'La secretaria envía los correos de tu lista, cada uno con su archivo adjunto, y cotiza seguros: SOAT, vida, vehículo, hogar, salud y empresas.', 'Contabilidad dice cuánto gastaste, dónde, a qué precio compraste algo, y anota gastos nuevos.'] }
   }[i] || { texto: 'No entendí esa orden. Prueba con "¿quién escribió hoy?", "detén el chatbot" o "¿cuánto gasté este mes?".' };
 }
 
@@ -635,12 +741,84 @@ function formConfirmar(p, m) {
     try { var r = (await pr).resultados[0]; f.replaceWith(el('div', 'ej', r.fallo ? (co ? 'Hubo un problema con el envío.' : 'No se guardó.') : 'Confirmado.')); burbuja(r.empleado || emp, r); if (r.enviados) volarSobres(r.enviados); refrescar(); } catch (e) { s.disabled = n.disabled = false; if (co) f.replaceWith(el('div', 'ej', 'No sé si el envío terminó.')); s.textContent = 'Intentar de nuevo'; burbuja(emp, { texto: e.message + (co ? ' Pregúntame "¿se enviaron los correos?" antes de repetir.' : ''), fallo: true }); }
   }; return f;
 }
+/* ---------- Cotizar seguros: la secretaria pide los datos y entrega las opciones ---------- */
+var cot = null; // Cotización abierta: { producto, i: casillas, poner, enviar, pedido }
+function dice(t, voz) { if (voz || $('#leer').checked) hablar(t); }
+function elegirSeguro(voz) {
+  var t = '¿Qué seguro quieres cotizar?', m = burbuja('secretaria', { texto: t }), z = el('div', 'fila'); m.querySelector('.ej') && m.querySelector('.ej').remove();
+  Object.keys(SEGURO_TITULO).forEach(function (p) { var b = el('button', 'bt s', p === 'soat' ? 'SOAT' : SEGURO_TITULO[p].replace(/^seguro (de |para )/, '').replace(/^./, function (x) { return x.toUpperCase(); })); b.type = 'button'; b.onclick = function () { z.remove(); decirYo(b.textContent); abrirSeguro(p, {}); }; z.append(b); });
+  m.querySelector('.cuerpo').append(z); cot = { quitar: function () { z.remove(); } }; abajo(); dice(t, voz);
+}
+function abrirSeguro(p, datos, voz) {
+  if (cot && cot.quitar) cot.quitar(); var hoy = hoyISO(), ini = {};
+  SEGURO_CAMPOS[p].forEach(function (c) { var v = datos[c[0]]; ini[c[0]] = v !== undefined ? v : c[4].inicial === 'hoy' ? hoy : c[4].inicial || ''; });
+  if (!faltaSeguro(p, ini, hoy).length) { cot = null; pedirSeguro(p, ini, voz); return; }
+  var m = burbuja('secretaria', { texto: 'Para cotizar ' + (p === 'soat' ? 'el SOAT' : 'el ' + SEGURO_TITULO[p]) + ' necesito estos datos. Llénalos aquí o respóndeme en el chat.' + (p === 'empresas' ? ' Tu cotizador no tiene precios publicados para empresas, así que el valor quedará por confirmar.' : '') }), f = el('form', 'form'), i = {}, L = {}; m.querySelector('.ej') && m.querySelector('.ej').remove(); f.noValidate = true;
+  SEGURO_CAMPOS[p].forEach(function (c) {
+    var l = el('label', c[4].todo ? 'ancho' : '', c[1]), n;
+    if (Array.isArray(c[2])) { n = el('select'); n.append(new Option('Seleccionar', '')); c[2].forEach(function (x) { n.append(Array.isArray(x) ? new Option(x[1], x[0]) : new Option(x, x)); }); }
+    else { n = el('input'); n.type = c[2] === 'dinero' ? 'text' : c[2]; n.autocomplete = 'off'; if (c[2] === 'dinero') { n.inputMode = 'numeric'; n.placeholder = '$'; n.oninput = function () { var q = n.value.replace(/\D/g, '').slice(0, 12); n.value = q ? '$' + String(Number(q)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') : ''; }; } else if (c[2] === 'number') { n.inputMode = c[0] === 'toneladas' ? 'decimal' : 'numeric'; n.step = 'any'; } else n.min = hoy; }
+    n.name = c[0]; l.append(n); f.append(l); i[c[0]] = n; L[c[0]] = l;
+  });
+  var er = el('p', 'error ancho'), z = el('div', 'fila ancho'), s = el('button', 'bt', 'Cotizar'), x = el('button', 'bt s', 'Cancelar'), yo; er.hidden = true; er.setAttribute('role', 'alert'); x.type = 'button'; z.append(s, x); f.append(er, z);
+  function leer() { var d = {}; SEGURO_CAMPOS[p].forEach(function (c) { var v = i[c[0]].value.trim(); if (v) d[c[0]] = c[2] === 'dinero' ? Number(v.replace(/\D/g, '')) : c[2] === 'number' ? Number(v) : v; }); return d; }
+  function ajustar() { var d = leer(); SEGURO_CAMPOS[p].forEach(function (c) { L[c[0]].hidden = !!c[4].si && !c[4].si(d); }); return d; }
+  function poner(d) { Object.keys(d).forEach(function (k) { if (!i[k]) return; i[k].value = d[k]; if (i[k].oninput) i[k].oninput(); L[k].classList.remove('mal'); }); er.hidden = true; return ajustar(); }
+  function cerrar(t) { if (cot === yo) cot = null; f.replaceWith(el('div', 'ej', t)); }
+  f.oninput = function (e) { var l = e.target.closest('label'); if (l) l.classList.remove('mal'); er.hidden = true; ajustar(); };
+  x.onclick = function () { cerrar('Cotización cancelada.'); };
+  f.onsubmit = function (ev) {
+    ev.preventDefault(); var d = ajustar(), mal = faltaSeguro(p, d, hoy); Object.keys(L).forEach(function (k) { L[k].classList.remove('mal'); });
+    if (mal.length) { mal.forEach(function (c) { L[c[0]].classList.add('mal'); }); er.textContent = malSeguro(mal[0], d[mal[0][0]], hoy); er.hidden = false; i[mal[0][0]].focus(); return; }
+    cerrar('Datos recibidos.'); pedirSeguro(p, d);
+  };
+  m.querySelector('.cuerpo').append(f); poner(ini);
+  yo = cot = { producto: p, poner: poner, quitar: function () { cerrar('Cotización reemplazada por otra.'); }, cancelar: function () { cerrar('Cotización cancelada.'); }, listo: function () { cerrar('Datos recibidos.'); },
+    seguir: function (v) { var d = ajustar(), mal = faltaSeguro(p, d, hoy); if (!mal.length) { yo.listo(); pedirSeguro(p, d, v); return; } var c = mal[0], e = vacio_(d[c[0]]) ? '' : malSeguro(c, d[c[0]], hoy) + ' '; yo.pedido = c[0]; burbuja('secretaria', { texto: e + c[3] }); dice(e + c[3], v); } };
+  yo.pedido = faltaSeguro(p, ini, hoy)[0][0]; m.scrollIntoView({ block: 'start' }); dice('Para cotizar necesito unos datos. ' + faltaSeguro(p, ini, hoy)[0][3], voz);
+}
+/* Lo que se escribe o dicta con un formulario abierto son respuestas, salvo que sea otra orden reconocible. */
+function respuestaSeguro(t, voz) {
+  if (!cot) return false; var n = normalizar(t);
+  if (/^(cancela|cancelar|cancelalo|olvidalo|dejalo|ya no|no importa)\b/.test(n)) { decirYo(t); if (cot.cancelar) cot.cancelar(); else cot.quitar(); cot = null; burbuja('secretaria', { texto: 'Listo, dejo la cotización.' }); return true; }
+  var pl = interpretar(t, hoyISO())[0].intencion; if (pl !== 'desconocida') return false;
+  if (!cot.producto) { var p = productoSeguro(t); if (!p) return false; decirYo(t); abrirSeguro(p, leerSeguro(t, p, hoyISO()), voz); return true; }
+  decirYo(t); var d = leerSeguro(t, cot.producto, hoyISO(), cot.pedido);
+  if (!Object.keys(d).length) { var c = SEGURO_CAMPOS[cot.producto].filter(function (x) { return x[0] === cot.pedido; })[0], q = 'No entendí ese dato. ' + (c && c[3] || ''); burbuja('secretaria', { texto: q }); dice(q, voz); return true; }
+  cot.poner(d); cot.seguir(voz); return true;
+}
+var SEGURO_DEMO = [1, 2, 3].map(function (n) { return { aseguradora: 'Aseguradora ' + n, plan: 'Plan de ejemplo', precio: '$' + (80 + n * 15) + '.000 al mes', desglose: [], coberturas: '', nota: 'Precio inventado para la demostración.', fuente: '', menor: n === 1 }; });
+async function pedirSeguro(p, d, voz) {
+  var esp = el('div', 'm ella'), cu = el('div', 'cuerpo punt'); esp.append(el('div', 'quien', ROL.secretaria), cu); cu.append(el('span'), el('span'), el('span')); cu.setAttribute('aria-label', 'Cotizando'); chat.append(esp); abajo(); enCurso++;
+  var pr = con ? pedir({ accion: 'cotizar', producto: p, datos: d }) : espera(1800).then(function () { return { texto: 'Estas son las 3 cotizaciones de ' + SEGURO_TITULO[p] + '.', opciones: SEGURO_DEMO, detalle: [] }; });
+  repartir([{ empleado: 'secretaria', intencion: 'cotizar_seguro' }], pr);
+  try { var r = await pr; esp.remove(); pintarSeguro(p, d, r); dice(r.voz || r.texto, voz); }
+  catch (e) { esp.remove(); var t = e.codigo === 'accion' ? 'Para cotizar falta actualizar Codigo.gs en tu Apps Script y publicar una versión nueva.' : e.message, m = burbuja('secretaria', { texto: t, fallo: true }); m.querySelector('.cuerpo').append(otra('Intentar de nuevo', function () { abrirSeguro(p, d); })); dice(t, voz); }
+  enCurso--;
+}
+function otra(t, f) { var z = el('div', 'fila'), b = el('button', 'bt s', t); b.type = 'button'; b.onclick = function () { z.remove(); f(); }; z.append(b); return z; }
+function pintarSeguro(p, d, r) {
+  var m = burbuja('secretaria', { texto: r.texto }), c = m.querySelector('.cuerpo'), o = r.opciones, ej = m.querySelector('.ej');
+  function igual(k) { return o.length > 1 && o.every(function (x) { return JSON.stringify(x[k]) === JSON.stringify(o[0][k]); }); }
+  function partes(x, k) { return k === 'desglose' ? x.desglose.map(function (y) { return y[0] + ': ' + y[1]; }).join(' · ') : x[k]; }
+  o.forEach(function (x) {
+    var q = el('div', 'cot'); q.append(el('b', '', x.aseguradora)); if (x.plan && !igual('plan')) q.append(el('small', '', x.plan)); q.append(el('div', 'pr' + (x.pendiente ? ' no' : ''), x.precio)); if (x.menor) q.append(el('span', 'badge b2', 'Menor precio para lo que pediste'));
+    ['desglose', 'coberturas', 'nota'].forEach(function (k) { var t = partes(x, k); if (t && !igual(k)) q.append(el('small', '', t)); });
+    if (/^https:\/\//.test(x.fuente)) { var a = el('a', '', 'Ver la fuente'); a.href = x.fuente; a.target = '_blank'; a.rel = 'noopener noreferrer'; q.append(a); } c.append(q);
+  });
+  var fin = el('div', 'cot'); ['plan', 'desglose', 'coberturas', 'nota'].forEach(function (k) { var t = partes(o[0], k); if (t && igual(k)) fin.append(el('small', '', t)); });
+  if (r.detalle.length) fin.append(el('small', '', 'Datos usados: ' + r.detalle.map(function (x) { return x[0] + ': ' + x[1]; }).join('; ') + '.')); fin.append(otra('Cambiar un dato', function () { abrirSeguro2(p, d); })); c.append(fin); if (ej) c.append(ej); m.scrollIntoView({ block: 'start' });
+}
+/* Reabre el formulario lleno: se vacía a propósito el primer dato para que no cotice solo. */
+function abrirSeguro2(p, d) { var c = SEGURO_CAMPOS[p][0][0], v = {}, x = {}; Object.keys(d).forEach(function (k) { if (k !== c) v[k] = d[k]; }); abrirSeguro(p, v); x[c] = d[c]; if (cot) cot.poner(x); }
 var enCurso = 0;
 async function ordenar(t, porVoz) {
   t = t.trim(); if (!t) return; ver('C');
   /* La clave no se cambia por el chat: así nunca queda escrita en la conversación ni en la bitácora. */
   if (/(cambi|modific|actualiz|nueva|pon)[^.]*(clave|contrase)/i.test(t)) { decirYo('Quiero cambiar la clave'); var av = con ? 'Te abrí el formulario para cambiarla. Escríbela solo ahí, no en el chat.' : 'Primero conecta tus datos. En la demostración no hay clave.'; burbuja('director', { texto: av }); if (porVoz) hablar(av); if (con) abrirClave(); return; }
+  if (respuestaSeguro(t, porVoz)) return;
   decirYo(t); var plan = interpretar(t, hoyISO()), soloCharla = plan.every(function (e) { return e.empleado === 'director' && !/_bot$/.test(e.intencion); });
+  if (plan[0].intencion === 'cotizar_seguro') { var ps = plan[0].datos.producto; if (ps) abrirSeguro(ps, leerSeguro(t, ps, hoyISO()), porVoz); else { if (cot) cot.quitar(); elegirSeguro(porVoz); } return; }
   if (plan[0].intencion === 'descanso') recreo();
   var esp = el('div', 'm ella'), cu = el('div', 'cuerpo punt'); esp.append(el('div', 'quien', plan.map(function (e) { return ROL[e.empleado]; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(' y ')), cu); cu.append(el('span'), el('span'), el('span')); cu.setAttribute('aria-label', 'Trabajando'); chat.append(esp); abajo(); enCurso++;
   var pr = con ? pedir({ accion: 'orden', texto: t }) : espera(soloCharla ? 500 : 2200).then(function () { return { resultados: responderDemo(t) }; });
@@ -668,7 +846,7 @@ function hablar(t) { if (!window.speechSynthesis) return; speechSynthesis.cancel
 try { $('#leer').checked = localStorage.getItem(ALM + '_voz') === '1'; } catch (e) {} $('#leer').onchange = function () { try { localStorage.setItem(ALM + '_voz', this.checked ? '1' : '0'); } catch (e) {} if (!this.checked && window.speechSynthesis) speechSynthesis.cancel(); };
 
 /* ---------- Equipo, pestañas y avisos ---------- */
-var SUG = { director: ['Envía los correos de la lista de contactos', 'Dame el informe del día', 'Detén el chatbot de WhatsApp', 'Reactiva el chatbot', '¿Cómo está el chatbot?', 'Tómense un café'], recepcionista: ['¿Quién escribió hoy?', '¿Alguien pidió un asesor?', '¿Qué citas hay mañana?', '¿Quiénes reservaron hoy?', '¿Qué recordatorios se enviaron hoy?', '¿Hubo errores en los flujos?'], secretaria: ['Envía los correos de la lista de contactos', '¿Se enviaron los correos?', 'Reenvía los correos'], contador: ['¿Cuánto gasté este mes?', 'Gastos mes a mes', 'Muéstrame las últimas facturas', '¿Dónde gasté más este mes?', '¿Cuánto costó la leche?', 'Registra un gasto de 20 mil en almuerzo'] };
+var SUG = { director: ['Envía los correos de la lista de contactos', 'Cotiza un seguro', 'Dame el informe del día', 'Detén el chatbot de WhatsApp', 'Reactiva el chatbot', '¿Cómo está el chatbot?', 'Tómense un café'], recepcionista: ['¿Quién escribió hoy?', '¿Alguien pidió un asesor?', '¿Qué citas hay mañana?', '¿Quiénes reservaron hoy?', '¿Qué recordatorios se enviaron hoy?', '¿Hubo errores en los flujos?'], secretaria: ['Cotiza un seguro', 'Cotiza un SOAT', 'Envía los correos de la lista de contactos', '¿Se enviaron los correos?', 'Reenvía los correos'], contador: ['¿Cuánto gasté este mes?', 'Gastos mes a mes', 'Muéstrame las últimas facturas', '¿Dónde gasté más este mes?', '¿Cuánto costó la leche?', 'Registra un gasto de 20 mil en almuerzo'] };
 var elegido = 'director';
 function elegir(id) { elegido = id; $('#sug').replaceChildren(); SUG[id].forEach(function (s) { var b = el('button', '', s); b.type = 'button'; b.onclick = function () { if (/^Registra/.test(s)) { $('#texto').value = s; $('#texto').focus(); } else ordenar(s); }; $('#sug').append(b); }); $('#sug').scrollLeft = 0; document.querySelectorAll('#equipo button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.id === id); }); }
 Object.keys(ROL).forEach(function (id) { var b = el('button'); b.type = 'button'; b.dataset.id = id; b.append(el('b', '', ROL[id]), el('span')); b.onclick = function () { elegir(id); }; $('#equipo').append(b); });
