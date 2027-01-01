@@ -287,7 +287,7 @@ function leerFacturas(t, hoy) {
   if ((copia && (fac || com || gas)) || (copia && tema)) return { intencion: 'buscar_facturas', datos: d };
   if (num || (items && (fac || com) && !/\bque facturas\b/.test(t) && (tema || p.per === 'dia' || p.per === 'rango'))) return { intencion: 'detalle_factura', datos: d };
   if (fac && (tema || p.per)) return { intencion: 'buscar_facturas', datos: d };
-  if (tema && /(\bcuanto|\bcost|\bprecio|\bvalor\b|\bgast(e|ado|amos|os?)\b.* (en|de)\b|a como)/.test(t) && (gas || com || /\b(costo|costos|costado|costaron|costaba|cuesta|cuestan|vale|valen|valio|precios?|pague|pagado|valor|a como)\b/.test(t)) && !/(masaje|servicio|taller|cita|curso)/.test(t)) return { intencion: 'costo_producto', datos: d };
+  if (tema && /(\bcuanto|\bcost|\bprecio|\bvalor\b|\bgast(e|ado|amos|os?)\b.* (en|de)\b|a como)/.test(t) && (gas || com || /\b(costo|costos|costado|costaron|costaba|cuesta|cuestan|vale|valen|valio|precios?|pague|pagado|valor|a como)\b/.test(t)) && (gas || !/(masaje|servicio|taller|cita|curso)/.test(t))) return { intencion: 'costo_producto', datos: d };
   if ((gas || com) && (p.per === 'dia' || p.per === 'rango' || (p.per === 'mes' && /\b(que|cuales|lista|detall\w+|relacion)\b/.test(t)))) return { intencion: tema ? 'costo_producto' : 'gastos_periodo', datos: d };
   return null;
 }
@@ -330,18 +330,95 @@ function leerClientes(t, hoy) {
   if (/\bventas? cruzadas?\b|\bcross ?sell|\boportunidad\w* (de (venta|negocio)s?|comercial)/.test(t) || (/\b(ofrec|ofrezc)\w*/.test(t) && (gente || seg || /\bproductos?\b/.test(t)) && !/\bque (servicios|productos) ofrec/.test(t)) ||
       (falta && (gente || /\b(los|las|a) (que|quienes?)\b|\bcuantos\b/.test(t))) || /\bque (mas )?(seguros? |productos? )?(le |les )?(puedo|podemos|podria\w*|se le puede) (vender|ofrecer)/.test(t))
     return { intencion: 'ventas_cruzadas', datos: { producto: p } };
-  if (/\b(base|listado|lista|cuantos) (de )?(datos de )?clientes\b/.test(t) && seg) return { intencion: 'ventas_cruzadas', datos: { producto: p } };
   if (/\b(que|cuales) (seguros?|polizas?|productos?) (tiene|tienen|posee)\b/.test(t)) return { intencion: 'cliente_seguros', datos: {} };
   return null;
 }
 /* Preguntas de conversación, no órdenes: se responden hablando (con IA) antes que con las reglas. */
 function esConversa(t) {
   t = t.replace(/[¿?¡!.,]/g, '').replace(/^(hola|oye|hey|bueno|y|pero|director|directora|secretaria|contador|contadora|recepcionista|por favor|una pregunta|dime|cuentame)\s+/, '').replace(/^(director|secretaria|contador|contadora|recepcionista|por favor|dime)\s+/, '');
+  if (/^(que (es|son)|para que sirve|como (puedo|hago|podemos)|cual es)\b/.test(t) && leerKoneksi(t)) return false;
   return /^(que (es|son|significa|opinas?|piensas?|crees|me (recomiendas?|aconsejas?|sugieres?)|diferencia|ventajas?|beneficios?)|cual es la (diferencia|ventaja|mejor forma)|recomiendame|explica(me|nos)?|expliqueme|aconsejame|como (puedo|podria|podemos|hago|le hago|haria|convenzo|te (sientes|llamas|fue)|estas|estan|mejoro)|por que|para que sirve|dame (ideas|consejos|tu opinion|una idea)|ayudame a (pensar|decidir|entender)|cuentame (un|algo|sobre)|quien eres|quienes son ustedes|que harias|necesito (un consejo|tu opinion)|estoy (cansad|estresad|preocupad|feliz|content|aburrid)\w*)\b/.test(t) && !/\b(como (puedo|podria) (ver|saber) (los|las|mis|el)|que es lo que (debo|tengo))\b/.test(t) && !/^como estan? (el|la|los|las) (chat|bot|citas|correos|ventas|gastos)/.test(t);
 }
 
+/* ---------- Recepcionista: agenda, personas, caminatas, PQR y lo que sabe el chat web ---------- */
+/* Periodo de una agenda: mira hacia adelante. Sin año escrito, una fecha como "28 de diciembre" es la más cercana a hoy. */
+function leerAgenda(t, hoy) {
+  t = fechasClaras(t, hoy); var A = Number(hoy.slice(0, 4)), H = Number(hoy.slice(5, 7)), escrito = /\b20\d{2}\b/.test(t) || /\bano (pasado|anterior)\b/.test(t), m, sale = function (a, b, p) { return { desde: a, hasta: b, per: p }; };
+  function lejos(f) { return Math.abs(Date.parse(f) - Date.parse(hoy)); }
+  function cerca(a, b, p) { if (escrito) return sale(a, b, p); var k = 0, mejor = null; [-1, 0, 1].forEach(function (d) { var x = (A + d) + a.slice(4), v = lejos(x); if (mejor === null || v < mejor) { mejor = v; k = A + d - Number(a.slice(0, 4)); } }); return sale((Number(a.slice(0, 4)) + k) + a.slice(4), (Number(b.slice(0, 4)) + k) + b.slice(4), p); }
+  var dia = new Date(hoy + 'T00:00:00Z').getUTCDay(), lunes = sumarDias(hoy, -((dia + 6) % 7)), mes = function (n) { var x = H - 1 + n, a = A + Math.floor(x / 12), q = (x % 12 + 12) % 12 + 1; return sale(isoDe(a, q, 1), finDeMes(a, q), 'mes'); };
+  if ((m = t.match(/\bproximos? (\d{1,3}|[a-z]+) dias?\b/))) { var nd = Number(m[1]) || NUM_DIAS[m[1]] || 7; return sale(hoy, sumarDias(hoy, nd), 'rango'); }
+  if (/\b((proxima|siguiente|otra) semana|semana (que viene|entrante|proxima|siguiente))\b/.test(t)) return sale(sumarDias(lunes, 7), sumarDias(lunes, 13), 'rango');
+  if (/\bfin de semana\b/.test(t)) return sale(sumarDias(lunes, 5), sumarDias(lunes, 6), 'rango'); if (/\b(esta|la) semana\b(?! (pasada|anterior))/.test(t)) return sale(lunes, sumarDias(lunes, 6), 'rango');
+  if (/\b((proximo|siguiente|otro) mes|mes (que viene|entrante|proximo|siguiente))\b/.test(t)) return mes(1); if (/\b(este|el) mes\b(?! (pasado|anterior|de))/.test(t)) return mes(0);
+  var p = leerPeriodo(t, hoy); if (p.per === 'rango') return new RegExp('de (' + MESES.join('|') + ')').test(t) ? cerca(p.desde, p.hasta, 'rango') : p;
+  var f = leerFecha(t, hoy); if (f) return new RegExp('\\d{1,2} de (' + MESES.join('|') + ')|\\b\\d{1,2}[/-]\\d{1,2}\\b').test(t) ? cerca(f, f, 'dia') : sale(f, f, 'dia');
+  if ((m = t.match(/\b(?:el|del|dia) (?:dia )?(\d{1,2})\b(?! de)/))) { var w = isoDe(A, H, Number(m[1])); if (w) return sale(w, w, 'dia'); }
+  if (p.per === 'mes') return cerca(p.desde, p.hasta, 'mes'); if (p.per === 'anio') return p;
+  return { desde: null, hasta: null, per: '' };
+}
+var FECHA_RE_ = new RegExp('\\b(?:para |en |de |del |el |los |las )*(?:dia )?(?:\\d{1,2} (?:de )?(?:' + MESES.join('|') + ')(?: (?:de|del) \\d{4})?|\\d{1,2}[/-]\\d{1,2}(?:[/-]\\d{2,4})?|hoy|ayer|anteayer|pasado manana|manana|(?:' + DIAS_SEM.join('|') + ')(?: pasado| proximo| que viene)?|(?:esta|la|proxima|siguiente|otra)(?: proxima| siguiente)? semana(?: pasada| que viene| entrante| proxima)?|fin de semana|(?:este|el|proximo|siguiente)(?: proximo)? mes(?: pasado| que viene| entrante)?|proximos? \\w+ dias?|mes de (?:' + MESES.join('|') + ')|(?:' + MESES.join('|') + ')(?: (?:de|del) \\d{4})?|dia \\d{1,2}|\\d{1,2})\\b', 'g');
+function sinFecha_(t, hoy) { return fechasClaras(t, hoy || '2027-01-01').replace(FECHA_RE_, ' ').replace(/\s+/g, ' ').trim(); }
+/* ¿De quién es la agenda que preguntan? Devuelve lo que sigue a "de", "con", "tiene"… si parece un nombre. */
+function leerNombreAgenda(t) {
+  t = sinFecha_(t.replace(/[¿?¡!.,]/g, '')).replace(/\b(por favor|gracias|en total|ya|aun|todavia|agendad[oa]s?|programad[oa]s?|confirmad[oa]s?|pendientes?|proxim[oa]s?|siguientes?|alg[uo]n\w*|libres?|disponibles?|citas?|reservas?)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  var m = t.match(/\b(?:de|con|para|tiene|tienen|tenia|tendra|a|esta|cliente|clienta|profesional)\s+(?:(?:el|la|al|del|cliente|clienta|senora?|don|dona|profesional|colaboradora?)\s+)*([a-z][a-z ]{1,40})$/); if (!m) return '';
+  var w = m[1].split(' '), no = /^(de|del|la|el|los|las|que|hay|hoy|koneksi|clientes?|profesional(es)?|colaborador(es|a|as)?|todos?|todas?|cada|uno|una|agenda|oficina|spa|sede|domicilio|virtual|taller(es)?|horas?|horarios?|espacios?|cupos?|masajes?|tarde|noche|equipo|nosotros|mi|mis|sus?|reserv\w*|cit\w*|tiene|tengo|en|y|a|por|para|con|lista|informe|dia|semana|mes|ano|nada|algo|chat|web|whatsapp|personas?|gente|quien(es)?)$/; while (w.length && no.test(w[0])) w.shift(); while (w.length && no.test(w[w.length - 1])) w.pop();
+  return w.length && w.length <= 5 && !w.some(function (x) { return /^(que|tiene|hay|reserv\w*|cit\w*|clientes?|profesionales|colaboradores)$/.test(x); }) ? w.join(' ') : '';
+}
+function esLibres(t) { return /\b(horas?|horarios?|espacios?|turnos?|huecos?|agenda) (libres?|disponibles?)\b|\bdisponibilidad\b|\b(esta|estan|tiene|tienen|queda|quedan) (\w+ ){0,3}(libres?|disponibles?)\b|\b(quien|quienes|cuando) .{0,25}\b(libres?|disponibles?)\b/.test(t) && !/\b(chat ?bot|cupos?|envios|correos|seguros?|servicios?|talleres?|cursos?)\b/.test(t); }
+var CAMINA_ = /\b(caminatas?|salidas?|camping|excursion(es)?|senderismo)\b/;
+function leerCaminatas(t, hoy) {
+  if (/\b(tiendas?|publicacion(es)?|vendedor(es|as)?)\b|\bproductos?\b.{0,30}\b(por|en|para|pendientes? de|sin) (revis|autoriz|aprob)/.test(t) && !/\b(redact|escrib|carta|correos?|cuesta|precio|factur|gast)\w*/.test(t)) {
+    var rv = /\b(revis\w*|autoriz\w*|aprob\w*|publicacion(es)?)\b/.test(t), ap = /\b(apertur\w*|abrir|abran|abra|vender|vendedor(es|as)?|solicitud(es)? (nuevas? )?(de|para|en) (la |una |su )?tienda)\b/.test(t) || (!rv && /\bsolicit\w*/.test(t)), am = !rv && !ap && /\b(pendientes?|novedades|informe)\b/.test(t);
+    if ((rv || ap || am) && !/\bcomo (puedo |se |hago |debo )/.test(t)) return { intencion: 'tienda', datos: { que: ap && /\b(apertur|abrir|abra)/.test(t) && !/publicacion/.test(t) ? 'ap' : rv && !ap ? 'rev' : ap && !rv ? 'ap' : '' } };
+  }
+  if (/\b(pqrs?|pqrsf|peticion(es)?|quejas?|reclamos?|felicitacion(es)?|sugerencias? de (los )?client\w+)\b/.test(t) && !/\b(redact|escrib|carta)\w*/.test(t)) return { intencion: 'pqr', datos: { origen: /\bcaminata|\balex y sus/.test(t) ? 'cam' : /\b(koneksi|spa)\b/.test(t) ? 'kon' : '', nuevas: /\bnuev|\bpendiente|\bsin (responder|contestar)|\bfalta/.test(t), todas: /\b(todas|historial|respondidas)\b/.test(t) } };
+  if (/\b(vinculacion(es)?|vincularse|vinculad[oa]s)\b|\bsolicitud(es)?\b.{0,30}\b(profesional|colaborador|terapeuta)|\bprofesionales (nuevos )?(que )?(quieren|piden|pidieron) /.test(t) && !/\b(redact|escrib|carta)\w*/.test(t)) return { intencion: 'vinculaciones', datos: {} };
+  if (/\b(factur\w*|gast\w*|correos|segur\w*|curso|capacitacion|taller(es)?|comision\w*|redact\w*|citas?|reservas?)\b/.test(t)) return null;
+  var ins = /\b(inscri\w+|preinscri\w+|apuntad[oa]s|caminantes|asistentes|quien(es)? (va|van|vienen|asisten)|lista de (personas|asistencia))\b/.test(t), paga = /\b(ha|han|hayan|haya|no|ya|falta\w*|sin|quien(es)?|debe\w*) (\w+ ){0,3}(pag\w+)\b|\bquien(es)? (me )?debe\w*\b/.test(t), sal = CAMINA_.test(t); if (!sal && !(ins || (paga && /\bquien/.test(t)))) return null; if (!sal && /\b(chat|whats|registrad)/.test(t)) return null;
+  var d = leerAgenda(t, hoy); d.ultima = /\b(ultim[oa]s?|pasad[oa]s?|anterior(es)?)\b/.test(t); d.texto = t;
+  if (ins || paga) { d.pago = paga && /\b(no (han|ha|hayan|haya)? ?(\w+ )?pag|faltan? (\w+ ){0,2}pag|sin pag|debe)/.test(t) && !/\bquien(es)? (si |ya )?(han? )?pag\w*( y|,)/.test(t) && !/\binscri/.test(t) ? 'no' : paga && !/\b(no|faltan?|sin|debe\w*)\b/.test(t) && !/\binscri/.test(t) ? 'si' : ''; return { intencion: 'inscritos_caminata', datos: d }; }
+  if (/\bque es\b|\b(precio|cuanto) .*senderismo/.test(t)) return null;
+  d.todas = /\b(caminatas|salidas|excursiones)\b/.test(t) && !/\b(proxima|siguiente)\b/.test(t); return { intencion: 'proxima_caminata', datos: d };
+}
+function leerPersonas(t, hoy) {
+  if (/\b(factur\w*|recibos?|gast\w*|compr(e|as?|o|amos)|chat ?bot|redact\w*|escrib(e|ir|eme|ele|amos)|cotiz\w*|envi\w+|mand\w+|inscrit\w*|reserv\w*|citas?|escribi\w*|comunic\w*|oferta\w*|ofrec\w*|recordatorio\w*)\b/.test(t)) return null;
+  t = t.replace(/[.,;:]+(?=\s|$)/g, '').replace(/ por favor$/, ''); var pro = /\b(profesional(es)?|colaborador(es|a|as)?|terapeutas?|masajistas?|emplead[oa]s?)\b/.test(t), cli = /\b(clientes?|clientas?)\b/.test(t), cont = /\b(contactos|lista de correos)\b/.test(t), d = { tipo: pro ? 'profesional' : cli ? 'cliente' : cont ? 'contacto' : '', dato: '', nombre: '', ciudad: '' };
+  var D = [['nacimiento', /\b(fechas? de nacimiento|cumpleanos|cumplen? anos|nacio|cuantos anos tiene|que edad|la edad)\b/], ['correo', /\b(correos?( electronicos?)?|e-?mails?)\b/], ['telefono', /\b(telefonos?|celular(es)?|numeros?( de (telefono|celular|whats ?app|contacto))?|whats ?app)\b/], ['direccion', /\b(direccion(es)?|donde vive|domicilio)\b/], ['documento', /\b(documentos?|cedulas?|identificacion)\b/], ['ciudad', /\b(que ciudad)\b/]]; D.forEach(function (x) { if (!d.dato && x[1].test(t)) d.dato = x[0]; }); if (D.filter(function (x) { return x[1].test(t); }).length > 1) { d.dato = ''; d.varios = 1; }
+  var mail = t.match(/[^\s@]+@[^\s@]+\.[a-z]{2,}/), tel = leerTelefono(t), cod = t.match(/\bk\d{2}\b/), general = /\b(datos|informacion|info|ficha|registro|contacto)\b/.test(t), busca = /\b(busca(me|r|lo|la)?|consulta(me|r)?|encuentra|quien es|a quien pertenece|de quien es)\b/.test(t);
+  if ((mail || tel || cod) && (general || busca || d.dato || cli || pro)) { d.nombre = mail ? mail[0] : tel || cod[0]; return { intencion: 'personas', datos: d }; }
+  if (d.dato === 'nacimiento' && /\b(quien(es)?|lista|cumpleanos (de|del) (hoy|mes|la semana|este|enero|febrero|marzo|abril|mayo|junio|julio|agosto|sept|octubre|nov|dic)|proximos cumpleanos|hay cumpleanos|los cumpleanos)\b/.test(t)) { var p = leerAgenda(t, hoy); d.cumple = true; d.desde = p.desde; d.hasta = p.hasta; d.per = p.per; d.dato = ''; return { intencion: 'personas', datos: d }; }
+  var PRE = '(?:(?:el|la|los|las|al|a|un|una|cliente|clienta|profesional|colaboradora?|terapeuta|masajista|contacto|senora?|don|dona|se llama|llamad[oa]|persona|registrad[oa])\\s+)*', m = null;
+  if (general || d.dato || d.varios) m = t.match(new RegExp('\\b(?:datos|informacion|info|ficha|registro|contacto|telefono|celular|numero|whats ?app|correo|electronico|e-?mail|direccion|domicilio|documento|cedula|identificacion|identidad|nacimiento|cumpleanos|edad|ciudad)\\b(?: (?:completos?|completa|personales|registrad[oa]s?|que (?:tengas|tenemos|tengamos|hay)|de contacto))*(?: (?:de|del|sobre|a nombre de))+ ' + PRE + '([a-z][a-z \']{1,60})$')) || t.match(new RegExp('\\b(?:tiene|cumple anos|nacio|vive|es la de|es el de) ' + PRE + '([a-z][a-z \']{1,60})$'));
+  if (!m && busca) m = t.match(new RegExp('\\b(?:busca(?:me|r)?|consulta(?:me|r)?|encuentra|quien es) ' + PRE + '([a-z][a-z \']{1,60})$'));
+  if (m) {
+    var n = m[1].replace(/^(?:(?:telefono|celular|whats ?app|contacto|cedula|documento|identidad|nacimiento) )+(?:de|del) (?:(?:el|la|cliente|clienta|profesional|senora?|don|dona) )*/, '').replace(/\b(de koneksi|de la (base|hoja).*|en (la|el|mis|las) (base|hoja|hojas).*|y (su|sus|el|la) (telefono|correo|direccion|numero).*|que .*)$/, '').trim(), flojo = !d.dato && !/\b(datos|ficha)\b/.test(t) && !d.tipo;
+    if (/^(koneksi|la sede|sede|el spa|spa|la oficina|oficina)\b/.test(n)) return null;
+    if (/^(nacimiento|contacto|telefono|clientes|profesionales|todos?|todas|koneksi|cada|sus|mis|nuestros|colaboradores|contactos|identidad)\b/.test(n) || /^(clientes|profesionales|colaboradores)$/.test(n)) n = '';
+    if (n && !/\b(hoy|semana|mes|dia|servicio|taller|curso|sistema|empresa|negocio|vida|salud|hogar|soat|seguros?|ventas?|flujos?)\b/.test(n) && n.split(' ').length <= 6) { d.nombre = n; d.flojo = flojo; return { intencion: 'personas', datos: d }; }
+    if (n) return null;
+  }
+  var lista = /\b(lista(do|me|r)?|cuales|cuantos|cuantas|muestra(me)?|dame|ver|dime|quienes son|que|base|todos|todas|registrad[oa]s|tengo|tenemos|hay|datos|informacion|info)\b/.test(t), plural = /\b(clientes|clientas|profesionales|colaboradores|terapeutas|masajistas|empleados|contactos)\b/.test(t);
+  if (plural && lista && !/\b(ofrecen?|servicios?|precios?|pidi\w*|necesit\w*|esper\w*|habla\w*|atend\w*|comision\w*|pag\w+|nuevos|conseguir|atraer|vender)\b/.test(t)) { var c = t.match(/\ben (cali|bogota|medellin|[a-z]{4,})\b/); if (c && !/^(koneksi|total|mis|las|hojas?|base)$/.test(c[1])) d.ciudad = c[1]; d.fuente = /\bsegur/.test(t) ? 'seguros' : /\b(koneksi|spa)\b/.test(t) ? 'koneksi' : ''; return { intencion: 'personas', datos: d }; }
+  return null;
+}
+var TEMA_KON_ = /\b(masajes?|masajear|[a-z]+terapias?|pindas|bano de luna|facial(es)?|reiki|tarot|manicure|pedicure|depilacion|drenaje|botox|toxina|acido hialuronico|micropigmentacion|plasma|skin booster|gluteos|mentorias?|experiencias sonoras|enfermeria|adulto mayor|cuidador\w*|senderismo|spa|psicolog\w*|ventosas|taller(es)?|cursos?|capacitacion(es)?|eventos?|comision(es)?|promocion(es)?|servicios|catalogo|sede|anticipo|koneksi|moldeador\w*|reductor\w*)\b/;
+function leerKoneksi(t) {
+  if (/\b(gast\w*|factur\w*|compr\w*|pague|pagamos|segur\w*|polizas?|soat|redact\w*|escrib(e|eme|ele) un\w*|registra\w*|anota\w*|correos?|recordatorios?|errores?|chat ?bot|opinas?|ideas?|aconsej\w*|recomiendas|mejorar|vender|publicidad|presentacion)\b/.test(t)) return null;
+  var citas = /\b(citas|reservas|agenda|agendad[oa]s|reservaron|reservo)\b/.test(t), como = /\b(como (se |le |les |puedo |puede |hago |hace |hacen |debo )?(para )?(reserv\w*|agend\w*|cancel\w*|escrib\w*|gan\w*|func\w*|inscrib\w*|contact\w*)|cancelar|cancelacion|reembols\w*|devuelven|devolucion|politicas?|privacidad)\b/.test(t);
+  if (citas && !como) return null;
+  if (como && !/\b(whats ?app|oficina)\b/.test(t)) return { intencion: 'consulta_koneksi', datos: {} };
+  if (/\b(horarios? de atencion|a que hora (abren|cierran|atienden|abre|cierra)|donde (queda|esta|estan|quedan) (la sede|ubicad\w*|koneksi|el spa)|(telefono|direccion|whats ?app|ubicacion|numero) de (koneksi|la sede|el spa|atencion))\b/.test(t)) return { intencion: 'consulta_koneksi', datos: {} };
+  if (/\bque (servicios|ofrece[ns]?|ofrecemos)\b|\b(quien|quienes) (hace|hacen|ofrece|ofrecen|da|dan|realiza|realizan)\b/.test(t)) return { intencion: 'consulta_koneksi', datos: {} };
+  return TEMA_KON_.test(t) && (/\b(cuanto|cuesta\w*|vale\w*|precios?|valor|que|cuales|hay|tiene\w*|ofrece\w*|dime|dame|muestra\w*|informacion|info|sirve|incluye|dura|duracion|certificad\w*|quien\w*|donde|cuando|como|link|enlace|disponibles?|quiero|necesito|busco|puede\w*)\b/.test(t) || t.split(' ').length <= 5) ? { intencion: 'consulta_koneksi', datos: {} } : null;
+}
+function leerRecepcion(t, hoy) { return leerCaminatas(t, hoy) || leerPersonas(t, hoy) || leerKoneksi(t); }
+
 function interpretar(original, hoy) {
   var t = normalizar(original).replace(/[¿?¡!]/g, ''), a = [], fecha = leerFecha(t, hoy);
+  /* Lo que ya pasó: sin año escrito, "28 de diciembre" es el último que hubo. */
+  var antes = fecha && fecha > hoy && !/\b20\d{2}\b/.test(fechasClaras(t, hoy)) && new RegExp('\\d de (' + MESES.join('|') + ')').test(fechasClaras(t, hoy)) ? (Number(fecha.slice(0, 4)) - 1) + fecha.slice(4) : fecha;
   function pon(empleado, intencion, datos) { a.push({ empleado: empleado, intencion: intencion, datos: datos || {} }); }
   var anioM = t.match(/\b(20\d{2})\b/), anio = anioM ? Number(anioM[1]) : Number(hoy.slice(0, 4));
   if (/ano pasado/.test(t)) anio = Number(hoy.slice(0, 4)) - 1;
@@ -367,6 +444,9 @@ function interpretar(original, hoy) {
 
   /* Secretaria: clientes de la base de seguros (ventas cruzadas y vencimientos) */
   var cli = leerClientes(t, hoy); if (cli && !a.length) { pon('secretaria', cli.intencion, cli.datos); return a; }
+
+  /* Recepcionista: caminatas, PQR, datos de personas y lo que sabe el chat web */
+  var rec = a.length ? null : leerRecepcion(t, hoy); if (rec) { if (rec.intencion === 'consulta_koneksi') rec.datos.pregunta = String(original).trim(); pon('recepcionista', rec.intencion, rec.datos); return a; }
 
   /* Secretaria: correos con adjuntos */
   var co = a.length ? null : leerCorreos(t); if (co) { pon('secretaria', co.intencion, co.datos); return a; }
@@ -405,10 +485,10 @@ function interpretar(original, hoy) {
 
   /* Recepcionista */
   if (/(asesor|atencion humana|persona real|humano|me necesita|nos necesita|esperando respuesta|pendientes? (de|por) (atender|responder))/.test(t) && !a.some(function (x) { return /_bot/.test(x.intencion); })) pon('recepcionista', 'piden_asesor');
-  if (/(quien|quienes|cuant|informe|lista|dime|hay|personas|clientes).{0,40}(escrib|comunic|contact|llamad|llamo|chatea)|mensajes (de hoy|nuevos|de ayer)/.test(t)) pon('recepcionista', 'quien_escribio', { fecha: fecha || hoy });
-  if (/recordatorio|se le(s)? record|encuestas? enviad/.test(t)) pon('recepcionista', 'recordatorios', { fecha: fecha || hoy });
-  else if (/(reservaron|han reservado|reservo|reservas? nuevas?|nuevas reservas|reservas hechas)/.test(t)) pon('recepcionista', 'reservas_nuevas', { fecha: fecha || hoy });
-  else if (/\b(citas?|agenda|agendad[oa]s?|reservas?)\b/.test(t)) pon('recepcionista', 'citas', { fecha: fecha || hoy });
+  if (/(quien|quienes|cuant|informe|lista|dime|hay|personas|clientes).{0,40}(escrib|comunic|contact|llamad|llamo|chatea)|mensajes (de hoy|nuevos|de ayer)/.test(t)) pon('recepcionista', 'quien_escribio', { fecha: antes || hoy });
+  if (/recordatorio|se le(s)? record|encuestas? enviad/.test(t)) pon('recepcionista', 'recordatorios', { fecha: antes || hoy });
+  else if (/(reservaron|han reservado|reservo|reservas? nuevas?|nuevas reservas|reservas hechas)/.test(t)) pon('recepcionista', 'reservas_nuevas', { fecha: antes || hoy });
+  else if (/\b(citas?|agenda|agendad[oa]s?|reservas?|reservad[oa]s?)\b/.test(t) || esLibres(t)) { var ag = leerAgenda(t, hoy); ag.libres = esLibres(t); pon('recepcionista', 'citas', ag); }
   if (/(error|errores|fallo|fallas?|fallaron|fallando|problemas?)/.test(t)) pon('recepcionista', 'errores');
 
   if (!a.length) {
@@ -547,7 +627,7 @@ function leerEnvio(texto, pedido) {
 function charla(i) {
   return { saludo: { texto: 'Hola, Alexander. Dime qué necesitas y lo reparto en la oficina.' }, gracias: { texto: 'Con gusto. Aquí seguimos.' },
     descanso: { texto: 'Claro. Le aviso al equipo que tome un café.' },
-    ayuda: { texto: 'Esto es lo que podemos hacer:', puntos: ['Yo detengo o reactivo el chatbot de WhatsApp, para todos o con una sola persona.', 'Recepción informa quién escribió, quién pidió un asesor, las citas, las reservas nuevas, los recordatorios enviados y los errores de los flujos.', 'La secretaria envía los correos de tu lista, cada uno con su archivo adjunto, y cotiza seguros: SOAT, vida, vehículo, hogar, salud y empresas. También envía la cotización en PDF por correo.', 'Con tu base de clientes, la secretaria arma el informe de ventas cruzadas con sus cotizaciones y el de seguros por vencer. Tú apruebas antes de que salga cualquier correo.', 'La secretaria también redacta cartas, correos y presentaciones de PowerPoint. Te muestra el borrador y no envía nada hasta que lo apruebes.', 'Contabilidad dice qué gastaste un día o un mes, qué trae cada factura, cuánto te ha costado un producto, te da los enlaces de las facturas y anota gastos nuevos.'] }
+    ayuda: { texto: 'Esto es lo que podemos hacer:', puntos: ['Yo detengo o reactivo el chatbot de WhatsApp, para todos o con una sola persona.', 'Recepción informa quién escribió, quién pidió un asesor, las citas, las reservas nuevas, los recordatorios enviados y los errores de los flujos. También dice qué reservas y horas libres tiene cada profesional, te da los datos de clientes y profesionales, y responde sobre servicios, talleres y comisiones de Koneksi.', 'Recepción te cuenta la próxima caminata de Alex y sus amigos, quién está inscrito y quién ha pagado, y te avisa cuando entra una PQR o una solicitud de vinculación. También te dice quién pide revisión de una publicación en la tienda virtual y quién quiere abrir su tienda.', 'La secretaria envía los correos de tu lista, cada uno con su archivo adjunto, y cotiza seguros: SOAT, vida, vehículo, hogar, salud y empresas. También envía la cotización en PDF por correo.', 'Con tu base de clientes, la secretaria arma el informe de ventas cruzadas con sus cotizaciones y el de seguros por vencer. Tú apruebas antes de que salga cualquier correo.', 'La secretaria también redacta cartas, correos y presentaciones de PowerPoint. Te muestra el borrador y no envía nada hasta que lo apruebes.', 'Contabilidad dice qué gastaste un día o un mes, qué trae cada factura, cuánto te ha costado un producto, te da los enlaces de las facturas y anota gastos nuevos.'] }
   }[i] || { texto: 'No estoy seguro de qué necesitas. ¿Es algo de esto?', ayuda: true };
 }
 
@@ -1097,7 +1177,7 @@ function respuestaBorrador(t, voz) {
 
 /* ---------- Autorizaciones: quién espera una respuesta tuya ----------
    Mientras haya algo por autorizar, el empleado sale en rojo ("te necesito") y se va a tomar café. */
-var esperas = [], pend = { necesitan: [], borradores: [], autorizar: [], vence: null }, llaveFalta = '';
+var esperas = [], pend = { necesitan: [], borradores: [], autorizar: [], vence: null, avisos: [] }, llaveFalta = '';
 function necesito(emp, nodo, t, tipo) { esperas.push({ emp: emp, nodo: nodo, t: t, tipo: tipo || '' }); var m = nodo.closest('.m'); if (m && tipo !== 'borrador') { m.classList.add('permiso'); m.querySelector('.cuerpo').prepend(el('div', 'aut', 'Falta tu autorización')); } setTimeout(vigilar, 0); }
 function vivas() { esperas = esperas.filter(function (x) { if (x.nodo.isConnected || !x.visto) { if (x.nodo.isConnected) x.visto = true; return true; } var m = document.querySelectorAll('.m.permiso'); m.forEach(function (b) { if (!b.querySelector('form.pide')) { b.classList.remove('permiso'); var a = b.querySelector('.aut'); if (a) a.remove(); } }); return false; }); return esperas; }
 function vivasDe(tipo) { return vivas().some(function (x) { return x.tipo === tipo; }); }
@@ -1109,7 +1189,7 @@ function vigilar() {
   var v = vivas(), g = guardadas(), b = pend.borradores.filter(function (x) { return x.estado === 'por revisar' && !(bor && bor.id === x.id); }), f = {};
   v.concat(g).forEach(function (x) { if (!x.nodo || !x.nodo.dataset.ocupado) f[x.emp] = 1; }); if (b.length) f.secretaria = 1;
   Object.keys(gente).forEach(function (id) { esperar(gente[id], !!f[id]); var t = document.querySelector('#equipo button[data-id=' + id + ']'); if (t) t.classList.toggle('pide', !!f[id]); });
-  var k = JSON.stringify([v.map(function (x) { return x.t; }), g, pend.borradores, pend.necesitan, bor && bor.id]); if (k !== llaveFalta) { llaveFalta = k; pintarNec(pend.necesitan, pend.borradores, v, g); }
+  var k = JSON.stringify([v.map(function (x) { return x.t; }), g, pend.borradores, pend.necesitan, pend.avisos, bor && bor.id]); if (k !== llaveFalta) { llaveFalta = k; pintarNec(pend.necesitan, pend.borradores, v, g); }
 }
 function tarjetaPermiso(x) {
   var d = el('div', 'nec pide'), f = el('div', 'fila'), a = el('button', 'bt', x.nodo ? 'Ir a autorizar' : 'Revisar'); a.type = 'button'; d.append(el('b', '', 'La ' + { secretaria: 'secretaria te necesita', recepcionista: 'recepcionista te necesita', contador: 'contabilidad te necesita', director: '' }[x.emp]), el('p', '', x.t));
@@ -1250,7 +1330,9 @@ function responderDemo(texto) {
       informe_dia: function () { return { texto: 'Informe de hoy:', puntos: ['Escribieron 6 personas: 4 por WhatsApp y 2 por el chat web.', 'Hay 3 citas para hoy.', 'Se hicieron 2 reservas nuevas.', demo.nec.length + ' conversaciones necesitan a una persona.', 'Ningún flujo falló en las últimas 24 horas.'] }; },
       quien_escribio: function () { return { texto: 'Escribieron 3 personas: 2 por WhatsApp y 1 por el chat web.', lista: [{ t: 'Laura Ejemplo', d: 'WhatsApp, 4 mensajes', badge: 'pide asesor' }, { t: 'Pedro Muestra', d: 'WhatsApp, 2 mensajes. ¿Tienen cita el sábado?' }, { t: 'Visitante de la web', d: 'Web, 1 mensaje' }] }; },
       piden_asesor: function () { return demo.nec.length ? { texto: demo.nec.length + ' personas pidieron hablar con un asesor.', lista: demo.nec.map(function (x) { return { t: x.nombre, d: x.mensaje, badge: 'pide asesor' }; }) } : { texto: 'Nadie está esperando a un asesor en este momento.' }; },
-      citas: function () { return { texto: 'Hay 2 citas para ese día.', lista: [{ t: 'Ana Prueba', d: '10:00 am, Masaje relajante' }, { t: 'Luis Modelo', d: '3:00 pm, Limpieza facial' }] }; }, reservas_nuevas: function () { return { texto: 'Se hizo 1 reserva.', lista: [{ t: 'Ana Prueba', d: 'Masaje relajante, 10:00 am' }] }; },
+      citas: function () { return d.libres ? { texto: 'Hay horas libres ese día.', lista: [{ t: 'Profesional Uno', d: '8:00 AM, 9:00 AM, 3:00 PM' }, { t: 'Profesional Dos', d: '10:00 AM, 11:00 AM' }] } : { texto: 'Hay 2 reservas, con 2 profesionales.', lista: [{ t: 'Profesional Uno', d: '1 reserva', titulo: 1 }, { t: 'Ana Prueba', d: '10:00 AM, Masaje relajante. Sede' }, { t: 'Profesional Dos', d: '1 reserva', titulo: 1 }, { t: 'Luis Modelo', d: '3:00 PM, Limpieza facial. Domicilio' }] }; },
+      personas: function () { return { texto: 'Estos son los datos de Ana Prueba.', lista: [{ t: 'Ana Prueba', d: 'Cliente. Hoja: ejemplo', titulo: 1 }, { t: 'Teléfono', d: '300 000 0001' }, { t: 'Correo', d: 'ana@ejemplo.com' }, { t: 'Nacimiento', d: '15/05/1990' }] }; }, consulta_koneksi: function () { return { texto: 'Esto es lo que hay en el catálogo.', lista: [{ t: 'Masaje relajante', d: 'Con Profesional Uno. En sede $80.000, a domicilio $100.000.' }, { t: 'Limpieza facial', d: 'Con Profesional Dos. En sede $90.000.' }] }; },
+      proxima_caminata: function () { return { texto: 'La próxima salida es Cascada de Ejemplo, el domingo. Tiene 3 inscritos.', lista: [{ t: 'Hora de encuentro', d: '6:00 a. m.' }, { t: 'Valor', d: 'Desde $30.000' }] }; }, inscritos_caminata: function () { return { texto: 'Cascada de Ejemplo: 3 inscritos. 2 pagaron y 1 no tiene pago registrado.', lista: [{ t: 'Pagaron', d: '2 personas', titulo: 1 }, { t: 'Ana Prueba', d: '$30.000' }, { t: 'Luis Modelo', d: '$30.000' }, { t: 'Sin pago registrado', d: '1 persona', titulo: 1 }, { t: 'Pedro Muestra', d: '$30.000' }] }; }, pqr: function () { return { texto: 'No hay PQR nuevas ni pendientes por responder.' }; }, vinculaciones: function () { return { texto: 'No hay solicitudes de vinculación por revisar.' }; }, tienda: function () { return { texto: 'Hay 1 publicación por revisar en la tienda, de Ana Prueba. No hay solicitudes de apertura de tienda por revisar.', lista: [{ t: 'Ana Prueba · Jabón de ejemplo', d: 'Cuidado corporal, $20.000. Publicación nueva', badge: 'por revisar' }] }; }, reservas_nuevas: function () { return { texto: 'Se hizo 1 reserva.', lista: [{ t: 'Ana Prueba', d: 'Masaje relajante, 10:00 am' }] }; },
       recordatorios: function () { return { texto: 'Se enviaron 2 recordatorios.', lista: [{ t: 'Ana Prueba', d: 'Masaje relajante' }, { t: 'Luis Modelo', d: 'Limpieza facial' }] }; }, errores: function () { return { texto: 'Ningún flujo de la oficina falló en las últimas 24 horas.' }; },
       gastos_mes: function () { return { texto: 'En ' + MESES[d.mes - 1] + ' de ' + d.anio + ' llevas registrados $1.250.000.' }; }, gastos_anio: function () { return { texto: 'El total de gastos de ' + d.anio + ' es $14.800.000.' }; }, gastos_mes_a_mes: function () { return { texto: 'Gastos de ' + d.anio + ':', lista: [{ t: 'Enero', v: '$1.100.000' }, { t: 'Febrero', v: '$980.000' }, { t: 'Marzo', v: '$1.340.000' }] }; },
       ultimas_facturas: function () { return { texto: 'Estas son las últimas facturas registradas.', lista: [{ t: 'Supermercado Ejemplo', d: 'Mercado', v: '$86.400' }, { t: 'Ferretería Muestra', d: 'Bombillos', v: '$23.000' }] }; }, gastos_lugares: function () { return { texto: 'Donde más gastaste fue en Supermercado Ejemplo.', lista: [{ t: 'Supermercado Ejemplo', d: '5 facturas', v: '$410.000' }] }; },
@@ -1273,7 +1355,7 @@ function burbuja(emp, r) {
   if (r.lista && r.lista.length) {
     var ul = el('ul'); r.lista.forEach(function (x) {
       var li = el('li'), a = el('div'); a.append(el('b', '', x.t)); if (x.d) a.append(el('small', '', x.d)); if (x.badge) a.append(el('span', 'badge' + (/pide|error|no válido|sin archivo|no encuentro|dos archivos/i.test(x.badge) ? '' : ' b2'), x.badge)); li.append(a);
-      var href = x.tel ? 'https://wa.me/' + String(x.tel).replace(/\D/g, '') : /^https:\/\//.test(x.url || '') ? x.url : '', b = el('div', 'v', x.v || ''); if (href) { if (x.v) b.append(el('br')); var h = el('a', '', x.tel ? 'Escribir' : 'Ver'); h.href = href; h.target = '_blank'; h.rel = 'noopener noreferrer'; b.append(h); } if (x.orden && /^Detalle de la factura /.test(x.orden)) { if (x.v || href) b.append(el('br')); var o = el('button', 'lk', 'Ver ítems'); o.type = 'button'; o.onclick = function () { ordenar(x.orden); }; b.append(o); } if (x.titulo) li.className = 'tit'; if (x.v || href || x.orden) li.append(b); ul.append(li);
+      var href = x.tel ? 'https://wa.me/' + String(x.tel).replace(/\D/g, '') : /^https:\/\//.test(x.url || '') ? x.url : '', b = el('div', 'v', x.v || ''); if (href) { if (x.v) b.append(el('br')); var h = el('a', '', x.tel ? 'Escribir' : 'Ver'); h.href = href; h.target = '_blank'; h.rel = 'noopener noreferrer'; b.append(h); } if (x.orden && /^(Detalle de la factura|Datos de) /.test(x.orden)) { if (x.v || href) b.append(el('br')); var o = el('button', 'lk', /^Datos/.test(x.orden) ? 'Ver datos' : 'Ver ítems'); o.type = 'button'; o.onclick = function () { ordenar(x.orden); }; b.append(o); } if (x.titulo) li.className = 'tit'; if (x.v || href || x.orden) li.append(b); ul.append(li);
     }); c.append(ul);
   }
   if (r.correo) { var cr = el('div', 'carta'); cr.append(el('b', '', r.correo.asunto), el('p', '', r.correo.cuerpo)); c.append(cr); }
@@ -1281,7 +1363,7 @@ function burbuja(emp, r) {
   if (r.ayuda && r.pregunta) { var zy = el('div', 'fila'); parecidas(r.pregunta).forEach(function (s) { var b = el('button', 'bt s', s); b.type = 'button'; b.onclick = function () { ordenar(s); }; zy.append(b); }); c.append(zy); }
   if (r.informe) pintarInforme(r.informe, m);
   if (r.confirmar) { var fc = formConfirmar(r.confirmar, m); c.append(fc); necesito(emp, fc, { enviar_correos: 'Autorizar el envío de ' + (r.confirmar.n === 1 ? '1 correo' : r.confirmar.n + ' correos') + ' de la lista', registrar_gasto: 'Revisar un gasto antes de guardarlo', pausar_bot: 'Confirmar si detengo el chatbot', reactivar_bot: 'Confirmar si reactivo el chatbot' }[r.confirmar.tipo] || 'Confirmar una orden', r.confirmar.tipo === 'enviar_correos' ? 'correos' : r.confirmar.tipo); }
-  if (r.texto) recordar(emp, r.texto);
+  if (r.texto) recordar(emp, r.memo || r.texto);
   if (!con) c.append(el('div', 'ej', 'Dato inventado de la demostración'));
   chat.append(m); abajo(); if (m.offsetHeight > chat.clientHeight) chat.scrollTop += m.getBoundingClientRect().top - chat.getBoundingClientRect().top - 8; return m;
 }
@@ -1349,7 +1431,7 @@ var ultima = null, quiere = null; // Última cotización { p, pase, m, sin } y l
 function ofrecerEnvio(p, r, m) {
   if (con && !r.pase) return false; ultima = { p: p, pase: r.pase || 'demo', m: m };
   var u = ultima, b = el('button', 'bt', 'Enviar en PDF por correo'); b.type = 'button'; b.onclick = function () { abrirEnvio(u, {}); };
-  m.querySelector('.cot:last-of-type .fila').prepend(b); u.oferta = true; return true;
+  var fs = m.querySelectorAll('.cot .fila'); if (fs.length) fs[fs.length - 1].prepend(b); u.oferta = true; return true;
 }
 function abrirEnvio(u, datos, voz) {
   if (cot && cot.quitar) cot.quitar(); u.oferta = false;
@@ -1416,7 +1498,7 @@ async function pedirSeguro(p, d, voz) {
   var pr = con ? pedir({ accion: 'cotizar', producto: p, datos: d }) : espera(1800).then(function () { return { texto: 'Estas son las 3 cotizaciones de ' + SEGURO_TITULO[p] + '.', opciones: SEGURO_DEMO, detalle: [] }; });
   repartir([{ empleado: 'secretaria', intencion: 'cotizar_seguro' }], pr);
   try { var r = await pr; esp.remove(); var mm = pintarSeguro(p, d, r), of = ofrecerEnvio(p, r, mm), q = quiere; quiere = null;
-    if (of && q) { dice(r.voz || r.texto, voz && 0); abrirEnvio(ultima, q, voz); } else { if (of) mm.querySelector('.cot:last-of-type').insertBefore(el('div', '', '¿La genero en PDF y la envío por correo?'), mm.querySelector('.cot:last-of-type .fila')); dice((r.voz || r.texto) + (of ? ' ¿La genero en PDF y la envío por correo?' : ''), voz); } }
+    if (of && q) { dice(r.voz || r.texto, voz && 0); abrirEnvio(ultima, q, voz); } else { if (of) { var ff = mm.querySelectorAll('.cot .fila'), uf = ff[ff.length - 1]; if (uf) uf.before(el('div', '', '¿La genero en PDF y la envío por correo?')); } dice((r.voz || r.texto) + (of ? ' ¿La genero en PDF y la envío por correo?' : ''), voz); } }
   catch (e) { esp.remove(); var t = e.codigo === 'accion' ? 'Para cotizar falta actualizar Codigo.gs en tu Apps Script y publicar una versión nueva.' : e.message, m = burbuja('secretaria', { texto: t, fallo: true }); m.querySelector('.cuerpo').append(otra('Intentar de nuevo', function () { abrirSeguro(p, d); })); dice(t, voz); }
   enCurso--;
 }
@@ -1440,7 +1522,7 @@ async function ordenar(t, porVoz) {
   t = t.trim(); if (!t) return; ver('C');
   /* La clave no se cambia por el chat: así nunca queda escrita en la conversación ni en la bitácora. */
   if (/(cambi|modific|actualiz|nueva|pon)[^.]*(clave|contrase)/i.test(t)) { decirYo('Quiero cambiar la clave'); var av = con ? 'Te abrí el formulario para cambiarla. Escríbela solo ahí, no en el chat.' : 'Primero conecta tus datos. En la demostración no hay clave.'; burbuja('director', { texto: av }); if (porVoz) hablar(av); if (con) abrirClave(); return; }
-  if (respuestaPermiso(t, porVoz)) return; var nt = normalizar(t).replace(/[¿?¡!]/g, ''), cli = !leerRedaccion(t) && leerClientes(nt, hoyISO()), habla = esConversa(nt);
+  if (respuestaPermiso(t, porVoz)) return; var nt = normalizar(t).replace(/[¿?¡!]/g, ''), cli = !leerRedaccion(t) && (leerClientes(nt, hoyISO()) || (!(cot && cot.envio) && !(bor && bor.activo && /\b(carta|correo|documento|presentacion|borrador|parrafo|asunto|firma)\b/.test(nt)) && leerRecepcion(nt, hoyISO()))), habla = esConversa(nt);
   if (!cli && !(habla && !(bor && bor.activo)) && respuestaBorrador(t, porVoz)) return; if (bor) bor.activo = false;
   if (!cli && !habla && (respuestaEnvio(t, porVoz) || respuestaSeguro(t, porVoz))) return; quiere = null; if (ultima) ultima.oferta = false;
   var antes = hist.slice(-10); decirYo(t); var plan = habla ? [{ empleado: elegido, intencion: 'conversacion', datos: {} }] : !cli && pideEnvioCot(t) && /cotiz/.test(normalizar(t)) ? [{ empleado: 'secretaria', intencion: 'cotizar_seguro', datos: { producto: productoSeguro(t) } }] : interpretar(t, hoyISO()), soloCharla = plan.every(function (e) { return e.empleado === 'director' && !/_bot$/.test(e.intencion); });
@@ -1468,21 +1550,34 @@ mic.onclick = function () {
 };
 /* La voz del navegador lee "$" como dólares: para hablar, "$1.250.000" pasa a "1250000 pesos". En pantalla no cambia nada. */
 function enPesos(t) { return String(t).replace(/(-\s?)?\$\s?(-)?(\d{1,3}(?:\.\d{3})+|\d+)(?:,\d+)?/g, function (x, m1, m2, n) { n = Number(n.replace(/\./g, '')); return (m1 || m2 ? 'menos ' : '') + n + (n === 1 ? ' peso' : n && n % 1000000 === 0 ? ' de pesos' : ' pesos'); }); }
-function hablar(t) { if (!window.speechSynthesis) return; speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(enPesos(t).slice(0, 700)), v = speechSynthesis.getVoices(); u.lang = 'es-CO'; u.voice = v.filter(function (x) { return x.lang.replace('_', '-') === 'es-CO'; })[0] || v.filter(function (x) { return /^es[-_](MX|US|419)/.test(x.lang); })[0] || v.filter(function (x) { return /^es/.test(x.lang); })[0] || null; speechSynthesis.speak(u); }
+function hablar(t) { if (!window.speechSynthesis) return; speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(enPesos(t).replace(/\b(3\d{2})[ -]?(\d{3})[ -]?(\d{2})[ -]?(\d{2})\b/g, '$1 $2 $3 $4').slice(0, 700)), v = speechSynthesis.getVoices(); u.lang = 'es-CO'; u.voice = v.filter(function (x) { return x.lang.replace('_', '-') === 'es-CO'; })[0] || v.filter(function (x) { return /^es[-_](MX|US|419)/.test(x.lang); })[0] || v.filter(function (x) { return /^es/.test(x.lang); })[0] || null; speechSynthesis.speak(u); }
 try { $('#leer').checked = localStorage.getItem(ALM + '_voz') === '1'; } catch (e) {} $('#leer').onchange = function () { try { localStorage.setItem(ALM + '_voz', this.checked ? '1' : '0'); } catch (e) {} if (!this.checked && window.speechSynthesis) speechSynthesis.cancel(); };
 
 /* ---------- Equipo, pestañas y avisos ---------- */
-var SUG = { director: ['Envía los correos de la lista de contactos', 'Ventas cruzadas con mis clientes', '¿Qué seguros están por vencer?', 'Cotiza un seguro', 'Redacta una carta', 'Dame el informe del día', 'Detén el chatbot de WhatsApp', 'Reactiva el chatbot', '¿Cómo está el chatbot?', 'Tómense un café'], recepcionista: ['¿Quién escribió hoy?', '¿Alguien pidió un asesor?', '¿Qué citas hay mañana?', '¿Quiénes reservaron hoy?', '¿Qué recordatorios se enviaron hoy?', '¿Hubo errores en los flujos?'], secretaria: ['Ventas cruzadas con mis clientes', '¿Qué seguros están por vencer?', '¿Quiénes no tienen seguro de vida?', 'Redacta un correo', 'Redacta una carta', 'Haz una presentación en PowerPoint', 'Cotiza un seguro', 'Cotiza un SOAT', 'Envía los correos de la lista de contactos', '¿Se enviaron los correos?', 'Reenvía los correos'], contador: ['¿Cuánto gasté este mes?', '¿Qué gastos tuve ayer?', '¿Cuánto han costado los huevos este año?', 'Dame los enlaces de las facturas de la energía', 'Muéstrame las últimas facturas', 'Gastos mes a mes', '¿Dónde gasté más este mes?', 'Registra un gasto de 20 mil en almuerzo'] };
+var SUG = { director: ['Envía los correos de la lista de contactos', 'Ventas cruzadas con mis clientes', '¿Qué seguros están por vencer?', 'Cotiza un seguro', 'Redacta una carta', 'Dame el informe del día', 'Detén el chatbot de WhatsApp', 'Reactiva el chatbot', '¿Cómo está el chatbot?', 'Tómense un café'], recepcionista: ['¿Quién escribió hoy?', '¿Alguien pidió un asesor?', '¿Qué reservas hay mañana?', '¿Qué horas libres hay mañana?', 'Próxima salida de Alex y sus amigos', '¿Quiénes han pagado la caminata?', '¿Hay PQR nuevas?', '¿Hay solicitudes de vinculación?', '¿Quiénes piden revisión de una publicación en la tienda?', '¿Alguien pide abrir su tienda?', 'Muéstrame los profesionales', 'Muéstrame los clientes', '¿Qué servicios ofrece Koneksi?', '¿Qué talleres hay?', '¿Cómo funcionan las comisiones?', '¿Quiénes reservaron hoy?', '¿Qué recordatorios se enviaron hoy?', '¿Hubo errores en los flujos?'], secretaria: ['Ventas cruzadas con mis clientes', '¿Qué seguros están por vencer?', '¿Quiénes no tienen seguro de vida?', 'Redacta un correo', 'Redacta una carta', 'Haz una presentación en PowerPoint', 'Cotiza un seguro', 'Cotiza un SOAT', 'Envía los correos de la lista de contactos', '¿Se enviaron los correos?', 'Reenvía los correos'], contador: ['¿Cuánto gasté este mes?', '¿Qué gastos tuve ayer?', '¿Cuánto han costado los huevos este año?', 'Dame los enlaces de las facturas de la energía', 'Muéstrame las últimas facturas', 'Gastos mes a mes', '¿Dónde gasté más este mes?', 'Registra un gasto de 20 mil en almuerzo'] };
 var elegido = 'director';
 function elegir(id) { elegido = id; $('#sug').replaceChildren(); SUG[id].forEach(function (s) { var b = el('button', '', s); b.type = 'button'; b.onclick = function () { if (/^Registra/.test(s)) { $('#texto').value = s; $('#texto').focus(); } else ordenar(s); }; $('#sug').append(b); }); $('#sug').scrollLeft = 0; document.querySelectorAll('#equipo button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.id === id); }); }
 Object.keys(ROL).forEach(function (id) { var b = el('button'); b.type = 'button'; b.dataset.id = id; b.append(el('b', '', ROL[id]), el('span')); b.onclick = function () { elegir(id); }; $('#equipo').append(b); });
 setInterval(function () { document.querySelectorAll('#equipo button').forEach(function (b) { var s = b.lastChild, t = gente[b.dataset.id].falta && !gente[b.dataset.id].ocupado ? 'Te necesita' : gente[b.dataset.id].estado; if (s.textContent !== t) s.textContent = t; }); vigilar(); $('#mundo').classList.toggle('noche', noche() > .5); }, 400);
 function ver(k) { ['C', 'N'].forEach(function (x) { $('#t' + x).setAttribute('aria-selected', x === k); }); chat.hidden = k !== 'C'; $('#necesitan').hidden = k !== 'N'; if (k === 'C') abajo(); }
 $('#tC').onclick = function () { ver('C'); }; $('#tN').onclick = function () { ver('N'); };
+/* Avisos: PQR nuevas, solicitudes de vinculación y de la tienda virtual. Se anuncian una vez y quedan aquí hasta que las respondas o las marques como vistas. */
+var anunciados = null;
+function anunciar(l) {
+  var n = l.filter(function (x) { return !anunciados || anunciados.indexOf(x.id) < 0; }); anunciados = l.map(function (x) { return x.id; }); if (!n.length) return;
+  var t = n.length === 1 ? n[0].voz : 'Hay ' + n.length + ' avisos por revisar: ' + n.slice(0, 3).map(function (x) { return x.t + ', de ' + x.nombre; }).join('; ') + (n.length > 3 ? ' y ' + (n.length - 3) + ' más' : '') + '.';
+  decir(gente.recepcionista, n.length === 1 ? n[0].t : n.length + ' avisos nuevos', 7000); avisar(t); burbuja('recepcionista', { texto: t, lista: n.slice(0, 10).map(function (x) { return { t: x.nombre, d: [x.t, x.texto, x.pie].filter(Boolean).join('. '), badge: 'nuevo', url: x.url }; }) }); if ($('#leer').checked) hablar(t);
+}
+function tarjetaAviso(x) {
+  var d = el('div', 'nec'), f = el('div', 'fila'), a = el('a', 'bt', x.bt || 'Abrir la hoja'), b = el('button', 'bt s', 'Ya lo vi'); d.append(el('b', '', x.nombre)); if (x.texto) d.append(el('p', '', x.texto)); if (x.pie) d.append(el('small', '', x.pie)); d.append(el('div')); d.lastChild.append(el('span', 'badge', x.t));
+  a.href = x.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; f.append(a); if (x.tel) { var w = el('a', 'bt s', 'Escribirle'); w.href = 'https://wa.me/' + x.tel; w.target = '_blank'; w.rel = 'noopener noreferrer'; f.append(w); }
+  b.type = 'button'; b.onclick = async function () { b.disabled = true; try { await pedir({ accion: 'aviso_visto', id: x.id }); pend.avisos = pend.avisos.filter(function (y) { return y.id !== x.id; }); vigilar(); } catch (e) { b.disabled = false; avisar(e.message); } }; f.append(b); d.append(f); return d;
+}
 function pintarNec(l, bs, viv, gua) {
-  var c = $('#necesitan'), n = $('#nNec'), ps = viv.filter(function (x) { return x.tipo !== 'borrador'; }).concat(gua), k = l.length + bs.length + ps.length; document.title = (k ? '(' + k + ') ' : '') + 'Oficina virtual'; c.replaceChildren(); n.hidden = !k; n.textContent = k; if (!k) { c.append(el('p', '', 'No hay nada pendiente. Aquí aparecerán lo que necesite tu autorización, los clientes que pidan un asesor y los borradores por revisar.')); return; }
+  var c = $('#necesitan'), n = $('#nNec'), ps = viv.filter(function (x) { return x.tipo !== 'borrador'; }).concat(gua), av = pend.avisos || [], k = l.length + bs.length + ps.length + av.length; document.title = (k ? '(' + k + ') ' : '') + 'Oficina virtual'; c.replaceChildren(); n.hidden = !k; n.textContent = k; if (!k) { c.append(el('p', '', 'No hay nada pendiente. Aquí aparecerán lo que necesite tu autorización, los clientes que pidan un asesor, las PQR, las solicitudes de vinculación, las de la tienda y los borradores por revisar.')); return; }
   ps.forEach(function (x) { c.append(tarjetaPermiso(x)); });
   bs.forEach(function (x) { c.append(tarjetaBorrador(x)); });
+  av.forEach(function (x) { c.append(tarjetaAviso(x)); });
   l.forEach(function (x) {
     var d = el('div', 'nec'); d.append(el('b', '', x.nombre)); if (x.mensaje) d.append(el('p', '', x.mensaje)); d.append(el('small', '', (x.canal === 'web' ? 'Chat web' : 'WhatsApp') + (x.cuando ? ', ' + x.cuando : ''))); d.append(el('div')); d.lastChild.append(el('span', 'badge' + (x.pidio ? '' : ' b2'), x.pidio ? 'pide asesor' : 'la llevas tú')); var f = el('div', 'fila');
     if (x.canal === 'whatsapp') { var a = el('a', 'bt', 'Escribirle'); a.href = 'https://wa.me/' + String(x.id).replace(/\D/g, ''); a.target = '_blank'; a.rel = 'noopener noreferrer'; f.append(a); }
@@ -1495,7 +1590,7 @@ async function refrescar() {
   var h = reloj().h; $('#saludo').textContent = (h < 12 ? 'Buenos días, ' : h < 18.5 ? 'Buenas tardes, ' : 'Buenas noches, ') + NOMBRE; $('#demo').hidden = !!con; var e, yo = ++turno;
   if (con) { try { e = await pedir({ accion: 'estado' }); if (yo !== turno) return; refrescar.mal = false; } catch (x) { if (!refrescar.mal) avisar(x.message); refrescar.mal = true; return; } }
   else e = { necesitan: demo.nec, botPausado: demo.pausa, cifras: { contactos: 6, citas: 3, gastos: '$1.250.000', errores: 0 } };
-  robots.whatsapp.pausa = e.botPausado; pend = { necesitan: e.necesitan, borradores: e.borradores || [], autorizar: e.autorizar || [], vence: e.vence || null }; vigilar(); avisarBorradores(e.borradores || []); if (con && e.vence && e.vence.avisar && !refrescar.vence && !enCurso) { refrescar.vence = true; abrirVence(true).then(function () { return pedir({ accion: 'vence_visto', avisado: true }); }).catch(function () {}); } var c = $('#cifras'), q = e.cifras; c.replaceChildren();
+  robots.whatsapp.pausa = e.botPausado; pend = { necesitan: e.necesitan, borradores: e.borradores || [], autorizar: e.autorizar || [], vence: e.vence || null, avisos: (e.avisos || []).filter(function (x) { return /^https:\/\/(docs\.google\.com|koneksiapp\.com)\//.test(x.url); }) }; vigilar(); if (con) anunciar(pend.avisos); avisarBorradores(e.borradores || []); if (con && e.vence && e.vence.avisar && !refrescar.vence && !enCurso) { refrescar.vence = true; abrirVence(true).then(function () { return pedir({ accion: 'vence_visto', avisado: true }); }).catch(function () {}); } var c = $('#cifras'), q = e.cifras; c.replaceChildren();
   [[q.contactos, 'escribieron hoy'], [q.citas, q.citas === 1 ? 'cita hoy' : 'citas hoy'], [q.gastos, 'en gastos este mes'], [q.errores, 'errores en 24 horas']].forEach(function (p) { if (p[0] == null) return; var s = el('span'); s.append(el('b', '', p[0]), ' ' + p[1]); c.append(s); });
   var ids = e.necesitan.filter(function (x) { return x.pidio; }).map(function (x) { return x.canal + x.id + x.cuando; }); if (vistos) { var nuevo = e.necesitan.filter(function (x) { return x.pidio && vistos.indexOf(x.canal + x.id + x.cuando) < 0; }); if (nuevo.length) { var t = nuevo[0].nombre + ' pidió hablar con un asesor.'; decir(gente.recepcionista, t, 7000); avisar(t); burbuja('recepcionista', { texto: t, lista: nuevo.map(function (x) { return { t: x.nombre, d: x.mensaje, badge: 'pide asesor', tel: x.canal === 'whatsapp' ? x.id : '' }; }) }); if ($('#leer').checked) hablar(t); } } vistos = ids;
 }
@@ -1514,14 +1609,14 @@ function abrirCon() {
   if (!con) {
     d.append(el('p', '', URL_FIJA ? 'Escribe tu clave para entrar a la oficina.' : 'Pega la dirección de tu Apps Script y la clave que te mostró la función instalar.')); var f = el('form'), a = el('label', '', 'Dirección (termina en /exec)'), u = el('input'), b = el('label', '', 'Clave de acceso'), p = el('input'), r = el('label', 'chk'), k = el('input'), er = el('p', 'error'), z = el('div', 'fila'), s = el('button', 'bt', URL_FIJA ? 'Entrar' : 'Conectar');
     u.type = 'url'; u.required = true; u.value = URL_FIJA; u.placeholder = 'https://script.google.com/macros/s/…/exec'; p.type = 'password'; p.required = true; p.autocomplete = 'current-password'; k.type = 'checkbox'; a.append(u); b.append(p); r.append(k, 'Recordar en este equipo (solo si es tuyo)'); er.hidden = true; er.setAttribute('role', 'alert'); z.append(s); if (URL_FIJA) a.hidden = true; else z.append(cerrar); f.append(a, b, r, er, z); d.append(f);
-    f.onsubmit = async function (ev) { ev.preventDefault(); er.hidden = true; var c = { url: u.value.trim(), clave: p.value.trim() }; if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(c.url)) { er.textContent = 'La dirección debe empezar por https://script.google.com y terminar en /exec.'; er.hidden = false; return; } s.disabled = true; s.textContent = 'Comprobando…'; try { await pedir({ accion: 'estado' }, c); guardarCon(c, k.checked); cerrado(false); vistos = null; chat.replaceChildren(); burbuja('director', { texto: 'Ya estoy conectado con tus hojas. ¿Qué necesitas, ' + NOMBRE + '?' }); d.close(); refrescar(); } catch (e) { er.textContent = e.message; er.hidden = false; } s.disabled = false; s.textContent = URL_FIJA ? 'Entrar' : 'Conectar'; };
+    f.onsubmit = async function (ev) { ev.preventDefault(); er.hidden = true; var c = { url: u.value.trim(), clave: p.value.trim() }; if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(c.url)) { er.textContent = 'La dirección debe empezar por https://script.google.com y terminar en /exec.'; er.hidden = false; return; } s.disabled = true; s.textContent = 'Comprobando…'; try { await pedir({ accion: 'estado' }, c); guardarCon(c, k.checked); cerrado(false); vistos = anunciados = null; chat.replaceChildren(); burbuja('director', { texto: 'Ya estoy conectado con tus hojas. ¿Qué necesitas, ' + NOMBRE + '?' }); d.close(); refrescar(); } catch (e) { er.textContent = e.message; er.hidden = false; } s.disabled = false; s.textContent = URL_FIJA ? 'Entrar' : 'Conectar'; };
   } else {
     var cc = el('button', 'bt', 'Cambiar mi clave'), zc = el('div', 'fila'); cc.type = 'button'; cc.onclick = abrirClave; zc.append(cc); d.append(zc, el('h3', '', 'Conexión con n8n'));
     d.append(el('p', '', 'La página está leyendo tus hojas. Con estos pasos en n8n la recepción ve cada mensaje y el director puede detener el chatbot para todos.')); var o = el('ol'), caja = el('div'); d.append(caja);
     pedir({ accion: 'n8n' }).then(function (k) {
       [['En "Agente Humano Spa", abre el nodo "Evaluar Estado" y pega esta línea justo antes de la última, la que empieza por "return".', 'Copiar línea', LINEA], ['En ese mismo flujo, pega este nodo en el lienzo con Ctrl+V y une la salida de "Evaluar Estado" con él, además de la unión que ya tiene.', 'Copiar nodo de WhatsApp', nodo('whatsapp', k)], ['En "Agente Web Koneksi", pega este otro nodo y une también la salida de "Evaluar Estado" con él. Guarda los dos flujos.', 'Copiar nodo del chat web', nodo('web', k)]].forEach(function (x) { var li = el('li', '', x[0]), b = el('button', 'bt s', x[1]), q = el('div', 'fila'); b.onclick = function () { copiar(x[2], b); }; q.append(b); li.append(q); o.append(li); }); caja.append(o);
     }).catch(function (e) { caja.append(el('p', 'error', e.message)); });
-    var z2 = el('div', 'fila'), x = el('button', 'bt s', 'Cerrar sesión'); x.onclick = function () { guardarCon(null); vistos = avisados = bor = null; refrescar.vence = false; esperas = []; hist = []; chat.replaceChildren(); d.close(); if (URL_FIJA) { location.reload(); return; } inicio(); refrescar(); }; z2.append(x, cerrar); d.append(z2);
+    var z2 = el('div', 'fila'), x = el('button', 'bt s', 'Cerrar sesión'); x.onclick = function () { guardarCon(null); vistos = avisados = bor = anunciados = null; refrescar.vence = false; esperas = []; hist = []; chat.replaceChildren(); d.close(); if (URL_FIJA) { location.reload(); return; } inicio(); refrescar(); }; z2.append(x, cerrar); d.append(z2);
   }
   if (!d.open) d.showModal();
 }
