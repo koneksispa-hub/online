@@ -112,6 +112,12 @@ dialog ol{padding-left:20px}dialog li{margin-bottom:9px}
 .lam.por .ti{left:7.1%;width:79.5%;bottom:46.7%}.lam .su{position:absolute;left:7.1%;top:56%;width:72%;color:#e3a93b}.lam .nu{position:absolute;right:5.6%;bottom:4%;font-size:1.25cqw;color:#5b7078}
 .lam [contenteditable]:hover{outline:1px dashed #a9bdb6}.lam [contenteditable]:focus{outline:2px solid var(--oro);outline-offset:3px}
 #dLam{width:min(1000px,calc(100vw - 24px));padding:0 18px 18px;background:#dfeae5}.nec b{display:block}#dLam .cab{position:sticky;top:0;z-index:2;background:#dfeae5;padding:14px 0 8px;display:flex;justify-content:space-between;align-items:center;gap:12px}.lams{display:grid;gap:14px;overflow-x:auto}.lams .lam{box-shadow:0 0 0 1px #c9d8d2;min-width:600px}
+.m.permiso .cuerpo{border:2px solid var(--coral);background:#fdf3f0}.aut{background:var(--coral);color:#fff;font-weight:700;margin:-10px -13px 10px;padding:7px 13px;border-radius:2px 11px 0 0}.nec.pide{border:2px solid var(--coral);background:#fdf3f0}
+#equipo button.pide{border-color:var(--coral);background:#fdeeea}#equipo button.pide span{color:#a32c1b;font-weight:600}
+.inf{margin-top:10px}.cli{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;padding:9px 0;border-top:1px solid #d5e1dc}.cli>input{margin-top:3px}.inf input[type=checkbox],.inf input[type=radio]{width:18px;height:18px;accent-color:var(--teal);flex:none}
+.cli summary{cursor:pointer}.cli summary b{font-weight:600}.cli summary small{display:block;color:var(--suave);font-size:13px}.dentro{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:8px 0 4px}.dentro small,.inf .destino small,.sup small{color:var(--suave);font-size:13px;display:block}.dentro .carta{width:100%;margin:0}.dentro .carta p{max-height:none}
+.inf .chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;font-weight:500;padding:3px 0}.marcas{gap:16px;margin:8px 0 4px}.subt{font-weight:700;padding:14px 0 6px}.destino{border:0;padding:0;margin:14px 0 0;min-width:0}.destino legend{font-weight:700;padding:0 0 4px}.destino .ancho{display:block;font-size:13px;font-weight:600;margin:6px 0}
+.destino .ancho input{display:block;width:100%;margin-top:3px;padding:9px 10px;border:1px solid #a9bdb6;border-radius:9px;background:#fff;font-weight:400;font-size:16px}.sup{margin-top:10px;font-size:14px}.sup summary{cursor:pointer;font-weight:600;color:var(--teal)}.bt.ok:not(:disabled){background:var(--coral)}.permiso form:not(.inf) .bt:not(.s){background:var(--coral)}
 </style>
 </head>
 <body>
@@ -269,7 +275,7 @@ function leerPeriodo(t, hoy) {
   if ((m = t.match(/\b(?:el|del|dia) (?:dia )?(\d{1,2})\b(?! de)/))) { var w = isoDe(A, Number(hoy.slice(5, 7)), Number(m[1])); if (!w || w > hoy) { var pm = Number(hoy.slice(5, 7)) - 1; w = isoDe(pm ? A : A - 1, pm || 12, Number(m[1])); } if (w) return sale(w, w, 'dia', m[0]); }
   return { desde: null, hasta: null, per: '', resto: t };
 }
-var SOBRAN = ('ayer hoy anteayer pasado pasada anterior presente actual mismo misma corriente curso semana fechas dame informame indicame cuentame quisiera hicimos hice tuvieron realice realizado realizados realizaron pagos pagaron exactamente solo solamente para han den das deme denos pasame pasa manda mandame poco mucho a al algo algun alguna algunas alguno algunos almacen ano anos anote aparece aparecen ahi articulo articulos ayudame busca buscame buscar busque cada como compra compramos compras comprado compraron compre compro con contabilidad contador copia copias costado costaron costo costos cual cuales cuando cuanta cuanto cuantos cuesta cuestan da dame dar de del desglose des detallada detallado detalle detalles dia dias digame dile dime dinero director donde durante e el ella en encuentra enlace enlaces entregame entregue entregues entregueme enviame era es esa ese eso esta estan estas este esto estos factura facturas favor fecha fue fueron gastado gastamos gastar gaste gasto gastos ha haber habia hacer hay he hecho hemos hizo hoja hubo incluye item items la las le link links lista lo los lugar mas me mes mi mis mostrar muestra muestrame necesito nos numero o oye pagado pagamos pague pago pasame pedi pedir pesos pide pidele plata podria podrias por porfa porfavor precio precios producto productos puede puedes que quiero quisiera recibo recibos registrada registradas registrado registrados relacion s sa sas saber se sido son soporte soportes su sus supermercado supermercados supertienda supertiendas tengo tenido tiene tienda tiendas tienen total traeme trae trajo tuve tuvimos un una unas uno unos vale valen valio valor valores ver vez y ya yo archivo archivos pdf escaneada escaneadas escaneado digital recientes ultima ultimas ultimo ultimos hasta desde entonces pues cosas').split(' ');
+var SOBRAN = ('tanto tanta tantos tantas ayer hoy anteayer pasado pasada anterior presente actual mismo misma corriente curso semana fechas dame informame indicame cuentame quisiera hicimos hice tuvieron realice realizado realizados realizaron pagos pagaron exactamente solo solamente para han den das deme denos pasame pasa manda mandame poco mucho a al algo algun alguna algunas alguno algunos almacen ano anos anote aparece aparecen ahi articulo articulos ayudame busca buscame buscar busque cada como compra compramos compras comprado compraron compre compro con contabilidad contador copia copias costado costaron costo costos cual cuales cuando cuanta cuanto cuantos cuesta cuestan da dame dar de del desglose des detallada detallado detalle detalles dia dias digame dile dime dinero director donde durante e el ella en encuentra enlace enlaces entregame entregue entregues entregueme enviame era es esa ese eso esta estan estas este esto estos factura facturas favor fecha fue fueron gastado gastamos gastar gaste gasto gastos ha haber habia hacer hay he hecho hemos hizo hoja hubo incluye item items la las le link links lista lo los lugar mas me mes mi mis mostrar muestra muestrame necesito nos numero o oye pagado pagamos pague pago pasame pedi pedir pesos pide pidele plata podria podrias por porfa porfavor precio precios producto productos puede puedes que quiero quisiera recibo recibos registrada registradas registrado registrados relacion s sa sas saber se sido son soporte soportes su sus supermercado supermercados supertienda supertiendas tengo tenido tiene tienda tiendas tienen total traeme trae trajo tuve tuvimos un una unas uno unos vale valen valio valor valores ver vez y ya yo archivo archivos pdf escaneada escaneadas escaneado digital recientes ultima ultimas ultimo ultimos hasta desde entonces pues cosas').split(' ');
 function leerTema(t) { return t.replace(/[^a-z0-9ñ ]/g, ' ').split(/\s+/).filter(function (w) { return w && !/^\d+$/.test(w) && SOBRAN.indexOf(w) < 0 && MESES.indexOf(w) < 0 && DIAS_SEM.indexOf(w) < 0; }).join(' '); }
 /* Devuelve { intencion, datos } o null si la frase no pregunta por facturas o compras. */
 function leerFacturas(t, hoy) {
@@ -284,6 +290,54 @@ function leerFacturas(t, hoy) {
   if (tema && /(\bcuanto|\bcost|\bprecio|\bvalor\b|\bgast(e|ado|amos|os?)\b.* (en|de)\b|a como)/.test(t) && (gas || com || /\b(costo|costos|costado|costaron|costaba|cuesta|cuestan|vale|valen|valio|precios?|pague|pagado|valor|a como)\b/.test(t)) && !/(masaje|servicio|taller|cita|curso)/.test(t)) return { intencion: 'costo_producto', datos: d };
   if ((gas || com) && (p.per === 'dia' || p.per === 'rango' || (p.per === 'mes' && /\b(que|cuales|lista|detall\w+|relacion)\b/.test(t)))) return { intencion: tema ? 'costo_producto' : 'gastos_periodo', datos: d };
   return null;
+}
+
+/* ---------- Correos masivos ----------
+   Pedir el envío se dice de muchas formas; preguntar por lo enviado, de otras. Preparar no envía nada: siempre hay que confirmar. */
+function leerCorreos(t) {
+  if (!/\b(correos?|e-?mails?|mails?|envio masivo|envios masivos)\b/.test(t) || /(error|fall)/.test(t)) return null;
+  var verbo = /\b(re)?(envi(a|ar|o|e|en|emos|amos|arles?|arlos|ales?|alos|arselos|aselos|emosles?|emoslos|enles?|enlos|eles?|elos|ando)|mand(a|ar|e|en|emos|amos|arles?|arlos|ales?|alos|emosles?|emoslos|enles?|enlos|eles?|elos)|despach(a|ar|e|en|emos|amos|alos|arlos))\b/.test(t),
+    accion = /\b(haz|haga|hagan|hagamos|hacer|hagamoslo|prepara\w*|prepare\w*|lanza\w*|lance\w*|dispara\w*|repite\w*|repit\w*|repeti\w*|ejecuta\w*|inicia\w*|empieza|empecemos|comienza|comencemos|arranca\w*|procede\w*|realiza\w*|realice\w*|saca|saquemos|prueba|probar|probemos|quiero|quisiera|necesito|vamos a)\b/.test(t),
+    hecho = /\b(se (han |hayan |habian? )?(enviaron|enviado|envio|mandaron|mandado)|(ya|cuantos|cuales|quienes) (se |los |les )?(han |ha |has |hemos )?(envia\w*|enviaste|manda\w*|salieron|llegaron|recib\w+)|enviaste|mandaste|enviaron|mandaron|salieron|llegaron|(has|han|ha|hemos) (enviado|mandado)|(fueron|estan|quedaron) enviados|estado|como (va|van|estan|quedaron|quedo)|cuantos|faltan|falta|pendientes)\b/.test(t),
+    otra = /\b(reenvi\w*|de nuevo|nuevamente|otra vez|una vez mas|repite\w*|repit\w*|repeti\w*|volver a|volvamos a|vuelve a|vuelva a|(a )?todos otra)\b|ya (se )?(los )?(enviados|enviaron)/.test(t);
+  if (hecho && !(otra && (verbo || accion)) && !/\b(enviemos|mandemos|envialos|mandalos|reenvia\w*)\b/.test(t)) return { intencion: 'estado_correos', datos: {} };
+  var masa = /\b(correos|e-?mails|mails|masivos?|lista|contactos)\b/.test(t);
+  if (verbo || (accion && masa) || otra || (masa && t.replace(/[^a-z ]/g, '').split(' ').length <= 6 && !/\b(que|como|cual|cuando|por|ver|muestra\w*)\b/.test(t))) {
+    var li = t.match(/\blista\s+(?:de (?:contactos|correos|clientes)\s*)?(?:que (?:esta|se llama)\s*)?(?:(?:en|de|del|llamada)\s+)?(?:(?:el|la)\s+)?(?:(?:archivo|hoja(?: de calculo)?)\s+)?(.+)$/);
+    var nl = li ? li[1].split(/ (?:con|y|otra|de nuevo|nuevamente|por favor) ?|[,.]/)[0].replace(/^(con|y|adjunt\w*|otra|de nuevo|por favor)\b.*/, '').trim() : '';
+    return { intencion: 'enviar_correos', datos: { lista: nl && !/(carpeta|drive|documentos|contactos|correos)/.test(nl) ? nl : null, reenviar: otra } };
+  }
+  return masa && /\b(ver|muestra\w*|estado|enviad[oa]s)\b/.test(t) ? { intencion: 'estado_correos', datos: {} } : null;
+}
+/* ---------- Base de clientes de seguros ---------- */
+function productoCliente(t) {
+  return /\bsoat\b/.test(t) ? 'soat' : /\bexequial\w*|\bfunera\w*/.test(t) ? 'exequial' : /\baccidentes?\b/.test(t) ? 'accidentes' : /\b(todo riesgo|vehiculos?|carros?|autos?|automovil)\b/.test(t) ? 'vehiculo' : /\b(hogar|vivienda|casa)\b/.test(t) ? 'hogar' : /\bsalud\b/.test(t) ? 'salud' : /\bvida\b/.test(t) ? 'vida' : null;
+}
+var NUM_DIAS = { ocho: 8, diez: 10, quince: 15, veinte: 20, treinta: 30, 'cuarenta y cinco': 45, sesenta: 60, noventa: 90 };
+function leerDias(t, hoy) {
+  var m = t.match(/\b(\d{1,3}) dias?\b/) || t.match(new RegExp('\\b(' + Object.keys(NUM_DIAS).join('|') + ') dias\\b')); if (m) return Math.min(NUM_DIAS[m[1]] || Number(m[1]), 400);
+  m = t.match(/\b(\d|dos|tres|seis) (meses|semanas)\b/); if (m) return ({ dos: 2, tres: 3, seis: 6 }[m[1]] || Number(m[1])) * (m[2] === 'meses' ? 30 : 7);
+  if (/\bsemana\b/.test(t)) return 7; if (/\bhoy\b/.test(t) && /\bvenc?en? hoy\b|\bvencen? hoy\b/.test(t)) return 0; if (/\bmanana\b/.test(t) && !/la manana/.test(t)) return 1;
+  if (/\b(este|el presente) mes\b/.test(t)) return Math.round((Date.parse(finDeMes(Number(hoy.slice(0, 4)), Number(hoy.slice(5, 7)))) - Date.parse(hoy)) / 864e5);
+  return null;
+}
+function leerClientes(t, hoy) {
+  var p = productoCliente(t), seg = /\b(segur\w*|poliz\w*|soat|aseguradora)\b/.test(t) || !!p, gente = /\b(clientes?|personas|quien(es)?|alguien|gente|usuarios|asegurados)\b/.test(t), unCorreo = /\b(redact\w*|escrib\w*)\b/.test(t);
+  if (unCorreo) return null;
+  if (/\b(venc(e|en|era|eran|er|imientos?|id[oa]s?|io|ieron|iendo)|renovar|renovacion(es)?|renueva\w*)\b/.test(t) && !/\b(facturas?|recibos?|gastos?|clave|dominio|tecnomecanica|impuestos?|productos? de|leche)\b/.test(t) && (seg || gente || /\b(informe|reporte|recordatorios?|proxim[oa]s?|cercan[oa]s?|vencimientos?|hoy|semana|mes|dias)\b/.test(t)))
+    return { intencion: 'vencimientos', datos: { dias: leerDias(t, hoy), producto: p, vencidas: /\b(vencid[oa]s?|vencieron|vencio)\b/.test(t) && !/\b(proxim\w*|cercan\w*|por vencer)\b/.test(t) } };
+  var falta = /\b(no (?:tien\w*|tengan?|cuent\w* con|posee\w*)|sin|(?:les? |que )(?:hace )?falt\w*)(?: (?:el|la|un|una|los|las|ningun|ninguna|otros?|mas|todos|algun|de))* (?:segur|poliz|soat|vida|hogar|salud|exequial|accidentes|todo riesgo|product)/.test(t);
+  if (/\bventas? cruzadas?\b|\bcross ?sell|\boportunidad\w* (de (venta|negocio)s?|comercial)/.test(t) || (/\b(ofrec|ofrezc)\w*/.test(t) && (gente || seg || /\bproductos?\b/.test(t)) && !/\bque (servicios|productos) ofrec/.test(t)) ||
+      (falta && (gente || /\b(los|las|a) (que|quienes?)\b|\bcuantos\b/.test(t))) || /\bque (mas )?(seguros? |productos? )?(le |les )?(puedo|podemos|podria\w*|se le puede) (vender|ofrecer)/.test(t))
+    return { intencion: 'ventas_cruzadas', datos: { producto: p } };
+  if (/\b(base|listado|lista|cuantos) (de )?(datos de )?clientes\b/.test(t) && seg) return { intencion: 'ventas_cruzadas', datos: { producto: p } };
+  if (/\b(que|cuales) (seguros?|polizas?|productos?) (tiene|tienen|posee)\b/.test(t)) return { intencion: 'cliente_seguros', datos: {} };
+  return null;
+}
+/* Preguntas de conversación, no órdenes: se responden hablando (con IA) antes que con las reglas. */
+function esConversa(t) {
+  t = t.replace(/[¿?¡!.,]/g, '').replace(/^(hola|oye|hey|bueno|y|pero|director|directora|secretaria|contador|contadora|recepcionista|por favor|una pregunta|dime|cuentame)\s+/, '').replace(/^(director|secretaria|contador|contadora|recepcionista|por favor|dime)\s+/, '');
+  return /^(que (es|son|significa|opinas?|piensas?|crees|me (recomiendas?|aconsejas?|sugieres?)|diferencia|ventajas?|beneficios?)|cual es la (diferencia|ventaja|mejor forma)|recomiendame|explica(me|nos)?|expliqueme|aconsejame|como (puedo|podria|podemos|hago|le hago|haria|convenzo|te (sientes|llamas|fue)|estas|estan|mejoro)|por que|para que sirve|dame (ideas|consejos|tu opinion|una idea)|ayudame a (pensar|decidir|entender)|cuentame (un|algo|sobre)|quien eres|quienes son ustedes|que harias|necesito (un consejo|tu opinion)|estoy (cansad|estresad|preocupad|feliz|content|aburrid)\w*)\b/.test(t) && !/\b(como (puedo|podria) (ver|saber) (los|las|mis|el)|que es lo que (debo|tengo))\b/.test(t) && !/^como estan? (el|la|los|las) (chat|bot|citas|correos|ventas|gastos)/.test(t);
 }
 
 function interpretar(original, hoy) {
@@ -311,16 +365,11 @@ function interpretar(original, hoy) {
     } else if (estado || !/(escrib|error|fall|contact)/.test(t)) pon('director', 'estado_bot');
   }
 
+  /* Secretaria: clientes de la base de seguros (ventas cruzadas y vencimientos) */
+  var cli = leerClientes(t, hoy); if (cli && !a.length) { pon('secretaria', cli.intencion, cli.datos); return a; }
+
   /* Secretaria: correos con adjuntos */
-  if (/\b(correos?|e-?mails?|mails?)\b/.test(t)) {
-    if (/\b(re)?(envia|enviar|enviale|enviales|envialos|envien|envie|manda|mandar|mandale|mandales|mandalos|manden|despacha|despachar)\b/.test(t)) {
-      var li = t.match(/\blista\s+(?:de (?:contactos|correos|clientes)\s*)?(?:que (?:esta|se llama)\s*)?(?:(?:en|de|del|llamada)\s+)?(?:(?:el|la)\s+)?(?:(?:archivo|hoja(?: de calculo)?)\s+)?(.+)$/);
-      var nl = li ? li[1].split(/ (?:con|y) |[,.]/)[0].replace(/^(con|y|adjunt\w*)\b.*/, '').trim() : '';
-      pon('secretaria', 'enviar_correos', { lista: nl && !/(carpeta|drive|documentos|contactos|correos)/.test(nl) ? nl : null, reenviar: /\breenvi|de nuevo|otra vez/.test(t) });
-      return a;
-    }
-    if (!/(error|fall)/.test(t)) { pon('secretaria', 'estado_correos'); return a; }
-  }
+  var co = a.length ? null : leerCorreos(t); if (co) { pon('secretaria', co.intencion, co.datos); return a; }
 
   /* Secretaria: cotizaciones de seguros */
   if (esCotizacion(t)) { pon('secretaria', 'cotizar_seguro', { producto: productoSeguro(t) }); return a; }
@@ -365,7 +414,7 @@ function interpretar(original, hoy) {
   if (!a.length) {
     if (/(descans|cafe|tomen|relaj|pausa activa)/.test(t)) pon('director', 'descanso');
     else if (/(ayuda|que (puedes|pueden|sabes|saben) hacer|como funciona|que hacen)/.test(t)) pon('director', 'ayuda');
-    else if (/^(hola|buen|hey|oye|saludos|que mas|que tal|gracias|muchas gracias)/.test(t) && t.length < 45) pon('director', /gracias/.test(t) ? 'gracias' : 'saludo');
+    else if (/^((hola|hey|oye|buen(os|as)?|dias?|tardes?|noches?|saludos|que mas|que tal|(muchas |mil )?gracias|director|secretaria|recepcionista|contador|equipo|a todos|todos|muy|amable|listo|perfecto|por todo|ok|vale|,|\.) ?)+$/.test(t)) pon('director', /gracias/.test(t) ? 'gracias' : 'saludo');
     else pon('director', 'desconocida');
   }
   return a;
@@ -498,8 +547,8 @@ function leerEnvio(texto, pedido) {
 function charla(i) {
   return { saludo: { texto: 'Hola, Alexander. Dime qué necesitas y lo reparto en la oficina.' }, gracias: { texto: 'Con gusto. Aquí seguimos.' },
     descanso: { texto: 'Claro. Le aviso al equipo que tome un café.' },
-    ayuda: { texto: 'Esto es lo que podemos hacer:', puntos: ['Yo detengo o reactivo el chatbot de WhatsApp, para todos o con una sola persona.', 'Recepción informa quién escribió, quién pidió un asesor, las citas, las reservas nuevas, los recordatorios enviados y los errores de los flujos.', 'La secretaria envía los correos de tu lista, cada uno con su archivo adjunto, y cotiza seguros: SOAT, vida, vehículo, hogar, salud y empresas. También envía la cotización en PDF por correo.', 'La secretaria también redacta cartas, correos y presentaciones de PowerPoint. Te muestra el borrador y no envía nada hasta que lo apruebes.', 'Contabilidad dice qué gastaste un día o un mes, qué trae cada factura, cuánto te ha costado un producto, te da los enlaces de las facturas y anota gastos nuevos.'] }
-  }[i] || { texto: 'No entendí esa orden. Prueba con "¿quién escribió hoy?", "detén el chatbot" o "¿cuánto gasté este mes?".' };
+    ayuda: { texto: 'Esto es lo que podemos hacer:', puntos: ['Yo detengo o reactivo el chatbot de WhatsApp, para todos o con una sola persona.', 'Recepción informa quién escribió, quién pidió un asesor, las citas, las reservas nuevas, los recordatorios enviados y los errores de los flujos.', 'La secretaria envía los correos de tu lista, cada uno con su archivo adjunto, y cotiza seguros: SOAT, vida, vehículo, hogar, salud y empresas. También envía la cotización en PDF por correo.', 'Con tu base de clientes, la secretaria arma el informe de ventas cruzadas con sus cotizaciones y el de seguros por vencer. Tú apruebas antes de que salga cualquier correo.', 'La secretaria también redacta cartas, correos y presentaciones de PowerPoint. Te muestra el borrador y no envía nada hasta que lo apruebes.', 'Contabilidad dice qué gastaste un día o un mes, qué trae cada factura, cuánto te ha costado un producto, te da los enlaces de las facturas y anota gastos nuevos.'] }
+  }[i] || { texto: 'No estoy seguro de qué necesitas. ¿Es algo de esto?', ayuda: true };
 }
 
 /* ---------- Documentos: arma Word (.docx) y PowerPoint (.pptx) sin servicios externos ----------
@@ -766,8 +815,15 @@ function ir(g, p, est) {
   if (quieto) { g.x = p[0]; g.y = p[1]; g.camino = null; return Promise.resolve(true); }
   return new Promise(function (ok) { g.fin = ok; });
 }
+/* Espera tu autorización: aviso rojo sobre la cabeza y café mientras tanto. */
+function esperar(g, si) {
+  if (!si) { if (g.falta) { g.falta = false; g.recien = true; g.sig = performance.now() + 2500; } return; }
+  g.falta = true; if (g.ocupado || g.viviendo || g.cafe) return;
+  var l = ['mesaA', 'mesaB', 'puffB', 'sofaA', 'puffA', 'sofaB'].filter(function (k) { return !LUGAR[k].de || LUGAR[k].de === g; })[0]; if (!l) return;
+  var o = ++g.orden; g.cafe = g.viviendo = true; g.recien = false; irA(g, l, 'Te necesita. Va por un café', 'Te necesita. Toma café').then(function (ok) { g.viviendo = false; if (ok && g.orden === o) g.taza = true; else g.cafe = false; });
+}
 async function irA(g, nombre, est, luego) { var l = LUGAR[nombre]; if (l.de && l.de !== g) return false; soltar(g); l.de = g; g.sitio = l; if (!(await ir(g, l.p, est))) return false; g.dir = l.dir; g.pose = l.pose || 'pie'; g.z = l.z || 0; g.estado = luego || est; return true; }
-async function alPuesto(g, est) { soltar(g); if (g.x !== g.casa[0] || g.y !== g.casa[1]) if (!(await ir(g, g.casa, 'Volviendo a su puesto'))) return false; g.dir = 1; g.pose = 'teclear'; g.z = .4; g.taza = false; g.estado = est || 'En su puesto'; return true; }
+async function alPuesto(g, est) { soltar(g); g.cafe = false; if (g.x !== g.casa[0] || g.y !== g.casa[1]) if (!(await ir(g, g.casa, 'Volviendo a su puesto'))) return false; g.dir = 1; g.pose = 'teclear'; g.z = .4; g.taza = false; g.estado = est || 'En su puesto'; return true; }
 function decir(g, t, ms) { g.dice = { t: t, h: performance.now() + (ms || 3200) }; }
 var espera = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
 function azar(l) { return l[Math.floor(Math.random() * l.length)]; }
@@ -850,7 +906,7 @@ function cuadro(t) {
       var q = g.camino[0], dx = q[0] - g.x, dy = q[1] - g.y, d = Math.hypot(dx, dy), v = (g.ocupado ? 4.2 : 2.3) * dt; g.paso += dt * (g.ocupado ? 1.3 : 1);
       if (d > .01) { g.dir = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 0 : 2) : (dy > 0 ? 1 : 3); }
       if (d <= v) { g.x = q[0]; g.y = q[1]; g.camino.shift(); if (!g.camino.length) { g.camino = null; var f = g.fin; g.fin = null; f && f(true); } } else { g.x += dx / d * v; g.y += dy / d * v; }
-    } else if (!g.ocupado && !g.viviendo && t > g.sig) vida(g);
+    } else if (!g.ocupado && !g.viviendo && !g.falta && t > g.sig) vida(g);
   });
   var c = ctx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, lienzo.width, lienzo.height); c.drawImage(fondo, 0, 0); c.setTransform(cam.s * cam.dpr, 0, 0, cam.s * cam.dpr, cam.x * cam.dpr, cam.y * cam.dpr);
   var l = muebles.concat(Object.values(gente).map(function (g) { return { p: g.x + g.y, d: function (c, t) { dibujarPersona(c, g, t); } }; })).sort(function (a, b) { return a.p - b.p; }); l.forEach(function (m) { m.d(c, t); });
@@ -862,7 +918,7 @@ function cuadro(t) {
   }
   var tam = Math.max(11, 10.5 / cam.s);
   etiquetas.forEach(function (e) { var p = iso(e.x, e.y, e.z); pastilla(c, p[0], p[1], e.t(), { tam: tam, fondo: e.a() ? '#c8402d' : undefined, tinta: e.a() ? '#fff' : undefined }); });
-  Object.values(gente).forEach(function (g) { var y = g.sy - g.alto - 6; if (g.dice && g.dice.h > t) pastilla(c, g.sx, y - 4, g.dice.t, { tam: tam + 1, ancho: 170, pico: true, fondo: '#16302b', tinta: '#fff', peso: 500 }); else { g.dice = null; pastilla(c, g.sx, y, g.nombre, { tam: tam, fondo: g.ocupado ? '#e9b44c' : undefined }); } });
+  Object.values(gente).sort(function (a, b) { return !!a.falta - !!b.falta; }).forEach(function (g) { var y = g.sy - g.alto - 6; if (g.dice && g.dice.h > t) pastilla(c, g.sx, y - 4, g.dice.t, { tam: tam + 1, ancho: 170, pico: true, fondo: '#16302b', tinta: '#fff', peso: 500 }); else { g.dice = null; if (g.falta && !g.ocupado) pastilla(c, g.sx, y - (quieto ? 0 : Math.abs(Math.sin(t / 380)) * 3), g.nombre + ': ¡te necesito!', { tam: tam + 1, pico: true, fondo: '#c8402d', tinta: '#fff', peso: 700 }); else pastilla(c, g.sx, y, g.nombre, { tam: tam, fondo: g.ocupado ? '#e9b44c' : undefined }); } });
 }
 function medir() {
   var r = lienzo.parentElement.getBoundingClientRect(); cam.dpr = Math.min(2, devicePixelRatio || 1); cam.w = r.width; cam.h = r.height; lienzo.width = Math.max(1, r.width * cam.dpr); lienzo.height = Math.max(1, r.height * cam.dpr);
@@ -877,7 +933,7 @@ async function repartir(encargos, promesa) {
   var dir = gente.director; dir.ocupado++; dir.orden++; var otros = encargos.map(function (e) { return e.empleado; }).filter(function (x, i, a) { return x !== 'director' && a.indexOf(x) === i; }), bot = encargos.some(function (e) { return /_bot$/.test(e.intencion); });
   otros.forEach(function (id) { gente[id].ocupado++; gente[id].orden++; }); decir(dir, 'Entendido', 1800);
   var fin = false; promesa.then(function () { fin = true; }, function () { fin = true; });
-  async function trabaja(id) { var g = gente[id]; await alPuesto(g, 'Trabajando en tu orden'); g.estado = 'Trabajando en tu orden'; var t0 = performance.now(); while (!fin || performance.now() - t0 < 2600) { await espera(150); } decir(g, '¡Listo!', 2600); await espera(1200); g.recien = true; g.ocupado--; g.sig = performance.now() + 9000; g.estado = 'En su puesto'; }
+  async function trabaja(id) { var g = gente[id]; await alPuesto(g, 'Trabajando en tu orden'); g.estado = 'Trabajando en tu orden'; var t0 = performance.now(); while (!fin || performance.now() - t0 < 2600) { await espera(150); } if (typeof vigilar === 'function') vigilar(); decir(g, g.falta ? 'Necesito tu autorización' : '¡Listo!', 2600); await espera(1200); g.recien = true; g.ocupado--; g.sig = performance.now() + 9000; g.estado = 'En su puesto'; }
   try {
     soltar(dir); dir.taza = false; dir.papel = otros.length > 0; var pend = [];
     if (bot) { await irA(dir, 'botWhats', 'Va a los robots', 'Revisando el chatbot'); await promesa.catch(function () {}); await espera(900); }
@@ -886,7 +942,7 @@ async function repartir(encargos, promesa) {
     await alPuesto(dir, 'En su puesto');
   } finally { dir.papel = false; dir.ocupado--; dir.recien = true; dir.sig = performance.now() + 8000; }
 }
-function recreo() { Object.values(gente).forEach(function (g, i) { g.orden++; g.recien = false; g.viviendo = false; if (g.ocupado) return; g.viviendo = true; irA(g, ['mesaA', 'mesaB', 'puffB', 'sofaA'][i], 'Va a la cafetería', 'Tomando café').then(function () { g.taza = true; g.viviendo = false; g.sig = performance.now() + 25000; }); }); }
+function recreo() { Object.values(gente).forEach(function (g, i) { g.orden++; g.recien = false; g.viviendo = false; if (g.ocupado) return; if (g.falta) return; g.viviendo = true; irA(g, ['mesaA', 'mesaB', 'puffB', 'sofaA'][i], 'Va a la cafetería', 'Tomando café').then(function () { g.taza = true; g.viviendo = false; g.sig = performance.now() + 25000; }); }); }
 Object.values(gente).forEach(function (g, i) { g.sig = 3500 + i * 5000; });
 if (jornada() !== 'trabajo') Object.values(gente).forEach(function (g, i) { var l = LUGAR[['sofaA', 'puffA', 'puffB', 'sofaB'][i]], d = jornada() === 'noche'; g.x = l.p[0]; g.y = l.p[1]; g.z = l.z; g.dir = l.dir; g.sitio = l; l.de = g; g.pose = d ? 'dormido' : 'sentado'; g.estado = d ? 'Durmiendo una siesta' : 'Descansando'; g.sig = 25000 + i * 15000; });
 
@@ -995,6 +1051,7 @@ function pintarBorrador(y) {
     enCurso--; refrescar();
   };
   f.onsubmit = function (e) { e.preventDefault(); }; f.addEventListener('input', function (e) { if (e.target.name === 'cambio') return; error(''); revisar(); guardarBor(y); }); revisar();
+  necesito('secretaria', f, 'Aprobar el borrador: ' + (y.b.asunto || y.b.titulo || y.tipo), 'borrador');
   requestAnimationFrame(function () { if (i.cuerpo) i.cuerpo.oninput(); m.scrollIntoView({ block: 'start' }); });
 }
 function textoBor(y) { return y.tipo === 'presentacion' ? [y.b.titulo, y.b.subtitulo].concat(y.b.laminas.map(function (l) { return [l.titulo, l.texto, l.dato].concat(l.puntos, l.columnas.map(function (c) { return c.titulo + ' ' + c.puntos.join(' '); })).join(' '); })).join(' ') : (y.b.asunto || '') + ' ' + (y.b.titulo || '') + ' ' + y.b.cuerpo; }
@@ -1038,6 +1095,128 @@ function respuestaBorrador(t, voz) {
   return false;
 }
 
+/* ---------- Autorizaciones: quién espera una respuesta tuya ----------
+   Mientras haya algo por autorizar, el empleado sale en rojo ("te necesito") y se va a tomar café. */
+var esperas = [], pend = { necesitan: [], borradores: [], autorizar: [], vence: null }, llaveFalta = '';
+function necesito(emp, nodo, t, tipo) { esperas.push({ emp: emp, nodo: nodo, t: t, tipo: tipo || '' }); var m = nodo.closest('.m'); if (m && tipo !== 'borrador') { m.classList.add('permiso'); m.querySelector('.cuerpo').prepend(el('div', 'aut', 'Falta tu autorización')); } setTimeout(vigilar, 0); }
+function vivas() { esperas = esperas.filter(function (x) { if (x.nodo.isConnected || !x.visto) { if (x.nodo.isConnected) x.visto = true; return true; } var m = document.querySelectorAll('.m.permiso'); m.forEach(function (b) { if (!b.querySelector('form.pide')) { b.classList.remove('permiso'); var a = b.querySelector('.aut'); if (a) a.remove(); } }); return false; }); return esperas; }
+function vivasDe(tipo) { return vivas().some(function (x) { return x.tipo === tipo; }); }
+function guardadas() {
+  var l = pend.autorizar.filter(function (x) { return !vivasDe(x.tipo); }).map(function (x) { return { emp: 'secretaria', t: x.t, cuando: x.cuando, tipo: x.tipo, orden: x.orden }; });
+  if (pend.vence && pend.vence.pendiente && !vivasDe('vence')) l.push({ emp: 'secretaria', t: 'Informe diario: ' + pend.vence.texto.replace(/ ¿Me autorizas.*$/, ''), tipo: 'vence', vence: true }); return l;
+}
+function vigilar() {
+  var v = vivas(), g = guardadas(), b = pend.borradores.filter(function (x) { return x.estado === 'por revisar' && !(bor && bor.id === x.id); }), f = {};
+  v.concat(g).forEach(function (x) { if (!x.nodo || !x.nodo.dataset.ocupado) f[x.emp] = 1; }); if (b.length) f.secretaria = 1;
+  Object.keys(gente).forEach(function (id) { esperar(gente[id], !!f[id]); var t = document.querySelector('#equipo button[data-id=' + id + ']'); if (t) t.classList.toggle('pide', !!f[id]); });
+  var k = JSON.stringify([v.map(function (x) { return x.t; }), g, pend.borradores, pend.necesitan, bor && bor.id]); if (k !== llaveFalta) { llaveFalta = k; pintarNec(pend.necesitan, pend.borradores, v, g); }
+}
+function tarjetaPermiso(x) {
+  var d = el('div', 'nec pide'), f = el('div', 'fila'), a = el('button', 'bt', x.nodo ? 'Ir a autorizar' : 'Revisar'); a.type = 'button'; d.append(el('b', '', 'La ' + { secretaria: 'secretaria te necesita', recepcionista: 'recepcionista te necesita', contador: 'contabilidad te necesita', director: '' }[x.emp]), el('p', '', x.t));
+  if (x.emp === 'director') d.firstChild.textContent = 'El director te necesita'; if (x.cuando) d.append(el('small', '', x.cuando));
+  a.onclick = function () { ver('C'); if (x.nodo) x.nodo.closest('.m').scrollIntoView({ block: 'start' }); else if (x.vence) abrirVence(); else ordenar(x.orden); }; f.append(a);
+  if (!x.nodo) { var b = el('button', 'bt s', x.vence ? 'Ya lo revisé' : 'Descartar'); b.type = 'button'; b.onclick = function () { b.disabled = true; cerrarPermiso(x.tipo).catch(function (e) { b.disabled = false; avisar(e.message); }); }; f.append(b); }
+  d.append(f); return d;
+}
+async function cerrarPermiso(tipo) {
+  if (tipo === 'vence') { if (con) await pedir({ accion: 'vence_visto' }); if (pend.vence) pend.vence.pendiente = false; }
+  else if (pend.autorizar.some(function (x) { return x.tipo === tipo; }) || con) { if (con) await pedir({ accion: 'olvidar', tipo: tipo }); pend.autorizar = pend.autorizar.filter(function (x) { return x.tipo !== tipo; }); } vigilar();
+}
+/* "Sí, autorizo" o "no, cancela" por chat o por voz, cuando hay algo esperando. Un "sí" suelto solo vale si es lo último que se dijo. */
+function respuestaPermiso(t, voz) {
+  var l = vivas().filter(function (x) { return x.nodo.isConnected && x.tipo !== 'borrador' && !x.nodo.dataset.ocupado; }), x = l[l.length - 1]; if (!x) return false; var n = normalizar(t).replace(/[¿?¡!.,]/g, '').trim(), ult = chat.lastElementChild && chat.lastElementChild.contains(x.nodo);
+  /* Con un borrador o una cotización en curso, "apruebo" y "cancela" son para eso, no para lo que quedó pendiente antes. */
+  if (!ult && ((bor && bor.activo) || cot)) return false;
+  var si = /^((si|listo|dale|claro|ok|bueno|perfecto) )*(te )?(los |lo |las |la )?(autorizo|autorizad[oa]s?|apruebo|aprobad[oa]s?|autorizar|aprobar|envialos|envialas|mandalos|tienes (mi )?autorizacion|confirmo|confirmado)( (el envio|los correos|y envialos|por favor|envialos|todo|todos))*$/.test(n) || (ult && /^(si|dale|claro|listo|ok|okay|hazlo|si por favor|si claro|si hazlo|si envialos|adelante|procede|de acuerdo)$/.test(n));
+  var no = /^(no( gracias| los envies| envies nada| autorizo| lo hagas)?|cancela(r|lo|los)?|descarta(r|lo|los)?|olvidalo|dejalo( asi)?|ya no)$/.test(n); if (!si && !(no && ult)) return false;
+  decirYo(t); if (l.length > 1 && !ult) { var q = 'Hay ' + l.length + ' cosas por autorizar. Míralas en "Te necesitan" y elige cuál.'; burbuja('director', { texto: q }); dice(q, voz); return true; }
+  if (si) { if (x.si) x.si(voz); else x.nodo.requestSubmit(); } else { var c = x.nodo.querySelector('.cancela'); if (c) c.click(); var q2 = 'Listo, no hice nada.'; burbuja(x.emp, { texto: q2 }); dice(q2, voz); } return true;
+}
+
+/* ---------- Informes de clientes: primero los ve el administrador, luego autoriza ---------- */
+async function abrirVence(solo) {
+  try { var r = con ? (await pedir({ accion: 'informe', tipo: 'vence' })).resultados[0] : DEMO_INF('vence'); if (solo) r.texto = 'Informe diario de vencimientos. ' + r.texto; burbuja('secretaria', r); } catch (e) { avisar(e.message); }
+}
+function DEMO_INF(tipo) {
+  var N = [['Cliente Uno', 'uno'], ['Cliente Dos', 'dos'], ['Cliente Tres', 'tres']];
+  if (tipo === 'vence') return { texto: '3 seguros vencen en los próximos 30 días, de 3 clientes. ¿Me autorizas a enviarles un recordatorio?', informe: { tipo: 'vence', dias: 30, cupo: 99, ficticios: true, prueba: '', filas: N.map(function (x, i) { return { id: 'd' + i, nombre: x[0], correo: x[1] + '@example.com', vencida: false, pol: [{ t: 'Seguro de hogar', f: sumarDias(hoyISO(), 6 + i * 8), dias: 6 + i * 8 }] }; }) } };
+  return { texto: 'Revisé 3 clientes: a 3 les falta al menos un seguro. Este informe es solo para ti: no he enviado nada.', informe: { tipo: 'venta', cupo: 99, ficticios: true, prueba: '', supuesto: false, resumen: [{ k: 'vida', t: 'Seguro de vida', n: 3, precio: '$95.000 al mes', de: 'Aseguradora 1' }], filas: N.map(function (x, i) { return { id: 'd' + i, nombre: x[0], correo: x[1] + '@example.com', tiene: ['SOAT'], vencio: [], quiza: [], ofrece: [{ k: 'vida', t: 'Seguro de vida', precio: '$95.000 al mes', de: 'Aseguradora 1', pdf: false }] }; }) } };
+}
+function corta3(f) { return f.split('-').reverse().join('/'); }
+var TOPE_ENVIO = 20, infAbierto = null;
+function pintarInforme(inf, m) {
+  var c = m.querySelector('.cuerpo'), v = inf.tipo === 'venta', f = el('form', 'inf pide'), filas = [], parar = false, VER = 8, emp = 'secretaria'; f.noValidate = true;
+  function bt(t, s, fn) { var b = el('button', 'bt' + (s ? ' s' : ''), t); b.type = 'button'; if (fn) b.onclick = fn; return b; }
+  function lk(t, fn) { var b = el('button', 'lk', t); b.type = 'button'; b.onclick = fn; return b; }
+  if (infAbierto && infAbierto.tipo === inf.tipo) infAbierto.cerrar('Reemplazado por un informe más reciente.');
+  if (v && inf.resumen.length > 1) { var ul = el('ul'); inf.resumen.forEach(function (x) { var li = el('li'), a = el('div'), b = el('div', 'v', x.n + (x.n === 1 ? ' cliente' : ' clientes')); a.append(el('b', '', x.t), el('small', '', x.precio ? x.precio + (x.de ? ', ' + x.de : '') : 'Precio por confirmar')); b.append(el('br'), lk('Ver solo este', function () { otroInforme({ producto: x.k, perfil: inf.perfil, ids: inf.ids }); })); li.append(a, b); ul.append(li); }); f.append(ul); }
+  if (v && inf.supuesto) f.append(perfil());
+  function perfil() {
+    var d = el('details', 'sup'), g = el('div', 'form'), i = {}, P = inf.perfil; d.append(el('summary', '', 'Los precios usan un perfil supuesto'), el('small', '', 'La base no trae la edad, la vivienda ni el vehículo de cada cliente. Cambia aquí los valores supuestos. Si agregas esas columnas a la hoja, uso los datos reales.'));
+    [['edad', 'Edad'], ['valor', 'Seguro de vida por'], ['estrato', 'Estrato'], ['vivienda', 'Valor de la vivienda'], ['vehiculo', 'Valor del vehículo'], ['modelo', 'Modelo'], ['cc', 'Cilindraje']].forEach(function (k) { var l = el('label', '', k[1]), n = el('input'), $$ = /valor|vivienda|vehiculo/.test(k[0]); n.inputMode = 'numeric'; n.name = 'p_' + k[0]; n.oninput = function () { var q = n.value.replace(/\D/g, '').slice(0, 11); n.value = $$ && q ? '$' + String(Number(q)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') : q; }; n.value = P[k[0]]; n.oninput(); l.append(n); g.append(l); i[k[0]] = n; });
+    var l = el('label', '', 'Nivel de salud'), s = el('select'); ['Básico', 'Intermedio', 'Alto'].forEach(function (x) { s.append(new Option(x, x)); }); s.value = P.nivel; l.append(s); g.append(l);
+    var z = el('div', 'fila ancho'); z.append(bt('Calcular otra vez', true, function () { var o = { nivel: s.value }; Object.keys(i).forEach(function (k) { o[k] = Number(i[k].value.replace(/\D/g, '')); }); otroInforme({ producto: inf.solo, perfil: o, ids: inf.ids }); })); g.append(z); d.append(g); return d;
+  }
+  async function otroInforme(d) { if (!con) return avisar('En la demostración no se recalcula.'); bloquea(true); try { var r = (await pedir(Object.assign({ accion: 'informe', tipo: 'venta' }, d), null, 100000)).resultados[0]; cerrar('Reemplazado por un informe más reciente.'); burbuja(emp, r); } catch (e) { bloquea(false); error(falta(e)); } }
+  function falta(e) { return e.codigo === 'accion' ? 'Falta actualizar Codigo.gs en tu Apps Script y publicar una versión nueva.' : e.message; }
+  var zs = el('div', 'fila marcas'), lista = el('div', 'clis'), mas = bt('', true, function () { filas.forEach(function (x) { x.n.hidden = false; }); mas.hidden = true; });
+  zs.append(lk('Marcar todos', function () { marcar(true); }), lk('Quitar todos', function () { marcar(false); })); f.append(zs, lista, mas);
+  function marcar(q) { var n = 0; filas.forEach(function (x) { x.ch.checked = q && !x.d.malo && n < TOPE_ENVIO && !x.hecho; if (x.ch.checked) { n++; x.n.hidden = false; } }); if (filas.every(function (x) { return !x.n.hidden; })) mas.hidden = true; if (q && filas.length > TOPE_ENVIO) avisar('Marqué los primeros ' + TOPE_ENVIO + ', que es el máximo por envío.'); cuenta(); }
+  var titV = false;
+  inf.filas.forEach(function (d, k) {
+    if (!v && d.vencida && !titV) { titV = true; lista.append(el('div', 'subt', 'Ya vencidos')); filas.forEach(function (x) { x.antes = true; }); VER = Math.max(8, k + 3); }
+    var n = el('div', 'cli'), ch = el('input'), q = el('details'), s = el('summary'), x = { d: d, n: n, ch: ch, pr: {} }; ch.type = 'checkbox'; ch.setAttribute('aria-label', 'Enviar a ' + d.nombre); ch.disabled = !!d.malo; ch.checked = !v && !d.vencida && !d.malo && !(d.ya && !d.ya.prueba) && k < TOPE_ENVIO; ch.onchange = cuenta;
+    s.append(el('b', '', d.nombre), el('small', '', v ? 'Ofrecer: ' + (d.ofrece.map(function (y) { return y.t.replace(/^Seguro (de )?/, ''); }).join(', ') || 'nada con precio') : d.pol.map(function (y) { return y.t + ', ' + (y.dias < 0 ? 'venció' : 'vence') + ' el ' + corta3(y.f) + (y.dias === 0 ? ' (hoy)' : y.dias > 0 ? ' (en ' + y.dias + (y.dias === 1 ? ' día)' : ' días)') : ''); }).join('. ')));
+    x.est = el('span', 'badge b2', d.malo ? 'correo no válido' : d.ya ? (d.ya.prueba ? 'prueba enviada ' : 'enviado ') + d.ya.cuando : ''); x.est.hidden = !x.est.textContent; s.append(x.est); q.append(s);
+    var z = el('div', 'dentro'); z.append(el('small', '', d.correo));
+    if (v) {
+      if (d.tiene.length || d.vencio.length) z.append(el('small', '', 'Tiene: ' + d.tiene.concat(d.vencio).join(', ') + '.'));
+      d.ofrece.forEach(function (y) { var l = el('label', 'chk'), h = el('input'), w = el('span', '', y.t + ': ' + (y.precio ? y.precio + (y.de ? ', ' + y.de : '') : 'precio por confirmar')); h.type = 'checkbox'; h.checked = true; h.onchange = cuenta; x.pr[y.k] = h; l.append(h, w); z.append(l); if (y.pdf) z.append(lk('Ver cotización de ' + y.t.replace(/^Seguro (de )?/, '') + ' en PDF', function (e) { verPdf(e.currentTarget, x, y); })); });
+      if (d.quiza.length) z.append(el('small', '', 'No sé si tiene vehículo. En el correo le pregunto por ' + d.quiza.join(' y ') + '.'));
+    }
+    z.append(lk('Ver el correo que recibiría', function (e) { verCorreo(e.currentTarget, x); })); q.append(z); n.append(ch, q); lista.append(n); filas.push(x);
+  });
+  filas.forEach(function (x, k) { if (k >= VER) x.n.hidden = true; }); mas.textContent = 'Ver los ' + (filas.length - VER) + ' restantes'; mas.hidden = filas.length <= VER;
+  function prods(x) { return v ? Object.keys(x.pr).filter(function (k) { return x.pr[k].checked; }) : null; }
+  async function verPdf(b, x, y) { if (!con) return avisar('En la demostración no se genera el PDF.'); b.disabled = true; var t = b.textContent; b.textContent = 'Generando…'; try { var r = await pedir({ accion: 'pdf_cliente', pase: inf.pase, id: x.d.id, producto: y.k }); var a = el('a', '', 'Abrir ' + r.archivo); a.href = URL.createObjectURL(new Blob([Uint8Array.from(atob(r.pdf), function (q) { return q.charCodeAt(0); })], { type: 'application/pdf' })); a.target = '_blank'; a.rel = 'noopener'; b.replaceWith(a); } catch (e) { b.disabled = false; b.textContent = t; error(falta(e)); } }
+  async function verCorreo(b, x) { if (!con) return avisar('Con tus datos conectados aquí se ve el correo completo.'); b.disabled = true; try { var r = await pedir({ accion: 'ver_cliente', pase: inf.pase, id: x.d.id, productos: prods(x) }), k = el('div', 'carta'); k.append(el('b', '', r.asunto), el('p', '', r.cuerpo)); if (x.carta) x.carta.remove(); x.carta = k; b.after(k); } catch (e) { error(falta(e)); } b.disabled = false; }
+  /* A dónde salen: a un correo de prueba o a los clientes. */
+  var de = el('fieldset', 'destino'), R = {}; de.append(el('legend', '', '¿A dónde los envío?'));
+  [['prueba', 'A un correo de prueba'], ['real', 'A cada cliente']].forEach(function (x) { var l = el('label', 'chk'), i = el('input'); i.type = 'radio'; i.name = 'dest' + esperas.length + inf.tipo; i.value = x[0]; i.onchange = cuenta; l.append(i, el('span', '', x[1])); R[x[0]] = i; de.append(l); });
+  var lp = el('label', 'ancho', 'Correo de prueba'), cp = el('input'); cp.name = 'prueba'; cp.inputMode = 'email'; cp.autocapitalize = 'none'; cp.spellcheck = false; cp.value = inf.prueba || ''; lp.append(cp); R.real.disabled = inf.ficticios; R.prueba.checked = inf.ficticios; de.append(lp);
+  if (inf.ficticios) de.append(el('small', '', 'Los correos de esta base son inventados (example.com) y no reciben mensajes. Por eso todos llegan al correo de prueba.')); f.append(de);
+  var er = el('p', 'error'), av = el('p', 'falta'), z = el('div', 'fila'), s = el('button', 'bt ok', ''), no = bt('No enviar', true, function () { cerrar('No se envió nada.'); cerrarPermiso(inf.tipo).catch(function () {}); }); no.classList.add('cancela'); er.hidden = true; er.setAttribute('role', 'alert'); av.hidden = true; z.append(s, no);
+  var z2 = el('div', 'fila'), d1 = bt('Descargar informe', true, async function () { if (!con) return error('En la demostración no se genera el PDF.'); d1.disabled = true; error(''); try { var r = await pedir({ accion: 'informe_pdf', pase: inf.pase }); bajar(r.archivo, [Uint8Array.from(atob(r.pdf), function (q) { return q.charCodeAt(0); })], 'application/pdf'); } catch (e) { error(falta(e)); } d1.disabled = false; }), d2 = bt('Enviármelo por correo', true, async function () { if (!con) return error('En la demostración no sale ningún correo.'); d2.disabled = true; error(''); try { avisar((await pedir({ accion: 'informe_correo', pase: inf.pase })).texto); } catch (e) { error(falta(e)); } d2.disabled = false; }); z2.append(d1, d2);
+  f.append(av, er, z, z2); c.append(f);
+  function error(t) { er.textContent = t; er.hidden = !t; }
+  function elegidos() { return filas.filter(function (x) { return x.ch.checked && !x.hecho; }); }
+  function cuenta() { var n = elegidos().length, t = v ? 'propuesta' : 'recordatorio'; lp.hidden = !R.prueba.checked; s.textContent = n ? 'Autorizar y enviar ' + n + ' ' + t + (n > 1 ? 's' : '') : 'Marca a quién enviarle'; s.disabled = !n; av.textContent = n > TOPE_ENVIO ? 'El máximo es ' + TOPE_ENVIO + ' por envío. Quita ' + (n - TOPE_ENVIO) + '.' : n > inf.cupo ? 'Tu cuenta de Google solo permite ' + inf.cupo + ' correos más hoy.' : ''; av.hidden = !av.textContent; }
+  function bloquea(q) { f.querySelectorAll('button,input,select').forEach(function (n) { if (q) { n.dataset.d = n.disabled ? 1 : ''; n.disabled = true; } else if (n.dataset.d !== undefined) { n.disabled = n.dataset.d === '1'; delete n.dataset.d; } }); if (q) f.dataset.ocupado = 1; else delete f.dataset.ocupado; vigilar(); }
+  function cerrar(t) { if (infAbierto === yo) infAbierto = null; if (f.isConnected && !f.dataset.fin) { f.dataset.fin = 1; f.replaceWith(el('div', 'ej', t)); } vigilar(); }
+  async function enviar(voz) {
+    if (f.dataset.ocupado) return; error(''); var l = elegidos(), pr = R.prueba.checked ? cp.value.trim() : '';
+    if (!l.length) { error('Marca al menos a una persona.'); dice(er.textContent, voz); return; } if (l.length > TOPE_ENVIO || l.length > inf.cupo) { cuenta(); return; }
+    if (!R.prueba.checked && !R.real.checked) { error('Elige si los envío a un correo de prueba o a cada cliente.'); dice(er.textContent, voz); return; } if (R.prueba.checked && !correoValido(pr)) { error('Escribe un correo de prueba válido.'); cp.focus(); return; }
+    bloquea(true); enCurso++; parar = false; var b = bt('Detener', true, function () { parar = true; b.disabled = true; }); z.append(b); var bien = 0, mal = 0, duda = false, fin, pz = new Promise(function (r) { fin = r; }); repartir([{ empleado: emp, intencion: 'enviar_correos' }], pz);
+    for (var i = 0; i < l.length && !parar; i++) {
+      var x = l[i]; s.textContent = 'Enviando ' + (i + 1) + ' de ' + l.length + '…'; x.est.hidden = false; x.est.className = 'badge b2'; x.est.textContent = 'enviando…'; x.intento = x.intento || idNuevo();
+      try { var r = con ? await pedir({ accion: 'enviar_cliente', pase: inf.pase, id: x.d.id, productos: prods(x), prueba: pr, intento: x.intento }, null, 120000) : await espera(700).then(function () { return { estado: 'ejemplo, no se envió' }; }); x.est.textContent = r.estado; x.ch.checked = false; x.intento = null; bien++; if (con) volarSobres(1); }
+      catch (e) { mal++; x.est.className = 'badge'; x.est.textContent = e.codigo ? 'error: ' + falta(e) : 'no sé si salió'; if (!e.codigo) { duda = true; break; } if (/^(vencida|cupo|accion)$/.test(e.codigo)) { error(falta(e)); break; } x.intento = null; }
+    }
+    fin(); enCurso--; b.remove(); bloquea(false); cuenta();
+    var t = !con ? 'En la demostración no sale ningún correo. Con tus datos conectados, aquí saldrían ' + bien + '.' : (bien ? 'Listo. Envié ' + bien + (v ? (bien === 1 ? ' propuesta' : ' propuestas') : (bien === 1 ? ' recordatorio' : ' recordatorios')) + (pr ? ' de prueba a ' + pr : '') + '.' : 'No envié ningún correo.') + (mal ? ' ' + mal + (mal === 1 ? ' tuvo un problema' : ' tuvieron un problema') + ': lo ves en el informe.' : '') + (duda ? ' Se perdió la conexión. Si vuelves a autorizar, lo que ya salió no se repite.' : '') + (parar ? ' Me detuve como pediste.' : '');
+    burbuja(emp, { texto: t, fallo: !bien }); dice(t, voz);
+    if (bien && !mal && !parar) { f.classList.remove('pide'); esperas = esperas.filter(function (q) { return q.nodo !== f; }); m.classList.remove('permiso'); var a = m.querySelector('.aut'); if (a) a.remove(); cerrarPermiso(inf.tipo).catch(function () {}); } else vigilar();
+  }
+  f.onsubmit = function (e) { e.preventDefault(); enviar(); }; cuenta();
+  var yo = infAbierto = { tipo: inf.tipo, cerrar: cerrar }; necesito(emp, f, v ? 'Autorizar las propuestas de ventas cruzadas' : 'Autorizar los recordatorios de vencimiento', inf.tipo); esperas[esperas.length - 1].si = function (voz) { enviar(voz); };
+}
+/* Sugerencias parecidas a lo que se escribió, cuando no quedó claro. */
+function parecidas(t) {
+  var w = normalizar(t).split(/[^a-z0-9ñ]+/).filter(function (x) { return x.length > 3; }), v = {}, l = []; Object.keys(SUG).forEach(function (id) { SUG[id].forEach(function (s) { if (v[s]) return; v[s] = 1; var n = normalizar(s), p = w.filter(function (x) { return n.indexOf(x.slice(0, Math.max(4, x.length - 2))) >= 0; }).length; l.push([p, s]); }); });
+  l.sort(function (a, b) { return b[0] - a[0]; }); return l[0][0] ? l.filter(function (x) { return x[0]; }).slice(0, 4).map(function (x) { return x[1]; }) : SUG[elegido].slice(0, 4);
+}
+
 /* ================= APLICACIÓN ================= */
 var NOMBRE = 'Alexander';
 /* Pega entre las comillas la dirección /exec de tu Apps Script. Desde ese momento la página pide la
@@ -1077,7 +1256,7 @@ function responderDemo(texto) {
       ultimas_facturas: function () { return { texto: 'Estas son las últimas facturas registradas.', lista: [{ t: 'Supermercado Ejemplo', d: 'Mercado', v: '$86.400' }, { t: 'Ferretería Muestra', d: 'Bombillos', v: '$23.000' }] }; }, gastos_lugares: function () { return { texto: 'Donde más gastaste fue en Supermercado Ejemplo.', lista: [{ t: 'Supermercado Ejemplo', d: '5 facturas', v: '$410.000' }] }; },
       precio_producto: function () { return { texto: 'La última vez costó $4.500 en Supermercado Ejemplo. Subió 7 % frente a la compra anterior.' }; }, enviar_correos: function () { return { texto: 'Tengo 3 correos listos de la lista "LISTA DE CORREOS". ¿Los envío?', lista: DEMO_CORREOS, correo: { asunto: 'Información de ejemplo', cuerpo: 'Hola, {nombre}:\n\nTe comparto el documento adjunto.' }, confirmar: { tipo: 'enviar_correos', n: 3, datos: {} } }; }, estado_correos: function () { return { texto: 'Van 0 de 3 correos enviados.', lista: DEMO_CORREOS.map(function (x) { return { t: x.t, d: x.d, badge: 'sin enviar' }; }) }; },
       gastos_periodo: function () { return { texto: 'Ese día gastaste $109.400 en 2 facturas.', lista: DEMO_FAC }; }, buscar_facturas: function () { return { texto: 'Encontré 2 facturas, por $109.400.', lista: DEMO_FAC }; }, detalle_factura: function () { return { texto: 'La factura de Supermercado Ejemplo tiene 3 ítems y suma $86.400.', lista: [{ t: 'Huevos AA x30', v: '$24.500' }, { t: 'Arroz 5 kg', v: '$22.000' }, { t: 'Pollo', v: '$39.900' }] }; }, costo_producto: function () { return { texto: 'Lo has comprado 3 veces, por $72.000. La última vez costó $24.500 en Supermercado Ejemplo.' }; },
-      registrar_gasto: function () { return { texto: 'Revisa el gasto antes de guardarlo.', confirmar: { tipo: 'registrar_gasto', datos: d } }; } }[e.intencion];
+      registrar_gasto: function () { return { texto: 'Revisa el gasto antes de guardarlo.', confirmar: { tipo: 'registrar_gasto', datos: d } }; }, ventas_cruzadas: function () { return DEMO_INF('venta'); }, vencimientos: function () { return DEMO_INF('vence'); }, cliente_seguros: function () { return { texto: 'Cliente Uno tiene 1 seguro vigente.', lista: [{ t: 'SOAT', d: 'Vence en 120 días' }] }; } }[e.intencion];
     r = r ? r() : charla(e.intencion); r.empleado = e.empleado; r.intencion = e.intencion; return r;
   });
 }
@@ -1085,7 +1264,9 @@ function responderDemo(texto) {
 /* ---------- Conversación ---------- */
 var chat = $('#chat'), ROL = { director: 'Director', recepcionista: 'Recepción', secretaria: 'Secretaria', contador: 'Contabilidad' };
 function abajo() { chat.scrollTop = chat.scrollHeight; }
-function decirYo(t) { chat.append(el('div', 'm yo', t)); abajo(); }
+/* Lo último que se dijo: la IA lo necesita para seguir la conversación. */
+var hist = []; function recordar(q, t) { hist.push(q ? { q: q, t: t.slice(0, 500) } : { yo: 1, t: t.slice(0, 500) }); hist = hist.slice(-12); }
+function decirYo(t) { recordar('', t); chat.append(el('div', 'm yo', t)); abajo(); }
 function burbuja(emp, r) {
   var m = el('div', 'm ella' + (r.fallo ? ' fallo' : '')); m.append(el('div', 'quien', ROL[emp] || 'Director')); var c = el('div', 'cuerpo'); m.append(c); c.append(el('div', '', r.texto || ''));
   if (r.puntos) { var u = el('ul', 'puntos'); r.puntos.forEach(function (p) { u.append(el('li', '', p)); }); c.append(u); }
@@ -1096,20 +1277,24 @@ function burbuja(emp, r) {
     }); c.append(ul);
   }
   if (r.correo) { var cr = el('div', 'carta'); cr.append(el('b', '', r.correo.asunto), el('p', '', r.correo.cuerpo)); c.append(cr); }
-  if (r.confirmar) c.append(formConfirmar(r.confirmar, m));
+  if (r.boton) c.append(otra(r.boton.t, function () { ordenar(r.boton.orden); }));
+  if (r.ayuda && r.pregunta) { var zy = el('div', 'fila'); parecidas(r.pregunta).forEach(function (s) { var b = el('button', 'bt s', s); b.type = 'button'; b.onclick = function () { ordenar(s); }; zy.append(b); }); c.append(zy); }
+  if (r.informe) pintarInforme(r.informe, m);
+  if (r.confirmar) { var fc = formConfirmar(r.confirmar, m); c.append(fc); necesito(emp, fc, { enviar_correos: 'Autorizar el envío de ' + (r.confirmar.n === 1 ? '1 correo' : r.confirmar.n + ' correos') + ' de la lista', registrar_gasto: 'Revisar un gasto antes de guardarlo', pausar_bot: 'Confirmar si detengo el chatbot', reactivar_bot: 'Confirmar si reactivo el chatbot' }[r.confirmar.tipo] || 'Confirmar una orden', r.confirmar.tipo === 'enviar_correos' ? 'correos' : r.confirmar.tipo); }
+  if (r.texto) recordar(emp, r.texto);
   if (!con) c.append(el('div', 'ej', 'Dato inventado de la demostración'));
   chat.append(m); abajo(); if (m.offsetHeight > chat.clientHeight) chat.scrollTop += m.getBoundingClientRect().top - chat.getBoundingClientRect().top - 8; return m;
 }
 function formConfirmar(p, m) {
-  var f = el('form'), g = p.tipo === 'registrar_gasto', co = p.tipo === 'enviar_correos', d = p.datos, i = {};
-  if (g) { f.className = 'form'; [['descripcion', 'Descripción', 'text', 1], ['lugar', 'Establecimiento', 'text', 1], ['valor', 'Valor en pesos', 'number'], ['fecha', 'Fecha', 'date']].forEach(function (k) { var l = el('label', k[3] ? 'ancho' : '', k[1]), n = el('input'); n.type = k[2]; n.value = d[k[0]] || ''; if (k[0] !== 'lugar') n.required = true; if (k[2] === 'number') { n.min = 1; n.step = 1; n.inputMode = 'numeric'; } l.append(n); i[k[0]] = n; f.append(l); }); }
-  var z = el('div', 'fila ancho'), s = el('button', 'bt', g ? 'Guardar gasto' : co ? (p.n === 1 ? 'Enviar 1 correo' : 'Enviar los ' + p.n + ' correos') : 'Sí, hazlo'), n = el('button', 'bt s', 'Cancelar'); n.type = 'button'; z.append(s, n); f.append(z);
-  n.onclick = function () { f.replaceWith(el('div', 'ej', co ? 'Cancelado. No se envió nada.' : 'Cancelado. No se guardó nada.')); };
+  var f = el('form', 'pide'), g = p.tipo === 'registrar_gasto', co = p.tipo === 'enviar_correos', d = p.datos, i = {};
+  if (g) { f.className = 'form pide'; [['descripcion', 'Descripción', 'text', 1], ['lugar', 'Establecimiento', 'text', 1], ['valor', 'Valor en pesos', 'number'], ['fecha', 'Fecha', 'date']].forEach(function (k) { var l = el('label', k[3] ? 'ancho' : '', k[1]), n = el('input'); n.type = k[2]; n.value = d[k[0]] || ''; if (k[0] !== 'lugar') n.required = true; if (k[2] === 'number') { n.min = 1; n.step = 1; n.inputMode = 'numeric'; } l.append(n); i[k[0]] = n; f.append(l); }); }
+  var z = el('div', 'fila ancho'), s = el('button', 'bt', g ? 'Guardar gasto' : co ? (p.n === 1 ? 'Autorizar y enviar 1 correo' : 'Autorizar y enviar los ' + p.n + ' correos') : 'Sí, hazlo'), n = el('button', 'bt s', co ? 'No enviar' : 'Cancelar'); n.type = 'button'; n.classList.add('cancela'); z.append(s, n); f.append(z);
+  n.onclick = function () { f.replaceWith(el('div', 'ej', co ? 'Cancelado. No se envió nada.' : 'Cancelado. No se guardó nada.')); if (co) cerrarPermiso('correos').catch(function () {}); vigilar(); };
   f.onsubmit = async function (ev) {
-    ev.preventDefault(); s.disabled = n.disabled = true; s.textContent = co ? 'Enviando…' : g ? 'Guardando…' : 'Un momento…'; if (g) d = { descripcion: i.descripcion.value, lugar: i.lugar.value, valor: Number(i.valor.value), fecha: i.fecha.value };
+    ev.preventDefault(); if (f.dataset.ocupado) return; f.dataset.ocupado = 1; vigilar(); s.disabled = n.disabled = true; s.textContent = co ? 'Enviando…' : g ? 'Guardando…' : 'Un momento…'; if (g) d = { descripcion: i.descripcion.value, lugar: i.lugar.value, valor: Number(i.valor.value), fecha: i.fecha.value };
     var emp = g ? 'contador' : co ? 'secretaria' : 'director', pr = con ? pedir({ accion: 'confirmar', pendiente: { tipo: p.tipo, datos: d } }) : espera(900).then(function () { return { resultados: [{ empleado: emp, enviados: co ? p.n : 0, texto: co ? 'En la demostración no sale ningún correo. Con tus datos conectados, aquí se enviarían los ' + p.n + '.' : 'En la demostración no se guarda nada, pero así quedaría anotado.' }] }; });
     repartir([{ empleado: emp, intencion: p.tipo }], pr);
-    try { var r = (await pr).resultados[0]; f.replaceWith(el('div', 'ej', r.fallo ? (co ? 'Hubo un problema con el envío.' : 'No se guardó.') : 'Confirmado.')); burbuja(r.empleado || emp, r); if (r.enviados) volarSobres(r.enviados); refrescar(); } catch (e) { s.disabled = n.disabled = false; if (co) f.replaceWith(el('div', 'ej', 'No sé si el envío terminó.')); s.textContent = 'Intentar de nuevo'; burbuja(emp, { texto: e.message + (co ? ' Pregúntame "¿se enviaron los correos?" antes de repetir.' : ''), fallo: true }); }
+    try { var r = (await pr).resultados[0]; f.replaceWith(el('div', 'ej', r.fallo ? (co ? 'Hubo un problema con el envío.' : 'No se guardó.') : 'Confirmado.')); burbuja(r.empleado || emp, r); if (r.enviados) volarSobres(r.enviados); if (co) pend.autorizar = pend.autorizar.filter(function (x) { return x.tipo !== 'correos'; }); refrescar(); } catch (e) { delete f.dataset.ocupado; s.disabled = n.disabled = false; if (co) f.replaceWith(el('div', 'ej', 'No sé si el envío terminó.')); s.textContent = 'Intentar de nuevo'; burbuja(emp, { texto: e.message + (co ? ' Pregúntame "¿se enviaron los correos?" antes de repetir.' : ''), fallo: true }); }
   }; return f;
 }
 /* ---------- Cotizar seguros: la secretaria pide los datos y entrega las opciones ---------- */
@@ -1152,7 +1337,7 @@ function abrirSeguro(p, datos, voz) {
 function respuestaSeguro(t, voz) {
   if (!cot) return false; var n = normalizar(t);
   if (/^(cancela|cancelar|cancelalo|olvidalo|dejalo|ya no|no importa)\b/.test(n)) { decirYo(t); if (cot.cancelar) cot.cancelar(); else cot.quitar(); cot = null; burbuja('secretaria', { texto: 'Listo, dejo la cotización.' }); return true; }
-  var pl = interpretar(t, hoyISO())[0].intencion; if (pl !== 'desconocida') return false;
+  var pl = interpretar(t, hoyISO())[0].intencion; if (pl !== 'desconocida' || /^\s*¿/.test(t)) return false;
   if (!cot.producto) { var p = productoSeguro(t); if (!p) return false; decirYo(t); abrirSeguro(p, leerSeguro(t, p, hoyISO()), voz); return true; }
   decirYo(t); var d = leerSeguro(t, cot.producto, hoyISO(), cot.pedido);
   if (!Object.keys(d).length) { var c = SEGURO_CAMPOS[cot.producto].filter(function (x) { return x[0] === cot.pedido; })[0], q = 'No entendí ese dato. ' + (c && c[3] || ''); burbuja('secretaria', { texto: q }); dice(q, voz); return true; }
@@ -1255,15 +1440,16 @@ async function ordenar(t, porVoz) {
   t = t.trim(); if (!t) return; ver('C');
   /* La clave no se cambia por el chat: así nunca queda escrita en la conversación ni en la bitácora. */
   if (/(cambi|modific|actualiz|nueva|pon)[^.]*(clave|contrase)/i.test(t)) { decirYo('Quiero cambiar la clave'); var av = con ? 'Te abrí el formulario para cambiarla. Escríbela solo ahí, no en el chat.' : 'Primero conecta tus datos. En la demostración no hay clave.'; burbuja('director', { texto: av }); if (porVoz) hablar(av); if (con) abrirClave(); return; }
-  if (respuestaBorrador(t, porVoz)) return; if (bor) bor.activo = false;
-  if (respuestaEnvio(t, porVoz) || respuestaSeguro(t, porVoz)) return; quiere = null; if (ultima) ultima.oferta = false;
-  decirYo(t); var plan = pideEnvioCot(t) && /cotiz/.test(normalizar(t)) ? [{ empleado: 'secretaria', intencion: 'cotizar_seguro', datos: { producto: productoSeguro(t) } }] : interpretar(t, hoyISO()), soloCharla = plan.every(function (e) { return e.empleado === 'director' && !/_bot$/.test(e.intencion); });
+  if (respuestaPermiso(t, porVoz)) return; var nt = normalizar(t).replace(/[¿?¡!]/g, ''), cli = !leerRedaccion(t) && leerClientes(nt, hoyISO()), habla = esConversa(nt);
+  if (!cli && !(habla && !(bor && bor.activo)) && respuestaBorrador(t, porVoz)) return; if (bor) bor.activo = false;
+  if (!cli && !habla && (respuestaEnvio(t, porVoz) || respuestaSeguro(t, porVoz))) return; quiere = null; if (ultima) ultima.oferta = false;
+  var antes = hist.slice(-10); decirYo(t); var plan = habla ? [{ empleado: elegido, intencion: 'conversacion', datos: {} }] : !cli && pideEnvioCot(t) && /cotiz/.test(normalizar(t)) ? [{ empleado: 'secretaria', intencion: 'cotizar_seguro', datos: { producto: productoSeguro(t) } }] : interpretar(t, hoyISO()), soloCharla = plan.every(function (e) { return e.empleado === 'director' && !/_bot$/.test(e.intencion); });
   if (plan[0].intencion === 'cotizar_seguro') { if (pideEnvioCot(t)) quiere = leerEnvio(t); var ps = plan[0].datos.producto; if (ps) abrirSeguro(ps, leerSeguro(t, ps, hoyISO()), porVoz); else { if (cot) cot.quitar(); elegirSeguro(porVoz); } return; }
   if (plan[0].intencion === 'descanso') recreo();
   var esp = el('div', 'm ella'), cu = el('div', 'cuerpo punt'); esp.append(el('div', 'quien', plan.map(function (e) { return ROL[e.empleado]; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(' y ')), cu); cu.append(el('span'), el('span'), el('span')); cu.setAttribute('aria-label', 'Trabajando'); chat.append(esp); abajo(); enCurso++;
-  var pr = con ? pedir({ accion: 'orden', texto: t }) : espera(soloCharla ? 500 : 2200).then(function () { return { resultados: responderDemo(t) }; });
-  if (soloCharla) { if (!gente.director.ocupado && plan[0].intencion !== 'descanso') decir(gente.director, plan[0].intencion === 'desconocida' ? '¿Cómo dices?' : '¡Hola!', 2200); } else repartir(plan, pr);
-  try { var res = (await pr).resultados; esp.remove(); res.forEach(function (r) { burbuja(r.empleado, r); }); if (porVoz || $('#leer').checked) hablar(res.map(function (r) { return r.texto + ' ' + (r.puntos || []).join(' '); }).join(' ')); }
+  var pr = con ? pedir({ accion: 'orden', texto: t, historial: antes, con: elegido }, null, 100000) : espera(soloCharla ? 500 : 2200).then(function () { return { resultados: responderDemo(t) }; });
+  if (soloCharla) { if (!gente.director.ocupado && plan[0].intencion !== 'descanso') decir(gente.director, /descon|conver/.test(plan[0].intencion) ? 'Déjame pensar…' : '¡Hola!', 2200); } else repartir(plan, pr);
+  try { var res = (await pr).resultados; esp.remove(); res.forEach(function (r) { r.pregunta = t; if (r.pagina !== 'cotizar_seguro' || !r.datos.producto) burbuja(r.empleado, r); if (r.pagina === 'redactar') empezarRedaccion({ tipo: r.datos.tipo, pedido: r.datos.pedido, correo: leerEnvio(t).correo || '' }, porVoz); else if (r.pagina) { var px = r.datos.producto; if (px) abrirSeguro(px, leerSeguro(r.datos.texto, px, hoyISO()), porVoz); else elegirSeguro(porVoz); } }); if (porVoz || $('#leer').checked) hablar(res.map(function (r) { return r.texto + ' ' + (r.puntos || []).join(' '); }).join(' ')); }
   catch (e) { esp.remove(); burbuja('director', { texto: e.message, fallo: true }); if (porVoz) hablar(e.message); }
   enCurso--; refrescar();
 }
@@ -1286,15 +1472,16 @@ function hablar(t) { if (!window.speechSynthesis) return; speechSynthesis.cancel
 try { $('#leer').checked = localStorage.getItem(ALM + '_voz') === '1'; } catch (e) {} $('#leer').onchange = function () { try { localStorage.setItem(ALM + '_voz', this.checked ? '1' : '0'); } catch (e) {} if (!this.checked && window.speechSynthesis) speechSynthesis.cancel(); };
 
 /* ---------- Equipo, pestañas y avisos ---------- */
-var SUG = { director: ['Envía los correos de la lista de contactos', 'Cotiza un seguro', 'Redacta una carta', 'Dame el informe del día', 'Detén el chatbot de WhatsApp', 'Reactiva el chatbot', '¿Cómo está el chatbot?', 'Tómense un café'], recepcionista: ['¿Quién escribió hoy?', '¿Alguien pidió un asesor?', '¿Qué citas hay mañana?', '¿Quiénes reservaron hoy?', '¿Qué recordatorios se enviaron hoy?', '¿Hubo errores en los flujos?'], secretaria: ['Redacta un correo', 'Redacta una carta', 'Haz una presentación en PowerPoint', 'Cotiza un seguro', 'Cotiza un SOAT', 'Envía los correos de la lista de contactos', '¿Se enviaron los correos?', 'Reenvía los correos'], contador: ['¿Cuánto gasté este mes?', '¿Qué gastos tuve ayer?', '¿Cuánto han costado los huevos este año?', 'Dame los enlaces de las facturas de la energía', 'Muéstrame las últimas facturas', 'Gastos mes a mes', '¿Dónde gasté más este mes?', 'Registra un gasto de 20 mil en almuerzo'] };
+var SUG = { director: ['Envía los correos de la lista de contactos', 'Ventas cruzadas con mis clientes', '¿Qué seguros están por vencer?', 'Cotiza un seguro', 'Redacta una carta', 'Dame el informe del día', 'Detén el chatbot de WhatsApp', 'Reactiva el chatbot', '¿Cómo está el chatbot?', 'Tómense un café'], recepcionista: ['¿Quién escribió hoy?', '¿Alguien pidió un asesor?', '¿Qué citas hay mañana?', '¿Quiénes reservaron hoy?', '¿Qué recordatorios se enviaron hoy?', '¿Hubo errores en los flujos?'], secretaria: ['Ventas cruzadas con mis clientes', '¿Qué seguros están por vencer?', '¿Quiénes no tienen seguro de vida?', 'Redacta un correo', 'Redacta una carta', 'Haz una presentación en PowerPoint', 'Cotiza un seguro', 'Cotiza un SOAT', 'Envía los correos de la lista de contactos', '¿Se enviaron los correos?', 'Reenvía los correos'], contador: ['¿Cuánto gasté este mes?', '¿Qué gastos tuve ayer?', '¿Cuánto han costado los huevos este año?', 'Dame los enlaces de las facturas de la energía', 'Muéstrame las últimas facturas', 'Gastos mes a mes', '¿Dónde gasté más este mes?', 'Registra un gasto de 20 mil en almuerzo'] };
 var elegido = 'director';
 function elegir(id) { elegido = id; $('#sug').replaceChildren(); SUG[id].forEach(function (s) { var b = el('button', '', s); b.type = 'button'; b.onclick = function () { if (/^Registra/.test(s)) { $('#texto').value = s; $('#texto').focus(); } else ordenar(s); }; $('#sug').append(b); }); $('#sug').scrollLeft = 0; document.querySelectorAll('#equipo button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.id === id); }); }
 Object.keys(ROL).forEach(function (id) { var b = el('button'); b.type = 'button'; b.dataset.id = id; b.append(el('b', '', ROL[id]), el('span')); b.onclick = function () { elegir(id); }; $('#equipo').append(b); });
-setInterval(function () { document.querySelectorAll('#equipo button').forEach(function (b) { var s = b.lastChild, t = gente[b.dataset.id].estado; if (s.textContent !== t) s.textContent = t; }); $('#mundo').classList.toggle('noche', noche() > .5); }, 400);
+setInterval(function () { document.querySelectorAll('#equipo button').forEach(function (b) { var s = b.lastChild, t = gente[b.dataset.id].falta && !gente[b.dataset.id].ocupado ? 'Te necesita' : gente[b.dataset.id].estado; if (s.textContent !== t) s.textContent = t; }); vigilar(); $('#mundo').classList.toggle('noche', noche() > .5); }, 400);
 function ver(k) { ['C', 'N'].forEach(function (x) { $('#t' + x).setAttribute('aria-selected', x === k); }); chat.hidden = k !== 'C'; $('#necesitan').hidden = k !== 'N'; if (k === 'C') abajo(); }
 $('#tC').onclick = function () { ver('C'); }; $('#tN').onclick = function () { ver('N'); };
-function pintarNec(l, bs) {
-  var c = $('#necesitan'), n = $('#nNec'), k = l.length + bs.length; c.replaceChildren(); n.hidden = !k; n.textContent = k; if (!k) { c.append(el('p', '', 'No hay nada pendiente. Aquí aparecerán los clientes que pidan un asesor y los borradores de la secretaria por revisar.')); return; }
+function pintarNec(l, bs, viv, gua) {
+  var c = $('#necesitan'), n = $('#nNec'), ps = viv.filter(function (x) { return x.tipo !== 'borrador'; }).concat(gua), k = l.length + bs.length + ps.length; document.title = (k ? '(' + k + ') ' : '') + 'Oficina virtual'; c.replaceChildren(); n.hidden = !k; n.textContent = k; if (!k) { c.append(el('p', '', 'No hay nada pendiente. Aquí aparecerán lo que necesite tu autorización, los clientes que pidan un asesor y los borradores por revisar.')); return; }
+  ps.forEach(function (x) { c.append(tarjetaPermiso(x)); });
   bs.forEach(function (x) { c.append(tarjetaBorrador(x)); });
   l.forEach(function (x) {
     var d = el('div', 'nec'); d.append(el('b', '', x.nombre)); if (x.mensaje) d.append(el('p', '', x.mensaje)); d.append(el('small', '', (x.canal === 'web' ? 'Chat web' : 'WhatsApp') + (x.cuando ? ', ' + x.cuando : ''))); d.append(el('div')); d.lastChild.append(el('span', 'badge' + (x.pidio ? '' : ' b2'), x.pidio ? 'pide asesor' : 'la llevas tú')); var f = el('div', 'fila');
@@ -1308,7 +1495,7 @@ async function refrescar() {
   var h = reloj().h; $('#saludo').textContent = (h < 12 ? 'Buenos días, ' : h < 18.5 ? 'Buenas tardes, ' : 'Buenas noches, ') + NOMBRE; $('#demo').hidden = !!con; var e, yo = ++turno;
   if (con) { try { e = await pedir({ accion: 'estado' }); if (yo !== turno) return; refrescar.mal = false; } catch (x) { if (!refrescar.mal) avisar(x.message); refrescar.mal = true; return; } }
   else e = { necesitan: demo.nec, botPausado: demo.pausa, cifras: { contactos: 6, citas: 3, gastos: '$1.250.000', errores: 0 } };
-  robots.whatsapp.pausa = e.botPausado; pintarNec(e.necesitan, e.borradores || []); avisarBorradores(e.borradores || []); var c = $('#cifras'), q = e.cifras; c.replaceChildren();
+  robots.whatsapp.pausa = e.botPausado; pend = { necesitan: e.necesitan, borradores: e.borradores || [], autorizar: e.autorizar || [], vence: e.vence || null }; vigilar(); avisarBorradores(e.borradores || []); if (con && e.vence && e.vence.avisar && !refrescar.vence && !enCurso) { refrescar.vence = true; abrirVence(true).then(function () { return pedir({ accion: 'vence_visto', avisado: true }); }).catch(function () {}); } var c = $('#cifras'), q = e.cifras; c.replaceChildren();
   [[q.contactos, 'escribieron hoy'], [q.citas, q.citas === 1 ? 'cita hoy' : 'citas hoy'], [q.gastos, 'en gastos este mes'], [q.errores, 'errores en 24 horas']].forEach(function (p) { if (p[0] == null) return; var s = el('span'); s.append(el('b', '', p[0]), ' ' + p[1]); c.append(s); });
   var ids = e.necesitan.filter(function (x) { return x.pidio; }).map(function (x) { return x.canal + x.id + x.cuando; }); if (vistos) { var nuevo = e.necesitan.filter(function (x) { return x.pidio && vistos.indexOf(x.canal + x.id + x.cuando) < 0; }); if (nuevo.length) { var t = nuevo[0].nombre + ' pidió hablar con un asesor.'; decir(gente.recepcionista, t, 7000); avisar(t); burbuja('recepcionista', { texto: t, lista: nuevo.map(function (x) { return { t: x.nombre, d: x.mensaje, badge: 'pide asesor', tel: x.canal === 'whatsapp' ? x.id : '' }; }) }); if ($('#leer').checked) hablar(t); } } vistos = ids;
 }
@@ -1334,7 +1521,7 @@ function abrirCon() {
     pedir({ accion: 'n8n' }).then(function (k) {
       [['En "Agente Humano Spa", abre el nodo "Evaluar Estado" y pega esta línea justo antes de la última, la que empieza por "return".', 'Copiar línea', LINEA], ['En ese mismo flujo, pega este nodo en el lienzo con Ctrl+V y une la salida de "Evaluar Estado" con él, además de la unión que ya tiene.', 'Copiar nodo de WhatsApp', nodo('whatsapp', k)], ['En "Agente Web Koneksi", pega este otro nodo y une también la salida de "Evaluar Estado" con él. Guarda los dos flujos.', 'Copiar nodo del chat web', nodo('web', k)]].forEach(function (x) { var li = el('li', '', x[0]), b = el('button', 'bt s', x[1]), q = el('div', 'fila'); b.onclick = function () { copiar(x[2], b); }; q.append(b); li.append(q); o.append(li); }); caja.append(o);
     }).catch(function (e) { caja.append(el('p', 'error', e.message)); });
-    var z2 = el('div', 'fila'), x = el('button', 'bt s', 'Cerrar sesión'); x.onclick = function () { guardarCon(null); vistos = avisados = bor = null; chat.replaceChildren(); d.close(); if (URL_FIJA) { location.reload(); return; } inicio(); refrescar(); }; z2.append(x, cerrar); d.append(z2);
+    var z2 = el('div', 'fila'), x = el('button', 'bt s', 'Cerrar sesión'); x.onclick = function () { guardarCon(null); vistos = avisados = bor = null; refrescar.vence = false; esperas = []; hist = []; chat.replaceChildren(); d.close(); if (URL_FIJA) { location.reload(); return; } inicio(); refrescar(); }; z2.append(x, cerrar); d.append(z2);
   }
   if (!d.open) d.showModal();
 }
