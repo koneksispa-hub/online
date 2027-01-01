@@ -25,6 +25,7 @@ h1,h2{font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif;font-weight
 #equipo{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:0 18px 12px}
 #equipo button{border:1px solid var(--linea);border-radius:12px;padding:9px 8px;text-align:left;min-width:0}
 #equipo button:hover,#equipo button[aria-pressed=true]{background:var(--burbuja);border-color:#a9c2b9}
+#equipo button:last-child{grid-column:1/-1}
 #equipo b{display:block;font-size:13.5px}
 #equipo span{display:block;font-size:12px;color:var(--suave);line-height:1.3;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 .carta{background:#fff;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px}.carta p{white-space:pre-wrap;margin-top:4px;max-height:11em;overflow:auto}
@@ -93,15 +94,16 @@ dialog h3{font-size:16px;margin:18px 0 6px}
 dialog ol{padding-left:20px}dialog li{margin-bottom:9px}
 .cerrado #panel,.cerrado #mundo{visibility:hidden}.cerrado{background:#1f4b52}
 .error{color:#a32c1b;font-weight:600}
-#aviso{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:11px 16px;border-radius:11px;max-width:calc(100vw - 32px);z-index:9}
+#aviso{width:max-content;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:11px 16px;border-radius:11px;max-width:calc(100vw - 32px);z-index:9}
 @media (max-width:860px){
  body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,40dvh) minmax(0,1fr)}
  #mundo{grid-row:1}#panel{grid-row:2;border-right:0;border-top:1px solid var(--linea)}
  #panel header{padding:8px 14px 6px}#panel h1{font-size:17px}.enlace{padding:6px 10px}
- #equipo{padding:0 14px 6px;gap:5px;grid-template-columns:repeat(4,minmax(0,1fr))}#equipo button{padding:6px}#equipo b{font-size:12px}#equipo span{font-size:11.5px}
+ #equipo{padding:0 14px 6px;gap:4px;display:flex}#equipo button{padding:6px 5px;flex:1 1 auto}#equipo b{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#equipo span{font-size:11px;width:0;min-width:100%}
  #pestanas,.vista,#sug,#orden,.voz{padding-left:14px;padding-right:14px}#pestanas button{padding:6px 8px}.vista{padding-top:10px}.voz{padding-bottom:max(8px,env(safe-area-inset-bottom))}
  #barra{left:12px;right:12px;top:8px}#barra h2,#cifras{display:none}#demo{font-size:12.5px;padding:5px 10px;max-width:none}
 }
+@media (max-width:380px){#equipo b{font-size:10.5px!important}#equipo button{padding:5px 4px!important}#equipo{gap:3px!important}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 .form textarea{display:block;width:100%;margin-top:3px;padding:10px;border:1px solid #a9bdb6;border-radius:9px;background:#fff;color:inherit;font:400 15px/1.5 Figtree,system-ui,sans-serif;resize:vertical;min-height:130px}
 .falta{color:#7a4b00;font-size:13px;font-weight:600}.form [hidden]{display:none}
@@ -134,7 +136,7 @@ dialog ol{padding-left:20px}dialog li{margin-bottom:9px}
   <label class="voz"><input type="checkbox" id="leer"> Leer siempre las respuestas en voz alta</label>
 </section>
 <main id="mundo">
-  <canvas id="escena" role="img" aria-label="Oficina animada con el director, la secretaria, la recepción, la contabilidad y dos robots de atención"></canvas>
+  <canvas id="escena" role="img" aria-label="Oficina animada con el director, la secretaria, la recepción, la contabilidad, el creador de contenido y dos robots de atención"></canvas>
   <div id="barra"><div><h2 id="saludo"></h2><div id="cifras"></div></div><div id="demo">Demostración con datos inventados. <button id="bDemo">Conectar mis datos</button></div></div>
 </main>
 <dialog id="dCon" aria-labelledby="hCon"></dialog>
@@ -445,6 +447,9 @@ function interpretar(original, hoy) {
   /* Secretaria: clientes de la base de seguros (ventas cruzadas y vencimientos) */
   var cli = leerClientes(t, hoy); if (cli && !a.length) { pon('secretaria', cli.intencion, cli.datos); return a; }
 
+  /* Creador de contenido: videos e imágenes */
+  var vi = a.length ? null : leerPieza(original); if (vi) { pon('creador', 'contenido', vi); return a; } var rv = a.length ? null : leerRedaccion(original); if (rv && esPieza(rv.tipo)) { pon('creador', 'crear_contenido', { tipo: rv.tipo, pedido: rv.pedido }); return a; }
+
   /* Recepcionista: caminatas, PQR, datos de personas y lo que sabe el chat web */
   var rec = a.length ? null : leerRecepcion(t, hoy); if (rec) { if (rec.intencion === 'consulta_koneksi') rec.datos.pregunta = String(original).trim(); pon('recepcionista', rec.intencion, rec.datos); return a; }
 
@@ -627,7 +632,7 @@ function leerEnvio(texto, pedido) {
 function charla(i) {
   return { saludo: { texto: 'Hola, Alexander. Dime qué necesitas y lo reparto en la oficina.' }, gracias: { texto: 'Con gusto. Aquí seguimos.' },
     descanso: { texto: 'Claro. Le aviso al equipo que tome un café.' },
-    ayuda: { texto: 'Esto es lo que podemos hacer:', puntos: ['Yo detengo o reactivo el chatbot de WhatsApp, para todos o con una sola persona.', 'Recepción informa quién escribió, quién pidió un asesor, las citas, las reservas nuevas, los recordatorios enviados y los errores de los flujos. También dice qué reservas y horas libres tiene cada profesional, te da los datos de clientes y profesionales, y responde sobre servicios, talleres y comisiones de Koneksi.', 'Recepción te cuenta la próxima caminata de Alex y sus amigos, quién está inscrito y quién ha pagado, y te avisa cuando entra una PQR o una solicitud de vinculación. También te dice quién pide revisión de una publicación en la tienda virtual y quién quiere abrir su tienda.', 'La secretaria envía los correos de tu lista, cada uno con su archivo adjunto, y cotiza seguros: SOAT, vida, vehículo, hogar, salud y empresas. También envía la cotización en PDF por correo.', 'Con tu base de clientes, la secretaria arma el informe de ventas cruzadas con sus cotizaciones y el de seguros por vencer. Tú apruebas antes de que salga cualquier correo.', 'La secretaria también redacta cartas, correos y presentaciones de PowerPoint. Te muestra el borrador y no envía nada hasta que lo apruebes.', 'Contabilidad dice qué gastaste un día o un mes, qué trae cada factura, cuánto te ha costado un producto, te da los enlaces de las facturas y anota gastos nuevos.'] }
+    ayuda: { texto: 'Esto es lo que podemos hacer:', puntos: ['Yo detengo o reactivo el chatbot de WhatsApp, para todos o con una sola persona.', 'Recepción informa quién escribió, quién pidió un asesor, las citas, las reservas nuevas, los recordatorios enviados y los errores de los flujos. También dice qué reservas y horas libres tiene cada profesional, te da los datos de clientes y profesionales, y responde sobre servicios, talleres y comisiones de Koneksi.', 'Recepción te cuenta la próxima caminata de Alex y sus amigos, quién está inscrito y quién ha pagado, y te avisa cuando entra una PQR o una solicitud de vinculación. También te dice quién pide revisión de una publicación en la tienda virtual y quién quiere abrir su tienda.', 'La secretaria envía los correos de tu lista, cada uno con su archivo adjunto, y cotiza seguros: SOAT, vida, vehículo, hogar, salud y empresas. También envía la cotización en PDF por correo.', 'Con tu base de clientes, la secretaria arma el informe de ventas cruzadas con sus cotizaciones y el de seguros por vencer. Tú apruebas antes de que salga cualquier correo.', 'La secretaria también redacta cartas, correos y presentaciones de PowerPoint. Te muestra el borrador y no envía nada hasta que lo apruebes.', 'El creador de contenido hace videos, pósters y afiches del tema que quieras. Te muestra el guion o los textos, y cuando los apruebas te avisa al tener la pieza lista para verla, descargarla o pedir cambios.', 'Contabilidad dice qué gastaste un día o un mes, qué trae cada factura, cuánto te ha costado un producto, te da los enlaces de las facturas y anota gastos nuevos.'] }
   }[i] || { texto: 'No estoy seguro de qué necesitas. ¿Es algo de esto?', ayuda: true };
 }
 
@@ -729,6 +734,20 @@ var DOCS = (function () {
 /* Lo que falta completar en un borrador: [entre corchetes]. */
 function huecos(t) { return (String(t || '').match(/\[[^\[\]\n]{2,60}\]/g) || []).filter(function (x, i, a) { return a.indexOf(x) === i; }); }
 
+/* Lo que hace el creador de contenido: videos e imágenes (pósters, afiches, volantes). */
+var PIEZA_ = '(?:videos?|reels?|tik ?toks?|shorts?|imagen(?:es)?|ilustracion(?:es)?|posters?|afiches?|flyers?|volantes?|banners?|pendon(?:es)?|carteles?|cartel|infografias?|invitacion(?:es)?)';
+function esPieza(t) { return t === 'video' || t === 'imagen'; }
+function tipoPieza_(t) { var m = t.match(new RegExp('\\b' + PIEZA_ + '\\b')); return !m ? '' : /^(video|reel|tik|short)/.test(m[0]) ? 'video' : 'imagen'; }
+/* ¿Preguntan por una pieza ya pedida, o quieren cambiarla o cancelarla? Pedir una nueva lo reconoce leerRedaccion. */
+function leerPieza(texto) {
+  var t = normalizar(texto), P = PIEZA_, n = t.match(/\bc ?- ?0*(\d{1,5})\b|\bc0+(\d{1,4})\b/) || t.match(new RegExp('\\b' + P + ' (?:numero |n )?0*(\\d{1,5})\\b(?! (?:seg|min))')), id = n ? n[1] || n[2] || '' : '', hay = new RegExp('\\b' + P + '\\b').test(t); if (!hay && !id) return null;
+  if (!id && new RegExp('\\b(un|una|otro|otra|nuevo|nueva) (\\w+ )?' + P + '\\b').test(t) || /\b(redact|escrib|carta|correo|presentacion|power ?point|factur|gast|whats|segur)\w*/.test(t)) return null;
+  if (/\b(cancel\w*|anul\w*|ya no quiero)\b/.test(t)) return { que: 'cancelar', id: id, tipo: tipoPieza_(t) };
+  if (/\b(camb\w+|correg\w*|corrig\w*|ajust\w*|modific\w*|pon(le|er|erle|ga|gale)?|quita\w*|agreg\w*|acort\w*|alarg\w*|haz(lo|la|le)|mejor\w*)\b/.test(t)) {
+    var m = String(texto).match(/[:,]\s*(.+)$/), solo = new RegExp('^\\W*(quiero |puedes |necesito )?(cambi\\w*|corregi\\w*|corrige|ajust\\w*|modific\\w*)( (el|la|al|a la|mi|ese|esa|este|esta))?( ultim[oa])? (' + P + ')?( ?c?[ -]*\\d+)?\\W*$').test(t); return { que: 'cambiar', id: id, tipo: tipoPieza_(t), cambio: m ? m[1].trim() : solo ? '' : String(texto).trim() };
+  }
+  if (id || /\b(como van?|estado|list[oa]s?|pendientes?|ver|muestra\w*|dame|abre|abrir|donde|cuando|cuales|cuantos|cuantas|mis|hay|falta|termin\w*|lleva\w*|camino|descarg\w*|que videos)\b/.test(t)) return { que: 'estado', id: id, tipo: tipoPieza_(t) }; return null;
+}
 /* ¿Piden redactar algo? Devuelve { tipo, pedido, correo } o null. "pedido" va vacío si falta decir de qué se trata. */
 function leerRedaccion(texto) {
   var t = normalizar(texto), V = '\\b(?:redact\\w*|escrib(?:e|a|ir|eme|ame|irme|as)|haz(?:me|le)?|haga(?:me)?|hacer(?:me)?|prepara\\w*|elabora\\w*|crea(?:r|me|rme)?|cree|genera(?:r|me)?|arma(?:r|me)?|dise[nñ]a(?:r|me)?|necesito|quiero|quisiera)\\b[^.]{0,45}?\\b', tipo = null, m;
@@ -736,10 +755,12 @@ function leerRedaccion(texto) {
   else if (new RegExp(V + 'cartas?\\b').test(t) || /^\W*(una )?carta (para|de|a|al|dirigida)\b/.test(t)) tipo = 'carta';
   else if (new RegExp(V + '(?:correo|email|e-mail|mail)\\b').test(t) || /\b(envia|enviar|enviale|manda|mandar|mandale)\b (un|otro) (correo|email|e-mail|mail)\b/.test(t)) tipo = 'correo';
   else if (new RegExp(V + '(?:documento|comunicado|memorando|circular|oficio|(?:informe|texto|escrito)\\b.{0,60}\\ben word)\\b').test(t)) tipo = 'documento';
+  var iv = t.search(new RegExp('\\b' + PIEZA_ + '\\b')), io = t.search(/\b(presentacion|diapositivas?|power ?point|cartas?|correo|email|documento|comunicado|informe|lista|tutorial(es)?|tienda|publicacion(es)?)\b/);
+  if (iv >= 0 && (io < 0 || iv < io) && !leerPieza(texto) && !/\bcotiz|\bfactur|\bgast(e|o|os)\b/.test(t) && (new RegExp(V + PIEZA_ + '\\b').test(t) || new RegExp('\\b(edit\\w*|grab\\w*|mont\\w*|produc\\w*|dibuj\\w*|pid\\w*|dile|guion)\\b.{0,60}\\b' + PIEZA_ + '\\b').test(t) || new RegExp('^\\W*(una? |otr[oa] )?' + PIEZA_ + ' (corto |vertical |horizontal )?(de|sobre|para|promocional)\\b').test(t))) tipo = tipoPieza_(t);
   if (!tipo || (tipo === 'correo' && /\b(lista de|contactos|la lista|adjuntos)\b/.test(t)) || (/\bcotiz/.test(t) && /\bpor correo\b|\bal correo\b/.test(t)) || (tipo === 'correo' && /\b(por|al) (correo|email)\b/.test(t) && !/\bun (correo|email)\b/.test(t))) return null;
   m = String(texto).match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/); var dir = m ? m[0].toLowerCase().replace(/\.+$/, '') : leerEnvio(texto).correo || '';
-  var resto = t.replace(/\S+@\S+/g, ' ').replace(/[^a-z0-9ñ ]/g, ' ').split(/\s+/).filter(function (w) { return w && !/^(redact\w*|escrib\w*|haz(me|le)?|haga(me)?|hacer(me)?|prepara\w*|elabora\w*|crea\w*|genera\w*|arma\w*|disena\w*|necesito|quiero|quisiera|que|me|le|la|el|un|una|por|favor|porfa|secretaria|dile|pidele|a|al|carta|correo|electronico|email|mail|documento|presentacion|diapositivas?|laminas|power|point|powerpoint|en|de|para|word|envia\w*|manda\w*|alguien|algo|tema|especifico|sobre|puedes|podrias|oye|ayudame|nueva|nuevo|otra|otro)$/.test(w); });
-  return { tipo: tipo, pedido: resto.length >= (tipo === 'presentacion' ? 1 : 2) ? String(texto).trim() : '', correo: correoValido(dir) ? dir : '' };
+  var resto = (esPieza(tipo) ? t.replace(new RegExp('\\b(' + PIEZA_ + '|cort[oa]|pid\\w*|edit\\w*|grab\\w*|dibuj\\w*)\\b', 'g'), ' ') : t).replace(/\S+@\S+/g, ' ').replace(/[^a-z0-9ñ ]/g, ' ').split(/\s+/).filter(function (w) { return w && !/^(redact\w*|escrib\w*|haz(me|le)?|haga(me)?|hacer(me)?|prepara\w*|elabora\w*|crea\w*|genera\w*|arma\w*|disena\w*|necesito|quiero|quisiera|que|me|le|la|el|un|una|por|favor|porfa|secretaria|dile|pidele|a|al|carta|correo|electronico|email|mail|documento|presentacion|creador|contenido|diapositivas?|laminas|power|point|powerpoint|en|de|para|word|envia\w*|manda\w*|alguien|algo|tema|especifico|sobre|puedes|podrias|oye|ayudame|nueva|nuevo|otra|otro)$/.test(w); });
+  return { tipo: tipo, pedido: resto.length >= (tipo === 'presentacion' || esPieza(tipo) ? 1 : 2) ? String(texto).trim() : '', correo: correoValido(dir) ? dir : '' };
 }
 
 /* ================= ESCENA: oficina isométrica ================= */
@@ -804,6 +825,7 @@ function escritorio(x, y, col, cual) {
     var e = gente[cual]; if (e && e.pose === 'teclear') { var g = iso(x + .6, y + .45, 1.3); c.fillStyle = 'rgba(150,225,255,.25)'; c.beginPath(); c.ellipse(g[0], g[1], 20, 9, 0, 0, 7); c.fill(); }
     if (cual === 'director') { caja(c, x + 1.3, y + .3, .77, .4, .3, .06, '#e9b44c'); caja(c, x + 1.35, y + .33, .83, .3, .22, .04, '#fff'); }
     if (cual === 'secretaria') { caja(c, x + 1.2, y + .25, .77, .5, .4, .05, '#7a4e86'); [0, 1, 2].forEach(function (k) { caja(c, x + 1.24, y + .28, .83 + k * .07, .42, .32, .04, k % 2 ? '#f4efe6' : '#ffffff'); }); }
+    if (cual === 'creador') { caja(c, x + 1.15, y + .28, .77, .62, .42, .05, '#22303a'); ['#d96f57', '#e9b44c', '#6a9f75'].forEach(function (q, k) { caja(c, x + 1.2 + k * .18, y + .34, .82, .14, .3, .03, q); }); }
     if (cual === 'contador') { caja(c, x + 1.2, y + .25, .77, .3, .3, .22, '#fff'); caja(c, x + 1.55, y + .3, .77, .3, .28, .05, '#37474f'); caja(c, x + 1.6, y + .33, .82, .2, .06, .01, '#a7e3b5'); }
   }, 1);
   silla(x, y - 1, col === '#8a5a33' ? '#3a2a20' : '#46565c');
@@ -829,7 +851,8 @@ function robot(id, x, y, col, rot) {
   etiquetas.push({ x: x + .5, y: y + .5, z: 2.15, t: function () { return rot + (robots[id].pausa ? ' en pausa' : ''); }, a: function () { return robots[id].pausa; } });
 }
 var etiquetas = [];
-escritorio(2, 2, '#8a5a33', 'director'); escritorio(14, 2, '#e8ddca', 'contador'); escritorio(2, 6, '#d9b48a', 'secretaria');
+escritorio(2, 2, '#8a5a33', 'director'); escritorio(14, 2, '#e8ddca', 'contador'); escritorio(2, 6, '#d9b48a', 'secretaria'); escritorio(14, 7, '#e9b44c', 'creador');
+mueble(16, 6, 1, 1, function (c) { var b = iso(16.5, 6.5, 0), a = iso(16.5, 6.5, 1.35); c.strokeStyle = '#2a3440'; c.lineWidth = 2.5; c.lineCap = 'round'; [[-11, 3], [11, 3], [0, 8]].forEach(function (d) { c.beginPath(); c.moveTo(a[0], a[1] + 16); c.lineTo(b[0] + d[0], b[1] + d[1]); c.stroke(); }); caja(c, 16.3, 6.3, 1.2, .42, .36, .32, '#37474f'); caja(c, 16.36, 6.64, 1.27, .2, .18, .18, '#22303a'); c.fillStyle = '#e0503c'; c.beginPath(); c.arc(a[0] + 9, a[1] - 9, 2.4, 0, 7); c.fill(); }, 1);
 mueble(4, 0, 2, .5, function (c) { caja(c, 4, 0, 0, 1.8, .45, 1.9, '#8a5a33'); for (var r = 0; r < 3; r++) for (var k = 0; k < 7; k++) enY(c, 4.12 + k * .22, 4.29 + k * .22, .2 + r * .6, .55 + r * .6 + (k * 7 % 3) * .05, ['#d96f57', '#1f4b52', '#e9b44c', '#6a9f75', '#f4efe6'][(k + r * 2) % 5], .46); }, 1);
 planta(0, 0, 1.1); planta(5, 4); planta(12, 0, 1.1); planta(17, 8, 1.2); planta(6, 13); planta(11, 13, 1.1); planta(0, 7, .9);
 mueble(16, 0, 2, .7, function (c) { [16.1, 17].forEach(function (x) { caja(c, x, 0, 0, .8, .65, 1.15, '#7fa08a'); [.12, .47, .82].forEach(function (z) { enY(c, x + .1, x + .7, z, z + .25, '#a9c4b2', .66); enY(c, x + .3, x + .5, z + .1, z + .15, '#4c6656', .67); }); }); }, 1);
@@ -888,6 +911,7 @@ persona('director', { casa: [2.5, 1.5], visita: [4.5, 2.5], nombre: 'Director', 
 persona('recepcionista', { casa: [14.5, 9.5], visita: [12.5, 9.5], nombre: 'Recepción', camisa: '#d96f57', solapa: null, pantalon: '#3d3350', piel: '#e0a981', pelo: '#3a2018', corte: 'largo', diadema: true });
 persona('contador', { casa: [14.5, 1.5], visita: [13.5, 2.5], nombre: 'Contabilidad', camisa: '#4c8a5b', solapa: '#f7f3ec', pantalon: '#4a4a44', piel: '#a87350', pelo: '#1c1a1a', corte: 'corto', gafas: true });
 persona('secretaria', { casa: [2.5, 5.5], visita: [4.5, 5.5], nombre: 'Secretaria', camisa: '#7a4e86', solapa: '#f7f3ec', pantalon: '#2d2a3a', piel: '#d79a74', pelo: '#7a3f22', corte: 'largo', gafas: true });
+persona('creador', { casa: [14.5, 6.5], visita: [13.5, 6.5], nombre: 'Creador', camisa: '#e9b44c', solapa: null, pantalon: '#33475b', piel: '#b9805a', pelo: '#2a1d18', corte: 'corto' });
 function soltar(g) { if (g.sitio) { g.sitio.de = null; g.sitio = null; } }
 function ir(g, p, est) {
   g.camino = ruta([g.x, g.y], p); g.fin && g.fin(false); g.fin = null; g.pose = 'pie'; g.z = 0; g.estado = est || 'Caminando';
@@ -912,7 +936,7 @@ function azar(l) { return l[Math.floor(Math.random() * l.length)]; }
 async function vida(g) {
   if (g.ocupado || g.viviendo) return; g.viviendo = true; var j = jornada(), o = g.orden, sigue = function () { return !g.ocupado && g.orden === o; }, dur = 14000 + Math.random() * 16000;
   try {
-    if (j === 'trabajo' && Math.random() < .55 || g.recien) { g.recien = false; await alPuesto(g, azar({ director: ['Revisando la agenda', 'Planeando la semana'], recepcionista: ['Atenta a los mensajes', 'Organizando las citas'], contador: ['Revisando facturas', 'Cuadrando cuentas'], secretaria: ['Ordenando la correspondencia', 'Preparando documentos'] }[g.id])); }
+    if (j === 'trabajo' && Math.random() < .55 || g.recien) { g.recien = false; await alPuesto(g, azar({ director: ['Revisando la agenda', 'Planeando la semana'], recepcionista: ['Atenta a los mensajes', 'Organizando las citas'], contador: ['Revisando facturas', 'Cuadrando cuentas'], secretaria: ['Ordenando la correspondencia', 'Preparando documentos'], creador: ['Buscando ideas', 'Editando un video'] }[g.id])); }
     else {
       var op = j === 'noche' ? ['sofaA', 'puffA', 'puffB', 'sofaB'] : j === 'trabajo' ? ['cafetera', 'cafetera', 'agua', 'charla', 'sofaB', 'ventana'] : ['cafetera', 'cafetera', 'sofaA', 'puffA', 'puffB', 'charla', 'ventana'], q = azar(op);
       if (q === 'cafetera') {
@@ -1028,7 +1052,10 @@ if (jornada() !== 'trabajo') Object.values(gente).forEach(function (g, i) { var 
 
 /* ---------- La secretaria redacta: borrador a la vista, cambios y aprobación ---------- */
 var bor = null;
+function deBor(t) { return esPieza(t) ? 'creador' : 'secretaria'; }
 var DEMO_BOR = {
+  imagen: { titulo: 'Afiche de ejemplo', formato: 'vertical', segundos: 0, referencia: '', cuerpo: 'Titular: Una frase corta\nTextos: los datos que nos des\nLlamado: qué hacer ahora\nDiseño: colores de tu marca y una imagen del tema' },
+  video: { titulo: 'Video de ejemplo', formato: 'vertical', segundos: 15, referencia: '', cuerpo: '## Escena 1 (4 s)\nSe ve: una imagen que llama la atención\nTexto en pantalla: Una frase corta\n\n## Escena 2 (7 s)\nSe ve: lo que quieres mostrar\nTexto en pantalla: Con tus datos conectados, aquí va el guion de tu tema\n\n## Escena 3 (4 s)\nSe ve: tu logo\nTexto en pantalla: Qué hacer ahora\n\nMúsica: suave' },
   correo: { asunto: 'Asunto de ejemplo', cuerpo: 'Buen día:\n\nEste es un correo de ejemplo. Con tus datos conectados, aquí aparece el texto que pediste.\n\nCordialmente,\nAlexander' },
   carta: { titulo: 'Carta de ejemplo', cuerpo: 'Señores\nEmpresa de Ejemplo\n\nApreciados señores:\n\nEsta es una carta de ejemplo. Con tus datos conectados, aquí aparece el texto que pediste.\n\nCordialmente,\n\nAlexander' },
   documento: { titulo: 'Documento de ejemplo', cuerpo: 'Con tus datos conectados, aquí aparece el texto que pediste.\n\n## Primer tema\n- Un punto\n- Otro punto' },
@@ -1050,54 +1077,58 @@ async function abrirGuardado(id) {
 var avisados = null;
 function avisarBorradores(l) {
   var n = l.filter(function (x) { return x.estado !== 'escribiendo' && !(bor && bor.id === x.id); }), nuevos = n.filter(function (x) { return !avisados || avisados.indexOf(x.id) < 0; }); avisados = l.filter(function (x) { return x.estado !== 'escribiendo'; }).map(function (x) { return x.id; }); if (!nuevos.length) return;
-  var t = nuevos.length === 1 ? 'Tengo un borrador listo para que lo revises.' : 'Tengo ' + nuevos.length + ' borradores para que los revises.', m = burbuja('secretaria', { texto: t }), z = el('div', 'fila'), b = el('button', 'bt', nuevos.length === 1 ? 'Revisar' : 'Ver en Te necesitan'); b.type = 'button'; b.onclick = function () { if (nuevos.length === 1) abrirGuardado(nuevos[0].id); else ver('N'); }; z.append(b); m.querySelector('.cuerpo').append(z); decir(gente.secretaria, t, 6000);
+  var t = nuevos.length === 1 ? 'Tengo un borrador listo para que lo revises.' : 'Tengo ' + nuevos.length + ' borradores para que los revises.', em = nuevos.every(function (x) { return esPieza(x.tipo); }) ? 'creador' : 'secretaria', m = burbuja(em, { texto: t }), z = el('div', 'fila'), b = el('button', 'bt', nuevos.length === 1 ? 'Revisar' : 'Ver en Te necesitan'); b.type = 'button'; b.onclick = function () { if (nuevos.length === 1) abrirGuardado(nuevos[0].id); else ver('N'); }; z.append(b); m.querySelector('.cuerpo').append(z); decir(gente[em], t, 6000);
 }
 function tarjetaBorrador(x) {
-  var d = el('div', 'nec'), f = el('div', 'fila'), T = { correo: 'Correo', carta: 'Carta', documento: 'Documento', presentacion: 'Presentación' }[x.tipo] || 'Borrador', esc = x.estado === 'escribiendo';
-  d.append(el('b', '', x.titulo || T), el('small', '', T + ', ' + x.cuando), el('div')); d.lastChild.append(el('span', 'badge' + (x.estado === 'por revisar' ? '' : ' b2'), esc ? 'la secretaria lo está escribiendo' : x.estado === 'por revisar' ? 'por revisar' : 'no se pudo terminar'));
+  var d = el('div', 'nec'), f = el('div', 'fila'), T = { correo: 'Correo', carta: 'Carta', documento: 'Documento', presentacion: 'Presentación', video: 'Guion de video', imagen: 'Propuesta de imagen' }[x.tipo] || 'Borrador', esc = x.estado === 'escribiendo';
+  d.append(el('b', '', x.titulo || T), el('small', '', T + ', ' + x.cuando), el('div')); d.lastChild.append(el('span', 'badge' + (x.estado === 'por revisar' ? '' : ' b2'), esc ? (esPieza(x.tipo) ? 'el creador' : 'la secretaria') + ' lo está escribiendo' : x.estado === 'por revisar' ? 'por revisar' : 'no se pudo terminar'));
   var a = el('button', 'bt', x.estado === 'no se pudo' ? 'Intentar de nuevo' : 'Revisar'), b = el('button', 'bt s', 'Descartar'); a.type = b.type = 'button'; if (!esc) f.append(a); f.append(b);
   a.onclick = function () { abrirGuardado(x.id); }; b.onclick = async function () { b.disabled = true; try { if (bor && bor.id === x.id && bor.descartar) bor.descartar(); else { await pedir({ accion: 'cerrar_borrador', id: x.id, estado: 'descartado' }); refrescar(); } } catch (e) { b.disabled = false; avisar(e.message); } }; d.append(f); return d;
 }
-function di(t, voz) { burbuja('secretaria', { texto: t }); dice(t, voz); }
+function di(t, voz) { burbuja(deBor(bor && bor.tipo), { texto: t }); dice(t, voz); }
 
 function empezarRedaccion(r, voz) {
   if (cot && cot.quitar) cot.quitar(); if (ultima) ultima.oferta = false;
   if (bor) bor.cerrar();
   bor = { tipo: r.tipo, pedido: r.pedido, correo: r.correo, activo: true, espera: !r.pedido, historial: [], id: idNuevo(), cerrar: function () {} };
-  if (bor.espera) { di({ correo: 'Claro. ¿Para quién es el correo y qué debe decir?', carta: 'Claro. ¿A quién va dirigida la carta y qué debe decir?', documento: 'Claro. ¿De qué trata el documento y qué debe incluir?', presentacion: 'Claro. ¿Cuál es el tema de la presentación y para quién es?' }[r.tipo], voz); return; }
+  if (bor.espera) { di({ correo: 'Claro. ¿Para quién es el correo y qué debe decir?', carta: 'Claro. ¿A quién va dirigida la carta y qué debe decir?', documento: 'Claro. ¿De qué trata el documento y qué debe incluir?', presentacion: 'Claro. ¿Cuál es el tema de la presentación y para quién es?', video: 'Claro. ¿De qué tema es el video, para quién es y cuánto debe durar?', imagen: 'Claro. ¿Qué anuncia la imagen y qué datos debe llevar? Por ejemplo fecha, lugar, precio y contacto.' }[r.tipo], voz); return; }
   escribir('', voz);
 }
 async function escribir(cambio, voz) {
   var y = bor, esp = el('div', 'm ella'), cu = el('div', 'cuerpo punt'); if (y.ocupado) { di('Espera un momento, estoy escribiendo.', voz); return; }
   y.ocupado = true; if (cambio) y.leer(); if (y.bloquear) y.bloquear(true);
-  esp.append(el('div', 'quien', ROL.secretaria), cu); cu.append(el('span'), el('span'), el('span')); cu.setAttribute('aria-label', 'Escribiendo'); chat.append(esp); abajo(); enCurso++;
+  esp.append(el('div', 'quien', ROL[deBor(y.tipo)]), cu); cu.append(el('span'), el('span'), el('span')); cu.setAttribute('aria-label', 'Escribiendo'); chat.append(esp); abajo(); enCurso++;
   var pr = con ? pedir({ accion: 'redactar', id: y.id, correo: y.correo, tipo: y.tipo, pedido: y.pedido, cambio: cambio, borrador: cambio ? y.b : null }, null, 100000) : espera(2200).then(function () { return { borrador: JSON.parse(JSON.stringify(cambio ? y.b : DEMO_BOR[y.tipo])) }; });
-  repartir([{ empleado: 'secretaria', intencion: 'redactar' }], pr);
+  repartir([{ empleado: deBor(y.tipo), intencion: 'redactar' }], pr);
   try {
     var r = await pr; esp.remove(); if (bor !== y) { enCurso--; return; }
     if (cambio) y.historial.push(y.b); y.b = r.borrador; y.cerrar(cambio ? 'Versión anterior.' : ''); y.ocupado = false; pintarBorrador(y);
-    dice(cambio ? 'Listo, hice el cambio. Revísalo.' : 'Aquí está el borrador. Revísalo y dime si lo apruebas o si cambio algo.', voz);
+    dice(cambio ? 'Listo, hice el cambio. Revísalo.' : (y.tipo === 'video' ? 'Aquí está el guion.' : y.tipo === 'imagen' ? 'Aquí está la propuesta.' : 'Aquí está el borrador.') + ' Revísalo y dime si lo apruebas o si cambio algo.', voz);
   } catch (e) {
     esp.remove(); y.ocupado = false; if (y.bloquear) y.bloquear(false);
-    var t = e.codigo === 'accion' ? 'Para redactar falta actualizar Codigo.gs en tu Apps Script y publicar una versión nueva.' : e.message, m = burbuja('secretaria', { texto: t, fallo: true });
+    var t = e.codigo === 'accion' ? 'Para redactar falta actualizar Codigo.gs en tu Apps Script y publicar una versión nueva.' : e.message, m = burbuja(deBor(y.tipo), { texto: t, fallo: true });
     m.querySelector('.cuerpo').append(otra('Intentar de nuevo', function () { if (bor === y) escribir(cambio); })); dice(t, voz);
   }
   enCurso--; refrescar();
 }
 function pintarBorrador(y) {
-  var T = y.tipo, m = burbuja('secretaria', { texto: ' ' }), c = m.querySelector('.cuerpo'), f = el('form', 'form bor'), i = {}, ej = m.querySelector('.ej'); if (ej) ej.remove();
-  c.firstChild.textContent = { correo: 'Este es el borrador del correo.', carta: 'Este es el borrador de la carta.', documento: 'Este es el borrador del documento.', presentacion: 'Este es el borrador de la presentación.' }[T] + (T === 'presentacion' ? ' Toca una lámina para verla en grande y corregir el texto.' : ' Puedes corregirlo aquí mismo o pedirme cambios.');
+  var T = y.tipo, m = burbuja(deBor(T), { texto: ' ' }), c = m.querySelector('.cuerpo'), f = el('form', 'form bor'), i = {}, ej = m.querySelector('.ej'); if (ej) ej.remove();
+  c.firstChild.textContent = { correo: 'Este es el borrador del correo.', carta: 'Este es el borrador de la carta.', documento: 'Este es el borrador del documento.', presentacion: 'Este es el borrador de la presentación.', video: 'Este es el guion del video.', imagen: 'Esto es lo que llevará la imagen.' }[T] + (T === 'presentacion' ? ' Toca una lámina para verla en grande y corregir el texto.' : ' Puedes corregirlo aquí mismo o pedirme cambios.');
   f.noValidate = true;
   function campo(k, eti, v, area) { var l = el('label', 'ancho', eti), n = el(area ? 'textarea' : 'input'); n.name = k; n.value = v || ''; n.autocomplete = 'off'; if (k === 'correo') { n.inputMode = 'email'; n.autocapitalize = 'none'; n.spellcheck = false; } if (area) { n.rows = 6; n.oninput = function () { n.style.height = 'auto'; n.style.height = Math.min(n.scrollHeight + 4, 460) + 'px'; }; } l.append(n); f.append(l); i[k] = n; return l; }
   function bt(t, s, fn) { var b = el('button', 'bt' + (s ? ' s' : ''), t); b.type = 'button'; b.onclick = fn; return b; }
   if (T === 'correo') { campo('correo', 'Para', y.correo); campo('asunto', 'Asunto', y.b.asunto); campo('cuerpo', 'Mensaje', y.b.cuerpo, true); }
   else if (T === 'presentacion') { var t = el('div', 'tira ancho'); f.append(t); y.refrescar = function () { t.replaceChildren(); laminasDe(y.b).forEach(function (q, k) { var z = el('button', 'mini'); z.type = 'button'; z.setAttribute('aria-label', 'Ver la lámina ' + (k + 1) + ' en grande'); z.append(q); z.onclick = function () { verLaminas(y, k); }; t.append(z); }); }; y.refrescar(); }
+  else if (esPieza(T)) {
+    campo('titulo', 'Título', y.b.titulo); campo('cuerpo', T === 'video' ? 'Guion' : 'Textos y diseño', y.b.cuerpo, true); var lf = el('label', '', 'Formato'), sf = el('select'); sf.name = 'formato'; [['vertical', 'Vertical (teléfono)'], ['horizontal', 'Horizontal'], ['cuadrado', 'Cuadrado']].forEach(function (q) { var o = el('option', '', q[1]); o.value = q[0]; sf.append(o); }); sf.value = y.b.formato; lf.append(sf); f.append(lf); i.formato = sf;
+    if (T === 'video') { campo('segundos', 'Duración en segundos', y.b.segundos).className = ''; i.segundos.type = 'number'; i.segundos.min = 5; i.segundos.max = 90; } else lf.className = 'ancho'; campo('referencia', 'Referencia (opcional)', y.b.referencia); i.referencia.placeholder = 'Un enlace o una descripción. Si lo dejas vacío, busco uno';
+  }
   else { campo('titulo', T === 'carta' ? 'Nombre del archivo' : 'Título', y.b.titulo); campo('cuerpo', T === 'carta' ? 'Carta' : 'Documento', y.b.cuerpo, true); }
   var av = el('p', 'falta ancho'), er = el('p', 'error ancho'), z1 = el('div', 'fila ancho'), z2 = el('div', 'fila ancho'), env, LC; er.hidden = true; er.setAttribute('role', 'alert');
-  if (T !== 'correo') { LC = campo('correo', 'Enviar al correo', y.correo); LC.hidden = !y.correo; }
+  if (T !== 'correo' && !esPieza(T)) { LC = campo('correo', 'Enviar al correo', y.correo); LC.hidden = !y.correo; }
   if (T === 'carta' || T === 'documento') z1.append(bt('Descargar Word', false, function () { bajarWord(); }), bt('Descargar PDF', false, function () { bajarPdf(); }));
   if (T === 'presentacion') z1.append(bt('Descargar PowerPoint', false, function () { bajarPpt(); }));
-  env = bt(T === 'correo' ? 'Aprobar y enviar' : 'Enviar por correo', T !== 'correo', function () { if (LC && LC.hidden) { LC.hidden = false; env.textContent = 'Aprobar y enviar'; i.correo.focus(); } else y.enviar(); }); if (LC && !LC.hidden) env.textContent = 'Aprobar y enviar'; z1.append(env);
+  if (esPieza(T)) z1.append(env = bt(T === 'video' ? 'Aprobar y pedir el video' : 'Aprobar y pedir la imagen', false, function () { y.enviar(); })); else env = bt(T === 'correo' ? 'Aprobar y enviar' : 'Enviar por correo', T !== 'correo', function () { if (LC && LC.hidden) { LC.hidden = false; env.textContent = 'Aprobar y enviar'; i.correo.focus(); } else y.enviar(); }); if (LC && !LC.hidden) env.textContent = 'Aprobar y enviar'; if (!esPieza(T)) z1.append(env);
   var LP = el('label', 'ancho', '¿Qué le cambio?'), ca = el('input'), pd = bt('Pedir el cambio', true, function () { var v = ca.value.trim(); if (!v) { ca.focus(); return; } decirYo(v); y.activo = true; escribir(v); }); ca.placeholder = 'Más corta, otro tono, agrega algo'; ca.maxLength = 1000; ca.name = 'cambio'; LP.append(ca);
   ca.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); pd.click(); } };
   z2.append(pd); if (y.historial.length) z2.append(bt('Volver al anterior', true, function () { y.b = y.historial.pop(); y.correo = i.correo ? i.correo.value.trim() : y.correo; y.cerrar('Versión descartada.'); pintarBorrador(y); guardarBor(y); }));
@@ -1105,10 +1136,10 @@ function pintarBorrador(y) {
   f.append(av, er, z1, LP, z2); if (!con) f.append(el('div', 'ej ancho', 'Texto inventado de la demostración')); c.append(f);
   function error(t) { er.textContent = t; er.hidden = !t; }
   function revisar() { y.leer(); var h = huecos(textoBor(y)); av.textContent = h.length ? 'Falta completar: ' + h.slice(0, 4).join(', ') + (h.length > 4 ? ' y ' + (h.length - 4) + ' más' : '') + '.' : ''; av.hidden = !h.length; }
-  y.leer = function () { if (i.asunto) y.b.asunto = i.asunto.value; if (i.titulo) y.b.titulo = i.titulo.value; if (i.cuerpo) y.b.cuerpo = i.cuerpo.value; if (i.correo) y.correo = i.correo.value.trim(); return y.b; };
-  y.revisar = revisar; y.bloquear = function (q) { f.querySelectorAll('button,input,textarea').forEach(function (n) { n.disabled = q; }); };
+  y.leer = function () { if (i.asunto) y.b.asunto = i.asunto.value; if (i.titulo) y.b.titulo = i.titulo.value; if (i.cuerpo) y.b.cuerpo = i.cuerpo.value; if (i.correo) y.correo = i.correo.value.trim(); if (i.formato) { y.b.formato = i.formato.value; if (i.segundos) y.b.segundos = Number(i.segundos.value) || y.b.segundos; y.b.referencia = i.referencia.value.trim(); } return y.b; };
+  y.revisar = revisar; y.bloquear = function (q) { f.querySelectorAll('button,input,textarea,select').forEach(function (n) { n.disabled = q; }); };
   y.cerrar = function (t) { if (f.isConnected) f.replaceWith(el('div', 'ej', t || '')); y.bloquear = null; };
-  y.descartar = function () { if (y.ocupado) return; finBorrador(y, 'descartado'); y.cerrar('Descartado. No se envió nada.'); if (bor === y) bor = null; };
+  y.descartar = function () { if (y.ocupado) return; finBorrador(y, 'descartado'); y.cerrar(esPieza(T) ? 'Descartado.' : 'Descartado. No se envió nada.'); if (bor === y) bor = null; };
   y.paraCorreo = function (d) { if (LC) LC.hidden = false; i.correo.value = y.correo = d; env.textContent = 'Aprobar y enviar'; error(''); };
   y.word = bajarWord; y.pdf = bajarPdf; y.ppt = bajarPpt;
   function bajarWord() { y.leer(); bajar(nombreArchivo(y.b, 'docx'), [new Uint8Array(DOCS.docx(y.b.titulo, y.b.cuerpo, T === 'documento'))], DOCS.MIME.docx); finBorrador(y, 'aprobado'); }
@@ -1118,7 +1149,16 @@ function pintarBorrador(y) {
     try { var r = await pedir({ accion: 'pdf_borrador', tipo: T, borrador: y.b }); bajar(r.archivo, [Uint8Array.from(atob(r.pdf), function (q) { return q.charCodeAt(0); })], 'application/pdf'); finBorrador(y, 'aprobado'); } catch (e) { error(e.message); }
     y.ocupado = false; if (y.bloquear) y.bloquear(false);
   }
+  y.pedirPieza = async function (voz) {
+    if (y.ocupado) return; y.leer(); error(''); y.activo = true; var h = huecos(textoBor(y)); if (h.length || !y.b.cuerpo.trim()) { error(h.length ? 'Falta completar ' + h.slice(0, 3).join(', ') + '. No lo pedí.' : 'El texto está vacío.'); dice(er.textContent, voz); return; }
+    y.ocupado = true; clearTimeout(y.reloj); y.bloquear(true); env.textContent = 'Pidiendo…'; enCurso++; var pr = con ? pedir({ accion: 'solicitar_contenido', tipo: T, id: y.id, borrador: y.b, pedido: y.pedido }) : espera(1500).then(function () { return { texto: 'En la demostración no se pide nada. Con tus datos conectados, aquí quedaría pedido y te avisaría al estar listo.' }; });
+    repartir([{ empleado: 'creador', intencion: 'contenido' }], pr);
+    try { var r = await pr; y.ocupado = false; y.fin = true; y.cerrar('Aprobado.'); burbuja('creador', { texto: r.texto }); if (bor === y) bor = null; dice(r.texto, voz); }
+    catch (e) { y.ocupado = false; if (y.bloquear) y.bloquear(false); env.textContent = 'Intentar de nuevo'; error(e.codigo === 'accion' ? 'Falta actualizar Codigo.gs en tu Apps Script y publicar una versión nueva.' : e.message + ' Si vuelves a intentar, no se pide dos veces.'); dice(er.textContent, voz); }
+    enCurso--; refrescar();
+  };
   y.enviar = async function (voz) {
+    if (esPieza(T)) return y.pedirPieza(voz);
     if (y.ocupado) return; y.leer(); error(''); y.activo = true;
     if (!correoValido(y.correo)) { if (LC) LC.hidden = false; env.textContent = 'Aprobar y enviar'; error(y.correo ? 'Revisa el correo: no parece válido.' : '¿A qué correo lo envío? Escríbelo aquí o dímelo.'); i.correo.focus(); dice(er.textContent, voz); return; }
     var h = huecos(textoBor(y)); if (h.length) { error('Falta completar ' + h.slice(0, 3).join(', ') + '. No envié nada.'); dice(er.textContent, voz); return; }
@@ -1131,7 +1171,7 @@ function pintarBorrador(y) {
     enCurso--; refrescar();
   };
   f.onsubmit = function (e) { e.preventDefault(); }; f.addEventListener('input', function (e) { if (e.target.name === 'cambio') return; error(''); revisar(); guardarBor(y); }); revisar();
-  necesito('secretaria', f, 'Aprobar el borrador: ' + (y.b.asunto || y.b.titulo || y.tipo), 'borrador');
+  necesito(deBor(T), f, 'Aprobar el borrador: ' + (y.b.asunto || y.b.titulo || y.tipo), 'borrador');
   requestAnimationFrame(function () { if (i.cuerpo) i.cuerpo.oninput(); m.scrollIntoView({ block: 'start' }); });
 }
 function textoBor(y) { return y.tipo === 'presentacion' ? [y.b.titulo, y.b.subtitulo].concat(y.b.laminas.map(function (l) { return [l.titulo, l.texto, l.dato].concat(l.puntos, l.columnas.map(function (c) { return c.titulo + ' ' + c.puntos.join(' '); })).join(' '); })).join(' ') : (y.b.asunto || '') + ' ' + (y.b.titulo || '') + ' ' + y.b.cuerpo; }
@@ -1159,18 +1199,19 @@ function verLaminas(y, k) {
 /* Con un borrador abierto, lo que se escribe o dicta es la respuesta a la secretaria, salvo que sea otra orden reconocible. */
 function respuestaBorrador(t, voz) {
   var r = leerRedaccion(t), n = normalizar(t).replace(/[¿?¡!.]/g, '').trim(), y = bor, no = /^(cancela(r|lo|la)?|descarta(r|lo|la)?|olvidal[oa]|dejal[oa]|borral[oa]|ya no( lo| la)? ?(quiero)?|no importa)$/.test(n);
-  if (y && y.activo && !y.ocupado && no) { decirYo(t); if (y.espera) bor = null; else y.descartar(); di('Listo, lo dejo. No se envió nada.', voz); return true; }
-  if (y && y.espera && y.activo) { decirYo(t); y.pedido = { correo: 'Un correo electrónico. ', carta: 'Una carta. ', documento: 'Un documento. ', presentacion: 'Una presentación. ' }[y.tipo] + t; var e0 = leerEnvio(t).correo; if (correoValido(e0)) y.correo = e0; y.espera = false; escribir('', voz); return true; }
+  if (y && y.activo && !y.ocupado && no) { decirYo(t); if (y.espera) bor = null; else y.descartar(); di(esPieza(y.tipo) ? 'Listo, lo dejo.' : 'Listo, lo dejo. No se envió nada.', voz); return true; }
+  if (y && y.espera && y.activo) { decirYo(t); y.pedido = { correo: 'Un correo electrónico. ', carta: 'Una carta. ', documento: 'Un documento. ', presentacion: 'Una presentación. ', video: 'Un video. ', imagen: 'Una imagen. ' }[y.tipo] + t; var e0 = leerEnvio(t).correo; if (correoValido(e0)) y.correo = e0; y.espera = false; escribir('', voz); return true; }
   var cambia = /\b(cambia\w*|cambio|agrega\w*|anade\w*|anad\w*|quita\w*|elimina\w*|borra\w*|pon(le|lo|la|er|ga)?|incluye\w*|corrige\w*|corregi\w*|traduce\w*|resume\w*|acorta\w*|alarga\w*|mejora\w*|reemplaza\w*|ajusta\w*|modifica\w*|haz(lo|la)|hagal[oa]|mas (cort|larg|formal|amable|simpl|clar|brev|seri|detall|cordial)\w*|menos \w+)\b/.test(n);
-  if (r && !(y && y.activo && !y.espera && cambia && /\b(la|el|esta|este|al?) (carta|correo|documento|presentacion)\b/.test(n))) { decirYo(t); empezarRedaccion(r, voz); return true; }
+  if (r && !(y && y.activo && !y.espera && cambia && /\b(la|el|esta|este|al?) (carta|correo|documento|presentacion|video|guion|imagen|poster|afiche|volante|invitacion)\b/.test(n))) { decirYo(t); empezarRedaccion(r, voz); return true; }
   if (!y || !y.b || !y.leer) return false;
   if (y.ocupado) { if (!y.activo) return false; decirYo(t); di('Espera un momento, ya casi termino.', voz); return true; }
   if (/\bcotizacion\b/.test(n) && !y.activo) return false;
   var env = /\b(envia|manda|enviar|mandar|enviame|mandame)(se)?(l[oa]|me l[oa])?\b/.test(n) && !/\b(correos|cotizacion|pdf de la cotizacion|lista)\b/.test(n), dir = leerEnvio(t).correo;
+  if (esPieza(y.tipo)) { var ok = /^(si |listo |perfecto |ok |bueno |dale )*(lo |la )?(apruebo|aprobad[oa]|aprueb\w+|autorizo)\b/.test(n) || /^(si|listo|perfecto|ok|okay|dale|hazlo|pidelo|esta (bien|perfect\w+|excelente|listo)|me gusta|quedo (bien|perfect\w+)|asi esta bien|excelente)( gracias| asi)?$/.test(n); if (y.activo && ok) { decirYo(t); y.enviar(voz); return true; } env = false; dir = ''; }
   if (y.activo && dir && correoValido(dir) && (env || n.split(' ').length < 12)) { decirYo(t); y.activo = true; y.paraCorreo(dir); y.leer(); di('Va para ' + dir + '. Revisa que esté bien escrito y toca "Aprobar y enviar", o dime "apruebo y envíalo".', voz); return true; }
   var ap = /^(si |listo |perfecto |ok |bueno |dale )*(lo |la )?(apruebo|aprobad[oa]|aprueb\w+)\b/.test(n) || /^(si|listo|perfecto|ok|okay|dale|esta (bien|perfect\w+|excelente|lista?o?)|me gusta|quedo (bien|perfect\w+)|asi esta bien|excelente)( gracias| asi)?$/.test(n);
   if (y.activo && !cambia && (env || ap)) { decirYo(t); if (y.tipo === 'correo' || env) { y.leer(); var hu = huecos(textoBor(y)); if (!correoValido(y.correo)) { y.paraCorreo(y.correo || ''); di('¿A qué correo lo envío?', voz); } else if (hu.length) di('Antes falta completar ' + hu.slice(0, 3).join(', ') + '. Dime qué pongo ahí.', voz); else y.enviar(voz); } else di(y.tipo === 'presentacion' ? 'Qué bueno. Toca "Descargar PowerPoint" o dime a qué correo la envío.' : 'Qué bueno. Puedes descargarla en Word o en PDF, o dime a qué correo la envío.'.replace(/descargarla|la envío/g, function (q) { return y.tipo === 'documento' ? q.replace('la', 'lo') : q; }), voz); return true; }
-  if (y.activo && !cambia && /\b(descarga\w*|baja(r|la|lo|me|mela)?|dame|damela|damelo|en word|en pdf|power ?point|guarda\w*)\b/.test(n) && y.tipo !== 'correo' && interpretar(t, hoyISO())[0].intencion === 'desconocida') { decirYo(t); if (y.tipo === 'presentacion') y.ppt(); else if (/pdf/.test(n)) y.pdf(); else y.word(); di('Lo dejé en tus descargas.', voz); return true; }
+  if (y.activo && !esPieza(y.tipo) && !cambia && /\b(descarga\w*|baja(r|la|lo|me|mela)?|dame|damela|damelo|en word|en pdf|power ?point|guarda\w*)\b/.test(n) && y.tipo !== 'correo' && interpretar(t, hoyISO())[0].intencion === 'desconocida') { decirYo(t); if (y.tipo === 'presentacion') y.ppt(); else if (/pdf/.test(n)) y.pdf(); else y.word(); di('Lo dejé en tus descargas.', voz); return true; }
   if (y.activo && (cambia || interpretar(t, hoyISO())[0].intencion === 'desconocida') && !/\b(chat ?bot|gasto|seguro)\b/.test(cambia ? '' : n)) { decirYo(t); escribir(t, voz); return true; }
   return false;
 }
@@ -1187,12 +1228,12 @@ function guardadas() {
 }
 function vigilar() {
   var v = vivas(), g = guardadas(), b = pend.borradores.filter(function (x) { return x.estado === 'por revisar' && !(bor && bor.id === x.id); }), f = {};
-  v.concat(g).forEach(function (x) { if (!x.nodo || !x.nodo.dataset.ocupado) f[x.emp] = 1; }); if (b.length) f.secretaria = 1;
+  v.concat(g).forEach(function (x) { if (!x.nodo || !x.nodo.dataset.ocupado) f[x.emp] = 1; }); b.forEach(function (x) { f[deBor(x.tipo)] = 1; });
   Object.keys(gente).forEach(function (id) { esperar(gente[id], !!f[id]); var t = document.querySelector('#equipo button[data-id=' + id + ']'); if (t) t.classList.toggle('pide', !!f[id]); });
   var k = JSON.stringify([v.map(function (x) { return x.t; }), g, pend.borradores, pend.necesitan, pend.avisos, bor && bor.id]); if (k !== llaveFalta) { llaveFalta = k; pintarNec(pend.necesitan, pend.borradores, v, g); }
 }
 function tarjetaPermiso(x) {
-  var d = el('div', 'nec pide'), f = el('div', 'fila'), a = el('button', 'bt', x.nodo ? 'Ir a autorizar' : 'Revisar'); a.type = 'button'; d.append(el('b', '', 'La ' + { secretaria: 'secretaria te necesita', recepcionista: 'recepcionista te necesita', contador: 'contabilidad te necesita', director: '' }[x.emp]), el('p', '', x.t));
+  var d = el('div', 'nec pide'), f = el('div', 'fila'), a = el('button', 'bt', x.nodo ? 'Ir a autorizar' : 'Revisar'); a.type = 'button'; d.append(el('b', '', x.emp === 'creador' ? 'El creador de contenido te necesita' : 'La ' + { secretaria: 'secretaria te necesita', recepcionista: 'recepcionista te necesita', contador: 'contabilidad te necesita', director: '' }[x.emp]), el('p', '', x.t));
   if (x.emp === 'director') d.firstChild.textContent = 'El director te necesita'; if (x.cuando) d.append(el('small', '', x.cuando));
   a.onclick = function () { ver('C'); if (x.nodo) x.nodo.closest('.m').scrollIntoView({ block: 'start' }); else if (x.vence) abrirVence(); else ordenar(x.orden); }; f.append(a);
   if (!x.nodo) { var b = el('button', 'bt s', x.vence ? 'Ya lo revisé' : 'Descartar'); b.type = 'button'; b.onclick = function () { b.disabled = true; cerrarPermiso(x.tipo).catch(function (e) { b.disabled = false; avisar(e.message); }); }; f.append(b); }
@@ -1332,7 +1373,7 @@ function responderDemo(texto) {
       piden_asesor: function () { return demo.nec.length ? { texto: demo.nec.length + ' personas pidieron hablar con un asesor.', lista: demo.nec.map(function (x) { return { t: x.nombre, d: x.mensaje, badge: 'pide asesor' }; }) } : { texto: 'Nadie está esperando a un asesor en este momento.' }; },
       citas: function () { return d.libres ? { texto: 'Hay horas libres ese día.', lista: [{ t: 'Profesional Uno', d: '8:00 AM, 9:00 AM, 3:00 PM' }, { t: 'Profesional Dos', d: '10:00 AM, 11:00 AM' }] } : { texto: 'Hay 2 reservas, con 2 profesionales.', lista: [{ t: 'Profesional Uno', d: '1 reserva', titulo: 1 }, { t: 'Ana Prueba', d: '10:00 AM, Masaje relajante. Sede' }, { t: 'Profesional Dos', d: '1 reserva', titulo: 1 }, { t: 'Luis Modelo', d: '3:00 PM, Limpieza facial. Domicilio' }] }; },
       personas: function () { return { texto: 'Estos son los datos de Ana Prueba.', lista: [{ t: 'Ana Prueba', d: 'Cliente. Hoja: ejemplo', titulo: 1 }, { t: 'Teléfono', d: '300 000 0001' }, { t: 'Correo', d: 'ana@ejemplo.com' }, { t: 'Nacimiento', d: '15/05/1990' }] }; }, consulta_koneksi: function () { return { texto: 'Esto es lo que hay en el catálogo.', lista: [{ t: 'Masaje relajante', d: 'Con Profesional Uno. En sede $80.000, a domicilio $100.000.' }, { t: 'Limpieza facial', d: 'Con Profesional Dos. En sede $90.000.' }] }; },
-      proxima_caminata: function () { return { texto: 'La próxima salida es Cascada de Ejemplo, el domingo. Tiene 3 inscritos.', lista: [{ t: 'Hora de encuentro', d: '6:00 a. m.' }, { t: 'Valor', d: 'Desde $30.000' }] }; }, inscritos_caminata: function () { return { texto: 'Cascada de Ejemplo: 3 inscritos. 2 pagaron y 1 no tiene pago registrado.', lista: [{ t: 'Pagaron', d: '2 personas', titulo: 1 }, { t: 'Ana Prueba', d: '$30.000' }, { t: 'Luis Modelo', d: '$30.000' }, { t: 'Sin pago registrado', d: '1 persona', titulo: 1 }, { t: 'Pedro Muestra', d: '$30.000' }] }; }, pqr: function () { return { texto: 'No hay PQR nuevas ni pendientes por responder.' }; }, vinculaciones: function () { return { texto: 'No hay solicitudes de vinculación por revisar.' }; }, tienda: function () { return { texto: 'Hay 1 publicación por revisar en la tienda, de Ana Prueba. No hay solicitudes de apertura de tienda por revisar.', lista: [{ t: 'Ana Prueba · Jabón de ejemplo', d: 'Cuidado corporal, $20.000. Publicación nueva', badge: 'por revisar' }] }; }, reservas_nuevas: function () { return { texto: 'Se hizo 1 reserva.', lista: [{ t: 'Ana Prueba', d: 'Masaje relajante, 10:00 am' }] }; },
+      proxima_caminata: function () { return { texto: 'La próxima salida es Cascada de Ejemplo, el domingo. Tiene 3 inscritos.', lista: [{ t: 'Hora de encuentro', d: '6:00 a. m.' }, { t: 'Valor', d: 'Desde $30.000' }] }; }, inscritos_caminata: function () { return { texto: 'Cascada de Ejemplo: 3 inscritos. 2 pagaron y 1 no tiene pago registrado.', lista: [{ t: 'Pagaron', d: '2 personas', titulo: 1 }, { t: 'Ana Prueba', d: '$30.000' }, { t: 'Luis Modelo', d: '$30.000' }, { t: 'Sin pago registrado', d: '1 persona', titulo: 1 }, { t: 'Pedro Muestra', d: '$30.000' }] }; }, pqr: function () { return { texto: 'No hay PQR nuevas ni pendientes por responder.' }; }, contenido: function () { return { texto: 'Todavía no has pedido nada. Dime, por ejemplo, "haz un video sobre los masajes relajantes".' }; }, vinculaciones: function () { return { texto: 'No hay solicitudes de vinculación por revisar.' }; }, tienda: function () { return { texto: 'Hay 1 publicación por revisar en la tienda, de Ana Prueba. No hay solicitudes de apertura de tienda por revisar.', lista: [{ t: 'Ana Prueba · Jabón de ejemplo', d: 'Cuidado corporal, $20.000. Publicación nueva', badge: 'por revisar' }] }; }, reservas_nuevas: function () { return { texto: 'Se hizo 1 reserva.', lista: [{ t: 'Ana Prueba', d: 'Masaje relajante, 10:00 am' }] }; },
       recordatorios: function () { return { texto: 'Se enviaron 2 recordatorios.', lista: [{ t: 'Ana Prueba', d: 'Masaje relajante' }, { t: 'Luis Modelo', d: 'Limpieza facial' }] }; }, errores: function () { return { texto: 'Ningún flujo de la oficina falló en las últimas 24 horas.' }; },
       gastos_mes: function () { return { texto: 'En ' + MESES[d.mes - 1] + ' de ' + d.anio + ' llevas registrados $1.250.000.' }; }, gastos_anio: function () { return { texto: 'El total de gastos de ' + d.anio + ' es $14.800.000.' }; }, gastos_mes_a_mes: function () { return { texto: 'Gastos de ' + d.anio + ':', lista: [{ t: 'Enero', v: '$1.100.000' }, { t: 'Febrero', v: '$980.000' }, { t: 'Marzo', v: '$1.340.000' }] }; },
       ultimas_facturas: function () { return { texto: 'Estas son las últimas facturas registradas.', lista: [{ t: 'Supermercado Ejemplo', d: 'Mercado', v: '$86.400' }, { t: 'Ferretería Muestra', d: 'Bombillos', v: '$23.000' }] }; }, gastos_lugares: function () { return { texto: 'Donde más gastaste fue en Supermercado Ejemplo.', lista: [{ t: 'Supermercado Ejemplo', d: '5 facturas', v: '$410.000' }] }; },
@@ -1344,7 +1385,7 @@ function responderDemo(texto) {
 }
 
 /* ---------- Conversación ---------- */
-var chat = $('#chat'), ROL = { director: 'Director', recepcionista: 'Recepción', secretaria: 'Secretaria', contador: 'Contabilidad' };
+var chat = $('#chat'), ROL = { director: 'Director', recepcionista: 'Recepción', secretaria: 'Secretaria', contador: 'Contabilidad', creador: 'Creador de contenido' };
 function abajo() { chat.scrollTop = chat.scrollHeight; }
 /* Lo último que se dijo: la IA lo necesita para seguir la conversación. */
 var hist = []; function recordar(q, t) { hist.push(q ? { q: q, t: t.slice(0, 500) } : { yo: 1, t: t.slice(0, 500) }); hist = hist.slice(-12); }
@@ -1554,10 +1595,10 @@ function hablar(t) { if (!window.speechSynthesis) return; speechSynthesis.cancel
 try { $('#leer').checked = localStorage.getItem(ALM + '_voz') === '1'; } catch (e) {} $('#leer').onchange = function () { try { localStorage.setItem(ALM + '_voz', this.checked ? '1' : '0'); } catch (e) {} if (!this.checked && window.speechSynthesis) speechSynthesis.cancel(); };
 
 /* ---------- Equipo, pestañas y avisos ---------- */
-var SUG = { director: ['Envía los correos de la lista de contactos', 'Ventas cruzadas con mis clientes', '¿Qué seguros están por vencer?', 'Cotiza un seguro', 'Redacta una carta', 'Dame el informe del día', 'Detén el chatbot de WhatsApp', 'Reactiva el chatbot', '¿Cómo está el chatbot?', 'Tómense un café'], recepcionista: ['¿Quién escribió hoy?', '¿Alguien pidió un asesor?', '¿Qué reservas hay mañana?', '¿Qué horas libres hay mañana?', 'Próxima salida de Alex y sus amigos', '¿Quiénes han pagado la caminata?', '¿Hay PQR nuevas?', '¿Hay solicitudes de vinculación?', '¿Quiénes piden revisión de una publicación en la tienda?', '¿Alguien pide abrir su tienda?', 'Muéstrame los profesionales', 'Muéstrame los clientes', '¿Qué servicios ofrece Koneksi?', '¿Qué talleres hay?', '¿Cómo funcionan las comisiones?', '¿Quiénes reservaron hoy?', '¿Qué recordatorios se enviaron hoy?', '¿Hubo errores en los flujos?'], secretaria: ['Ventas cruzadas con mis clientes', '¿Qué seguros están por vencer?', '¿Quiénes no tienen seguro de vida?', 'Redacta un correo', 'Redacta una carta', 'Haz una presentación en PowerPoint', 'Cotiza un seguro', 'Cotiza un SOAT', 'Envía los correos de la lista de contactos', '¿Se enviaron los correos?', 'Reenvía los correos'], contador: ['¿Cuánto gasté este mes?', '¿Qué gastos tuve ayer?', '¿Cuánto han costado los huevos este año?', 'Dame los enlaces de las facturas de la energía', 'Muéstrame las últimas facturas', 'Gastos mes a mes', '¿Dónde gasté más este mes?', 'Registra un gasto de 20 mil en almuerzo'] };
+var SUG = { creador: ['Haz un video sobre los masajes relajantes', 'Haz un video para invitar a la próxima caminata', 'Haz un afiche para la próxima caminata', 'Haz un póster del curso de masajes', '¿Cómo van mis videos?', '¿Cómo van mis imágenes?'], director: ['Envía los correos de la lista de contactos', 'Ventas cruzadas con mis clientes', '¿Qué seguros están por vencer?', 'Cotiza un seguro', 'Redacta una carta', 'Dame el informe del día', 'Detén el chatbot de WhatsApp', 'Reactiva el chatbot', '¿Cómo está el chatbot?', 'Tómense un café'], recepcionista: ['¿Quién escribió hoy?', '¿Alguien pidió un asesor?', '¿Qué reservas hay mañana?', '¿Qué horas libres hay mañana?', 'Próxima salida de Alex y sus amigos', '¿Quiénes han pagado la caminata?', '¿Hay PQR nuevas?', '¿Hay solicitudes de vinculación?', '¿Quiénes piden revisión de una publicación en la tienda?', '¿Alguien pide abrir su tienda?', 'Muéstrame los profesionales', 'Muéstrame los clientes', '¿Qué servicios ofrece Koneksi?', '¿Qué talleres hay?', '¿Cómo funcionan las comisiones?', '¿Quiénes reservaron hoy?', '¿Qué recordatorios se enviaron hoy?', '¿Hubo errores en los flujos?'], secretaria: ['Ventas cruzadas con mis clientes', '¿Qué seguros están por vencer?', '¿Quiénes no tienen seguro de vida?', 'Redacta un correo', 'Redacta una carta', 'Haz una presentación en PowerPoint', 'Cotiza un seguro', 'Cotiza un SOAT', 'Envía los correos de la lista de contactos', '¿Se enviaron los correos?', 'Reenvía los correos'], contador: ['¿Cuánto gasté este mes?', '¿Qué gastos tuve ayer?', '¿Cuánto han costado los huevos este año?', 'Dame los enlaces de las facturas de la energía', 'Muéstrame las últimas facturas', 'Gastos mes a mes', '¿Dónde gasté más este mes?', 'Registra un gasto de 20 mil en almuerzo'] };
 var elegido = 'director';
 function elegir(id) { elegido = id; $('#sug').replaceChildren(); SUG[id].forEach(function (s) { var b = el('button', '', s); b.type = 'button'; b.onclick = function () { if (/^Registra/.test(s)) { $('#texto').value = s; $('#texto').focus(); } else ordenar(s); }; $('#sug').append(b); }); $('#sug').scrollLeft = 0; document.querySelectorAll('#equipo button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.id === id); }); }
-Object.keys(ROL).forEach(function (id) { var b = el('button'); b.type = 'button'; b.dataset.id = id; b.append(el('b', '', ROL[id]), el('span')); b.onclick = function () { elegir(id); }; $('#equipo').append(b); });
+Object.keys(ROL).forEach(function (id) { var b = el('button'); b.type = 'button'; b.dataset.id = id; b.append(el('b', '', id === 'creador' ? 'Creador' : ROL[id]), el('span')); if (id === 'creador') b.title = ROL[id]; b.onclick = function () { elegir(id); }; $('#equipo').append(b); });
 setInterval(function () { document.querySelectorAll('#equipo button').forEach(function (b) { var s = b.lastChild, t = gente[b.dataset.id].falta && !gente[b.dataset.id].ocupado ? 'Te necesita' : gente[b.dataset.id].estado; if (s.textContent !== t) s.textContent = t; }); vigilar(); $('#mundo').classList.toggle('noche', noche() > .5); }, 400);
 function ver(k) { ['C', 'N'].forEach(function (x) { $('#t' + x).setAttribute('aria-selected', x === k); }); chat.hidden = k !== 'C'; $('#necesitan').hidden = k !== 'N'; if (k === 'C') abajo(); }
 $('#tC').onclick = function () { ver('C'); }; $('#tN').onclick = function () { ver('N'); };
@@ -1565,16 +1606,24 @@ $('#tC').onclick = function () { ver('C'); }; $('#tN').onclick = function () { v
 var anunciados = null;
 function anunciar(l) {
   var n = l.filter(function (x) { return !anunciados || anunciados.indexOf(x.id) < 0; }); anunciados = l.map(function (x) { return x.id; }); if (!n.length) return;
-  var t = n.length === 1 ? n[0].voz : 'Hay ' + n.length + ' avisos por revisar: ' + n.slice(0, 3).map(function (x) { return x.t + ', de ' + x.nombre; }).join('; ') + (n.length > 3 ? ' y ' + (n.length - 3) + ' más' : '') + '.';
-  decir(gente.recepcionista, n.length === 1 ? n[0].t : n.length + ' avisos nuevos', 7000); avisar(t); burbuja('recepcionista', { texto: t, lista: n.slice(0, 10).map(function (x) { return { t: x.nombre, d: [x.t, x.texto, x.pie].filter(Boolean).join('. '), badge: 'nuevo', url: x.url }; }) }); if ($('#leer').checked) hablar(t);
+  ['creador', 'recepcionista'].forEach(function (emp) {
+    var q = n.filter(function (x) { return (x.emp || 'recepcionista') === emp; }); if (!q.length) return;
+    var t = q.length === 1 ? q[0].voz : 'Hay ' + q.length + ' avisos por revisar: ' + q.slice(0, 3).map(function (x) { return x.t + (x.emp ? ': ' : ', de ') + x.nombre; }).join('; ') + (q.length > 3 ? ' y ' + (q.length - 3) + ' más' : '') + '.';
+    decir(gente[emp], q.length === 1 ? q[0].t : q.length + ' avisos nuevos', 7000); avisar(q.length === 1 ? q[0].t : ROL[emp] + ': ' + q.length + ' avisos nuevos'); burbuja(emp, { texto: t, lista: q.slice(0, 10).map(function (x) { return { t: x.nombre, d: [x.t, x.texto, x.pie].filter(Boolean).join('. '), badge: 'nuevo', url: x.url }; }) }); if ($('#leer').checked) hablar(t);
+  });
 }
 function tarjetaAviso(x) {
   var d = el('div', 'nec'), f = el('div', 'fila'), a = el('a', 'bt', x.bt || 'Abrir la hoja'), b = el('button', 'bt s', 'Ya lo vi'); d.append(el('b', '', x.nombre)); if (x.texto) d.append(el('p', '', x.texto)); if (x.pie) d.append(el('small', '', x.pie)); d.append(el('div')); d.lastChild.append(el('span', 'badge', x.t));
   a.href = x.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; f.append(a); if (x.tel) { var w = el('a', 'bt s', 'Escribirle'); w.href = 'https://wa.me/' + x.tel; w.target = '_blank'; w.rel = 'noopener noreferrer'; f.append(w); }
-  b.type = 'button'; b.onclick = async function () { b.disabled = true; try { await pedir({ accion: 'aviso_visto', id: x.id }); pend.avisos = pend.avisos.filter(function (y) { return y.id !== x.id; }); vigilar(); } catch (e) { b.disabled = false; avisar(e.message); } }; f.append(b); d.append(f); return d;
+  if (/^https:\/\/drive\.google\.com\//.test(x.baja || '')) { var j = el('a', 'bt s', 'Descargar'); j.href = x.baja; j.target = '_blank'; j.rel = 'noopener noreferrer'; f.append(j); }
+  if (x.video) {
+    var pc = el('button', 'bt s', 'Pedir cambios'), cj = el('form', 'form ancho'), lc = el('label', 'ancho', '¿Qué le cambio?'), ta = el('textarea'), ok = el('button', 'bt', 'Enviar el cambio'), er = el('p', 'error ancho'); pc.type = 'button'; ta.maxLength = 1500; ta.rows = 3; ta.style.minHeight = '70px'; ta.placeholder = 'Más corto, otra música, cambia el texto del final'; er.hidden = true; er.setAttribute('role', 'alert'); cj.hidden = true; lc.append(ta); cj.append(lc, er, ok);
+    pc.onclick = function () { cj.hidden = !cj.hidden; if (!cj.hidden) ta.focus(); }; f.append(pc);
+    cj.onsubmit = async function (e) { e.preventDefault(); var v = ta.value.trim(); if (!v) { ta.focus(); return; } ok.disabled = true; er.hidden = true; try { var r = await pedir({ accion: 'cambio_contenido', id: x.video, cambio: v }); pend.avisos = pend.avisos.filter(function (y) { return y.id !== x.id; }); burbuja('creador', { texto: r.texto }); ver('C'); vigilar(); } catch (e2) { ok.disabled = false; er.textContent = e2.message; er.hidden = false; } }; }
+  b.type = 'button'; b.onclick = async function () { b.disabled = true; try { await pedir({ accion: 'aviso_visto', id: x.id }); pend.avisos = pend.avisos.filter(function (y) { return y.id !== x.id; }); vigilar(); } catch (e) { b.disabled = false; avisar(e.message); } }; f.append(b); d.append(f); if (cj) d.append(cj); return d;
 }
 function pintarNec(l, bs, viv, gua) {
-  var c = $('#necesitan'), n = $('#nNec'), ps = viv.filter(function (x) { return x.tipo !== 'borrador'; }).concat(gua), av = pend.avisos || [], k = l.length + bs.length + ps.length + av.length; document.title = (k ? '(' + k + ') ' : '') + 'Oficina virtual'; c.replaceChildren(); n.hidden = !k; n.textContent = k; if (!k) { c.append(el('p', '', 'No hay nada pendiente. Aquí aparecerán lo que necesite tu autorización, los clientes que pidan un asesor, las PQR, las solicitudes de vinculación, las de la tienda y los borradores por revisar.')); return; }
+  var c = $('#necesitan'), n = $('#nNec'), ps = viv.filter(function (x) { return x.tipo !== 'borrador'; }).concat(gua), av = pend.avisos || [], k = l.length + bs.length + ps.length + av.length; document.title = (k ? '(' + k + ') ' : '') + 'Oficina virtual'; c.replaceChildren(); n.hidden = !k; n.textContent = k; if (!k) { c.append(el('p', '', 'No hay nada pendiente. Aquí aparecerán lo que necesite tu autorización, los clientes que pidan un asesor, las PQR, las solicitudes de vinculación, las de la tienda, los videos e imágenes listos y los borradores por revisar.')); return; }
   ps.forEach(function (x) { c.append(tarjetaPermiso(x)); });
   bs.forEach(function (x) { c.append(tarjetaBorrador(x)); });
   av.forEach(function (x) { c.append(tarjetaAviso(x)); });
@@ -1590,7 +1639,7 @@ async function refrescar() {
   var h = reloj().h; $('#saludo').textContent = (h < 12 ? 'Buenos días, ' : h < 18.5 ? 'Buenas tardes, ' : 'Buenas noches, ') + NOMBRE; $('#demo').hidden = !!con; var e, yo = ++turno;
   if (con) { try { e = await pedir({ accion: 'estado' }); if (yo !== turno) return; refrescar.mal = false; } catch (x) { if (!refrescar.mal) avisar(x.message); refrescar.mal = true; return; } }
   else e = { necesitan: demo.nec, botPausado: demo.pausa, cifras: { contactos: 6, citas: 3, gastos: '$1.250.000', errores: 0 } };
-  robots.whatsapp.pausa = e.botPausado; pend = { necesitan: e.necesitan, borradores: e.borradores || [], autorizar: e.autorizar || [], vence: e.vence || null, avisos: (e.avisos || []).filter(function (x) { return /^https:\/\/(docs\.google\.com|koneksiapp\.com)\//.test(x.url); }) }; vigilar(); if (con) anunciar(pend.avisos); avisarBorradores(e.borradores || []); if (con && e.vence && e.vence.avisar && !refrescar.vence && !enCurso) { refrescar.vence = true; abrirVence(true).then(function () { return pedir({ accion: 'vence_visto', avisado: true }); }).catch(function () {}); } var c = $('#cifras'), q = e.cifras; c.replaceChildren();
+  robots.whatsapp.pausa = e.botPausado; pend = { necesitan: e.necesitan, borradores: e.borradores || [], autorizar: e.autorizar || [], vence: e.vence || null, avisos: (e.avisos || []).filter(function (x) { return /^https:\/\/((docs|drive)\.google\.com|koneksiapp\.com)\//.test(x.url); }) }; vigilar(); if (con) anunciar(pend.avisos); avisarBorradores(e.borradores || []); if (con && e.vence && e.vence.avisar && !refrescar.vence && !enCurso) { refrescar.vence = true; abrirVence(true).then(function () { return pedir({ accion: 'vence_visto', avisado: true }); }).catch(function () {}); } var c = $('#cifras'), q = e.cifras; c.replaceChildren();
   [[q.contactos, 'escribieron hoy'], [q.citas, q.citas === 1 ? 'cita hoy' : 'citas hoy'], [q.gastos, 'en gastos este mes'], [q.errores, 'errores en 24 horas']].forEach(function (p) { if (p[0] == null) return; var s = el('span'); s.append(el('b', '', p[0]), ' ' + p[1]); c.append(s); });
   var ids = e.necesitan.filter(function (x) { return x.pidio; }).map(function (x) { return x.canal + x.id + x.cuando; }); if (vistos) { var nuevo = e.necesitan.filter(function (x) { return x.pidio && vistos.indexOf(x.canal + x.id + x.cuando) < 0; }); if (nuevo.length) { var t = nuevo[0].nombre + ' pidió hablar con un asesor.'; decir(gente.recepcionista, t, 7000); avisar(t); burbuja('recepcionista', { texto: t, lista: nuevo.map(function (x) { return { t: x.nombre, d: x.mensaje, badge: 'pide asesor', tel: x.canal === 'whatsapp' ? x.id : '' }; }) }); if ($('#leer').checked) hablar(t); } } vistos = ids;
 }
